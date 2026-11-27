@@ -25,6 +25,16 @@ export const CHOICE_SETS = {
   games: ["memory", "movement", "colouring"],
 } as const;
 
+export const MOVES = [
+  { id: "jumping-jacks", label: "Jumping jacks with Ming", emoji: "🤸" },
+  { id: "frog-hop", label: "Frog hops with Ming", emoji: "🐸" },
+  { id: "push-ups", label: "Push-ups with Ming", emoji: "💪" },
+  { id: "toe-touches", label: "Toe touches with Ming", emoji: "🙆" },
+  { id: "run-on-spot", label: "Run on the spot with Ming", emoji: "🏃" },
+] as const;
+
+export type Move = (typeof MOVES)[number];
+
 export const ACTIVITY_CHEERS = {
   tictactoe: ["Nice move!", "You're thinking ahead!", "Good game!"],
   movement: ["You're moving!", "Keep going!", "Great job!"],

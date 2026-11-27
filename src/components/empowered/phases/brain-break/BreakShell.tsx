@@ -92,7 +92,7 @@ export function BreakShell({
           <div className={cn("relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4", layout === "centre" && "min-h-[340px]")}>
             {!timer.running && !timer.finished ? (
               <>
-                {layout === "centre" && <span className="mb-5 text-[120px] leading-none animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
+              {layout === "centre" && <span className="mb-5 text-[120px] leading-none motion-safe:animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
                 <TactileButton fullWidth={false} onClick={timer.start}>Start</TactileButton>
               </>
             ) : timer.finished ? (

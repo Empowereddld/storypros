@@ -20,12 +20,15 @@
 
 import { useCallback, useState } from "react";
 import type { StoryPhaseProps } from "@/types/story";
+import { getStoryIds } from "@/services/stories";
 import {
   SongStage,
 } from "./brain-break/LegacyScreens";
 import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
 import { LegacyActivityStage, type LegacyBreakId } from "./brain-break/LegacyActivityStage";
 import { RefocusStage } from "./brain-break/RefocusStage";
+import { MovementBreak } from "./brain-break/activities/MovementBreak";
+import { FLAGS, MOVES, type Move } from "./brain-break/config";
 
 export type BrainBreakVariant = "breaks" | "games";
 
@@ -33,34 +36,43 @@ type Stage =
   | "song"
   | "choose"
   | "tictactoe"
-  | "jumping"
+  | "movement"
   | "dance"
   | "memory"
-  | "frog"
   | "paint"
   | "ready";
 
-type BreakId = Exclude<Stage, "song" | "choose" | "ready">;
+const CHOICE_CARDS = {
+  tictactoe: { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan", art: "break-dan-tictactoe" },
+  dance: { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria", art: "break-daria-dance" },
+  memory: { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan", art: "break-dan-memory" },
+  paint: { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria", art: "break-daria-paint" },
+} as const;
 
-const CHOICE_SETS: Record<BrainBreakVariant, BreakChoice[]> = {
-  breaks: [
-    { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan", art: "break-dan-tictactoe" },
-    { id: "jumping", activity: "movement", emoji: "🤸", label: "Jumping jacks with Ming", art: "break-ming-jumping-jacks" },
-    { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria", art: "break-daria-dance" },
-  ],
-  games: [
-    { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan", art: "break-dan-memory" },
-    { id: "frog", activity: "movement", emoji: "🐸", label: "Frog hops with Ming", art: "break-ming-frog-hop" },
-    { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria", art: "break-daria-paint" },
-  ],
-};
+function getMovement(storyIndex: number, breakNumber: 1 | 2): Move {
+  if (!FLAGS.rotateMoves) return MOVES[breakNumber - 1];
+  return MOVES[(storyIndex + breakNumber - 1) % MOVES.length];
+}
 
 export function BrainBreakPhase({
   onComplete,
   variant = "breaks",
   ttsSpeed = "normal",
+  storyData,
 }: StoryPhaseProps & { variant?: BrainBreakVariant }) {
   const [stage, setStage] = useState<Stage>("song");
+  const idsInLevel = getStoryIds(storyData.level);
+  const foundStoryIndex = idsInLevel.indexOf(storyData.id);
+  const storyIndex = foundStoryIndex === -1 ? 0 : foundStoryIndex;
+  const move = getMovement(storyIndex, variant === "breaks" ? 1 : 2);
+  const movementArt = move.id === "jumping-jacks"
+    ? "break-ming-jumping-jacks"
+    : move.id === "frog-hop"
+      ? "break-ming-frog-hop"
+      : `move-${move.id}-2`;
+  const choices: BreakChoice[] = variant === "breaks"
+    ? [CHOICE_CARDS.tictactoe, { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt }, CHOICE_CARDS.dance]
+    : [CHOICE_CARDS.memory, { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt }, CHOICE_CARDS.paint];
 
   const finish = useCallback(() => {
     onComplete({
@@ -77,13 +89,14 @@ export function BrainBreakPhase({
         {stage === "song" && <SongStage onDone={() => setStage("choose")} />}
         {stage === "choose" && (
           <ChooseStage
-            choices={CHOICE_SETS[variant]}
+            choices={choices}
             onKeepGoing={finish}
             onPick={(s) => setStage(s as Stage)}
             ttsSpeed={ttsSpeed}
           />
         )}
-        {stage !== "song" && stage !== "choose" && stage !== "ready" && (
+        {stage === "movement" && <MovementBreak move={move} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />}
+        {stage !== "song" && stage !== "choose" && stage !== "ready" && stage !== "movement" && (
           <LegacyActivityStage id={stage as LegacyBreakId} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />
         )}
         {stage === "ready" && <RefocusStage onGo={finish} ttsSpeed={ttsSpeed} />}

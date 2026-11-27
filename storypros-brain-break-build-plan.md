@@ -150,7 +150,8 @@ export const MOVES = [
 ### Movement rotation rule
 
 ```
-storyIndex = index of storyData.id in getStoryIds()   (0 for Story 1)
+storyIndex = getStoryIds(storyData.level).indexOf(storyData.id)
+if storyIndex === -1, use 0
 break 1 move = MOVES[storyIndex % 5]
 break 2 move = MOVES[(storyIndex + 1) % 5]
 ```
