@@ -29,7 +29,7 @@ const CUES: Cue[] = [
   [/\bfurniture\b/, "🪑🛏️🛋️"],
   [/\bclothes\b|\bclothing\b|wear it/, "👕🧦🧢"],
   [/\bvehicles?\b/, "🚗🚌🚲"],
-  [/\bfirst aid (item|kit)\b/, "🩹💊🌡️"],
+  [/\bfirst aid (item|kit)\b/, "🩹🧴🌡️"],
   [/\bclassroom tool\b|\btool\b/, "🛠️🔨✂️"],
   [/\btoys?\b|activity or toy|\bactivity\b/, "🧸⚽🪁"],
   [/\bfruits?\b/, "🍓🍎🍇"],
