@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BreakShell } from "../BreakShell";
-import { DURATIONS } from "../config";
+import { COPY, DURATIONS } from "../config";
 
 const LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -44,7 +44,7 @@ export function TicTacToe({ onDone, ttsSpeed = "normal" }: { onDone: () => void;
     return () => window.clearTimeout(timeout);
   }, [roundResult]);
 
-  const play = (index: number, cheer: () => void) => {
+  const play = (index: number, cheer: (line: string) => void) => {
     if (board[index] || roundResult) return;
     const next = [...board];
     next[index] = "X";
@@ -59,22 +59,22 @@ export function TicTacToe({ onDone, ttsSpeed = "normal" }: { onDone: () => void;
     setRoundResult(outcome);
     if (outcome === "you") setTally((score) => ({ ...score, you: score.you + 1 }));
     if (outcome === "dan") setTally((score) => ({ ...score, dan: score.dan + 1 }));
-    if (outcome === "you") cheer();
+    cheer(outcome === "you" ? COPY.tictactoe.youCheer : outcome === "dan" ? COPY.tictactoe.danCheer : COPY.tictactoe.tieCheer);
   };
 
   return (
-    <BreakShell title="Tic-tac-toe with Dan" titleAudioText="Tic-tac-toe with Dan" buddy="dan" seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={COPY.tictactoe.title} titleAudioText={COPY.tictactoe.title} buddy="dan" seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ cheer }) => (
         <div className="flex w-full flex-col items-center text-center">
-          <p className="mb-3 text-lg font-extrabold text-ink">{roundResult === "you" ? "You won!" : roundResult === "dan" ? "Dan won!" : roundResult === "tie" ? "It's a tie!" : "Your turn!"}</p>
+          <p className="mb-3 text-lg font-extrabold text-ink">{roundResult === "you" ? COPY.tictactoe.youWon : roundResult === "dan" ? COPY.tictactoe.danWon : roundResult === "tie" ? COPY.tictactoe.tie : COPY.tictactoe.yourTurn}</p>
           <div className="grid w-full max-w-[340px] grid-cols-3 gap-2">
             {board.map((cell, index) => (
-              <button key={index} type="button" disabled={Boolean(roundResult)} onClick={() => play(index, () => cheer("You won! Nice game!"))} aria-label={`Square ${index + 1}${cell ? `, ${cell}` : ""}`} className="flex aspect-square min-h-14 items-center justify-center rounded-[18px] bg-accent/25 font-display text-5xl font-extrabold shadow-card transition-transform active:scale-95 disabled:cursor-default">
+              <button key={index} type="button" disabled={Boolean(roundResult)} onClick={() => play(index, cheer)} aria-label={COPY.tictactoe.square(index, cell)} className="flex aspect-square min-h-14 items-center justify-center rounded-[18px] bg-accent/25 font-display text-5xl font-extrabold shadow-card transition-transform active:scale-95 disabled:cursor-default">
                 <span className={cell ? "animate-pop-in text-primary" : "text-secondary-deep"}>{cell}</span>
               </button>
             ))}
           </div>
-          <p className="mt-3 text-sm font-extrabold text-ink">You {tally.you} · Dan {tally.dan}</p>
+          <p className="mt-3 text-sm font-extrabold text-ink">{COPY.tictactoe.tally(tally.you, tally.dan)}</p>
         </div>
       )}
     </BreakShell>

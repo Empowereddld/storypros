@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import dariaFallback from "@/assets/daria-solo.png";
 import { BreakShell } from "../BreakShell";
-import { DURATIONS, DANCE_SONG_URL } from "../config";
+import { CHOICE_CARDS, COPY, DURATIONS, DANCE_SONG_URL } from "../config";
 import { resolveBreakArt } from "../breakArt";
 
 export function DanceParty({ onDone, ttsSpeed = "normal" }: { onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   return (
-    <BreakShell title="Dance party with Daria" titleAudioText="Dance party with Daria" buddy="daria" layout="centre" seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={CHOICE_CARDS.dance.label} titleAudioText={CHOICE_CARDS.dance.label} buddy="daria" layout="centre" seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ secondsLeft, cheer }) => <DariaDance secondsLeft={secondsLeft} cheer={cheer} />}
     </BreakShell>
   );
@@ -50,7 +50,7 @@ function DariaDance({ secondsLeft, cheer }: { secondsLeft: number; cheer: (line?
   }, [reducedMotion, hasPoses]);
 
   useEffect(() => {
-    if (secondsLeft === DURATIONS.creative / 2) cheer("You're halfway there! Keep dancing!");
+    if (secondsLeft === DURATIONS.creative / 2) cheer(COPY.danceHalfway);
   }, [secondsLeft, cheer]);
 
   const image = hasPoses ? poses[pose - 1] ?? poses.find(Boolean) : dariaFallback;

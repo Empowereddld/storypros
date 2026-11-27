@@ -29,7 +29,7 @@ export function ChooseStage({
       <section className="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center rounded-[28px] bg-secondary/25 p-4 text-center sm:p-6">
         <div className="flex items-center justify-center gap-2">
           <h1 className="font-display text-3xl font-extrabold text-primary">{COPY.chooseTitle}</h1>
-          <AudioButton ariaLabel="Listen: What does your brain need?" onClick={() => void toggle(COPY.chooseTitle)} />
+          <AudioButton ariaLabel={COPY.listen(COPY.chooseTitle)} onClick={() => void toggle(COPY.chooseTitle)} className="min-h-14 min-w-14" />
         </div>
         <TactileButton className="mx-auto mt-5 w-full max-w-xl border-2 border-success bg-success/10 text-ink" variant="ghost" onClick={onKeepGoing}>
           <span className="flex flex-col items-start"><strong className="text-xl">{COPY.keepGoingTitle}</strong><span className="text-sm">{COPY.keepGoingSub}</span></span>
@@ -46,7 +46,7 @@ export function ChooseStage({
                 )}
                 <span>{choice.label}</span>
               </button>
-              <ListenButton playing={false} ariaLabel={`Listen: ${choice.label}`} onClick={() => void toggle(choice.label)} size="sm" />
+              <ListenButton playing={false} ariaLabel={COPY.listen(choice.label)} onClick={() => void toggle(choice.label)} size="sm" className="min-h-14 min-w-14" />
             </div>
           ))}
         </div>

@@ -21,14 +21,12 @@
 import { useCallback, useState } from "react";
 import type { StoryPhaseProps } from "@/types/story";
 import { getStoryIds } from "@/services/stories";
-import {
-  SongStage,
-} from "./brain-break/LegacyScreens";
+import { SongStage } from "./brain-break/SongStage";
 import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
 import { LegacyActivityStage, type LegacyBreakId } from "./brain-break/LegacyActivityStage";
 import { RefocusStage } from "./brain-break/RefocusStage";
 import { MovementBreak } from "./brain-break/activities/MovementBreak";
-import { FLAGS, MOVES, type Move } from "./brain-break/config";
+import { CHOICE_CARDS, CHOICE_SETS, FLAGS, MOVES, type Move } from "./brain-break/config";
 
 export type BrainBreakVariant = "breaks" | "games";
 
@@ -41,13 +39,6 @@ type Stage =
   | "memory"
   | "paint"
   | "ready";
-
-const CHOICE_CARDS = {
-  tictactoe: { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan", art: "break-dan-tictactoe" },
-  dance: { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria", art: "break-daria-dance" },
-  memory: { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan", art: "break-dan-memory" },
-  paint: { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria", art: "break-daria-paint" },
-} as const;
 
 function getMovement(storyIndex: number, breakNumber: 1 | 2): Move {
   if (!FLAGS.rotateMoves) return MOVES[breakNumber - 1];
@@ -70,9 +61,10 @@ export function BrainBreakPhase({
     : move.id === "frog-hop"
       ? "break-ming-frog-hop"
       : `move-${move.id}-2`;
-  const choices: BreakChoice[] = variant === "breaks"
-    ? [CHOICE_CARDS.tictactoe, { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt }, CHOICE_CARDS.dance]
-    : [CHOICE_CARDS.memory, { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt }, CHOICE_CARDS.paint];
+  const movementChoice: BreakChoice = { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt };
+  const choices: BreakChoice[] = CHOICE_SETS[variant].map((activity) =>
+    activity === "movement" ? movementChoice : activity === "colouring" ? CHOICE_CARDS.paint : CHOICE_CARDS[activity],
+  );
 
   const finish = useCallback(() => {
     onComplete({

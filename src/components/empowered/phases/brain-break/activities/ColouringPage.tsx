@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { AudioButton } from "../../../AudioButton";
 import { useListen } from "../../ListenButton";
 import { BreakShell } from "../BreakShell";
-import { DURATIONS } from "../config";
+import { CHOICE_CARDS, COPY, DURATIONS } from "../config";
 import { listColouringPages, resolveBreakArt } from "../breakArt";
 import { fillRegion } from "../floodFill";
-import { Painting } from "../LegacyScreens";
+import { Painting } from "./Painting";
 
 const WIDTH = 900;
 const HEIGHT = 600;
-const INSTRUCTION = "Pick a colour. Then tap the picture.";
 const COLOURS = ["#521d99", "#fdc003", "#e5484d", "#3b82f6", "#22a55b", "#ff8c42", "#ec4899", "#111111"];
 
 function shuffled<T>(items: T[]): T[] {
@@ -24,7 +23,7 @@ function shuffled<T>(items: T[]): T[] {
 export function ColouringPage({ onDone, ttsSpeed = "normal" }: { onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   const [pages] = useState(() => shuffled(listColouringPages()));
   return (
-    <BreakShell title="Painting with Daria" titleAudioText={INSTRUCTION} buddy="daria" buddyImage={resolveBreakArt("break-daria-paint") ?? undefined} seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={CHOICE_CARDS.paint.label} titleAudioText={COPY.colouring.instruction} buddy="daria" buddyImage={resolveBreakArt("break-daria-paint") ?? undefined} seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ cheer }) => pages.length === 0 ? <Painting onDone={onDone} /> : <ColouringPlay pages={pages} ttsSpeed={ttsSpeed} cheer={cheer} />}
     </BreakShell>
   );
@@ -97,7 +96,7 @@ function ColouringPlay({ pages, ttsSpeed, cheer }: { pages: { name: string; src:
     history.current = [...history.current.slice(-4), snapshot];
     setUndoCount(history.current.length);
     context.putImageData(current, 0, 0);
-    cheer("You filled a spot! Lovely colour!");
+    cheer(COPY.colouring.youFilled);
   };
 
   const undo = () => {
@@ -117,20 +116,20 @@ function ColouringPlay({ pages, ttsSpeed, cheer }: { pages: { name: string; src:
   return (
     <div className="flex w-full flex-col items-center gap-2">
       <div className="flex items-center justify-center gap-2 text-center text-sm font-extrabold text-ink">
-        <span>{INSTRUCTION}</span>
-        <AudioButton ariaLabel={`Listen: ${INSTRUCTION}`} onClick={() => void toggle(INSTRUCTION)} size="sm" />
+        <span>{COPY.colouring.instruction}</span>
+        <AudioButton ariaLabel={COPY.listen(COPY.colouring.instruction)} onClick={() => void toggle(COPY.colouring.instruction)} size="sm" className="min-h-14 min-w-14" />
       </div>
-      <canvas ref={canvasRef} onPointerDown={fillAtPointer} aria-label={`Colouring page ${pageIndex + 1}`} className="aspect-[3/2] w-full max-w-[700px] rounded-[20px] border-2 border-accent bg-white shadow-card touch-none" style={{ touchAction: "none" }} />
+      <canvas ref={canvasRef} onPointerDown={fillAtPointer} aria-label={COPY.colouring.pageLabel(pageIndex + 1)} className="aspect-[3/2] w-full max-w-[700px] rounded-[20px] border-2 border-accent bg-white shadow-card touch-none" style={{ touchAction: "none" }} />
       <div className="flex flex-wrap justify-center gap-2">
         {COLOURS.map((swatch) => (
-          <button key={swatch} type="button" onClick={() => setColour(swatch)} aria-label={`Use colour ${swatch}`} aria-pressed={colour === swatch} className={`h-14 w-14 rounded-full border-2 transition-transform active:scale-90 ${colour === swatch ? "border-primary ring-4 ring-primary/30" : "border-ink/15"}`} style={{ backgroundColor: swatch }} />
+          <button key={swatch} type="button" onClick={() => setColour(swatch)} aria-label={COPY.colouring.useColour(swatch)} aria-pressed={colour === swatch} className={`h-14 w-14 rounded-full border-2 transition-transform active:scale-90 ${colour === swatch ? "border-primary ring-4 ring-primary/30" : "border-ink/15"}`} style={{ backgroundColor: swatch }} />
         ))}
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <button type="button" disabled={undoCount === 0} onClick={undo} className="min-h-14 rounded-2xl border-2 border-accent px-5 font-bold text-primary disabled:opacity-50">Undo</button>
-        <button type="button" onClick={nextPage} className="min-h-14 rounded-2xl bg-secondary px-5 font-bold text-primary">Next picture</button>
+        <button type="button" disabled={undoCount === 0} onClick={undo} className="min-h-14 rounded-2xl border-2 border-accent px-5 font-bold text-primary disabled:opacity-50">{COPY.colouring.undo}</button>
+        <button type="button" onClick={nextPage} className="min-h-14 rounded-2xl bg-secondary px-5 font-bold text-primary">{COPY.colouring.nextPicture}</button>
       </div>
-      {!ready && <p className="sr-only">Loading colouring picture</p>}
+      {!ready && <p className="sr-only">{COPY.colouring.loading}</p>}
     </div>
   );
 }
