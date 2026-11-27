@@ -124,47 +124,6 @@ function TimerBadge({ left }: { left: number }) {
   );
 }
 
-/* ── Break: dance party with Daria ── */
-export function DanceParty({ onDone }: { onDone: () => void }) {
-  const [started, setStarted] = useState(false);
-  const left = useCountdown(BREAK_SECONDS, started);
-  const finished = started && left <= 0;
-
-  return (
-    <div className="text-center animate-slide-up">
-      <h1 className="font-display text-[26px] font-extrabold text-primary sm:text-[32px]">
-        Dance party with Daria!
-      </h1>
-      <TimerBadge left={left} />
-      <div className="relative mx-auto mt-4 w-fit">
-        <img
-          src={dariaImg}
-          alt="Daria dancing"
-          className={cn("h-[220px] w-auto object-contain sm:h-[260px]", started && !finished && "animate-wiggle")}
-          draggable={false}
-        />
-        {started && !finished && (
-          <>
-            <span className="absolute -left-8 top-6 text-4xl animate-bob" aria-hidden>🎵</span>
-            <span className="absolute -right-8 top-16 text-4xl animate-bob [animation-delay:300ms]" aria-hidden>🎶</span>
-          </>
-        )}
-      </div>
-      <div className="mt-6 flex justify-center">
-        {!started ? (
-          <TactileButton fullWidth={false} onClick={() => setStarted(true)}>Let's dance!</TactileButton>
-        ) : finished ? (
-          <TactileButton fullWidth={false} onClick={onDone}>Done</TactileButton>
-        ) : (
-          <button type="button" onClick={onDone} className="text-sm font-bold text-muted-foreground underline underline-offset-4">
-            I'm done
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /* ── Break: memory cards with Dan ── */
 const PAIR_EMOJIS = ["🍎", "🩹", "📚", "🐸", "🎨", "⚽"];
 
@@ -430,78 +389,6 @@ export function Painting({ onDone }: { onDone: () => void }) {
         <TactileButton fullWidth={false} variant="secondary" onClick={clear}>
           Clear paper
         </TactileButton>
-        <TactileButton fullWidth={false} onClick={onDone}>I'm done</TactileButton>
-      </div>
-    </div>
-  );
-}
-
-/* ── Break: tic-tac-toe vs Dan ── */
-const LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8],
-  [0, 3, 6], [1, 4, 7], [2, 5, 8],
-  [0, 4, 8], [2, 4, 6],
-];
-type Cell = "X" | "O" | null;
-
-function winner(b: Cell[]): Cell | "draw" | null {
-  for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-  return b.every(Boolean) ? "draw" : null;
-}
-
-/** Friendly opponent: win if it can, block if it must, otherwise random. */
-function buddyMove(b: Cell[]): number {
-  const free = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
-  for (const mark of ["O", "X"] as const) {
-    for (const i of free) {
-      const t = [...b];
-      t[i] = mark;
-      if (winner(t) === mark) return i;
-    }
-  }
-  return free[Math.floor(Math.random() * free.length)];
-}
-
-export function TicTacToe({ onDone }: { onDone: () => void }) {
-  const [board, setBoard] = useState<Cell[]>(Array(9).fill(null));
-  const result = winner(board);
-
-  const play = (i: number) => {
-    if (board[i] || result) return;
-    const next = [...board];
-    next[i] = "X";
-    if (!winner(next)) next[buddyMove(next)] = "O";
-    setBoard(next);
-  };
-
-  const message =
-    result === "X" ? "You won! 🎉" : result === "O" ? "Dan won!" : result === "draw" ? "It's a tie!" : "You are X. Tap a square!";
-
-  return (
-    <div className="text-center animate-slide-up">
-      <h1 className="font-display text-[26px] font-extrabold text-primary sm:text-[32px]">Tic-tac-toe</h1>
-      <p className="mt-1 text-lg font-bold text-ink-soft">{message}</p>
-      <div className="mx-auto mt-4 grid w-[264px] grid-cols-3 gap-2 sm:w-[300px]">
-        {board.map((cell, i) => (
-          <button
-            key={i}
-            type="button"
-            onClick={() => play(i)}
-            aria-label={`Square ${i + 1}${cell ? `, ${cell}` : ""}`}
-            className="flex aspect-square items-center justify-center rounded-[20px] bg-card font-display text-5xl font-extrabold shadow-card"
-          >
-            <span className={cn(cell === "X" ? "text-primary" : "text-secondary-deep", cell && "animate-pop-in")}>
-              {cell}
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-6 flex justify-center gap-3">
-        {result && (
-          <TactileButton fullWidth={false} variant="secondary" onClick={() => setBoard(Array(9).fill(null))}>
-            Play again
-          </TactileButton>
-        )}
         <TactileButton fullWidth={false} onClick={onDone}>I'm done</TactileButton>
       </div>
     </div>

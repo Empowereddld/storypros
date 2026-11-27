@@ -33,6 +33,8 @@ export const MOVES = [
   { id: "run-on-spot", label: "Run on the spot with Ming", emoji: "🏃" },
 ] as const;
 
+export const DANCE_SONG_URL: string | null = null;
+
 export type Move = (typeof MOVES)[number];
 
 export const ACTIVITY_CHEERS = {
