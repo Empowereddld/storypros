@@ -44,14 +44,14 @@ type BreakId = Exclude<Stage, "song" | "choose" | "ready">;
 
 const CHOICE_SETS: Record<BrainBreakVariant, BreakChoice[]> = {
   breaks: [
-    { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan" },
-    { id: "jumping", activity: "movement", emoji: "🤸", label: "Jumping jacks with Ming" },
-    { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria" },
+    { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan", art: "break-dan-tictactoe" },
+    { id: "jumping", activity: "movement", emoji: "🤸", label: "Jumping jacks with Ming", art: "break-ming-jumping-jacks" },
+    { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria", art: "break-daria-dance" },
   ],
   games: [
-    { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan" },
-    { id: "frog", activity: "movement", emoji: "🐸", label: "Frog hops with Ming" },
-    { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria" },
+    { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan", art: "break-dan-memory" },
+    { id: "frog", activity: "movement", emoji: "🐸", label: "Frog hops with Ming", art: "break-ming-frog-hop" },
+    { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria", art: "break-daria-paint" },
   ],
 };
 

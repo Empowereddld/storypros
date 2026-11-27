@@ -2,12 +2,14 @@ import { AudioButton } from "../../AudioButton";
 import { TactileButton } from "../../TactileButton";
 import { ListenButton, useListen } from "../ListenButton";
 import { COPY, type ActivityId } from "./config";
+import { resolveBreakArt } from "./breakArt";
 
 export interface BreakChoice {
   id: string;
   label: string;
   emoji: string;
   activity: ActivityId;
+  art: string;
 }
 
 export function ChooseStage({
@@ -37,7 +39,11 @@ export function ChooseStage({
           {choices.map((choice) => (
             <div key={choice.id} className="relative flex min-h-44 flex-col items-center justify-center gap-2 rounded-[24px] border-2 border-accent bg-card p-4 shadow-card">
               <button type="button" onClick={() => onPick(choice.id)} className="flex min-h-14 w-full flex-1 flex-col items-center justify-center gap-2 font-extrabold text-ink active:scale-95">
-                <span className="text-5xl" aria-hidden>{choice.emoji}</span>
+                {resolveBreakArt(choice.art) ? (
+                  <img src={resolveBreakArt(choice.art)!} alt="" className="h-20 w-20 object-contain" />
+                ) : (
+                  <span className="text-5xl" aria-hidden>{choice.emoji}</span>
+                )}
                 <span>{choice.label}</span>
               </button>
               <ListenButton playing={false} ariaLabel={`Listen: ${choice.label}`} onClick={() => void toggle(choice.label)} size="sm" />
