@@ -1,8 +1,9 @@
 import { BreakShell } from "./BreakShell";
 import { DURATIONS } from "./config";
-import { MemoryGame, Painting } from "./LegacyScreens";
+import { Painting } from "./LegacyScreens";
 import { DanceParty } from "./activities/DanceParty";
 import { TicTacToe } from "./activities/TicTacToe";
+import { MemoryMatch } from "./activities/MemoryMatch";
 
 const DETAILS = {
   tictactoe: { title: "Tic-tac-toe with Dan", audio: "Tic-tac-toe with Dan", buddy: "dan", seconds: DURATIONS.game },
@@ -16,12 +17,12 @@ export type LegacyBreakId = keyof typeof DETAILS;
 export function LegacyActivityStage({ id, onDone, ttsSpeed }: { id: LegacyBreakId; onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   if (id === "tictactoe") return <TicTacToe onDone={onDone} ttsSpeed={ttsSpeed} />;
   if (id === "dance") return <DanceParty onDone={onDone} ttsSpeed={ttsSpeed} />;
+  if (id === "memory") return <MemoryMatch onDone={onDone} ttsSpeed={ttsSpeed} />;
   const detail = DETAILS[id];
   return (
     <BreakShell title={detail.title} titleAudioText={detail.audio} buddy={detail.buddy} layout="side" seconds={detail.seconds} onDone={onDone} ttsSpeed={ttsSpeed}>
       {() => {
         switch (id) {
-          case "memory": return <MemoryGame onDone={onDone} />;
           case "paint": return <Painting onDone={onDone} />;
         }
       }}
