@@ -21,16 +21,11 @@
 import { useCallback, useState } from "react";
 import type { StoryPhaseProps } from "@/types/story";
 import {
-  DanceParty,
-  FrogHops,
-  JumpingJacks,
-  MemoryGame,
-  Painting,
-  ReadyStage,
   SongStage,
-  TicTacToe,
-  ChooseStage,
 } from "./brain-break/LegacyScreens";
+import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
+import { LegacyActivityStage, type LegacyBreakId } from "./brain-break/LegacyActivityStage";
+import { RefocusStage } from "./brain-break/RefocusStage";
 
 export type BrainBreakVariant = "breaks" | "games";
 
@@ -47,22 +42,23 @@ type Stage =
 
 type BreakId = Exclude<Stage, "song" | "choose" | "ready">;
 
-const CHOICE_SETS: Record<BrainBreakVariant, { id: BreakId; emoji: string; label: string }[]> = {
+const CHOICE_SETS: Record<BrainBreakVariant, BreakChoice[]> = {
   breaks: [
-    { id: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan" },
-    { id: "jumping", emoji: "🤸", label: "Jumping jacks for 60 seconds with Ming" },
-    { id: "dance", emoji: "💃", label: "Dance party with Daria" },
+    { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan" },
+    { id: "jumping", activity: "movement", emoji: "🤸", label: "Jumping jacks with Ming" },
+    { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria" },
   ],
   games: [
-    { id: "memory", emoji: "🃏", label: "Memory Cards Game with Dan" },
-    { id: "frog", emoji: "🐸", label: "Frog Hop for 60 seconds with Ming" },
-    { id: "paint", emoji: "🎨", label: "Painting with Daria" },
+    { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan" },
+    { id: "frog", activity: "movement", emoji: "🐸", label: "Frog hops with Ming" },
+    { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria" },
   ],
 };
 
 export function BrainBreakPhase({
   onComplete,
   variant = "breaks",
+  ttsSpeed = "normal",
 }: StoryPhaseProps & { variant?: BrainBreakVariant }) {
   const [stage, setStage] = useState<Stage>("song");
 
@@ -83,16 +79,14 @@ export function BrainBreakPhase({
           <ChooseStage
             choices={CHOICE_SETS[variant]}
             onKeepGoing={finish}
-            onPick={(s) => setStage(s)}
+            onPick={(s) => setStage(s as Stage)}
+            ttsSpeed={ttsSpeed}
           />
         )}
-        {stage === "tictactoe" && <TicTacToe onDone={() => setStage("ready")} />}
-        {stage === "jumping" && <JumpingJacks onDone={() => setStage("ready")} />}
-        {stage === "dance" && <DanceParty onDone={() => setStage("ready")} />}
-        {stage === "memory" && <MemoryGame onDone={() => setStage("ready")} />}
-        {stage === "frog" && <FrogHops onDone={() => setStage("ready")} />}
-        {stage === "paint" && <Painting onDone={() => setStage("ready")} />}
-        {stage === "ready" && <ReadyStage onGo={finish} />}
+        {stage !== "song" && stage !== "choose" && stage !== "ready" && (
+          <LegacyActivityStage id={stage as LegacyBreakId} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />
+        )}
+        {stage === "ready" && <RefocusStage onGo={finish} ttsSpeed={ttsSpeed} />}
       </div>
     </div>
   );
