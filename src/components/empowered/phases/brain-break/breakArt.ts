@@ -13,3 +13,10 @@ for (const [path, url] of Object.entries(modules)) {
 export function resolveBreakArt(name: string): string | null {
   return byName[`${name}.webp`] ?? byName[`${name}.png`] ?? byName[`${name}.jpg`] ?? null;
 }
+
+export function listColouringPages(): { name: string; src: string }[] {
+  return Object.entries(byName)
+    .filter(([filename]) => /^colour-.+\.(webp|png|jpg)$/.test(filename))
+    .map(([filename, src]) => ({ name: filename.replace(/\.(webp|png|jpg)$/, ""), src }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
