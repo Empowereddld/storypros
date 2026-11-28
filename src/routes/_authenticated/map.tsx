@@ -3,6 +3,14 @@ import { AdventureMapScreen } from "@/components/empowered/AdventureMapScreen";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/map")({
+  head: () => ({ meta: [
+    {"title": "Adventure Map | Story Pros"},
+    {"name": "description", "content": "Explore your Story Pros story adventure and completed activities."},
+    {"property": "og:title", "content": "Adventure Map | Story Pros"},
+    {"property": "og:description", "content": "Explore your Story Pros story adventure and completed activities."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: MapPage,
 });
 

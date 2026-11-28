@@ -12,6 +12,14 @@ import { TactileButton } from "@/components/empowered/TactileButton";
 import type { StoryData } from "@/types/story";
 
 export const Route = createFileRoute("/admin/content")({
+  head: () => ({ meta: [
+    {"title": "Content Review | Story Pros"},
+    {"name": "description", "content": "Validate Story Pros story content before importing it."},
+    {"property": "og:title", "content": "Content Review | Story Pros"},
+    {"property": "og:description", "content": "Validate Story Pros story content before importing it."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: AdminContent,
 });
 

@@ -2,6 +2,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LibraryScreen } from "@/components/empowered/LibraryScreen";
 
 export const Route = createFileRoute("/_authenticated/library")({
+  head: () => ({ meta: [
+    {"title": "Story Library | Story Pros"},
+    {"name": "description", "content": "Browse Story Pros stories with Dan, Daria, and their friends."},
+    {"property": "og:title", "content": "Story Library | Story Pros"},
+    {"property": "og:description", "content": "Browse Story Pros stories with Dan, Daria, and their friends."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: LibraryPage,
 });
 

@@ -4,6 +4,14 @@ import { RetellLibraryScreen } from "@/components/empowered/RetellLibraryScreen"
 import { ParentGate } from "@/components/empowered/ParentGate";
 
 export const Route = createFileRoute("/_authenticated/retell-library")({
+  head: () => ({ meta: [
+    {"title": "Retell Library | Story Pros"},
+    {"name": "description", "content": "Review saved Story Pros retell recordings with your family."},
+    {"property": "og:title", "content": "Retell Library | Story Pros"},
+    {"property": "og:description", "content": "Review saved Story Pros retell recordings with your family."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: RetellLibraryPage,
 });
 

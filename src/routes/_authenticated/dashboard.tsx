@@ -3,6 +3,14 @@ import { ParentDashboardScreen } from "@/components/empowered/ParentDashboardScr
 import { StoryErrorBoundary } from "@/components/empowered/ErrorBoundary";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({ meta: [
+    {"title": "Family Progress | Story Pros"},
+    {"name": "description", "content": "Review story engagement and learning activities in Story Pros."},
+    {"property": "og:title", "content": "Family Progress | Story Pros"},
+    {"property": "og:description", "content": "Review story engagement and learning activities in Story Pros."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: DashboardPage,
 });
 

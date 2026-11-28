@@ -3,6 +3,14 @@ import { AchievementGalleryScreen } from "@/components/empowered/AchievementGall
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/achievements")({
+  head: () => ({ meta: [
+    {"title": "Your Collection | Story Pros"},
+    {"name": "description", "content": "View your Story Pros collection and activity rewards."},
+    {"property": "og:title", "content": "Your Collection | Story Pros"},
+    {"property": "og:description", "content": "View your Story Pros collection and activity rewards."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: AchievementsPage,
 });
 

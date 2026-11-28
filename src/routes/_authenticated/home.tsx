@@ -3,6 +3,14 @@ import { HomeDashboardScreen } from "@/components/empowered/HomeDashboardScreen"
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  head: () => ({ meta: [
+    {"title": "Your Story Adventure | Story Pros"},
+    {"name": "description", "content": "Choose your next Story Pros story and explore your new words."},
+    {"property": "og:title", "content": "Your Story Adventure | Story Pros"},
+    {"property": "og:description", "content": "Choose your next Story Pros story and explore your new words."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: HomePage,
 });
 

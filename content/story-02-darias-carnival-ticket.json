@@ -8,7 +8,7 @@
   "slides": [
     {
       "position": 1,
-      "text": "On Saturday, Dan and Daria went to the carnival.",
+      "text": "On Saturday, Dan, Daria and Daria's dad went to the carnival.",
       "story_element": "character",
       "image": "slide-01.webp"
     },
@@ -38,7 +38,7 @@
     },
     {
       "position": 6,
-      "text": "Her dad dried the ticket so they could go into the carnival.",
+      "text": "Her dad gave Daria a new ticket so they could go into the carnival.",
       "story_element": "result",
       "image": "slide-06.webp"
     }
@@ -101,7 +101,7 @@
       "options": [
         {
           "id": "a",
-          "label": "Her dad dried the ticket",
+          "label": "Her dad gave Daria a new ticket",
           "emoji": "🎟️"
         },
         {
@@ -121,7 +121,7 @@
     },
     {
       "position": 4,
-      "prompt": "How did they feel?",
+      "prompt": "How did Daria feel?",
       "story_element": "emotion",
       "options": [
         {
@@ -186,7 +186,7 @@
         },
         {
           "id": "c",
-          "label": "Her dad dried the ticket so they could go into the carnival",
+          "label": "Her dad gave Daria a new ticket so they could go into the carnival",
           "emoji": "😴",
           "correct": true
         }
@@ -725,7 +725,7 @@
       "choices": [
         {
           "id": "a",
-          "text": "her dad dried the ticket",
+          "text": "her dad gave Daria a new ticket",
           "correct": true
         },
         {
@@ -743,7 +743,7 @@
   "sequencing_frames": [
     {
       "correct_position": 1,
-      "caption": "On Saturday, Dan and Daria went to the carnival.",
+      "caption": "On Saturday, Dan, Daria and Daria's dad went to the carnival.",
       "image": "slide-01.webp"
     },
     {
@@ -768,7 +768,7 @@
     },
     {
       "correct_position": 6,
-      "caption": "Her dad dried the ticket so they could go into the carnival.",
+      "caption": "Her dad gave Daria a new ticket so they could go into the carnival.",
       "image": "slide-06.webp"
     }
   ],

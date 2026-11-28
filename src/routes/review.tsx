@@ -20,6 +20,14 @@ import { ChevronRightIcon } from "@/components/empowered/StoryProsUi";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/review")({
+  head: () => ({ meta: [
+    {"title": "Design Review | Story Pros"},
+    {"name": "description", "content": "Review Story Pros screens and share feedback with the team."},
+    {"property": "og:title", "content": "Design Review | Story Pros"},
+    {"property": "og:description", "content": "Review Story Pros screens and share feedback with the team."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: ReviewPage,
 });
 

@@ -5,6 +5,14 @@ import { LegalPage, LegalSection } from "@/components/empowered/LegalPage";
 import { LEGAL } from "@/data/legalConfig";
 
 export const Route = createFileRoute("/terms")({
+  head: () => ({ meta: [
+    {"title": "Terms of Service | Story Pros"},
+    {"name": "description", "content": "Read the terms for using Story Pros stories and learning activities."},
+    {"property": "og:title", "content": "Terms of Service | Story Pros"},
+    {"property": "og:description", "content": "Read the terms for using Story Pros stories and learning activities."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: TermsPage,
 });
 

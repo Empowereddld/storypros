@@ -15,6 +15,12 @@ const modules = import.meta.glob("../assets/stories/**/*.{png,webp,jpg,jpeg}", {
   import: "default",
 }) as Record<string, string>;
 
+// CDN pointers take precedence over older bundled artwork with the same name.
+const assetPointers = import.meta.glob<{ url: string }>("../assets/stories/**/*.asset.json", {
+  eager: true,
+  import: "default",
+});
+
 // Key by "<storyId>/<filename>"
 const byKey: Record<string, string> = {};
 const MARKER = "/stories/";
@@ -22,6 +28,12 @@ for (const [path, url] of Object.entries(modules)) {
   const i = path.indexOf(MARKER);
   if (i === -1) continue;
   byKey[path.slice(i + MARKER.length)] = url;
+}
+
+for (const [path, asset] of Object.entries(assetPointers)) {
+  const i = path.indexOf(MARKER);
+  if (i === -1) continue;
+  byKey[path.slice(i + MARKER.length).replace(/\.asset\.json$/, "")] = asset.url;
 }
 
 /** Resolve a story image URL, or null if it hasn't been added yet. */

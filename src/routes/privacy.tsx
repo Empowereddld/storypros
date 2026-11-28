@@ -5,6 +5,14 @@ import { LegalPage, LegalSection } from "@/components/empowered/LegalPage";
 import { LEGAL } from "@/data/legalConfig";
 
 export const Route = createFileRoute("/privacy")({
+  head: () => ({ meta: [
+    {"title": "Privacy Policy | Story Pros"},
+    {"name": "description", "content": "Read how Story Pros handles family information and protects children’s privacy."},
+    {"property": "og:title", "content": "Privacy Policy | Story Pros"},
+    {"property": "og:description", "content": "Read how Story Pros handles family information and protects children’s privacy."},
+    {"property": "og:type", "content": "website"},
+    {"name": "twitter:card", "content": "summary_large_image"},
+  ] }),
   component: PrivacyPage,
 });
 
