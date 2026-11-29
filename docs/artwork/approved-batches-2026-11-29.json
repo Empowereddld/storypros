@@ -1,0 +1,2689 @@
+{
+  "project": "StoryPros",
+  "approved_on": "2026-11-29",
+  "approval_status": "user_approved",
+  "approval_scope": "All completed artwork batches approved in the implementation request.",
+  "source_base_commit": "1fa7491481b5c9ded44f663ab40a168e3c89f786",
+  "counts": {
+    "quiz": 99,
+    "brain_break": 35,
+    "joke_replacements": 4,
+    "total": 138
+  },
+  "assets": [
+    {
+      "path": "src/assets/brain-breaks/break-dan-memory.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "d231fe5a846ffe007f35f8e9014c0749fea459928e658d4de23eeb4a899877d5",
+      "bytes": 37434,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-dan-memory"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-dan-tictactoe.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "c4f766b150424edeaa0b7b232a03558a41e1976f94627620948e95f45a61793b",
+      "bytes": 37390,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-dan-tictactoe"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-daria-dance.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "661703d9b004ab6f0b0d1c05c085a0298ea316dc8ba091a0983f2ab9daf836ea",
+      "bytes": 35140,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-daria-dance"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-daria-paint.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "c9b9a47fe7aadbe0bb0f7aa7cc604677f912d0dfb3dbe79aa995527415099e6c",
+      "bytes": 62738,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-daria-paint"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-ming-frog-hop.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "9ade11da944461e1f011087d386d815852156bc035d78a562a6573ac5fb4d847",
+      "bytes": 70004,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-ming-frog-hop"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-ming-jumping-jacks.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "ca46515ae73cbf5864362c17bb6f840a7b96a38f1664b12a7db8e2398a9fd0f8",
+      "bytes": 26096,
+      "dimensions": [
+        600,
+        600
+      ],
+      "resolver_key": "break-ming-jumping-jacks"
+    },
+    {
+      "path": "src/assets/brain-breaks/break-refocus-dan-daria.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "824c92ab2383271c2e6aff0fca25c7fac873477636a655437d1e0fcfa6b75710",
+      "bytes": 43786,
+      "dimensions": [
+        720,
+        600
+      ],
+      "resolver_key": "break-refocus-dan-daria"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-butterfly.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "b1f711ac86e726cc761d76493df745fd48944aac2fcd45227047b5198614605e",
+      "bytes": 6470,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-butterfly"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-fish.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "db1ed1fad23b04b2679e2b83c07579fc5ec276c31fea9ba7e91cef73d8e595ba",
+      "bytes": 7622,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-fish"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-flower.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "c8d9a7d8fed2a6827b9b2e3369ead49a5b4ffef81a4a7154da896a2f211b77d5",
+      "bytes": 6884,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-flower"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-house.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "cd8cb7ec3f464125661a0cd80dccb7dc719e0c9aaf7893685770e73a105a6f5f",
+      "bytes": 6759,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-house"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-kite.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "a59663cdd55a773b3bf606e67b6b091bb0ecffa445f65d938d21e88974fcb921",
+      "bytes": 5857,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-kite"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-paper-airplane.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "198eb8715310db4efbeb97c7c0ab3dd3088aa8d45254b871c8f188caf6953ce5",
+      "bytes": 6171,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-paper-airplane"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-rainbow.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "85ae1977fe73f2200ba792e9d11a76c41eb96aa77873a3340f8b850377005ffd",
+      "bytes": 7534,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-rainbow"
+    },
+    {
+      "path": "src/assets/brain-breaks/colour-sun-clouds.png",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "0d9a0e0775e46afebc8d395d9a78f198937819905028c6d4d74926a89a705da2",
+      "bytes": 5468,
+      "dimensions": [
+        900,
+        600
+      ],
+      "resolver_key": "colour-sun-clouds"
+    },
+    {
+      "path": "src/assets/brain-breaks/dance-daria-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "50f1028f24bb31215e6d2b7c213f2cf3b441c8db1229316158ee330a4e79f731",
+      "bytes": 143234,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "dance-daria-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/dance-daria-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "17f7efa74ce8b8c3aab70fa7418fd898bebb757ead07d7f5904b2767ecd48b5a",
+      "bytes": 134510,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "dance-daria-2"
+    },
+    {
+      "path": "src/assets/brain-breaks/dance-daria-3.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "29c565e30f31688a066b00283eb027f95c62a940e9f7948428a89bcb2354389d",
+      "bytes": 158906,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "dance-daria-3"
+    },
+    {
+      "path": "src/assets/brain-breaks/dance-daria-4.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "c265ee162004726325f0af6c84ff57bac149d0b6404110792eed7e887f0de492",
+      "bytes": 151912,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "dance-daria-4"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-apple.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "a3cd1278b70062f46cac0affe7abb64149426baed1e0f8f566d0aaa5c872e087",
+      "bytes": 15662,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-apple"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-banana.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "15092b44ea7846bfafd8fe40359692d6fd3d71057b63fd472fa9f93a258066db",
+      "bytes": 11730,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-banana"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-broccoli.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "167df491cc0d121bece2de1bdcabc3feebcbc5ab0df8337733392705b164d00f",
+      "bytes": 27504,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-broccoli"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-carrot.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "bfac039c5a7443f0a69b71d5822f52cf759d5370282f11122b7969ba9ebc0f81",
+      "bytes": 18594,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-carrot"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-corn.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "2db606bb7d5d7edc8987463d5e69f9ec9d607efe83811c1bfce2bd36b747285e",
+      "bytes": 22098,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-corn"
+    },
+    {
+      "path": "src/assets/brain-breaks/memory-strawberry.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "75085acd12b602b8b7d45a4d5a493cfa7851edc5eac200ef85085db35c2793f6",
+      "bytes": 22412,
+      "dimensions": [
+        512,
+        512
+      ],
+      "resolver_key": "memory-strawberry"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-frog-hop-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "3fe2c2c8bf04b3db6834005f7e3d8c5c181737c855eb222559e22bedf52ee52e",
+      "bytes": 111764,
+      "dimensions": [
+        800,
+        960
+      ],
+      "resolver_key": "move-frog-hop-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-frog-hop-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "e00139e2fd4df9eed3c75fc388bfdca3b29462b3850f11964f4c3b7a4b18a2dd",
+      "bytes": 93760,
+      "dimensions": [
+        800,
+        960
+      ],
+      "resolver_key": "move-frog-hop-2"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-jumping-jacks-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "b1b422835d8b003d1b85402e0eea715f9cda132474e0876b22157f9b1c575527",
+      "bytes": 81390,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-jumping-jacks-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-jumping-jacks-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "5f7f4cd61924d639b25740a099d6b4d02ba89ca49f9c6b870aba29cdef3cec80",
+      "bytes": 124292,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-jumping-jacks-2"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-push-ups-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "1be22cd8d004d5ea44bf8e63e2f481119cc7ce882e8c96a361271cb54d194681",
+      "bytes": 111474,
+      "dimensions": [
+        960,
+        720
+      ],
+      "resolver_key": "move-push-ups-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-push-ups-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "42b41a89127935323e6f484bf26f970be5137968e342f99630c19c068663dfbc",
+      "bytes": 117748,
+      "dimensions": [
+        960,
+        720
+      ],
+      "resolver_key": "move-push-ups-2"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-run-on-spot-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "5d17a5ac64fce0b9c14531e47a4afb991ddc6823daa2600129344f29459d2281",
+      "bytes": 101806,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-run-on-spot-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-run-on-spot-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "9cd478aeae5e98dc497bed1ed624e0ffdab785eb899fc686e718a3c7f541eb10",
+      "bytes": 100920,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-run-on-spot-2"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-toe-touches-1.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "f7986bfbe3c0212edc4a298d83d19438ef222689a4df22526efbe13537af4f28",
+      "bytes": 99952,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-toe-touches-1"
+    },
+    {
+      "path": "src/assets/brain-breaks/move-toe-touches-2.webp",
+      "kind": "brain_break",
+      "batch": 8,
+      "sha256": "98fd17d09c01e6ce3fcdca4fb61cc6414d31f003203da20923a22e7e0d81c933",
+      "bytes": 112998,
+      "dimensions": [
+        840,
+        1120
+      ],
+      "resolver_key": "move-toe-touches-2"
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-battery-q2-a.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "f02918adfbc8d794edb9bb2d0fd6dafaa38b6f279be0083a25da6c2e2c902268",
+      "bytes": 185418,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "battery",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'battery' correctly?",
+        "option_id": "a",
+        "text": "The battery went swimming.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-battery-q2-b.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "8c2dc080d30564f81f4e4d86d88a658737e5a6557442d4317fbe7d799dc3e782",
+      "bytes": 337202,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "battery",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'battery' correctly?",
+        "option_id": "b",
+        "text": "Dan's mom put a new battery in the flashlight.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-battery-q2-c.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "fbdcba6f3ceeaa1c4ce7808471447fe540a813ce7e2f2e1718c9eee8f217f276",
+      "bytes": 129136,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "battery",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'battery' correctly?",
+        "option_id": "c",
+        "text": "He wore the battery as a hat.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-flashlight-q1-a.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "6de66b75165736791248c7bbede8f277a19dd7c1b005a6ba186168722f28912a",
+      "bytes": 373830,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "flashlight",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'flashlight' correctly?",
+        "option_id": "a",
+        "text": "She planted a flashlight in the garden.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-flashlight-q1-b.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "57c7b7b23a5022356a1b990be9714cdebd4306855018e52d66ec0bee1ef736bf",
+      "bytes": 287098,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "flashlight",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'flashlight' correctly?",
+        "option_id": "b",
+        "text": "Dan used the flashlight to see in the dark.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-flashlight-q1-c.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "134a8e462b8f2859cff111c65bac3fb97e54ee41edd104beddb7b3a24930d783",
+      "bytes": 187304,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "flashlight",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'flashlight' correctly?",
+        "option_id": "c",
+        "text": "The flashlight ate a pizza.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-worried-q3-a.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "6032160f4a98b31de8cb0bf7049e17fa5705f9f124727b4ac6955455c31bd8b9",
+      "bytes": 170364,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "a",
+        "text": "The worried was under the table.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-worried-q3-b.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "ff7c1ab22355f5e726df5662fcd015c4c0b8f151080437cd82000e0f864bde6b",
+      "bytes": 205930,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "b",
+        "text": "He wore the worried on his head.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-darias-treasure-hunt/quiz-worried-q3-c.webp",
+      "kind": "quiz",
+      "batch": 13,
+      "sha256": "db657e15550e74b776b49717661ebd33e3b7f141d28e26e8e2ffb6f37cbabdc6",
+      "bytes": 402394,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-and-darias-treasure-hunt",
+        "source_file": "content/story-05-dan-and-darias-treasure-hunt.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "c",
+        "text": "Dan and Daria felt worried when the flashlight would not turn on.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-bandage-q1-a.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "5b45d9279bb39aa057f8a7240d324338567be0c50d574e806f148c52ffd2f899",
+      "bytes": 108438,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "bandage",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'bandage' correctly?",
+        "option_id": "a",
+        "text": "Mom put a bandage on my scraped knee.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-bandage-q1-b.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "a2114260247e71cd405f1182441fee89749631ac22ee5b045e94fe26a6285aa3",
+      "bytes": 84386,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "bandage",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'bandage' correctly?",
+        "option_id": "b",
+        "text": "I put a bandage on my sandwich.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-bandage-q1-c.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "431e03d700e6d81a57c63ea5030dc3d8cf9cc4a903e07f548e6587a2a9878f32",
+      "bytes": 80616,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "bandage",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'bandage' correctly?",
+        "option_id": "c",
+        "text": "I rode my bandage to school.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-calm-q3-a.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "c9a25ac8c274ded500e007856cd71d9dfc95868b1fccca5bcec5ef5a130e381f",
+      "bytes": 66174,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "calm",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'calm' correctly?",
+        "option_id": "a",
+        "text": "She put the calm in a box.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-calm-q3-b.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "dc2a0e9d1644de14c3d140b595bd45e7d60bb091507c4d397ad4a40f2b0758d8",
+      "bytes": 69564,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "calm",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'calm' correctly?",
+        "option_id": "b",
+        "text": "Dan took a deep breath and felt calm.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-calm-q3-c.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "52f85b46af271260dceef605c79c266f5fbb83eaecdd87b88df5449f265cd552",
+      "bytes": 68998,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "calm",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'calm' correctly?",
+        "option_id": "c",
+        "text": "The calm tasted like chocolate.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-paper-airplane-q2-a.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "c112630b2e8346de0bf61f04ef0bd385706e415b90a3d1b4a423f3c405971ae2",
+      "bytes": 38748,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "paper airplane",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'paper airplane' correctly?",
+        "option_id": "a",
+        "text": "The paper airplane sang a song.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-paper-airplane-q2-b.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "d23d5a688fce5da819a859ccba31ca691657414e8928c1ec8848d4f39977f44d",
+      "bytes": 86028,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "paper airplane",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'paper airplane' correctly?",
+        "option_id": "b",
+        "text": "I ate a paper airplane for breakfast.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-and-the-paper-cut/quiz-paper-airplane-q2-c.webp",
+      "kind": "quiz",
+      "batch": 9,
+      "sha256": "240258f03ac54da03bf4c056ef994245e556d8d4a9ad7838117d29b961d147bc",
+      "bytes": 103382,
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "source": {
+        "story_id": "dan-and-the-paper-cut",
+        "source_file": "content/story-01-dan-and-the-paper-cut.json",
+        "word": "paper airplane",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'paper airplane' correctly?",
+        "option_id": "c",
+        "text": "Dan folded a paper airplane and it flew across the room.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/joke-field-1.webp",
+      "kind": "joke",
+      "batch": 11,
+      "sha256": "7106e5adb9a5995a8ea19b758b4606c28bde522659311fdaac169446a0c08703",
+      "bytes": 570244,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "field",
+        "meaning_index": 1,
+        "text": "A place to play sports like soccer",
+        "joke_text": "Why did the soccer player bring a tractor? Because they heard it was a great field!"
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/joke-field-2.webp",
+      "kind": "joke",
+      "batch": 11,
+      "sha256": "dc112cad0673f4d4690548c746d168a699ae613c32c2381a0c19fe88e7ed44df",
+      "bytes": 558980,
+      "dimensions": [
+        1672,
+        941
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "field",
+        "meaning_index": 2,
+        "text": "A large area of grass or crops",
+        "joke_text": "Why did the soccer player bring a tractor? Because they heard it was a great field!"
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-field-q2-a.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "cd26e25b0636dc9c0642f3b3edbba648f324aebc6683d9e5d103691244196646",
+      "bytes": 404152,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "field",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'field' correctly?",
+        "option_id": "a",
+        "text": "She drank the field from a cup.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-field-q2-b.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "c1eb03ea189a7bf63637c678dc08a009483871675faf53a14d3301d90bbbc58e",
+      "bytes": 575712,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "field",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'field' correctly?",
+        "option_id": "b",
+        "text": "The kids played soccer on the field.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-field-q2-c.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "0bf825937e2cf21674fa2c292ae42890cf76444705ee7653a678836398115469",
+      "bytes": 383914,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "field",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'field' correctly?",
+        "option_id": "c",
+        "text": "The field jumped over a fence.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-game-q1-a.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "92c16a3e5b8f093cdf5ba9ce900454f2d61f90e9a1b4abae85dcae3e035856da",
+      "bytes": 295248,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "game",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'game' correctly?",
+        "option_id": "a",
+        "text": "The game fell asleep.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-game-q1-b.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "64321bc1d21455216084adce813625635a76a45931ee12612af8f3adaecf3b42",
+      "bytes": 437948,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "game",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'game' correctly?",
+        "option_id": "b",
+        "text": "Dan wanted to join the soccer game.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-game-q1-c.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "596e771ea9285ec5ba7c7b8c2c057d420e7c7e00b2f971909ac15bd76658c25b",
+      "bytes": 404344,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "game",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'game' correctly?",
+        "option_id": "c",
+        "text": "She ate the game with a fork.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-lonely-q3-a.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "0fc05544933b4f0d81874f996e36a62734ec78f61346884f0cf5a79bb9a5543c",
+      "bytes": 248516,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "lonely",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'lonely' correctly?",
+        "option_id": "a",
+        "text": "He put the lonely on a shelf.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-lonely-q3-b.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "98f7005d6681b436bdd66c5d74c56053a025b9920347a0bdee664f9be0260e78",
+      "bytes": 513874,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "lonely",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'lonely' correctly?",
+        "option_id": "b",
+        "text": "Dan felt lonely watching the other kids play.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-joins-the-game/quiz-lonely-q3-c.webp",
+      "kind": "quiz",
+      "batch": 11,
+      "sha256": "0f4e1f41a03c696e413ea9645e6df0f1c1e977cc580097fa8c225fed56594470",
+      "bytes": 261588,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-joins-the-game",
+        "source_file": "content/story-03-dan-joins-the-game.json",
+        "word": "lonely",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'lonely' correctly?",
+        "option_id": "c",
+        "text": "The lonely swam in the pool.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-basketball-court-q1-a.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "346ddc43431d56240b47fc26d8a6aa917a163f57f7a665a602730e0ec5e77d27",
+      "bytes": 357296,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "basketball court",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'basketball court' correctly?",
+        "option_id": "a",
+        "text": "Dan played basketball on the court at recess.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-basketball-court-q1-b.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "0e98855d7decf4cd75bba206cfb1c9bc42d00eec86c3019e69b24106c7fd88ab",
+      "bytes": 218654,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "basketball court",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'basketball court' correctly?",
+        "option_id": "b",
+        "text": "The basketball court ate lunch.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-basketball-court-q1-c.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "67c274762b188eafc62341419d61e4f3fe577fd9cffd7f5203c0a783238fdaee",
+      "bytes": 282530,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "basketball court",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'basketball court' correctly?",
+        "option_id": "c",
+        "text": "She wore the basketball court as a hat.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-embarrassed-q3-a.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "ae9701a5a38fe221ad88fd38fbd81ffa5a4f3171917c5208a28d71590ffd957c",
+      "bytes": 345454,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "a",
+        "text": "Dan felt embarrassed because the kid laughed.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-embarrassed-q3-b.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "71bd8c1818330d67983236b8df9ef6450e231bd095c5d60954124af5af14aaa0",
+      "bytes": 320318,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "b",
+        "text": "I put embarrassed on my sandwich.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-embarrassed-q3-c.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "36756c0c9dd6cd03aff548bf783a0d11dcb3e68fef43cd008922ba8f8ef09c3b",
+      "bytes": 369432,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "c",
+        "text": "The embarrassed is parked outside.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-teacher-q2-a.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "56e4c27eefd7bd7df78aa6776dd0ccfed47d9392bcbb8d65071e1e3918c2e874",
+      "bytes": 245632,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "teacher",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'teacher' correctly?",
+        "option_id": "a",
+        "text": "She planted the teacher in a pot.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-teacher-q2-b.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "13b648f003e8019daf2a2a9e4a34008545537ff4cc324788a709b26a2343603a",
+      "bytes": 177482,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "teacher",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'teacher' correctly?",
+        "option_id": "b",
+        "text": "The teacher flew like a kite.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dan-talks-about-recess/quiz-teacher-q2-c.webp",
+      "kind": "quiz",
+      "batch": 16,
+      "sha256": "7918cab0af38c563eff081eb4169f85c1ac9fd87f878dcab68b429f10b32405e",
+      "bytes": 412082,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dan-talks-about-recess",
+        "source_file": "content/story-08-dan-talks-about-recess.json",
+        "word": "teacher",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'teacher' correctly?",
+        "option_id": "c",
+        "text": "The teacher helped the class with the project.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/joke-spot-1.webp",
+      "kind": "joke",
+      "batch": 18,
+      "sha256": "ebbd67a1d9ec24513037843db410aebf0fca52b76f7491b26d314797dc84bac2",
+      "bytes": 169216,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "spot",
+        "meaning_index": 1,
+        "text": "A place to sit or stand",
+        "joke_text": "Why did the dalmatian sit in the lunchroom? Because it needed a spot!"
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-embarrassed-q3-a.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "4512f5c84a9e6273bf1b8ee41567167b3efbac94e38df59337ab7a90aae27019",
+      "bytes": 320920,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "a",
+        "text": "The embarrassed drove a car.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-embarrassed-q3-b.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "f336cd2e76bb8ab2be0c9c40c180c8eed4cffc8d60b07a76f2da780c285c56ae",
+      "bytes": 272140,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "b",
+        "text": "Dan felt embarrassed when the kid laughed at him.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-embarrassed-q3-c.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "248254a4c178a2dffb7e11ddbf2c2eae7182163ce6c0c46878dacc4521c1c20b",
+      "bytes": 431706,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "embarrassed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'embarrassed' correctly?",
+        "option_id": "c",
+        "text": "She ate the embarrassed with a spoon.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-seat-q2-a.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "27f3f7f97538df5ea29dfac1eb49f179aa65e219904a49bfc7fbb36dd12f35cb",
+      "bytes": 382560,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "seat",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'seat' correctly?",
+        "option_id": "a",
+        "text": "She ate the seat for dinner.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-seat-q2-b.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "259e4da21c7bb8da6f676d35af49226107bc2090e8f1bd7d7c057d053b387e55",
+      "bytes": 125124,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "seat",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'seat' correctly?",
+        "option_id": "b",
+        "text": "The seat flew over a rainbow.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-seat-q2-c.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "2ab132b263aa8c05c888b039d294c614c50492fcbf0525ebfcedd69a0fbdef46",
+      "bytes": 310630,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "seat",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'seat' correctly?",
+        "option_id": "c",
+        "text": "Dan looked for a seat in the lunchroom.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-tray-q1-a.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "2fdd31def5fbc8790102ea0871f5b6e8c41bc639a13602940e425317caded600",
+      "bytes": 223868,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "tray",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'tray' correctly?",
+        "option_id": "a",
+        "text": "The tray sang a lullaby.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-tray-q1-b.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "db9dcd90d304943c08ef498451ba55dae10c8d8808140ffda9179be457f505d3",
+      "bytes": 171506,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "tray",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'tray' correctly?",
+        "option_id": "b",
+        "text": "Dan carried his tray in the lunchroom.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/dans-lunchroom-moment/quiz-tray-q1-c.webp",
+      "kind": "quiz",
+      "batch": 18,
+      "sha256": "4b59dc3732155692550069dbd631bd998f30e8ee072872e7730b8b41e58627d0",
+      "bytes": 137350,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "dans-lunchroom-moment",
+        "source_file": "content/story-10-dans-lunchroom-moment.json",
+        "word": "tray",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'tray' correctly?",
+        "option_id": "c",
+        "text": "She wore the tray as shoes.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-piece-q2-a.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "7f28f31fb643fbd386276c904cfe63a48d767940357677c7f2980c03babc993e",
+      "bytes": 164192,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "piece",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'piece' correctly?",
+        "option_id": "a",
+        "text": "The piece flew through the sky like a bird.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-piece-q2-b.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "690d2cb56bc14ae44086da2bb81f978b0094a1225fa815b16b304e0eb646f449",
+      "bytes": 400384,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "piece",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'piece' correctly?",
+        "option_id": "b",
+        "text": "They both wanted the same puzzle piece.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-piece-q2-c.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "cb25a0f269513bfebaf218a8942107df22b054b0f4d4314a085983b710fa5152",
+      "bytes": 307860,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "piece",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'piece' correctly?",
+        "option_id": "c",
+        "text": "He planted the piece in the garden.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-puzzle-q1-a.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "6dae637400fc94d6a6915e6e1ed71c08f6e97326ad0c36ed17378905561f8b20",
+      "bytes": 422624,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "puzzle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'puzzle' correctly?",
+        "option_id": "a",
+        "text": "The puzzle cooked dinner.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-puzzle-q1-b.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "321741d86c727292aae2201937cd7daeb15a9842181ad75fc7b028e7738aafaf",
+      "bytes": 358454,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "puzzle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'puzzle' correctly?",
+        "option_id": "b",
+        "text": "She rode the puzzle to school.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-puzzle-q1-c.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "137eee26c89ef1feaedf6deb3af52a55c3a9edec23f53a8d4384f883756e28d3",
+      "bytes": 520210,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "puzzle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'puzzle' correctly?",
+        "option_id": "c",
+        "text": "Daria was building a puzzle with her friend.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-upset-q3-a.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "ec8d2e94c1cf36998a95d2da44731dec0601c635a884e7e2a4ec356a4be22464",
+      "bytes": 377676,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "upset",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'upset' correctly?",
+        "option_id": "a",
+        "text": "Daria felt upset when they both wanted the same piece.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-upset-q3-b.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "e59f934ebe5335a879349cf4e34e1aff9ff89c95490048de42ca6f6fa1fa4a34",
+      "bytes": 276916,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "upset",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'upset' correctly?",
+        "option_id": "b",
+        "text": "The upset drove a car.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-and-the-puzzle-piece/quiz-upset-q3-c.webp",
+      "kind": "quiz",
+      "batch": 12,
+      "sha256": "1af3231b74f3ecac54c776a5f15b2d40fb62886f4a7f749434c778ed14dabc3a",
+      "bytes": 287854,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-and-the-puzzle-piece",
+        "source_file": "content/story-04-daria-and-the-puzzle-piece.json",
+        "word": "upset",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'upset' correctly?",
+        "option_id": "c",
+        "text": "She wore the upset on her feet.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/joke-step-1.webp",
+      "kind": "joke",
+      "batch": 19,
+      "sha256": "ed6597893af06b9ada2d6a6639dcb930329e2970b98c80572ca0a4daf1a4fead",
+      "bytes": 322440,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "step",
+        "meaning_index": 1,
+        "text": "A part of instructions — what to do next",
+        "joke_text": "Why did the instructions go for a walk? Because they had so many steps!"
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-confused-q3-a.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "4e16d17cd44ab3cfb9f5db9880258686ded24f80d1b558bff78c88083a78ca1e",
+      "bytes": 344332,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "a",
+        "text": "The confused drove a truck.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-confused-q3-b.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "928bf0d49a8ac3786b9b2612b58268613201824cdecddb802daaf9c901069a2b",
+      "bytes": 324168,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "b",
+        "text": "Daria felt confused when she missed a step.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-confused-q3-c.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "7cc9d0b9ac0a99a5be9091afad22461baf1996197edcbafe322cc8047cfefff8",
+      "bytes": 394020,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "c",
+        "text": "She planted the confused in the ground.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-instructions-q1-a.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "578f1221890d6109238f8c7494f20ab177b5eedf9560fdb8239703a84cc845b5",
+      "bytes": 316110,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "instructions",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instructions' correctly?",
+        "option_id": "a",
+        "text": "She wore the instructions as a scarf.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-instructions-q1-b.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "b7b9723a2f89eeea03f54c8f38d960d80857b21b8552cfb1ad3a1ad12311d519",
+      "bytes": 167538,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "instructions",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instructions' correctly?",
+        "option_id": "b",
+        "text": "The instructions played tag.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-instructions-q1-c.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "61148a6db0b3e489ce9beb7326766e43798ca306c292b1782742001dbf32ebe1",
+      "bytes": 309010,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "instructions",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instructions' correctly?",
+        "option_id": "c",
+        "text": "The teacher gave instructions for the project.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-whiteboard-q2-a.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "b6ac5c947a7a01ca79a4267f0cf409e51c12302ece39efade43c1ef2e6617520",
+      "bytes": 209618,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "whiteboard",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'whiteboard' correctly?",
+        "option_id": "a",
+        "text": "The teacher wrote the steps on the whiteboard.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-whiteboard-q2-b.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "f056334ae88391408b501a20ab5d5c77d228a43bf649b8e44413b63cac187259",
+      "bytes": 363840,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "whiteboard",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'whiteboard' correctly?",
+        "option_id": "b",
+        "text": "She ate the whiteboard with a fork.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-again/quiz-whiteboard-q2-c.webp",
+      "kind": "quiz",
+      "batch": 19,
+      "sha256": "71480760a565c0323fdb126bb7160312208f1858bcc483be540e9dc323fded07",
+      "bytes": 235272,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-again",
+        "source_file": "content/story-11-daria-asks-again.json",
+        "word": "whiteboard",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'whiteboard' correctly?",
+        "option_id": "c",
+        "text": "The whiteboard went for a swim.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-confused-q3-a.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "72dba3d036978ae1e14342e3fd6db6d1c6f84ccaf5bd8edf22f5bffbdb94a197",
+      "bytes": 294704,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "a",
+        "text": "Daria felt confused because she missed a step.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-confused-q3-b.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "30258081a2b62198637bc839efcdf29666f60b5d435e0c30f6a40a06270617f0",
+      "bytes": 328644,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "b",
+        "text": "She drank a glass of confused.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-confused-q3-c.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "adc2bdddb02439c93b5529439d23b981e50c7e7baa1fc300eef6cf5124ec9cc1",
+      "bytes": 193302,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "confused",
+        "vocabulary_index": 3,
+        "source_question_position": 5,
+        "question_prompt": "Which sentence uses 'confused' correctly?",
+        "option_id": "c",
+        "text": "The confused flew over the house.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-instruction-page-q2-a.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "4fa4a58ec323a95ca481d21ccb5590ce433bccbc1a08c04863461b9ae5340256",
+      "bytes": 372212,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "instruction page",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instruction page' correctly?",
+        "option_id": "a",
+        "text": "She ate the instruction page for lunch.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-instruction-page-q2-b.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "4a06d047bd50a64ab7f0e732123b248a6394eab107ebc5e9016bc2cef4406828",
+      "bytes": 136302,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "instruction page",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instruction page' correctly?",
+        "option_id": "b",
+        "text": "The instruction page flew away.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-instruction-page-q2-c.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "42c23ca8613daecd46e47f2d8ec8dd7eef825e77afeefb42d609de895faa08e1",
+      "bytes": 327880,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "instruction page",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'instruction page' correctly?",
+        "option_id": "c",
+        "text": "Daria looked at the instruction page to find the next step.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-table-q1-a.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "6ca191a3f197694ea343146fa4bb70fe0f6caff64d266280def177232a4f9c2b",
+      "bytes": 242342,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "table",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'table' correctly?",
+        "option_id": "a",
+        "text": "She wore the table as a hat.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-table-q1-b.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "732a13c1582b6d694c05a916c22bf005b984678a96b31226b61d78ef2d9e8014",
+      "bytes": 209878,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "table",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'table' correctly?",
+        "option_id": "b",
+        "text": "The table went swimming.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/daria-asks-for-the-next-step/quiz-table-q1-c.webp",
+      "kind": "quiz",
+      "batch": 17,
+      "sha256": "12fcd098bf8524b9b0d4b630ac070c1586736b9e69c498deb6a1fbeb2f933db8",
+      "bytes": 285646,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "daria-asks-for-the-next-step",
+        "source_file": "content/story-09-daria-asks-for-the-next-step.json",
+        "word": "table",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'table' correctly?",
+        "option_id": "c",
+        "text": "Daria sat at the table to do her project.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-entrance-q2-a.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "c70ee588d17590d8c8587053782b4874698762dd48dc858f195af02f319aa563",
+      "bytes": 243132,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "entrance",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'entrance' correctly?",
+        "option_id": "a",
+        "text": "The entrance barked at a cat.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-entrance-q2-b.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "8bd5929bb47c980bfd16f9d4654bd0a40e8eabe941f0c8bc215ed0eedc18d99e",
+      "bytes": 337920,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "entrance",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'entrance' correctly?",
+        "option_id": "b",
+        "text": "They walked through the entrance to the carnival.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-entrance-q2-c.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "9333401eec9da23daf21a6aecdb356da6eca945a30bc526c6e8f8c8f8cfb3f21",
+      "bytes": 243294,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "entrance",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'entrance' correctly?",
+        "option_id": "c",
+        "text": "He put the entrance in his pocket.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-ticket-q1-a.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "ef611b8f0d2101a8ebcafe39ca4de213137b59921077bfeb6352eb186037282f",
+      "bytes": 311722,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "ticket",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ticket' correctly?",
+        "option_id": "a",
+        "text": "The ticket climbed a tree.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-ticket-q1-b.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "74d21261f2e581e855560e172adb10ed6af3b21011b7bbad2781de771750ded2",
+      "bytes": 343352,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "ticket",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ticket' correctly?",
+        "option_id": "b",
+        "text": "She ate the ticket for lunch.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-ticket-q1-c.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "86337bd68b4d238a9f890d37a6afc7e9f66ecab7993d10a2ce4c335611b5d428",
+      "bytes": 309154,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "ticket",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ticket' correctly?",
+        "option_id": "c",
+        "text": "Daria showed her ticket to get into the carnival.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-worried-q3-a.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "6032160f4a98b31de8cb0bf7049e17fa5705f9f124727b4ac6955455c31bd8b9",
+      "bytes": 170364,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "a",
+        "text": "The worried was under the table.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-worried-q3-b.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "ff7c1ab22355f5e726df5662fcd015c4c0b8f151080437cd82000e0f864bde6b",
+      "bytes": 205930,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "b",
+        "text": "He wore the worried on his head.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/darias-carnival-ticket/quiz-worried-q3-c.webp",
+      "kind": "quiz",
+      "batch": 10,
+      "sha256": "8007a92d7053c22f05c2abcabc1240bd4fc2744c023d6b50e61c4ff918c0fa72",
+      "bytes": 326652,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "darias-carnival-ticket",
+        "source_file": "content/story-02-darias-carnival-ticket.json",
+        "word": "worried",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'worried' correctly?",
+        "option_id": "c",
+        "text": "Daria felt worried when her ticket got wet.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-frustrated-q3-a.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "5295df4789c39e9fd2dddaeb141b756c526f445c38bb8f5139bf8d9136a5a774",
+      "bytes": 276798,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "frustrated",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'frustrated' correctly?",
+        "option_id": "a",
+        "text": "The frustrated went to sleep.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-frustrated-q3-b.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "76f6c1b328451adb1ca77706ef36228d2fca6e95e56d9671c5fdb4a46dd9a5ba",
+      "bytes": 410376,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "frustrated",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'frustrated' correctly?",
+        "option_id": "b",
+        "text": "She put the frustrated in her bag.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-frustrated-q3-c.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "fb1bd827861d08d4546dde435a1ad5e073c3e5cbab6ce5e7ac7a6771aae2d7db",
+      "bytes": 345124,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "frustrated",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'frustrated' correctly?",
+        "option_id": "c",
+        "text": "Dan felt frustrated when his kite got stuck in the tree.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-kite-q1-a.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "74f39f6998593b0db19fcb37a06972993a9f62d813c76c280809967006a49038",
+      "bytes": 268128,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "kite",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'kite' correctly?",
+        "option_id": "a",
+        "text": "Dan flew his kite at the park.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-kite-q1-b.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "6ba4a7a7490fdd1bff367c3a4a73c38016b8173b22cd38e17abee71d09856cf8",
+      "bytes": 365686,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "kite",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'kite' correctly?",
+        "option_id": "b",
+        "text": "She ate the kite for dessert.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-kite-q1-c.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "e36fbf536915a3d36628b142a8622430b982da7ce098d5ca67ed4fd35a6be303",
+      "bytes": 255540,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "kite",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'kite' correctly?",
+        "option_id": "c",
+        "text": "The kite cooked dinner.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-ladder-q2-a.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "a8c16656f642ea9063e95203a7449d0e20edc9fe4da3c5555694ff077ae0e7e0",
+      "bytes": 329514,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "ladder",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ladder' correctly?",
+        "option_id": "a",
+        "text": "He ate the ladder with ketchup.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-ladder-q2-b.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "7b2f942ce03eff64717b1501b3eabe522d3250fb5e50ea72c614604aa5e90da3",
+      "bytes": 156158,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "ladder",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ladder' correctly?",
+        "option_id": "b",
+        "text": "The ladder sang a song.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-kite-in-the-tree/quiz-ladder-q2-c.webp",
+      "kind": "quiz",
+      "batch": 14,
+      "sha256": "b10d8d674bb329ecbad798f3b7323bace0229063a8abfa2ef2eb05810e20d0a1",
+      "bytes": 353740,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-kite-in-the-tree",
+        "source_file": "content/story-06-the-kite-in-the-tree.json",
+        "word": "ladder",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'ladder' correctly?",
+        "option_id": "c",
+        "text": "They used a ladder to reach the kite in the tree.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-disappointed-q3-a.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "15f451272fa1fbcc966cf0973f2a7d67f771c9a4c1b0d63a012fe41a32e9397f",
+      "bytes": 157806,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "disappointed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'disappointed' correctly?",
+        "option_id": "a",
+        "text": "The disappointed climbed a ladder.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-disappointed-q3-b.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "cedee599b0121fb5722f2ac810de730b166650cdcdd6dfab8ed537bf36e687be",
+      "bytes": 369274,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "disappointed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'disappointed' correctly?",
+        "option_id": "b",
+        "text": "Dan felt disappointed when the wave destroyed the sandcastle.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-disappointed-q3-c.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "3796fc32e9cac7a490112bee933b4fef492ee7ba0e4ce6bb98faad2c94a7d234",
+      "bytes": 370954,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "disappointed",
+        "vocabulary_index": 3,
+        "source_question_position": 4,
+        "question_prompt": "Which sentence uses 'disappointed' correctly?",
+        "option_id": "c",
+        "text": "She rode the disappointed to the park.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-sandcastle-q1-a.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "6120da71a80550b27c55480d6365256a5f157e00eb13bc7c5377d0e2b6ae48da",
+      "bytes": 435128,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "sandcastle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'sandcastle' correctly?",
+        "option_id": "a",
+        "text": "She ate the sandcastle for dinner.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-sandcastle-q1-b.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "f7919177d45e1d7a85d7450190906064e3f07bb0e0b4cdc584a9747292aa46b9",
+      "bytes": 314232,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "sandcastle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'sandcastle' correctly?",
+        "option_id": "b",
+        "text": "The sandcastle drove to school.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-sandcastle-q1-c.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "1e6709d839af80939adc8da2127f6774d6dfbc6f242a6e43f511b9d482d3af01",
+      "bytes": 517314,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "sandcastle",
+        "vocabulary_index": 1,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'sandcastle' correctly?",
+        "option_id": "c",
+        "text": "Dan and Daria built a sandcastle on the beach.",
+        "correct": true
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-wave-q2-a.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "689000a38a95172066707ecae454bbba61cbf3a08d134a86fb6c33ae96fd5492",
+      "bytes": 248910,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "wave",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'wave' correctly?",
+        "option_id": "a",
+        "text": "He wore the wave as a scarf.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-wave-q2-b.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "346b5b207437974947e23bd931019553733125f8702222a07d858fb93d324ce5",
+      "bytes": 235220,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "wave",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'wave' correctly?",
+        "option_id": "b",
+        "text": "The wave did homework.",
+        "correct": false
+      }
+    },
+    {
+      "path": "src/assets/stories/the-sandcastle-and-the-wave/quiz-wave-q2-c.webp",
+      "kind": "quiz",
+      "batch": 15,
+      "sha256": "6a695b317ed6e8579464b29d0a4b2972ee87cc934bdafb1a536adaa3731ecbed",
+      "bytes": 395872,
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "source": {
+        "story_id": "the-sandcastle-and-the-wave",
+        "source_file": "content/story-07-the-sandcastle-and-the-wave.json",
+        "word": "wave",
+        "vocabulary_index": 2,
+        "source_question_position": 6,
+        "question_prompt": "Which sentence uses 'wave' correctly?",
+        "option_id": "c",
+        "text": "A big wave knocked down the sandcastle.",
+        "correct": true
+      }
+    }
+  ]
+}

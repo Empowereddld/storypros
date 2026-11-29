@@ -23,6 +23,21 @@ import { resolveStoryImage } from "@/services/storyImages";
 
 type FeedbackState = { type: "none" } | { type: "correct" } | { type: "wrong" };
 
+function OptionPicture({ src, fallback }: { src: string | null; fallback: string }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
+  if (!src || failedSrc === src) return <>{fallback}</>;
+
+  return (
+    <img
+      src={src}
+      alt=""
+      className="h-full w-full object-contain"
+      onError={() => setFailedSrc(src)}
+    />
+  );
+}
+
 function correctFeedback(prompt: string, wordText: string): string {
   const p = prompt.toLowerCase();
   if (p.startsWith("what category") || p.startsWith("what group"))
@@ -117,6 +132,9 @@ export function VocabularyQuizPhase({
   const wordImage = resolveStoryImage(storyData.id, word.image);
   const questions = word.quiz_questions;
   const question = questions[qIdx];
+  const sentenceQuestion = question.prompt.toLowerCase().startsWith("which sentence");
+  const wordSlug = word.word.toLowerCase().normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const totalQuestions = words.reduce((sum, item) => sum + item.quiz_questions.length, 0);
   const questionsCompleted =
     words.slice(0, wordIdx).reduce((sum, item) => sum + item.quiz_questions.length, 0) + qIdx;
@@ -328,6 +346,9 @@ export function VocabularyQuizPhase({
                 // Picture cue sits with the words (never instead of them) so a
                 // child with DLD can hold each choice in mind while comparing.
                 const cue = getOptionPictureCue(label, option.emoji);
+                const optionImage = sentenceQuestion
+                  ? resolveStoryImage(storyData.id, `quiz-${wordSlug}-q${wordIdx + 1}-${option.id}.webp`)
+                  : null;
                 // Category cues are a group of member emojis — render them
                 // smaller so the whole group fits inside the picture tile.
                 const isGroupCue = cue !== null && [...cue].length > 2;
@@ -356,7 +377,7 @@ export function VocabularyQuizPhase({
                           isSelected ? "bg-primary/15" : "bg-accent/40",
                         )}
                       >
-                        {cue ?? String.fromCharCode(65 + index)}
+                        <OptionPicture src={optionImage} fallback={cue ?? String.fromCharCode(65 + index)} />
                       </span>
                       <span
                         className={cn(
