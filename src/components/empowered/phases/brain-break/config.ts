@@ -1,7 +1,7 @@
 export const DURATIONS = { movement: 60, game: 90, creative: 90 } as const;
 
 export const FLAGS = {
-  rotateMoves: true,
+  rotateMoves: false,
   movementTapCounter: false,
 } as const;
 
