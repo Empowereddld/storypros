@@ -3,6 +3,7 @@ import dariaFallback from "@/assets/daria-solo.png";
 import { BreakShell } from "../BreakShell";
 import { CHOICE_CARDS, COPY, DURATIONS, DANCE_SONG_URL } from "../config";
 import { resolveBreakArt } from "../breakArt";
+import dariaDanceVideo from "@/assets/brain-breaks/videos/daria_dancing.mp4.asset.json";
 
 export function DanceParty({ onDone, ttsSpeed = "normal" }: { onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   return (
@@ -53,6 +54,5 @@ function DariaDance({ secondsLeft, cheer }: { secondsLeft: number; cheer: (line?
     if (secondsLeft === DURATIONS.creative / 2) cheer(COPY.danceHalfway);
   }, [secondsLeft, cheer]);
 
-  const image = hasPoses ? poses[pose - 1] ?? poses.find(Boolean) : dariaFallback;
-  return <img src={image ?? dariaFallback} alt="Daria dancing" className={`h-[min(54vh,380px)] w-auto max-w-full object-contain ${!hasPoses && !reducedMotion ? "motion-safe:animate-wiggle" : ""}`} />;
+  return <video src={dariaDanceVideo.url} poster={poses[0] ?? dariaFallback} autoPlay={!reducedMotion} loop muted playsInline aria-label="Daria dancing" className="h-[min(56vh,400px)] w-auto max-w-full rounded-2xl bg-white object-contain" />;
 }

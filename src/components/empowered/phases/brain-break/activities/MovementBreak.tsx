@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { BreakShell } from "../BreakShell";
 import { COPY, DURATIONS, type Move } from "../config";
 import { resolveBreakArt } from "../breakArt";
+import jumpingJacksVideo from "@/assets/brain-breaks/videos/ming_jumping_jacks.mp4.asset.json";
+import frogHopsVideo from "@/assets/brain-breaks/videos/ming_frog_hops.mp4.asset.json";
+
+const MOVE_VIDEOS: Record<string, string> = { "jumping-jacks": jumpingJacksVideo.url, "frog-hop": frogHopsVideo.url };
 
 export function MovementBreak({ move, ttsSpeed = "normal", onDone }: { move: Move; ttsSpeed?: "slow" | "normal" | "fast"; onDone: () => void }) {
   return (
@@ -37,7 +41,9 @@ function MovementPlay({ move, running, secondsLeft }: { move: Move; running: boo
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center text-center">
-      {poseImage ? (
+      {MOVE_VIDEOS[move.id] ? (
+        <video src={MOVE_VIDEOS[move.id]} poster={firstPose ?? undefined} autoPlay={!reducedMotion} loop muted playsInline aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(52vh,360px)] w-auto max-w-full rounded-2xl bg-white object-contain" />
+      ) : poseImage ? (
         <img key={poseImage} src={poseImage} alt={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(48vh,300px)] w-auto max-w-full object-contain" />
       ) : (
         <span className={`text-[clamp(8rem,30vw,15rem)] leading-none ${reducedMotion ? "" : "motion-safe:animate-bob"}`} aria-hidden>{move.emoji}</span>
