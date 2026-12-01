@@ -10,15 +10,18 @@ import { useAuth } from "@/contexts/AuthContext";
 import { DEMO_PERSONA_ID } from "@/services/demoAccounts";
 import { AuthBackdrop, StoryProsLogo } from "./StoryProsBrand";
 import { ChevronRightIcon } from "./StoryProsUi";
+import { Button } from "@/components/ui/button";
+import { Gamepad2 } from "lucide-react";
 
 interface DemoScreenProps {
   onSelect: () => void;
   /** Chosen when the visitor wants the full first-run experience */
   onSelectOnboarding: () => void;
   onBack: () => void;
+  onPlayground: () => void;
 }
 
-export function DemoScreen({ onSelect, onSelectOnboarding, onBack }: DemoScreenProps) {
+export function DemoScreen({ onSelect, onSelectOnboarding, onBack, onPlayground }: DemoScreenProps) {
   const { startDemoSession } = useAuth();
 
   function handleExplore() {
@@ -47,6 +50,15 @@ export function DemoScreen({ onSelect, onSelectOnboarding, onBack }: DemoScreenP
         </p>
 
         <div className="mt-6 space-y-3">
+          <Button
+            onClick={onPlayground}
+            variant="outline"
+            className="h-auto min-h-20 w-full justify-between gap-3 whitespace-normal rounded-3xl border-accent/60 bg-card p-4 text-left shadow-card"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-primary"><Gamepad2 /></span>
+            <span className="min-w-0 flex-1 text-lg font-extrabold text-primary">Playground</span>
+            <ChevronRightIcon className="h-5 w-5 text-primary" />
+          </Button>
           <button
             onClick={handleExplore}
             className="press-pop hover-lift flex w-full items-center gap-3 rounded-[24px] border border-accent/60 bg-card p-4 text-left shadow-card transition-all"
