@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add and verify a public standalone playground for all six brain-break activities.
+
 - [x] Match Story 2's six uploaded carnival pictures and update text to include only Dan, Daria, and her dad.
 - [x] Provide vocabulary picture samples for ticket, entrance, and worried.
 

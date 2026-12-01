@@ -16,6 +16,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as IntroRouteImport } from './routes/intro'
 import { Route as LandingpageRouteImport } from './routes/landingpage'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -69,6 +70,11 @@ const LandingpageRoute = LandingpageRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlaygroundRoute = PlaygroundRouteImport.update({
+  id: '/playground',
+  path: '/playground',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/intro': typeof IntroRoute
   '/landingpage': typeof LandingpageRoute
   '/login': typeof LoginRoute
+  '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/intro': typeof IntroRoute
   '/landingpage': typeof LandingpageRoute
   '/login': typeof LoginRoute
+  '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/intro': typeof IntroRoute
   '/landingpage': typeof LandingpageRoute
   '/login': typeof LoginRoute
+  '/playground': typeof PlaygroundRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/intro'
     | '/landingpage'
     | '/login'
+    | '/playground'
     | '/privacy'
     | '/reset-password'
     | '/review'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/intro'
     | '/landingpage'
     | '/login'
+    | '/playground'
     | '/privacy'
     | '/reset-password'
     | '/review'
@@ -330,6 +341,7 @@ export interface FileRouteTypes {
     | '/intro'
     | '/landingpage'
     | '/login'
+    | '/playground'
     | '/privacy'
     | '/reset-password'
     | '/review'
@@ -360,6 +372,7 @@ export interface RootRouteChildren {
   IntroRoute: typeof IntroRoute
   LandingpageRoute: typeof LandingpageRoute
   LoginRoute: typeof LoginRoute
+  PlaygroundRoute: typeof PlaygroundRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewRoute: typeof ReviewRoute
@@ -417,6 +430,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/playground': {
+      id: '/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof PlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -609,6 +629,7 @@ const rootRouteChildren: RootRouteChildren = {
   IntroRoute: IntroRoute,
   LandingpageRoute: LandingpageRoute,
   LoginRoute: LoginRoute,
+  PlaygroundRoute: PlaygroundRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewRoute: ReviewRoute,
