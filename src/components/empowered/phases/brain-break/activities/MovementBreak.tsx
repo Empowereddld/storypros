@@ -9,7 +9,7 @@ const MOVE_VIDEOS: Record<string, string> = { "jumping-jacks": jumpingJacksVideo
 
 export function MovementBreak({ move, ttsSpeed = "normal", onDone }: { move: Move; ttsSpeed?: "slow" | "normal" | "fast"; onDone: () => void }) {
   return (
-    <BreakShell title={`Let's do ${move.label.replace(" with Ming", "").toLowerCase()}!`} titleAudioText={`Let's do ${move.label.replace(" with Ming", "").toLowerCase()}!`} buddy="ming" layout="centre" seconds={DURATIONS.movement} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={`Let's do ${move.label.replace(" with Ming", "").toLowerCase()}!`} titleAudioText={`Let's do ${move.label.replace(" with Ming", "").toLowerCase()}!`} buddy="ming" startImage={resolveBreakArt(`break-ming-${move.id}`) ?? undefined} layout="centre" seconds={DURATIONS.movement} onDone={onDone} ttsSpeed={ttsSpeed}>
       {(timer) => <MovementPlay move={move} {...timer} />}
     </BreakShell>
   );
@@ -42,7 +42,7 @@ function MovementPlay({ move, running, secondsLeft }: { move: Move; running: boo
   return (
     <div className="flex h-full w-full flex-col items-center justify-center text-center">
       {MOVE_VIDEOS[move.id] ? (
-        <video src={MOVE_VIDEOS[move.id]} poster={firstPose ?? undefined} autoPlay={!reducedMotion} loop muted playsInline aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(52vh,360px)] w-auto max-w-full rounded-2xl bg-white object-contain" />
+        <video src={MOVE_VIDEOS[move.id]} poster={firstPose ?? undefined} autoPlay={!reducedMotion} loop muted playsInline aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(52vh,360px)] w-auto max-w-full object-contain mix-blend-multiply" />
       ) : poseImage ? (
         <img key={poseImage} src={poseImage} alt={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(48vh,300px)] w-auto max-w-full object-contain" />
       ) : (

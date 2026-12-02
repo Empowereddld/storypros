@@ -112,7 +112,7 @@ export function MemoryMatch({ onDone, ttsSpeed = "normal" }: { onDone: () => voi
   };
 
   return (
-    <BreakShell title={COPY.memory.title} titleAudioText={COPY.memory.title} buddy="dan" buddyImage={resolveBreakArt("break-dan-memory") ?? undefined} seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={COPY.memory.title} titleAudioText={COPY.memory.title} buddy="dan" startImage={resolveBreakArt("break-dan-memory") ?? undefined} buddyImage={resolveBreakArt("break-dan-memory") ?? undefined} seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ cheer }) => (
         <div className="w-full max-w-[650px]">
           <p key={pairs} className="mb-3 inline-block w-full text-center text-lg font-extrabold text-ink motion-safe:animate-coin-pop">{COPY.memory.pairs(pairs)}</p>

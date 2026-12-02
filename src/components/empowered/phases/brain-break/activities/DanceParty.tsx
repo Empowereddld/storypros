@@ -7,7 +7,7 @@ import dariaDanceVideo from "@/assets/brain-breaks/videos/daria_dancing.mp4.asse
 
 export function DanceParty({ onDone, ttsSpeed = "normal" }: { onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   return (
-    <BreakShell title={CHOICE_CARDS.dance.label} titleAudioText={CHOICE_CARDS.dance.label} buddy="daria" layout="centre" seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={CHOICE_CARDS.dance.label} titleAudioText={CHOICE_CARDS.dance.label} buddy="daria" startImage={resolveBreakArt("break-daria-dance") ?? undefined} layout="centre" seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ secondsLeft, cheer }) => <DariaDance secondsLeft={secondsLeft} cheer={cheer} />}
     </BreakShell>
   );
@@ -54,5 +54,5 @@ function DariaDance({ secondsLeft, cheer }: { secondsLeft: number; cheer: (line?
     if (secondsLeft === DURATIONS.creative / 2) cheer(COPY.danceHalfway);
   }, [secondsLeft, cheer]);
 
-  return <video src={dariaDanceVideo.url} poster={poses[0] ?? dariaFallback} autoPlay={!reducedMotion} loop muted playsInline aria-label="Daria dancing" className="h-[min(56vh,400px)] w-auto max-w-full rounded-2xl bg-white object-contain" />;
+  return <video src={dariaDanceVideo.url} poster={poses[0] ?? dariaFallback} autoPlay={!reducedMotion} loop muted playsInline aria-label="Daria dancing" className="h-[min(56vh,400px)] w-auto max-w-full object-contain mix-blend-multiply" />;
 }

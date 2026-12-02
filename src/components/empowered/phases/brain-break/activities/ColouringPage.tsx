@@ -23,7 +23,7 @@ function shuffled<T>(items: T[]): T[] {
 export function ColouringPage({ onDone, ttsSpeed = "normal" }: { onDone: () => void; ttsSpeed?: "slow" | "normal" | "fast" }) {
   const [pages] = useState(() => shuffled(listColouringPages()));
   return (
-    <BreakShell title={CHOICE_CARDS.paint.label} titleAudioText={COPY.colouring.instruction} buddy="daria" buddyImage={resolveBreakArt("break-daria-paint") ?? undefined} seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={CHOICE_CARDS.paint.label} titleAudioText={COPY.colouring.instruction} buddy="daria" startImage={resolveBreakArt("break-daria-paint") ?? undefined} buddyImage={resolveBreakArt("break-daria-paint") ?? undefined} seconds={DURATIONS.creative} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ cheer }) => pages.length === 0 ? <Painting onDone={onDone} /> : <ColouringPlay pages={pages} ttsSpeed={ttsSpeed} cheer={cheer} />}
     </BreakShell>
   );

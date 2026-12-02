@@ -64,7 +64,7 @@ export function TicTacToe({ onDone, ttsSpeed = "normal" }: { onDone: () => void;
   };
 
   return (
-    <BreakShell title={COPY.tictactoe.title} titleAudioText={COPY.tictactoe.title} buddy="dan" buddyImage={resolveBreakArt("break-dan-tictactoe") ?? undefined} seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
+    <BreakShell title={COPY.tictactoe.title} titleAudioText={COPY.tictactoe.title} buddy="dan" startImage={resolveBreakArt("break-dan-tictactoe") ?? undefined} buddyImage={resolveBreakArt("break-dan-tictactoe") ?? undefined} seconds={DURATIONS.game} onDone={onDone} ttsSpeed={ttsSpeed}>
       {({ cheer }) => (
         <div className="flex w-full flex-col items-center text-center">
           <p className="mb-3 text-lg font-extrabold text-ink">{roundResult === "you" ? COPY.tictactoe.youWon : roundResult === "dan" ? COPY.tictactoe.danWon : roundResult === "tie" ? COPY.tictactoe.tie : COPY.tictactoe.yourTurn}</p>

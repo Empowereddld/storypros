@@ -14,6 +14,7 @@ interface BreakShellProps {
   titleAudioText: string;
   buddy: Buddy;
   buddyImage?: string;
+  startImage?: string;
   layout?: "side" | "centre";
   seconds: number;
   onDone: () => void;
@@ -33,6 +34,7 @@ export function BreakShell({
   titleAudioText,
   buddy,
   buddyImage,
+  startImage,
   layout = "side",
   seconds,
   onDone,
@@ -92,7 +94,7 @@ export function BreakShell({
           <div className={cn("relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4", layout === "centre" && "min-h-[340px]")}>
             {!timer.running && !timer.finished ? (
               <>
-              {layout === "centre" && <span className="mb-5 text-[120px] leading-none motion-safe:animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
+              {startImage ? <img src={startImage} alt="" className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain motion-safe:animate-float" /> : layout === "centre" && <span className="mb-5 text-[120px] leading-none motion-safe:animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
                 <TactileButton fullWidth={false} onClick={timer.start}>{COPY.start}</TactileButton>
               </>
             ) : timer.finished ? (
