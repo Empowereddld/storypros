@@ -13,6 +13,9 @@ import { earnCoins } from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 
 
+/** Spoken before the explanation lines; each is its own narrator clip. */
+const JOKE_EXPLAIN_HEADING = "Get the joke?";
+
 function splitJoke(jokeText: string): { setup: string; punchline: string } {
   const split = jokeText.split("? ");
   if (split.length >= 2) {
@@ -239,9 +242,7 @@ export function JokePhase({
                     size="sm"
                     tone="primary"
                     playing={isPlaying("explain")}
-                    onClick={() =>
-                      toggle(`Get the joke? ${explanationLines.join(" ")}`, "explain")
-                    }
+                    onClick={() => toggle([JOKE_EXPLAIN_HEADING, ...explanationLines], "explain")}
                     ariaLabel="Hear why the joke is funny"
                     text={`Get the joke? ${explanationLines.join(" ")}`}
                   />

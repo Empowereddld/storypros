@@ -8,8 +8,9 @@
  * The text passed to `toggle` must match the exact narration string a
  * clip was generated from — `speak()` hashes it to find the ElevenLabs
  * clip, and falls back to Web Speech when there is no match.
+ * Pass an array to play several lines in order, each with its own clip.
  * ───────────────────────────────────────────── */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isSupported, preloadVoices, speak, speedToRate, stop } from "@/services/tts";
 import { AudioButton, type AudioButtonSize, type AudioButtonTone } from "../AudioButton";
 
@@ -17,6 +18,8 @@ type Speed = "slow" | "normal" | "fast";
 
 export function useListen(ttsSpeed: Speed = "normal") {
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  // Bumped on every new play or cancel so an older multi-line run stops.
+  const runRef = useRef(0);
 
   useEffect(() => {
     preloadVoices();
@@ -24,29 +27,40 @@ export function useListen(ttsSpeed: Speed = "normal") {
 
   // Stop playback when the phase using the hook unmounts.
   useEffect(() => {
-    return () => stop();
+    return () => {
+      runRef.current += 1;
+      stop();
+    };
   }, []);
 
   const cancel = useCallback(() => {
+    runRef.current += 1;
     stop();
     setActiveKey(null);
   }, []);
 
   const toggle = useCallback(
-    async (text: string, key?: string) => {
-      const clipKey = key ?? text;
+    async (text: string | string[], key?: string) => {
+      const parts = Array.isArray(text) ? text : [text];
+      const clipKey = key ?? parts.join(" ");
       if (activeKey === clipKey) {
         cancel();
         return;
       }
       stop();
+      const run = ++runRef.current;
       setActiveKey(clipKey);
-      try {
-        await speak(text, { rate: speedToRate(ttsSpeed) });
-      } catch {
-        // Ignore TTS errors; still clear the playing state below.
+      for (const part of parts) {
+        if (runRef.current !== run) break;
+        try {
+          await speak(part, { rate: speedToRate(ttsSpeed) });
+        } catch {
+          // Ignore TTS errors; move on and still clear the playing state below.
+        }
       }
-      setActiveKey((current) => (current === clipKey ? null : current));
+      if (runRef.current === run) {
+        setActiveKey((current) => (current === clipKey ? null : current));
+      }
     },
     [activeKey, cancel, ttsSpeed],
   );

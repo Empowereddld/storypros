@@ -59,6 +59,17 @@ export function collectLines(contentDir, scope) {
       }
 
       push(story.joke?.joke_text, `${storyId}/joke/joke_text`);
+      // JokePhase speaks only the setup ("...?") until the punchline is revealed,
+      // using the same split as its splitJoke().
+      const jokeParts = story.joke?.joke_text?.split("? ") ?? [];
+      if (jokeParts.length >= 2) push(`${jokeParts[0]}?`, `${storyId}/joke/setup`);
+      // "Get the joke?" plays the heading, then each explanation line as its own clip.
+      if (story.joke?.explanation?.length) {
+        push("Get the joke?", `${storyId}/joke/explanation-heading`);
+        story.joke.explanation.forEach((line, li) => {
+          push(line, `${storyId}/joke/explanation-${li + 1}`);
+        });
+      }
       push(story.personal_connection?.prompt, `${storyId}/personal_connection/prompt`);
       push(story.retell_prompts?.immediate, `${storyId}/retell/immediate`);
       push(story.retell_prompts?.delayed, `${storyId}/retell/delayed`);
