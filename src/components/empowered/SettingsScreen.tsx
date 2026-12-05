@@ -375,13 +375,28 @@ function EditChildSection({
   onBack: () => void;
   onSave: (updates: Partial<Child>) => void;
 }) {
-  const { setActiveChild, activeChild } = useAuth();
+  const { setActiveChild, activeChild, profile } = useAuth();
+  const isDemo = !!profile?.isDemo;
+  const [name, setName] = useState(child.name);
+  const [age, setAge] = useState<number | null>(child.age);
   const [ttsSpeed, setTtsSpeed] = useState(child.ttsSpeed);
   const [levelOverride, setLevelOverride] = useState(child.levelOverride);
   const [overrideLevel, setOverrideLevel] = useState(child.currentLevel);
 
+  // A saved age outside the offered range (e.g. 4) stays selectable so saving
+  // never changes it unless the parent picks a new age.
+  const ageOptions: number[] =
+    child.age !== null && !(CHILD_AGE_OPTIONS as readonly number[]).includes(child.age)
+      ? [child.age, ...CHILD_AGE_OPTIONS]
+      : [...CHILD_AGE_OPTIONS];
+  const trimmedName = name.trim();
+
   function handleSave() {
     const updates: Partial<Child> = { ttsSpeed };
+    if (!isDemo) {
+      if (trimmedName && trimmedName !== child.name) updates.name = trimmedName;
+      if (age !== child.age) updates.age = age;
+    }
     if (levelOverride) {
       updates.levelOverride = true;
       updates.currentLevel = overrideLevel;
@@ -426,8 +441,60 @@ function EditChildSection({
         )}
 
         <SettingsGroup title="Profile">
-          <SettingsRow label="Name" value={child.name} />
-          <SettingsRow label="Age" value={child.age ? String(child.age) : "-"} />
+          {isDemo ? (
+            <>
+              <SettingsRow label="Name" value={child.name} />
+              <SettingsRow label="Age" value={child.age ? String(child.age) : "-"} />
+              <p className="px-4 py-3 text-xs font-semibold text-ink-soft">
+                Editing name and age is not available in demo mode
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="px-4 py-3">
+                <label htmlFor="edit-child-name" className="text-sm font-semibold text-ink">
+                  Name or nickname
+                </label>
+                <input
+                  id="edit-child-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value.slice(0, 40))}
+                  autoComplete="off"
+                  className="mt-2 w-full rounded-2xl border-2 border-primary/25 bg-card px-3 py-2.5 text-base font-semibold text-ink outline-none focus:border-primary"
+                />
+                {!trimmedName && (
+                  <p className="mt-1 text-xs font-semibold text-destructive">Add a name to save.</p>
+                )}
+              </div>
+              <div className="px-4 py-3">
+                <p className="text-sm font-semibold text-ink">Age</p>
+                <div
+                  className="mt-2 grid grid-cols-4 gap-1.5 sm:grid-cols-8"
+                  role="radiogroup"
+                  aria-label="Age"
+                >
+                  {ageOptions.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={age === option}
+                      onClick={() => setAge(option)}
+                      className={cn(
+                        "h-10 rounded-2xl text-sm font-extrabold transition-all",
+                        age === option
+                          ? "bg-primary text-primary-foreground shadow-[0_3px_0_0_var(--primary-deep)] -translate-y-0.5"
+                          : "bg-accent/45 text-ink hover:bg-sky/40",
+                      )}
+                    >
+                      {option}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
           <SettingsRow label="Current level" value={String(child.currentLevel)} />
         </SettingsGroup>
 
@@ -484,7 +551,9 @@ function EditChildSection({
       </div>
 
       <div className="relative z-10 px-5 pb-5">
-        <TactileButton onClick={handleSave}>Save Changes</TactileButton>
+        <TactileButton onClick={handleSave} disabled={!isDemo && !trimmedName}>
+          Save Changes
+        </TactileButton>
       </div>
     </div>
   );
