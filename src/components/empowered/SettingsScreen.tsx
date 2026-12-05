@@ -10,6 +10,7 @@ import { MiniPlane, Star } from "./StoryProsBrand";
 import { ChevronRightIcon } from "./StoryProsUi";
 import { FEATURES } from "@/config/features";
 import { LEGAL } from "@/data/legalConfig";
+import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 import { deleteRetellRecording, getRetellRecordings } from "@/services/retell";
 import { FamilyFeedbackSheet } from "./FamilyFeedbackSheet";
 
@@ -99,8 +100,8 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
             </FieldCard>
 
             <FieldCard label="Age">
-              <div className="grid grid-cols-7 gap-1.5 pt-1">
-                {[4, 5, 6, 7, 8, 9, 10].map((age) => (
+              <div className="grid grid-cols-4 gap-1.5 pt-1 sm:grid-cols-8">
+                {CHILD_AGE_OPTIONS.map((age) => (
                   <button
                     key={age}
                     type="button"

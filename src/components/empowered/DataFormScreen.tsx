@@ -2,6 +2,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { AuthBackdrop, IconInput, MiniPlane, Star, StoryProsLogo, UserIcon } from "./StoryProsBrand";
 import { TactileButton } from "./TactileButton";
+import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 
 export interface OnboardingFormValues {
   childName: string;
@@ -20,7 +21,7 @@ interface DataFormScreenProps {
   error?: string | null;
 }
 
-const AGES = [4, 5, 6, 7, 8, 9, 10];
+const AGES = CHILD_AGE_OPTIONS;
 
 const DIAGNOSES = [
   "DLD",
