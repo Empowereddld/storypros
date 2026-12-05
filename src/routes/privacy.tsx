@@ -21,7 +21,7 @@ function PrivacyPage() {
     <LegalPage title="Privacy Policy">
       <LegalSection heading="The short version">
         <p>
-          Story Pros is made by {LEGAL.businessName}, based in Canada, for children ages 4 to 10
+          Story Pros is made by {LEGAL.businessName}, based in Canada, for children ages 5 to 12
           and the adults who care for them. Parents create and control accounts. Children never
           create accounts, and we never collect a child's email, phone number, photos, or
           location. About your child we store only a first name or nickname, an age, and their

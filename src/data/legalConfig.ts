@@ -9,11 +9,11 @@ export const LEGAL = {
   /** Registered business name, e.g. "Empowered DLD Inc." */
   businessName: "Empowered DLD",
   /** Support / privacy contact inbox */
-  contactEmail: "[contact email coming soon]",
+  contactEmail: "hello@empowereddld.com",
   /** Province whose law governs (e.g. "Ontario") */
-  province: "[province]",
+  province: "Ontario",
   /** When these documents take effect */
-  effectiveDate: "July 2026 (beta)",
+  effectiveDate: "December 2026 (beta)",
   /** Monthly premium price shown in the terms */
   premiumPrice: "$7.99 USD/month per child (a free plan with one story is always available)",
 } as const;

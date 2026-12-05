@@ -21,8 +21,8 @@ function TermsPage() {
     <LegalPage title="Terms of Service">
       <LegalSection heading="What Story Pros is (and isn't)">
         <p>
-          Story Pros is an educational app by {LEGAL.businessName} that helps children ages 4
-          to 10 with Developmental Language Disorder and related needs build language skills
+          Story Pros is an educational app by {LEGAL.businessName} that helps children ages 5
+          to 12 with Developmental Language Disorder and related needs build language skills
           through interactive stories. It was designed by an educator and a speech-language
           pathologist.
         </p>

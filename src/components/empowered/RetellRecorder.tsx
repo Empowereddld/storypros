@@ -316,6 +316,7 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
                   ? "Didn't save — tap to try again"
                   : "Tap to record"}
         </p>
+        <SavedForGrownUpNote />
       </div>
     );
   }
@@ -329,28 +330,42 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
   }
 
   return (
-    <div className="mt-3 flex items-center gap-3 rounded-2xl bg-accent/50 px-4 py-3">
-      {status === "recording" ? (
-        <button
-          onClick={handleStop}
-          className="flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-extrabold text-destructive-foreground shadow-card press-pop"
-        >
-          <span className="h-2.5 w-2.5 rounded-sm bg-white" />
-          Stop · {formatTime(seconds)}
-        </button>
-      ) : (
-        <button
-          onClick={handleStart}
-          disabled={status === "saving"}
-          className={cn(
-            "flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-primary-foreground shadow-card press-pop disabled:opacity-60",
-          )}
-        >
-          <MicIcon className="h-4 w-4" />
-          {status === "saving" ? "Saving..." : "Record my retelling"}
-        </button>
-      )}
+    <div className="mt-3">
+      <div className="flex items-center gap-3 rounded-2xl bg-accent/50 px-4 py-3">
+        {status === "recording" ? (
+          <button
+            onClick={handleStop}
+            className="flex items-center gap-2 rounded-full bg-destructive px-4 py-2 text-sm font-extrabold text-destructive-foreground shadow-card press-pop"
+          >
+            <span className="h-2.5 w-2.5 rounded-sm bg-white" />
+            Stop · {formatTime(seconds)}
+          </button>
+        ) : (
+          <button
+            onClick={handleStart}
+            disabled={status === "saving"}
+            className={cn(
+              "flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-extrabold text-primary-foreground shadow-card press-pop disabled:opacity-60",
+            )}
+          >
+            <MicIcon className="h-4 w-4" />
+            {status === "saving" ? "Saving..." : "Record my retelling"}
+          </button>
+        )}
+      </div>
+      <SavedForGrownUpNote />
     </div>
+  );
+}
+
+/* Quiet note for signed-in children: recordings from this control upload to
+ * the parent's account. Only rendered inside CloudRecorder, which already
+ * returns null for demo/local children. */
+function SavedForGrownUpNote() {
+  return (
+    <p className="mt-1.5 text-center text-[11px] font-semibold text-ink-soft/80">
+      Saved for your grown-up to hear.
+    </p>
   );
 }
 

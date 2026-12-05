@@ -9,13 +9,15 @@ import { TactileButton } from "./TactileButton";
 import { MiniPlane, Star } from "./StoryProsBrand";
 import { ChevronRightIcon } from "./StoryProsUi";
 import { FEATURES } from "@/config/features";
+import { LEGAL } from "@/data/legalConfig";
+import { deleteRetellRecording, getRetellRecordings } from "@/services/retell";
 
 interface SettingsScreenProps {
   onClose: () => void;
   onNavigate?: (destination: string) => void;
 }
 
-type Section = "main" | "add-child" | "edit-child";
+type Section = "main" | "add-child" | "edit-child" | "delete-account";
 
 const DEMO_ROLE_OPTIONS: { role: DemoRole; label: string }[] = [
   { role: "parent", label: "Parent/Child" },
@@ -25,6 +27,7 @@ const DEMO_ROLE_OPTIONS: { role: DemoRole; label: string }[] = [
 
 export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
   const {
+    user,
     profile,
     children,
     activeChild,
@@ -133,6 +136,17 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
           </TactileButton>
         </div>
       </div>
+    );
+  }
+
+  if (section === "delete-account") {
+    return (
+      <DeleteAccountSection
+        email={user?.email || profile?.email || ""}
+        isDemo={!!profile?.isDemo}
+        childIds={children.map((child) => child.id)}
+        onBack={() => setSection("main")}
+      />
     );
   }
 
@@ -272,6 +286,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
           <SettingsSection title="Account & help">
             <RowButton onClick={() => onNavigate?.("security")} title="Password & security" />
             <RowButton onClick={() => onNavigate?.("privacy")} title="Privacy & data" />
+            <RowButton onClick={() => setSection("delete-account")} title="Delete my account" />
             <RowButton onClick={() => onNavigate?.("support")} title="Help & support" />
             <RowButton onClick={() => onNavigate?.("terms")} title="Terms of Use" />
             <RowButton onClick={() => onNavigate?.("privacy-policy")} title="Privacy Policy" />
@@ -466,6 +481,124 @@ function EditChildSection({
   );
 }
 
+function DeleteAccountSection({
+  email,
+  isDemo,
+  childIds,
+  onBack,
+}: {
+  email: string;
+  isDemo: boolean;
+  childIds: string[];
+  onBack: () => void;
+}) {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deletedCount, setDeletedCount] = useState<number | null>(null);
+
+  const mailtoHref = `mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent(
+    "Delete my StoryPros account",
+  )}&body=${encodeURIComponent(
+    `Please delete my StoryPros account and all of my family's data. Account email: ${email}`,
+  )}`;
+
+  async function handleDeleteRecordings() {
+    setDeleting(true);
+    let count = 0;
+    for (const childId of childIds) {
+      const recordings = await getRetellRecordings(childId);
+      for (const recording of recordings) {
+        await deleteRetellRecording(recording.id, recording.storagePath);
+        count += 1;
+      }
+    }
+    setDeleting(false);
+    setConfirming(false);
+    setDeletedCount(count);
+  }
+
+  return (
+    <div className="relative flex h-full flex-col overflow-hidden bg-cream">
+      <SettingsBackdrop />
+      <Header title="Delete my account" onBack={onBack} />
+
+      <div className="relative z-10 flex-1 overflow-y-auto px-5 pb-5 pt-4 no-scrollbar">
+        <section className="rounded-[30px] border border-accent/60 bg-card/92 p-5 shadow-soft">
+          <p className="text-[15px] font-semibold leading-relaxed text-ink">
+            Deleting your account removes your profile, your children's profiles, their
+            progress, and any saved voice recordings.
+          </p>
+          <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
+            During the beta, we do this by hand. Send us a request and we will delete everything
+            within 30 days and email you when it is done.
+          </p>
+        </section>
+
+        {isDemo ? (
+          <p className="mt-5 rounded-2xl bg-accent/50 px-4 py-3 text-center text-sm font-semibold text-ink-soft">
+            Not available in demo mode
+          </p>
+        ) : (
+          <div className="mt-5 space-y-4">
+            <TactileButton onClick={() => window.open(mailtoHref, "_self")}>
+              Email us to delete my account
+            </TactileButton>
+
+            {confirming ? (
+              <div
+                role="alertdialog"
+                aria-label="Delete all saved recordings"
+                className="rounded-[24px] border border-destructive/30 bg-card p-4 shadow-card"
+              >
+                <p className="text-sm font-extrabold text-ink">
+                  Delete all saved recordings? This can't be undone.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirming(false)}
+                    disabled={deleting}
+                    className="flex-1 rounded-2xl bg-accent/45 py-3 text-sm font-bold text-ink transition-colors hover:bg-accent/60 disabled:opacity-50"
+                  >
+                    Keep them
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDeleteRecordings}
+                    disabled={deleting}
+                    className="flex-1 rounded-2xl bg-destructive py-3 text-sm font-bold text-destructive-foreground transition-colors hover:bg-destructive/90 disabled:opacity-50"
+                  >
+                    {deleting ? "Deleting..." : "Delete all"}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <TactileButton
+                variant="ghost"
+                onClick={() => {
+                  setDeletedCount(null);
+                  setConfirming(true);
+                }}
+              >
+                Delete all voice recordings now
+              </TactileButton>
+            )}
+
+            {deletedCount !== null && (
+              <p role="status" className="text-center text-sm font-semibold text-ink-soft">
+                {deletedCount === 0
+                  ? "There were no saved recordings to delete."
+                  : deletedCount === 1
+                    ? "Deleted 1 recording."
+                    : `Deleted ${deletedCount} recordings.`}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function SlpShareRow({ child }: { child: Child }) {
   const [code, setCode] = useState<string | null>(null);
