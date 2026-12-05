@@ -689,7 +689,7 @@
         },
         {
           "id": "b",
-          "text": "she lost her favorite hat"
+          "text": "she saw a funny clown"
         },
         {
           "id": "c",
@@ -826,7 +826,12 @@
       "text": "A note from an officer for breaking a rule",
       "image": "joke-ticket-2.webp"
     },
-    "joke_text": "Why did the car go to the carnival? Because it already had a ticket!"
+    "joke_text": "Why did the car go to the carnival? Because it already had a ticket!",
+    "explanation": [
+      "A ticket is a paper you show to get into a place.",
+      "But a ticket is also a note a police officer gives a driver who breaks a rule.",
+      "The joke uses two meanings of the word ticket!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever been worried that something might not work out?"

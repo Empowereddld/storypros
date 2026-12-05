@@ -710,11 +710,11 @@
         },
         {
           "id": "b",
-          "text": "the piece was broken"
+          "text": "she was sleepy"
         },
         {
           "id": "c",
-          "text": "she found a better one"
+          "text": "she wanted to go outside"
         }
       ],
       "brain_check_prompt": "Does your ending tell why?"
@@ -826,7 +826,12 @@
       "text": "A portion of food, like a piece of cake",
       "image": "joke-piece-2.webp"
     },
-    "joke_text": "Why did the puzzle go to the party? Because it wanted a piece of cake!"
+    "joke_text": "Why did the puzzle go to the party? Because it wanted a piece of cake!",
+    "explanation": [
+      "A piece is one part of a puzzle.",
+      "But a piece of cake is one slice of cake.",
+      "The joke uses two meanings of the word piece!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever had to share something with a friend, even when it was hard?"

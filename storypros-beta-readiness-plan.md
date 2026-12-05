@@ -114,7 +114,7 @@ Check: submitting from both places works, and the rows show on `/review` under "
 
 Apply only the items Camesha has marked approved in this file. If a section still says DRAFT, skip it and report that it was skipped.
 
-### C1. "Get the joke?" notes for stories 2 to 11 — DRAFT
+### C1. "Get the joke?" notes for stories 2 to 11 (APPROVED)
 
 Story 1 has a `joke.explanation` array of three lines. Add the same to stories 2 to 11. Where a new joke is listed, also replace `joke_text`. Do not change `word`, `meaning_1`, `meaning_2` or the images.
 
@@ -137,7 +137,7 @@ Notes for review:
 - Story 7: shorter and clearer, same meanings.
 - Stories 2 and 8 rely on meanings young children may not know (a traffic ticket, a judge's court). They work as written, but swap them if they fall flat with testers.
 
-### C2. Sentence Builder wrong answers that are too close — DRAFT
+### C2. Sentence Builder wrong answers that are too close (APPROVED)
 
 A wrong answer should be clearly not the reason in the story, not a believable reason from the same scene. Replace only the `text` of the listed wrong choices. Keep ids, order and the correct answers.
 

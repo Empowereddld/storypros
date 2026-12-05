@@ -826,7 +826,12 @@
       "text": "Not heavy — the opposite of heavy",
       "image": "joke-light-2.webp"
     },
-    "joke_text": "Why did the flashlight like the feather? Because it was so light!"
+    "joke_text": "Why did the flashlight like the feather? Because it was so light!",
+    "explanation": [
+      "Light is what helps you see, like a flashlight.",
+      "But light also means not heavy, like a feather.",
+      "The joke uses two meanings of the word light!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever needed help when something was not working?"

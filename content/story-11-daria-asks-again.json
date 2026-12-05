@@ -826,7 +826,12 @@
       "text": "Moving your foot forward to walk",
       "image": "joke-step-2.webp"
     },
-    "joke_text": "Why did the instructions go for a walk? Because they had so many steps!"
+    "joke_text": "Why did the instructions go for a walk? Because they had so many steps!",
+    "explanation": [
+      "A step is one part of instructions, what to do next.",
+      "But a step is also moving your foot when you walk.",
+      "The joke uses two meanings of the word step!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever had to ask for help when you did not understand something?"

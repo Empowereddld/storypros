@@ -705,11 +705,11 @@
       "choices": [
         {
           "id": "a",
-          "text": "she wanted to find shells"
+          "text": "she was sleepy"
         },
         {
           "id": "b",
-          "text": "the sand was too hot"
+          "text": "she lost her pencil"
         },
         {
           "id": "c",
@@ -826,7 +826,12 @@
       "text": "Moving your hand to say hello or goodbye",
       "image": "joke-wave-2.webp"
     },
-    "joke_text": "Why did Dan greet the ocean? Because he liked to wave at waves!"
+    "joke_text": "What did Dan do when he saw the ocean? He waved at the waves!",
+    "explanation": [
+      "A wave is ocean water moving toward the shore.",
+      "But to wave means to move your hand to say hello.",
+      "The joke uses two meanings of the word wave!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever built something and then it broke or got ruined?"

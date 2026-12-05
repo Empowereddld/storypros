@@ -826,7 +826,12 @@
       "text": "A large area of grass or crops",
       "image": "joke-field-2.webp"
     },
-    "joke_text": "Why did the soccer player bring a tractor? Because they heard it was a great field!"
+    "joke_text": "Why did the soccer player bring a tractor? Because they heard it was a great field!",
+    "explanation": [
+      "A field is a place to play sports like soccer.",
+      "But a field is also land on a farm where crops grow.",
+      "The joke uses two meanings of the word field!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever felt left out when other kids were playing?"

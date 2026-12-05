@@ -705,7 +705,7 @@
       "choices": [
         {
           "id": "a",
-          "text": "he liked sitting alone"
+          "text": "the chair was painted red"
         },
         {
           "id": "b",
@@ -826,7 +826,12 @@
       "text": "A mark or dot on something",
       "image": "joke-spot-2.webp"
     },
-    "joke_text": "Why did the dalmatian sit in the lunchroom? Because it needed a spot!"
+    "joke_text": "Why didn't the dalmatian need to find a spot? Because it already had lots of spots!",
+    "explanation": [
+      "A spot is a place to sit or stand.",
+      "But spots are also the dots on a dalmatian's fur.",
+      "The joke uses two meanings of the word spot!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever felt left out at school or somewhere else?"

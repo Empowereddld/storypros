@@ -755,7 +755,7 @@
         },
         {
           "id": "c",
-          "text": "she guessed correctly"
+          "text": "she found a cookie"
         }
       ],
       "brain_check_prompt": "Does your ending tell why?"
@@ -847,7 +847,12 @@
       "text": "A chart that organizes information",
       "image": "joke-table-2.webp"
     },
-    "joke_text": "Why did the math book sit on the furniture? Because it needed a table!"
+    "joke_text": "Why did the math book sit at the table? Because it wanted to practise its times tables!",
+    "explanation": [
+      "A table is furniture where you sit, eat or work.",
+      "But a times table is a chart that helps you learn math.",
+      "The joke uses two meanings of the word table!"
+    ]
   },
   "personal_connection": {
     "prompt": "Have you ever been confused about what to do?"

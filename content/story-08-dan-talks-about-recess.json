@@ -847,7 +847,12 @@
       "text": "A place where a judge works",
       "image": "joke-court-2.webp"
     },
-    "joke_text": "Why did the basketball go to see the judge? Because it was already at court!"
+    "joke_text": "Why did the basketball go to see the judge? Because it was already at court!",
+    "explanation": [
+      "A court is a place to play basketball.",
+      "But a court is also the place where a judge works.",
+      "The joke uses two meanings of the word court!"
+    ]
   },
   "personal_connection": {
     "prompt": "Has someone ever laughed at you or made you feel embarrassed?"
