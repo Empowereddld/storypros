@@ -166,8 +166,8 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
     );
   }
 
-  const parentName = profile?.displayName || "Camesha Russell";
-  const parentEmail = profile?.email || "camesha.russell03@gmail.com";
+  const parentEmail = profile?.email || user?.email || "";
+  const parentName = profile?.displayName || parentEmail || "Your account";
   const membershipChild = activeChild ?? children[0] ?? null;
   const hasMembership = membershipChild ? isPremium(membershipChild.id) : false;
 
@@ -206,32 +206,23 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
             <RowButton
               onClick={() => onNavigate?.("account")}
               title={parentName}
-              subtitle={parentEmail}
+              subtitle={parentEmail && parentEmail !== parentName ? parentEmail : undefined}
             />
           </SettingsSection>
 
           <SettingsSection title="Child profiles">
-            {children.length === 0 ? (
+            {children.map((child) => (
               <RowButton
-                onClick={() => setSection("add-child")}
-                title="Ava"
-                subtitle="Age 5 · Level 1"
-                meta="Active"
+                key={child.id}
+                onClick={() => handleEditChild(child)}
+                title={child.name}
+                subtitle={`Age ${child.age ?? "-"} · Level ${child.currentLevel}`}
+                meta={activeChild?.id === child.id ? "Active" : undefined}
               />
-            ) : (
-              children.map((child) => (
-                <RowButton
-                  key={child.id}
-                  onClick={() => handleEditChild(child)}
-                  title={child.name}
-                  subtitle={`Age ${child.age ?? "-"} · Level ${child.currentLevel}`}
-                  meta={activeChild?.id === child.id ? "Active" : undefined}
-                />
-              ))
-            )}
+            ))}
             <RowButton
               onClick={() => setSection("add-child")}
-              title="Add another child"
+              title={children.length ? "Add another child" : "Add a child"}
               accent
             />
           </SettingsSection>
@@ -573,6 +564,7 @@ function DeleteAccountSection({
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deletedCount, setDeletedCount] = useState<number | null>(null);
+  const [failedCount, setFailedCount] = useState(0);
 
   const mailtoHref = `mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent(
     "Delete my StoryPros account",
@@ -583,16 +575,18 @@ function DeleteAccountSection({
   async function handleDeleteRecordings() {
     setDeleting(true);
     let count = 0;
+    let failed = 0;
     for (const childId of childIds) {
       const recordings = await getRetellRecordings(childId);
       for (const recording of recordings) {
-        await deleteRetellRecording(recording.id, recording.storagePath);
-        count += 1;
+        if (await deleteRetellRecording(recording.id, recording.storagePath)) count += 1;
+        else failed += 1;
       }
     }
     setDeleting(false);
     setConfirming(false);
     setDeletedCount(count);
+    setFailedCount(failed);
   }
 
   return (
@@ -662,13 +656,20 @@ function DeleteAccountSection({
               </TactileButton>
             )}
 
-            {deletedCount !== null && (
+            {deletedCount !== null && (deletedCount > 0 || failedCount === 0) && (
               <p role="status" className="text-center text-sm font-semibold text-ink-soft">
                 {deletedCount === 0
                   ? "There were no saved recordings to delete."
                   : deletedCount === 1
                     ? "Deleted 1 recording."
                     : `Deleted ${deletedCount} recordings.`}
+              </p>
+            )}
+            {deletedCount !== null && failedCount > 0 && (
+              <p role="alert" className="text-center text-sm font-semibold text-destructive">
+                {failedCount === 1
+                  ? "1 recording could not be deleted. Try again, or email us and we will remove it."
+                  : `${failedCount} recordings could not be deleted. Try again, or email us and we will remove them.`}
               </p>
             )}
           </div>

@@ -23,6 +23,7 @@ interface RetellLibraryScreenProps {
 
 export function RetellLibraryScreen({ childId, childName, onClose }: RetellLibraryScreenProps) {
   const [recordings, setRecordings] = useState<(RetellRecording & { url: string })[] | null>(null);
+  const [deleteError, setDeleteError] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,8 +36,14 @@ export function RetellLibraryScreen({ childId, childName, onClose }: RetellLibra
   }, [childId]);
 
   async function handleDelete(recording: RetellRecording) {
+    setDeleteError(false);
     setRecordings((prev) => prev?.filter((r) => r.id !== recording.id) ?? prev);
-    await deleteRetellRecording(recording.id, recording.storagePath);
+    const ok = await deleteRetellRecording(recording.id, recording.storagePath);
+    if (!ok) {
+      // Show what is really still saved rather than trusting the optimistic removal.
+      setDeleteError(true);
+      setRecordings(await getRetellRecordings(childId));
+    }
   }
 
   return (
@@ -67,6 +74,11 @@ export function RetellLibraryScreen({ childId, childName, onClose }: RetellLibra
       </header>
 
       <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-5 pb-6 pt-4">
+        {deleteError && (
+          <p role="alert" className="mb-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive">
+            That recording could not be deleted. Try again in a moment.
+          </p>
+        )}
         {recordings === null && (
           <p className="mt-8 text-center text-sm font-semibold text-ink-soft">
             Loading recordings...

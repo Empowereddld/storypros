@@ -242,6 +242,9 @@ export function PaywallScreen({
       </div>
 
       <div className="relative z-20 px-5 pb-5 pt-3">
+        <p className="mb-3 rounded-2xl bg-success/15 px-4 py-2.5 text-center text-sm font-bold text-success">
+          Free during the beta. You won't be charged.
+        </p>
         <TactileButton
           onClick={handleSubscribe}
           disabled={loading}

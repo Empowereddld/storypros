@@ -113,9 +113,12 @@ export async function getRetellRecordings(
   return withUrls.filter((r) => r.url);
 }
 
-/** Delete a recording (storage object + row). */
-export async function deleteRetellRecording(id: string, storagePath: string): Promise<void> {
-  await db.storage.from(BUCKET).remove([storagePath]);
-  const { error } = await db.from("retell_recordings").delete().eq("id", id);
+/** Delete a recording (storage object + row). Resolves true only if both are gone. */
+export async function deleteRetellRecording(id: string, storagePath: string): Promise<boolean> {
+  const { error: storageError } = await db.storage.from(BUCKET).remove([storagePath]);
+  if (storageError) logSyncError("delete retell audio file")(storageError);
+  const { data, error } = await db.from("retell_recordings").delete().eq("id", id).select("id");
   if (error) logSyncError("delete retell recording")(error);
+  const rowDeleted = !error && (data?.length ?? 0) > 0;
+  return rowDeleted && !storageError;
 }

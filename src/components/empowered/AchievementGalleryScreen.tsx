@@ -54,7 +54,7 @@ const BADGE_COPY: Record<string, { name?: string; requirement: string; blurb: st
   },
   "badge-3-stories": {
     requirement: "Finish 3 stories",
-    blurb: "You keep coming back — that's how reading grows.",
+    blurb: "You keep coming back. That's how reading grows.",
   },
   "badge-5-streak": {
     requirement: "Read on 5 days in a row",
@@ -72,7 +72,7 @@ const BADGE_COPY: Record<string, { name?: string; requirement: string; blurb: st
   "badge-all-elements": {
     name: "Story Master",
     requirement: "Show what you know about every story part",
-    blurb: "Characters, places, problems, feelings — all of it.",
+    blurb: "Characters, places, problems, feelings, all of it.",
   },
   "badge-all-stories": {
     requirement: "Finish every Level 1 story",
@@ -396,7 +396,7 @@ function FeaturedReward({
           <div className="mt-4 flex justify-center sm:justify-start">
             {reached ? (
               <span className="inline-flex min-h-11 items-center gap-2 rounded-full bg-secondary px-5 text-[14px] font-extrabold text-secondary-foreground shadow-card">
-                <StarIcon filled className="h-4 w-4" /> Earned — nice work, {firstName}!
+                <StarIcon filled className="h-4 w-4" /> Earned! Nice work, {firstName}!
               </span>
             ) : (
               <button

@@ -68,7 +68,7 @@ const OVERALL_ENCOURAGEMENT: Record<ReturnType<typeof scoreToLabel>, string> = {
   strength: "You're a Story Pro!",
   growing: "Great effort today!",
   budding: "Nice work today!",
-  needs_support: "You tried your best — try again anytime!",
+  needs_support: "You tried your best. Try again anytime!",
 };
 
 export function StoryCompletePhase({

@@ -28,14 +28,14 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EmpoweredDLD — Words take flight" },
+      { title: "EmpoweredDLD · Words take flight" },
       {
         name: "description",
         content:
           "Evidence-based reading adventures designed by speech-language pathologists for kids with Developmental Language Disorder.",
       },
       { name: "author", content: "EmpoweredDLD" },
-      { property: "og:title", content: "EmpoweredDLD — Words take flight" },
+      { property: "og:title", content: "EmpoweredDLD · Words take flight" },
       {
         property: "og:description",
         content:
@@ -44,7 +44,7 @@ export const Route = createRootRoute({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "EmpoweredDLD — Words take flight" },
+      { name: "twitter:title", content: "EmpoweredDLD · Words take flight" },
       {
         name: "twitter:description",
         content:

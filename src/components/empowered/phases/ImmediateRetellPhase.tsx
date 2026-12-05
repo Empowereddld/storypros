@@ -130,7 +130,7 @@ export function ImmediateRetellPhase({
                   </div>
                 </div>
                 <p className="text-center text-[11px] font-semibold text-ink-soft/80 lg:text-right">
-                  Recording is optional — saved for a grown-up to hear later.
+                  Recording is optional. It is saved for a grown-up to hear later.
                 </p>
               </div>
             </div>

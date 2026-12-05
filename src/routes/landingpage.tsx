@@ -6,13 +6,13 @@ import { DEMO_PERSONA_ID } from "@/services/demoAccounts";
 export const Route = createFileRoute("/landingpage")({
   head: () => ({
     meta: [
-      { title: "Story Pros — Language Learning Through Stories" },
+      { title: "Story Pros · Language Learning Through Stories" },
       {
         name: "description",
         content:
           "Story Pros helps children ages 5–12 understand, retell, and connect through interactive stories with Dan and Daria.",
       },
-      { property: "og:title", content: "Story Pros — Language Learning Through Stories" },
+      { property: "og:title", content: "Story Pros · Language Learning Through Stories" },
       {
         property: "og:description",
         content:

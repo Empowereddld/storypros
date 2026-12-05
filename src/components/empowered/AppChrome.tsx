@@ -123,7 +123,7 @@ export function DesktopNav() {
             live behind the Grown-ups hold on the home screen. */}
         <Link
           to="/shop"
-          aria-label={`${planes} coins — open shop`}
+          aria-label={`${planes} coins, open shop`}
           className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-secondary/60 bg-secondary/25 px-4 py-2 text-sm font-extrabold text-secondary-foreground transition-transform active:scale-95"
         >
           <CoinIcon className="h-5 w-5" />

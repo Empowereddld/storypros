@@ -41,7 +41,7 @@ export function CurrencyBadge({
   return (
     <button
       onClick={onClick}
-      aria-label={`${count} Coins — open shop`}
+      aria-label={`${count} Coins, open shop`}
       className="active:scale-95 transition-transform"
     >
       {content}

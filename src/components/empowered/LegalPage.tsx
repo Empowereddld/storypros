@@ -38,7 +38,7 @@ export function LegalPage({
         </p>
         {LEGAL_HAS_PLACEHOLDERS && (
           <p className="mt-3 rounded-2xl bg-secondary/20 px-4 py-2 text-xs font-bold text-secondary-foreground">
-            Beta preview — a few company details are still being finalized.
+            Beta preview. A few company details are still being finalized.
           </p>
         )}
 

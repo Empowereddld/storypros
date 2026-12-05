@@ -64,7 +64,7 @@ export function GrownUpsButton({
       onPointerLeave={stop}
       onPointerCancel={stop}
       onContextMenu={(e) => e.preventDefault()}
-      aria-label="Grown-ups — press and hold to open settings"
+      aria-label="Grown-ups: press and hold to open settings"
       className={cn(
         "relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-accent/70 bg-card/80 px-4 py-2.5 text-xs font-extrabold text-ink-soft shadow-card transition-colors",
         holding && "text-primary",

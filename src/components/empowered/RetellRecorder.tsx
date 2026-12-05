@@ -114,7 +114,7 @@ function LocalRecorder() {
   if (status === "denied") {
     return (
       <p className="rounded-2xl bg-accent/50 px-4 py-3 text-sm font-semibold text-ink-soft">
-        We couldn't hear the mic — you can still tell the story out loud.
+        We couldn't hear the mic. You can still tell the story out loud.
       </p>
     );
   }
@@ -266,7 +266,7 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
   if (status === "denied") {
     return (
       <p className="mt-3 rounded-2xl bg-accent/50 px-4 py-3 text-xs font-semibold leading-snug text-ink-soft">
-        We couldn't hear the mic — you can still finish the retell out loud without saving it.
+        We couldn't hear the mic. You can still finish the retell out loud without saving it.
       </p>
     );
   }
@@ -313,7 +313,7 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
               : status === "saving"
                 ? "Saving..."
                 : status === "error"
-                  ? "Didn't save — tap to try again"
+                  ? "Didn't save. Tap to try again"
                   : "Tap to record"}
         </p>
         <SavedForGrownUpNote />

@@ -55,6 +55,10 @@ function TermsPage() {
           Prices may change with at least 30 days' notice. During the beta period, features and
           pricing may change as we improve the product.
         </p>
+        <p>
+          During the beta, Premium is free. Nothing is charged when you upgrade, and we will
+          tell you before any paid plan starts.
+        </p>
       </LegalSection>
 
       <LegalSection heading="Acceptable use">

@@ -67,7 +67,7 @@ export function RetellCheckPhase({ onComplete, onClose, ttsSpeed = "normal" }: S
           <div className="flex flex-col items-center gap-2">
             <button
               onClick={handleReplay}
-              aria-label={playing ? "Playing — tap to start over" : "Hear it again"}
+              aria-label={playing ? "Playing. Tap to start over" : "Hear it again"}
               className="relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft press-pop"
             >
               {playing && <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" aria-hidden />}
