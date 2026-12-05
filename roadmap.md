@@ -6,6 +6,8 @@
 - [x] Provide vocabulary picture samples for ticket, entrance, and worried.
 
 - [x] Shorten "What About You?" questions in stories 2-11 to one sentence
-- [ ] Jokes for stories 2-11: user reviewing list; then write approved jokes + "Get the joke?" notes
-- [ ] Sentence Builder wrong choices too close to the answer: user approving proposed swaps
+- [x] Jokes for stories 2-11: approved jokes + "Get the joke?" notes written
+- [x] Sentence Builder wrong choices too close to the answer: approved swaps applied
+- [x] Beta feedback sheet for families (story complete screen and Settings, shows on /review under Beta families)
+- [x] Delete-account request flow in Settings (email request plus delete all voice recordings)
 - Keep "starts with the same sound" questions as they are (do not convert to rhymes)
