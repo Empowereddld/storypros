@@ -219,7 +219,7 @@ export async function createInviteCode(
     return { code };
   } catch (err) {
     logSyncError("create invite")(err);
-    return { error: "Couldn't create a code right now. Please try again." };
+    return { error: "Couldn't create a code right now. Try again in a moment." };
   }
 }
 
@@ -573,7 +573,7 @@ export function seedDemoCaseload(slpId: string) {
       childId: "demo-child-1",
       date: new Date(Date.now() - 5 * 86400000).toISOString(),
       content:
-        "Maya completed Dan's Paper Cut with strong comprehension. Used 'because' correctly in 2/3 sentence frames. Needs more support with sequencing — got frames 4 and 5 reversed.",
+        "Maya completed Dan's Paper Cut with strong comprehension. Used 'because' correctly in 2/3 sentence frames. Needs more support with sequencing; got frames 4 and 5 reversed.",
       storyId: "dan-and-the-paper-cut",
       tags: ["comprehension", "sequencing"],
     },

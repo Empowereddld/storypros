@@ -377,7 +377,7 @@ function ValidResult({ story, imported }: { story?: StoryData; imported: boolean
 
       {imported && (
         <div className="mt-4 rounded-[20px] bg-success/15 p-3 text-sm font-extrabold text-success">
-          Story imported successfully. Supabase import will be available once connected.
+          Story imported. Supabase import will be available once connected.
         </div>
       )}
     </div>

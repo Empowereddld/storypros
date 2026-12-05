@@ -201,7 +201,7 @@ function ReviewPage() {
         )}
 
         <footer className="mt-10 pb-8 text-center text-xs font-semibold text-ink-soft">
-          Story Pros · internal review page — share the link only with the team.
+          Story Pros · internal review page. Share the link only with the team.
         </footer>
       </main>
     </div>
@@ -381,7 +381,7 @@ function FeedbackForm({
     setBusy(false);
     if (insertError) {
       logSyncError("submit feedback")(insertError);
-      setError("Couldn't save that. Please try again.");
+      setError("Couldn't save that. Try again in a moment.");
       return;
     }
     setContent("");

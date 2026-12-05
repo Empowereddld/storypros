@@ -55,7 +55,7 @@ export async function uploadRetellRecording(
   });
   if (uploadError) {
     logSyncError("upload retell recording")(uploadError);
-    return { success: false, error: "Couldn't save the recording. Please try again." };
+    return { success: false, error: "Couldn't save the recording. Try again in a moment." };
   }
 
   const { error: insertError } = await db.from("retell_recordings").insert({
@@ -68,7 +68,7 @@ export async function uploadRetellRecording(
   });
   if (insertError) {
     logSyncError("insert retell recording")(insertError);
-    return { success: false, error: "Couldn't save the recording. Please try again." };
+    return { success: false, error: "Couldn't save the recording. Try again in a moment." };
   }
 
   return { success: true };

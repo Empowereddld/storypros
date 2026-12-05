@@ -33,7 +33,7 @@ function OnboardingProfilePage() {
           setError(
             e instanceof Error && e.message
               ? e.message
-              : "We couldn't save this profile. Please check your connection and try again.",
+              : "We couldn't save this profile. Check your connection and try again.",
           );
           setSubmitting(false);
         }

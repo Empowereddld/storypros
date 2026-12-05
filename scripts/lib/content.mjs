@@ -58,6 +58,8 @@ export function collectLines(contentDir, scope) {
         push(item.prompt, `${storyId}/phonological/prompt`);
       }
 
+      // Matches JokePhase's word "Hear It" button: toggle(joke.word, "word").
+      push(story.joke?.word, `${storyId}/joke/word`);
       push(story.joke?.joke_text, `${storyId}/joke/joke_text`);
       // JokePhase speaks only the setup ("...?") until the punchline is revealed,
       // using the same split as its splitJoke().

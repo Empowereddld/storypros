@@ -809,7 +809,7 @@ function LinkParentModal({
       setLinkedName(result.childName ?? "the child");
       onLinked();
     } else {
-      setError(result.error ?? "Something went wrong. Please try again.");
+      setError(result.error ?? "Something went wrong. Try again in a moment.");
     }
   }
 
