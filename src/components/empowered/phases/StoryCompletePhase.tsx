@@ -19,6 +19,8 @@ import { ListenButton, useListen } from "./ListenButton";
 import dariaAndFriend from "@/assets/dan-daria-celebrate.webp";
 import { AuthBackdrop, MiniPlane, Star } from "../StoryProsBrand";
 import { ChevronRightIcon, CoinIcon } from "../StoryProsUi";
+import { FamilyFeedbackSheet } from "../FamilyFeedbackSheet";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface StoryCompleteData {
   phaseResults: PhaseResult[];
@@ -77,6 +79,9 @@ export function StoryCompletePhase({
 }: StoryPhaseProps<StoryCompleteData>) {
   const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
   const [celebrationDone, setCelebrationDone] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const { profile } = useAuth();
+  const showFeedbackLink = !!profile && !profile.isDemo;
 
   const data = phaseData as StoryCompleteData | undefined;
   const phaseResults = data?.phaseResults ?? [];
@@ -196,7 +201,22 @@ export function StoryCompletePhase({
         >
           Continue
         </TactileButton>
+        {showFeedbackLink && (
+          <button
+            type="button"
+            onClick={() => {
+              cancel();
+              setFeedbackOpen(true);
+            }}
+            className="-mt-2 text-[13px] font-semibold text-ink-soft underline-offset-2 hover:text-primary hover:underline"
+          >
+            Grown-ups: how did it go?
+          </button>
+        )}
       </div>
+      {feedbackOpen && (
+        <FamilyFeedbackSheet context={storyData.title} onClose={() => setFeedbackOpen(false)} />
+      )}
     </div>
   );
 }

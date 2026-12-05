@@ -11,6 +11,7 @@ import { ChevronRightIcon } from "./StoryProsUi";
 import { FEATURES } from "@/config/features";
 import { LEGAL } from "@/data/legalConfig";
 import { deleteRetellRecording, getRetellRecordings } from "@/services/retell";
+import { FamilyFeedbackSheet } from "./FamilyFeedbackSheet";
 
 interface SettingsScreenProps {
   onClose: () => void;
@@ -42,6 +43,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
   const [editingChild, setEditingChild] = useState<Child | null>(null);
   const [newName, setNewName] = useState("");
   const [newAge, setNewAge] = useState<number | null>(null);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   function handleAddChild() {
     if (!newName.trim()) return;
@@ -288,6 +290,9 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
             <RowButton onClick={() => onNavigate?.("privacy")} title="Privacy & data" />
             <RowButton onClick={() => setSection("delete-account")} title="Delete my account" />
             <RowButton onClick={() => onNavigate?.("support")} title="Help & support" />
+            {!profile?.isDemo && (
+              <RowButton onClick={() => setFeedbackOpen(true)} title="Send beta feedback" />
+            )}
             <RowButton onClick={() => onNavigate?.("terms")} title="Terms of Use" />
             <RowButton onClick={() => onNavigate?.("privacy-policy")} title="Privacy Policy" />
           </SettingsSection>
@@ -302,6 +307,9 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
           </div>
         </div>
       </div>
+      {feedbackOpen && (
+        <FamilyFeedbackSheet context="General" onClose={() => setFeedbackOpen(false)} />
+      )}
     </div>
   );
 }

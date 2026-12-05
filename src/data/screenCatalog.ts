@@ -338,6 +338,19 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
     ],
   },
   {
+    key: "beta-families",
+    label: "Beta families",
+    icon: "💬",
+    screens: [
+      {
+        key: "beta-family-feedback",
+        label: "Family feedback",
+        description:
+          "What beta parents sent from the story complete screen or Settings. The screen label shows the story title, or General.",
+      },
+    ],
+  },
+  {
     key: "system",
     label: "System States",
     icon: "⚙️",
