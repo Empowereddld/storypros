@@ -52,7 +52,7 @@ interface AuthContextType {
     password: string,
     displayName: string,
     role?: Profile["role"],
-  ) => Promise<{ error?: string }>;
+  ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error?: string; role?: Profile["role"] }>;
   signInWithGoogle: () => Promise<{ error?: string }>;
   signInWithApple: () => Promise<{ error?: string }>;
@@ -302,7 +302,7 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
   const signUp = useCallback<AuthContextType["signUp"]>(
     async (email, password, displayName, role = "parent") => {
       pendingSignUpMetaRef.current = { displayName, role };
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -314,7 +314,8 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
         pendingSignUpMetaRef.current = null;
         return { error: error.message };
       }
-      return {};
+      // No session means the account must be confirmed by email first
+      return { needsConfirmation: !data.session };
     },
     [],
   );

@@ -46,6 +46,7 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const [oauthLoading, setOauthLoading] = useState<"google" | "apple" | null>(null);
 
   async function handleOAuth(provider: "google" | "apple") {
@@ -71,9 +72,36 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
     setLoading(false);
     if (result.error) {
       setError(result.error);
+    } else if (result.needsConfirmation) {
+      setSentTo(email.trim());
     } else {
       onContinue(accountRole);
     }
+  }
+
+  if (sentTo) {
+    return (
+      <div className="relative flex min-h-full flex-col bg-cream">
+        <AuthBackdrop />
+        <div className="relative z-10 flex min-h-full flex-col items-center px-5 py-8 sm:px-6">
+          <StoryProsLogo layout="row" size="lg" />
+          <div className="mt-8 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card p-8 text-center shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] sm:p-10">
+            <h1 className="font-display text-3xl font-extrabold leading-tight text-primary">Check your email</h1>
+            <p className="mt-3 text-base font-medium text-ink-soft">
+              We sent a link to <span className="font-bold text-ink">{sentTo}</span>. Tap it to finish creating your account, then come back and log in.
+            </p>
+            <p className="mt-3 text-sm text-ink-soft">Can't find it? Check your spam or junk folder.</p>
+            <button
+              type="button"
+              onClick={onSignIn}
+              className="mt-7 rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground"
+            >
+              Go to log in
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const nameLabel = accountRole === "parent" ? "Parent name" : "Your name";
