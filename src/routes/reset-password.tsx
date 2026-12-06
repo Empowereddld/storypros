@@ -9,6 +9,14 @@ import { TactileButton } from "@/components/empowered/TactileButton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
+  head: () => ({ meta: [
+    { title: "Set a New Password | Story Pros" },
+    { name: "description", content: "Choose a new password for your Story Pros account." },
+    { property: "og:title", content: "Set a New Password | Story Pros" },
+    { property: "og:description", content: "Choose a new password for your Story Pros account." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: ResetPasswordPage,
 });
 

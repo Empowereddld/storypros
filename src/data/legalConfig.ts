@@ -15,7 +15,7 @@ export const LEGAL = {
   /** When these documents take effect */
   effectiveDate: "December 2026 (beta)",
   /** Monthly premium price shown in the terms */
-  premiumPrice: "$7.99 USD/month per child (a free plan with one story is always available)",
+  premiumPrice: "$7.99 USD/month per child",
 } as const;
 
 /** True while any placeholder is unfilled — shows a subtle note on the pages */

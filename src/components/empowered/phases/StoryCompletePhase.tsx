@@ -157,13 +157,13 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("done")}
-                onClick={() => toggle(`You did it! Amazing work! You finished ${storyData.title} and leveled up your skills.`, "done")}
+                onClick={() => toggle(`You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`, "done")}
                 ariaLabel="Hear the message"
               />
             )}
           </div>
           <p className="mx-auto mt-2 max-w-[24rem] text-sm font-semibold leading-snug text-ink-soft sm:text-base">
-            Amazing work! You finished “{storyData.title}” and leveled up your skills.
+            Amazing work! You finished “{storyData.title}”. Thanks for practicing with us!
           </p>
         </div>
 

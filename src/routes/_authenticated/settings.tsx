@@ -5,6 +5,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { FEATURES } from "@/config/features";
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  head: () => ({ meta: [
+    { title: "Family Settings | Story Pros" },
+    { name: "description", content: "Manage your Story Pros child profiles, account, and beta feedback." },
+    { property: "og:title", content: "Family Settings | Story Pros" },
+    { property: "og:description", content: "Manage your Story Pros child profiles, account, and beta feedback." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: SettingsPage,
 });
 

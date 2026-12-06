@@ -567,9 +567,9 @@ function DeleteAccountSection({
   const [failedCount, setFailedCount] = useState(0);
 
   const mailtoHref = `mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent(
-    "Delete my StoryPros account",
+    "Delete my Story Pros account",
   )}&body=${encodeURIComponent(
-    `Please delete my StoryPros account and all of my family's data. Account email: ${email}`,
+    `Please delete my Story Pros account and all of my family's data. Account email: ${email}`,
   )}`;
 
   async function handleDeleteRecordings() {
@@ -613,8 +613,12 @@ function DeleteAccountSection({
         ) : (
           <div className="mt-5 space-y-4">
             <TactileButton onClick={() => window.open(mailtoHref, "_self")}>
-              Email us to delete my account
+              Request account deletion
             </TactileButton>
+            <p className="text-center text-sm font-semibold leading-relaxed text-ink-soft">
+              If your email app doesn't open, email {LEGAL.contactEmail} from your account email
+              and ask us to delete your account. Your account stays active until we confirm deletion.
+            </p>
 
             {confirming ? (
               <div

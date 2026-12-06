@@ -13,8 +13,6 @@ interface PaywallScreenProps {
   onSubscribed: () => void;
 }
 
-const EARLY_ADOPTER_PRICE = "$7.99/mo";
-
 const COMPARISON_ROWS = [
   {
     title: "Story access",
@@ -30,7 +28,7 @@ const COMPARISON_ROWS = [
   },
   {
     title: "Progress tools",
-    detail: "Parent dashboard insights for completed stories and skill growth.",
+    detail: "Parent dashboard insights for story participation and skill practice.",
     free: false,
     premium: true,
   },
@@ -59,14 +57,24 @@ export function PaywallScreen({
 }: PaywallScreenProps) {
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubscribe() {
+    if (loading) return;
     setLoading(true);
-    const result = await startPremiumSubscription(childId);
-    setLoading(false);
-    if (result.success) {
-      setShowSuccess(true);
-      setTimeout(() => onSubscribed(), 1500);
+    setError("");
+    try {
+      const result = await startPremiumSubscription(childId);
+      if (result.success) {
+        setShowSuccess(true);
+        setTimeout(() => onSubscribed(), 1500);
+      } else {
+        setError("We couldn't unlock Premium. Please try again.");
+      }
+    } catch {
+      setError("We couldn't unlock Premium. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -152,7 +160,7 @@ export function PaywallScreen({
           <div className="grid gap-2.5">
             {[
               "For parents and educators",
-              "Cancel anytime",
+              "No payment needed during beta",
               "Free forever plan stays available",
             ].map((benefit) => (
               <div key={benefit} className="flex items-center gap-3 text-sm font-bold text-primary">
@@ -172,20 +180,20 @@ export function PaywallScreen({
             </span>
             <div className="min-w-0 flex-1">
               <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-[10px] font-extrabold uppercase text-secondary-foreground">
-                Early adopter
+                Free beta access
               </span>
               <h2 className="mt-2 font-display text-xl font-extrabold text-primary">
                 Story Pros Premium
               </h2>
               <p className="text-xs font-semibold leading-relaxed text-ink-soft">
-                All stories, growth insights, and full reward access.
+                All stories, progress tools, and full reward access.
               </p>
             </div>
             <div className="text-right">
               <p className="font-display text-2xl font-extrabold text-primary">
-                {EARLY_ADOPTER_PRICE}
+                Free
               </p>
-              <p className="text-[11px] font-bold text-ink-soft">Regular {PREMIUM_PRICE_DISPLAY}</p>
+              <p className="text-[11px] font-bold text-ink-soft">during beta</p>
             </div>
           </div>
         </section>
@@ -245,22 +253,24 @@ export function PaywallScreen({
         <p className="mb-3 rounded-2xl bg-success/15 px-4 py-2.5 text-center text-sm font-bold text-success">
           Free during the beta. You won't be charged.
         </p>
+        {error && <p role="alert" className="mb-3 text-center text-sm font-semibold text-destructive">{error}</p>}
         <TactileButton
           onClick={handleSubscribe}
           disabled={loading}
           leadingIcon={<PaperPlaneIcon className="h-6 w-6" />}
         >
-          {loading ? "Processing..." : "Upgrade to Premium"}
+          {loading ? "Unlocking..." : "Unlock Premium for free"}
         </TactileButton>
-        <button
+        <TactileButton
+          variant="ghost"
           onClick={onClose}
-          className="mt-3 w-full text-center text-xs font-semibold text-ink-soft"
+          className="mt-3 text-sm"
         >
-          Already have Premium? <span className="font-bold text-primary">Restore Purchase</span>
-        </button>
+          Not now
+        </TactileButton>
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] font-semibold leading-relaxed text-ink-soft/90">
           <LockIcon className="h-3.5 w-3.5" />
-          Secure checkout. Cancel anytime.
+          Planned price after beta: {PREMIUM_PRICE_DISPLAY} USD per child. We'll tell you before any paid plan starts.
           <ChevronRightIcon className="h-3.5 w-3.5" />
         </p>
       </div>

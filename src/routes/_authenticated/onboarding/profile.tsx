@@ -4,6 +4,14 @@ import { DataFormScreen } from "@/components/empowered/DataFormScreen";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/onboarding/profile")({
+  head: () => ({ meta: [
+    { title: "Set Up Your Child Profile | Story Pros" },
+    { name: "description", content: "Add your child's profile to begin Story Pros story practice." },
+    { property: "og:title", content: "Set Up Your Child Profile | Story Pros" },
+    { property: "og:description", content: "Add your child's profile to begin Story Pros story practice." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   component: OnboardingProfilePage,
 });
 

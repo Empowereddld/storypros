@@ -10,6 +10,14 @@ interface PaywallSearch {
 }
 
 export const Route = createFileRoute("/_authenticated/paywall")({
+  head: () => ({ meta: [
+    { title: "Free Beta Premium Access | Story Pros" },
+    { name: "description", content: "Unlock all Story Pros stories free during beta, with no payment required." },
+    { property: "og:title", content: "Free Beta Premium Access | Story Pros" },
+    { property: "og:description", content: "Unlock all Story Pros stories free during beta, with no payment required." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
   validateSearch: (search: Record<string, unknown>): PaywallSearch => ({
     storyId: typeof search.storyId === "string" ? search.storyId : undefined,
   }),

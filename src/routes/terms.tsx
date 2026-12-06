@@ -47,8 +47,8 @@ function TermsPage() {
 
       <LegalSection heading="Subscriptions and billing">
         <p>
-          Story Pros offers a free tier with limited stories and a premium subscription
-          ({LEGAL.premiumPrice}) unlocking the full story library and features. Subscriptions
+          Story Pros offers a free plan with one full story. The planned Premium price after
+          beta is {LEGAL.premiumPrice}, unlocking the full story library and features. Paid subscriptions
           renew monthly until cancelled. You can cancel anytime and keep premium access until
           the end of the paid period. Except where required by law, payments are
           non-refundable, but contact us at {LEGAL.contactEmail}; we are reasonable people.

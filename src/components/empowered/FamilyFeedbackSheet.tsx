@@ -93,7 +93,7 @@ export function FamilyFeedbackSheet({ context, onClose }: FamilyFeedbackSheetPro
               Thank you!
             </h2>
             <p className="mx-auto mt-2 max-w-[20rem] text-[15px] font-semibold leading-relaxed text-ink-soft">
-              This helps us make StoryPros better.
+              Your feedback helps us make Story Pros better.
             </p>
             <div className="mt-6">
               <TactileButton onClick={onClose}>Done</TactileButton>
