@@ -172,9 +172,8 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
             .
           </p>
           <p className="mt-2 text-center text-[11px] font-semibold leading-relaxed text-ink-soft">
-            When your child records themselves retelling a story, the recording is saved to your
-            account so you can listen to it later. You can delete recordings at any time in
-            Settings.
+            Your child can record themselves retelling a story and play it back. Recordings stay
+            on this device and are not saved.
           </p>
 
           {/* Divider */}

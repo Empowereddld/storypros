@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { uploadRetellRecording, type RetellPhase } from "@/services/retell";
 import { isCloudId } from "@/services/cloud";
+import { SAVE_RETELL_RECORDINGS } from "@/config/features";
 
 interface RetellRecorderProps {
   childId: string | undefined;
@@ -23,6 +24,8 @@ type Status = "idle" | "recording" | "saving" | "saved" | "error" | "denied";
 
 export function RetellRecorder(props: RetellRecorderProps) {
   if (props.size === "large") return <LocalRecorder />;
+  // While recordings are not saved, the compact control records on the device only.
+  if (!SAVE_RETELL_RECORDINGS) return <LocalRecorder compact />;
   return <CloudRecorder {...props} />;
 }
 
@@ -30,7 +33,7 @@ export function RetellRecorder(props: RetellRecorderProps) {
  * device and is discarded when the screen closes; nothing is uploaded. */
 type LocalStatus = "idle" | "recording" | "ready" | "playing" | "denied";
 
-function LocalRecorder() {
+function LocalRecorder({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<LocalStatus>("idle");
   const [seconds, setSeconds] = useState(0);
   const [url, setUrl] = useState<string | null>(null);
@@ -116,6 +119,54 @@ function LocalRecorder() {
       <p className="rounded-2xl bg-accent/50 px-4 py-3 text-sm font-semibold text-ink-soft">
         We couldn't hear the mic. You can still tell the story out loud.
       </p>
+    );
+  }
+
+  if (compact) {
+    const pill =
+      "flex items-center gap-2 rounded-full px-4 py-2 text-sm font-extrabold shadow-card press-pop";
+    if (status === "recording") {
+      return (
+        <div className="flex items-center gap-2">
+          <button onClick={stop} className={cn(pill, "bg-destructive text-destructive-foreground")}>
+            <span className="h-2.5 w-2.5 rounded-sm bg-white" />
+            Stop · {formatTime(seconds)}
+          </button>
+        </div>
+      );
+    }
+    if (status === "ready" || status === "playing") {
+      const playing = status === "playing";
+      return (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <button
+            onClick={togglePlay}
+            aria-label={playing ? "Pause my recording" : "Listen to my recording"}
+            className={cn(pill, "bg-primary text-primary-foreground")}
+          >
+            {playing ? "Pause" : "Listen"}
+          </button>
+          <button onClick={start} className={cn(pill, "bg-accent text-primary")}>
+            <MicIcon className="h-4 w-4" />
+            Record again
+          </button>
+          <button
+            onClick={remove}
+            aria-label="Delete my recording"
+            className={cn(pill, "bg-destructive/15 text-destructive")}
+          >
+            Delete
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="flex items-center gap-2">
+        <button onClick={start} className={cn(pill, "bg-primary text-primary-foreground")}>
+          <MicIcon className="h-4 w-4" />
+          Record my retelling
+        </button>
+      </div>
     );
   }
 
@@ -330,8 +381,8 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
   }
 
   return (
-    <div className="mt-3">
-      <div className="flex items-center gap-3 rounded-2xl bg-accent/50 px-4 py-3">
+    <>
+      <div className="mt-3 flex items-center gap-3 rounded-2xl bg-accent/50 px-4 py-3">
         {status === "recording" ? (
           <button
             onClick={handleStop}
@@ -354,7 +405,7 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
         )}
       </div>
       <SavedForGrownUpNote />
-    </div>
+    </>
   );
 }
 

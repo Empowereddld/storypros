@@ -17,6 +17,7 @@ import { ProgressHeader } from "./ProgressHeader";
 import { useListen } from "./ListenButton";
 import { AudioButton } from "../AudioButton";
 import { RetellRecorder } from "../RetellRecorder";
+import { SAVE_RETELL_RECORDINGS } from "@/config/features";
 import { earnCoins } from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 
@@ -130,7 +131,9 @@ export function ImmediateRetellPhase({
                   </div>
                 </div>
                 <p className="text-center text-[11px] font-semibold text-ink-soft/80 lg:text-right">
-                  Recording is optional. It is saved for a grown-up to hear later.
+                  {SAVE_RETELL_RECORDINGS
+                    ? "Recording is optional. It is saved for a grown-up to hear later."
+                    : "Recording is optional. It stays on this device."}
                 </p>
               </div>
             </div>

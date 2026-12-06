@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { SAVE_RETELL_RECORDINGS } from "@/config/features";
 import { useAuth } from "@/contexts/AuthContext";
 import { RetellLibraryScreen } from "@/components/empowered/RetellLibraryScreen";
 import { ParentGate } from "@/components/empowered/ParentGate";
@@ -19,7 +21,12 @@ function RetellLibraryPage() {
   const navigate = useNavigate();
   const { activeChild } = useAuth();
 
-  if (!activeChild) {
+  // The library is hidden while recordings are not saved; send parents back to Settings.
+  useEffect(() => {
+    if (!SAVE_RETELL_RECORDINGS) navigate({ to: "/settings", replace: true });
+  }, [navigate]);
+
+  if (!SAVE_RETELL_RECORDINGS || !activeChild) {
     return null;
   }
 

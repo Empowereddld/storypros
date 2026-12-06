@@ -21,3 +21,12 @@ export const FEATURES = {
   /** Floating decorative stars / mini paper planes. */
   decorations: false,
 } as const;
+
+/**
+ * Upload retell recordings to the cloud (retell_recordings table + the
+ * retell-recordings storage bucket) and show the parent Retell Library.
+ * Off for the beta: children can still record, play back, re-record and
+ * delete on the recording screen, but audio stays in memory on the device.
+ * Settings keeps "Delete all voice recordings now" for older recordings.
+ */
+export const SAVE_RETELL_RECORDINGS = false;

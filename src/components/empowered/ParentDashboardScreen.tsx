@@ -5,6 +5,7 @@ import { getAllCompletions } from "@/services/progress";
 import { getAllStories, getStory } from "@/services/stories";
 import { resolveStoryImage } from "@/services/storyImages";
 import { getRetellRecordings } from "@/services/retell";
+import { SAVE_RETELL_RECORDINGS } from "@/config/features";
 import type { SkillDomain } from "@/types/story";
 
 interface ParentDashboardScreenProps {
@@ -82,7 +83,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
 
   useEffect(() => {
     let cancelled = false;
-    if (!child?.id) {
+    if (!child?.id || !SAVE_RETELL_RECORDINGS) {
       setRetellCount(0);
       return;
     }
@@ -362,6 +363,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                 </div>
               </SmallCard>
 
+              {SAVE_RETELL_RECORDINGS && (
               <SmallCard>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
                   Saved retells
@@ -379,6 +381,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                   Listen
                 </button>
               </SmallCard>
+              )}
             </div>
           </Zone>
         </div>

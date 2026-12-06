@@ -45,9 +45,10 @@ function PrivacyPage() {
         </p>
         <p>
           Created while your child plays: stories completed, answers to in-story questions,
-          scores by skill area, time spent on activities, play streaks, in-app rewards, and any
-          voice recordings your child chooses to save while retelling a story. This data exists
-          to show you how your child's language skills are developing. That is the product.
+          scores by skill area, time spent on activities, play streaks, and in-app rewards. This
+          data exists to show you how your child's language skills are developing. That is the
+          product. During the beta, voice recordings your child makes while retelling a story
+          stay on your device and are not sent to us or saved.
         </p>
         <p>
           Automatically: basic technical data needed to run the service, such as browser type
@@ -74,7 +75,9 @@ function PrivacyPage() {
           under a parent's account. For families in the United States, we operate consistent
           with COPPA: the parent's creation of the child profile is the parental consent for
           the limited child data described above. For Canadian families, we handle personal
-          information in accordance with PIPEDA. Parents may review, correct, or delete their
+          information in accordance with PIPEDA. Families anywhere in the world have the same
+          rights: you can see, correct, or delete your child's information at any time by
+          contacting us. Parents may review, correct, or delete their
           child's information at any time.
         </p>
       </LegalSection>

@@ -8,6 +8,7 @@
  * ───────────────────────────────────────────── */
 
 import { db, isCloudId, logSyncError } from "./cloud";
+import { SAVE_RETELL_RECORDINGS } from "@/config/features";
 import { getStory } from "./stories";
 
 const BUCKET = "retell-recordings";
@@ -42,6 +43,9 @@ export async function uploadRetellRecording(
   blob: Blob,
   durationSeconds: number,
 ): Promise<{ success: boolean; error?: string }> {
+  if (!SAVE_RETELL_RECORDINGS) {
+    return { success: false, error: "Recordings are not saved during the beta." };
+  }
   if (!isCloudId(childId)) {
     return { success: false, error: "Recording is only saved for signed-in accounts." };
   }
