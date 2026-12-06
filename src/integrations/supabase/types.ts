@@ -28,6 +28,7 @@ export type Database = {
           story_id: string
           time_ms: number | null
         }
+        ComputedFields: never
         Insert: {
           activity_type: Database["public"]["Enums"]["activity_type"]
           attempt_number?: number
@@ -85,6 +86,7 @@ export type Database = {
           tier: Database["public"]["Enums"]["plan_tier"]
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           cancel_at_period_end?: boolean | null
@@ -134,6 +136,7 @@ export type Database = {
           tts_speed: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           created_at?: string
@@ -177,6 +180,7 @@ export type Database = {
           reason: string
           story_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           child_id: string
@@ -215,17 +219,18 @@ export type Database = {
           brain_check_correct: string
           brain_check_wrong: string
           id: string
-          options: Json
+          options: NonNullable<Json>
           position: number
           prompt: string
           story_element: Database["public"]["Enums"]["story_element"]
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           brain_check_correct: string
           brain_check_wrong: string
           id?: string
-          options: Json
+          options: NonNullable<Json>
           position: number
           prompt: string
           story_element: Database["public"]["Enums"]["story_element"]
@@ -235,7 +240,7 @@ export type Database = {
           brain_check_correct?: string
           brain_check_wrong?: string
           id?: string
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           prompt?: string
           story_element?: Database["public"]["Enums"]["story_element"]
@@ -258,6 +263,7 @@ export type Database = {
           stories_completed: number
           streak_date: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           id?: string
@@ -287,6 +293,7 @@ export type Database = {
           collectible_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           acquired_at?: string
           child_id: string
@@ -319,6 +326,7 @@ export type Database = {
           role: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name?: string
@@ -350,6 +358,7 @@ export type Database = {
           story_id: string
           story_title: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -398,6 +407,7 @@ export type Database = {
           screen_label: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           category: string
@@ -423,15 +433,16 @@ export type Database = {
       sentence_frames: {
         Row: {
           brain_check_prompt: string
-          choices: Json
+          choices: NonNullable<Json>
           frame_text: string
           id: string
           position: number
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           brain_check_prompt: string
-          choices: Json
+          choices: NonNullable<Json>
           frame_text: string
           id?: string
           position: number
@@ -439,7 +450,7 @@ export type Database = {
         }
         Update: {
           brain_check_prompt?: string
-          choices?: Json
+          choices?: NonNullable<Json>
           frame_text?: string
           id?: string
           position?: number
@@ -463,6 +474,7 @@ export type Database = {
           image_url: string | null
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           caption: string
           correct_position: number
@@ -498,6 +510,7 @@ export type Database = {
           tags: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           content: string
@@ -551,6 +564,7 @@ export type Database = {
           stories_counted: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           domain: Database["public"]["Enums"]["skill_domain"]
@@ -586,6 +600,7 @@ export type Database = {
           slp_id: string
           tag: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           child_name: string
@@ -630,6 +645,7 @@ export type Database = {
           used_at: string | null
           used_by_slp: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           code: string
@@ -685,6 +701,7 @@ export type Database = {
           theme: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id: string
@@ -719,6 +736,7 @@ export type Database = {
           story_id: string
           story_title: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           child_id: string
@@ -769,17 +787,18 @@ export type Database = {
         Row: {
           child_id: string
           completed_at: string
-          domain_scores: Json
+          domain_scores: NonNullable<Json>
           first_attempt_accuracy: number
           id: string
           overall_score: number
           replay_count: number
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           completed_at?: string
-          domain_scores?: Json
+          domain_scores?: NonNullable<Json>
           first_attempt_accuracy?: number
           id?: string
           overall_score?: number
@@ -789,7 +808,7 @@ export type Database = {
         Update: {
           child_id?: string
           completed_at?: string
-          domain_scores?: Json
+          domain_scores?: NonNullable<Json>
           first_attempt_accuracy?: number
           id?: string
           overall_score?: number
@@ -824,6 +843,7 @@ export type Database = {
           replay_count: number
           story_id: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           completed?: boolean
@@ -870,6 +890,7 @@ export type Database = {
           story_id: string
           text: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_url?: string | null
@@ -899,21 +920,22 @@ export type Database = {
       vocabulary_quiz_questions: {
         Row: {
           id: string
-          options: Json
+          options: NonNullable<Json>
           position: number
           prompt: string
           vocabulary_word_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
-          options: Json
+          options: NonNullable<Json>
           position: number
           prompt: string
           vocabulary_word_id: string
         }
         Update: {
           id?: string
-          options?: Json
+          options?: NonNullable<Json>
           position?: number
           prompt?: string
           vocabulary_word_id?: string
@@ -941,6 +963,7 @@ export type Database = {
           type: Database["public"]["Enums"]["vocab_type"]
           word: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           image_url?: string | null
@@ -1002,7 +1025,10 @@ export type Database = {
       }
       is_admin: { Args: { _user_id: string }; Returns: boolean }
       is_child_premium: { Args: { p_child_id: string }; Returns: boolean }
-      process_expired_subscriptions: { Args: never; Returns: number }
+      process_expired_subscriptions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       redeem_slp_invite: {
         Args: { p_caller_id: string; p_code: string }
         Returns: {
