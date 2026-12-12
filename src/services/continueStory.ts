@@ -17,13 +17,8 @@ import { getStoriesByLevel } from "./stories";
 import { getCompletedStoryIds, getCurrentLevel } from "./progress";
 import { canAccessStory } from "./subscription";
 
-/**
- * Playable phases before the (non-interactive) "story-complete" step.
- * Mirrors PHASE_ORDER in phases/StoryEngine.tsx (13 phases, last is
- * story-complete → 12 playable). Kept here to avoid importing the
- * phase UI module into the service layer.
- */
-export const TOTAL_PLAYABLE_PHASES = 12;
+import { storyPercent, TOTAL_PLAYABLE_PHASES } from "./storySequence";
+export { TOTAL_PLAYABLE_PHASES };
 
 export interface ContinueInfo {
   story: StoryData;
@@ -55,7 +50,7 @@ export function getContinueStory(childId: string): ContinueInfo | null {
           status: "in-progress",
           phaseIndex,
           totalPhases: TOTAL_PLAYABLE_PHASES,
-          percent: Math.round((phaseIndex / TOTAL_PLAYABLE_PHASES) * 100),
+          percent: storyPercent(phaseIndex, cp.step?.index, story.slides.length),
           locked: !canAccessStory(childId, story.id),
         };
       }

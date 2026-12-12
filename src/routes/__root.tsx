@@ -96,7 +96,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
-      <AdminQuickNav />
+      {import.meta.env.DEV && <AdminQuickNav />}
     </AuthProvider>
   );
 }

@@ -11,7 +11,8 @@
  * from the Story Pros design system.
  * ───────────────────────────────────────────── */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import readingBuddies from "@/assets/dan-daria-reading.webp";
 import { StoryProsLogo } from "./StoryProsBrand";
 import { PaperPlaneIcon, ChevronRightIcon } from "./StoryProsUi";
 import {
@@ -127,14 +128,30 @@ const SKILL_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!menuOpen) return;
+    function close(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      document.querySelector<HTMLButtonElement>('[aria-controls="mobile-menu"]')?.focus();
+    }
+    const large = window.matchMedia("(min-width: 1024px)");
+    const reset = () => setMenuOpen(false);
+    large.addEventListener("change", reset);
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("keydown", close);
+      large.removeEventListener("change", reset);
+    };
+  }, [menuOpen]);
 
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
+    <div className="story-landing min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
       {/* ── Top nav ── */}
       <header className="sticky top-0 z-40 border-b border-accent/40 bg-cream/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-3 sm:gap-4 sm:px-6">
           <StoryProsLogo layout="row" size="sm" className="h-9" />
-          <nav className="hidden items-center gap-3.5 text-[12.5px] font-bold text-ink-soft md:flex lg:gap-6 lg:text-sm">
+          <nav className="hidden items-center gap-3.5 text-[12.5px] font-bold text-ink-soft lg:flex lg:gap-6 lg:text-sm">
             {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} className="whitespace-nowrap transition-colors hover:text-primary">
                 {link.label}
@@ -174,7 +191,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="press-pop inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-card text-primary transition-colors hover:bg-primary/5 md:hidden"
+              className="press-pop inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-card text-primary transition-colors hover:bg-primary/5 lg:hidden"
             >
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -186,7 +203,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         {menuOpen && (
           <div
             id="mobile-menu"
-            className="border-t border-accent/40 bg-cream/98 px-4 pb-5 pt-2 shadow-card backdrop-blur md:hidden"
+            className="border-t border-accent/40 bg-cream/98 px-4 pb-5 pt-2 shadow-card backdrop-blur lg:hidden"
           >
             <nav className="flex flex-col">
               {NAV_LINKS.map((link) => (
@@ -225,7 +242,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
 
       {/* ── Hero: audience → product → experience → action ── */}
-      <section className="relative overflow-hidden">
+      <section className="landing-hero relative overflow-hidden">
         <div className="mx-auto grid w-full max-w-[1240px] items-center gap-6 px-5 pb-8 pt-4 sm:gap-9 sm:px-8 sm:pb-10 sm:pt-8 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] lg:gap-[56px] lg:pb-[24px] lg:pt-[40px] min-[1200px]:min-h-[calc(100svh-72px)] min-[1200px]:py-[48px]">
           {/* Text first on mobile, matching the requested order */}
           <div className="animate-slide-up text-center lg:text-left">
@@ -264,12 +281,23 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
 
           {/* The app preview does the visual talking */}
-          <div className="relative mx-auto w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[620px] min-[1200px]:max-w-[680px]">
+          <div className="landing-scene relative mx-auto w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[620px] min-[1200px]:max-w-[680px]">
             <img
               src={heroTabletAsset.url}
               alt="A Story Pros comprehension question on a tablet"
               loading="eager"
-              className="animate-float w-full drop-shadow-[0_22px_28px_rgba(28,28,21,0.18)]"
+              className="landing-tablet w-full"
+              fetchPriority="high"
+            />
+            <svg className="flight-route" viewBox="0 0 520 145" aria-hidden>
+              <path className="flight-ink" pathLength="1" d="M5 128C180 70 308 22 286 75S155 48 264 45Q346 53 417 25" />
+              <g className="paper-flight">
+                <path fill="#ffca2c" d="M-27 -20L40 0L-27 22L-15 0Z" />
+                <path fill="#e5960a" d="M-15 0L40 0L-22 10Z" />
+                <path fill="#ffeb92" d="M-27 -20L40 0L-17 -4Z" />
+              </g>
+            </svg>
+            <img className="reading-buddies" src={readingBuddies} alt="" aria-hidden="true"
             />
           </div>
 

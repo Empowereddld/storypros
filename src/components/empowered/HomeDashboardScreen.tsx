@@ -7,10 +7,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getCompletedStoryIds, getPaperPlanes, getPlayedDates } from "@/services/progress";
 import { getContinueStory, type ContinueInfo } from "@/services/continueStory";
 import { resolveStoryImage } from "@/services/storyImages";
-import { getCatalogByCategory, getOwnedItems } from "@/services/shop";
+import { getBadgeProgress } from "@/services/badges";
+import { RewardBadgeArt } from "./RewardBadgeArt";
 import type { VocabularyWord } from "@/types/story";
 import { TactileButton } from "@/components/empowered/TactileButton";
-import { MiniPlane, LockIcon, Star, StoryProsLogo } from "@/components/empowered/StoryProsBrand";
+import { MiniPlane, Star, StoryProsLogo } from "@/components/empowered/StoryProsBrand";
 import { SpeakButton } from "@/components/empowered/SpeakButton";
 import treasureChest from "@/assets/treasure-chest.png";
 
@@ -104,7 +105,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
   }
 
   return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background lg:h-[calc(100dvh-5rem-1px)]">
+    <div className="story-home relative flex h-full flex-col overflow-hidden">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         <div className="absolute inset-0 bg-gradient-to-b from-white via-accent/15 to-accent/35" />
         <div className="absolute -left-12 top-32 h-28 w-40 rounded-full bg-accent/50 blur-2xl" />
@@ -125,15 +126,15 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
         />
       </header>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto no-scrollbar px-4 pb-28 pt-1 sm:overflow-hidden sm:pb-24 lg:px-8 lg:pb-7 lg:pt-4">
-        <div className="mx-auto flex w-full max-w-[1180px] flex-col sm:min-h-0 sm:flex-1">
+      <div className="home-scroll relative z-10 min-h-0 flex-1 overflow-y-auto">
+        <div className="mx-auto w-full max-w-[1180px]">
           {/* ── Greeting ── */}
           <div className="flex shrink-0 items-end justify-between gap-3">
             <div className="min-w-0">
               <h1 className="text-[26px] font-extrabold leading-tight text-primary lg:text-[34px]">
                 {greeting}
               </h1>
-              <p className="mt-0.5 truncate text-[14px] font-medium text-ink-soft lg:text-[16px]">
+              <p className="mt-0.5 text-[14px] font-medium text-ink-soft lg:text-[16px]">
                 {subtitle}
               </p>
             </div>
@@ -143,16 +144,16 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
           </div>
 
           {/* ── Hero story + right rail ── */}
-          <div className="mt-3 sm:grid sm:min-h-0 sm:flex-1 sm:grid-cols-[minmax(0,1fr)_300px] sm:items-stretch sm:gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
-            <div className="flex min-h-0 min-w-0">
+          <div className="home-layout">
+            <div className="min-w-0">
               {cont && (
-                <article className="flex min-h-0 w-full flex-col overflow-hidden rounded-[28px] bg-card p-2.5 shadow-soft animate-slide-up lg:rounded-[32px] lg:p-3">
-                  <div className="relative h-[190px] w-full shrink-0 overflow-hidden rounded-[22px] bg-accent/40 sm:h-auto sm:min-h-0 sm:flex-1">
+                <article className="home-story">
+                  <div className="scene-picture">
                     {cover ? (
                       <img
                         src={cover}
                         alt=""
-                        className="h-full w-full object-cover object-[50%_35%]"
+                        className="h-full w-full object-contain"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-accent text-primary">
@@ -165,11 +166,11 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                     <div className="flex items-center gap-3">
                       <span
                         aria-hidden
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary lg:h-12 lg:w-12"
+                        className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary lg:h-12 lg:w-12"
                       >
                         <BookIcon className="h-6 w-6" />
                       </span>
-                      <h2 className="min-w-0 flex-1 truncate text-[20px] font-extrabold leading-[1.15] text-primary lg:text-[26px]">
+                      <h2 className="min-w-0 flex-1 text-balance text-[20px] font-extrabold leading-[1.15] text-primary lg:text-[26px]">
                         {cont.story.title}
                       </h2>
                       <SpeakButton
@@ -190,11 +191,11 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                           <div className="flex items-center justify-between text-[13px] font-extrabold">
                             <span className="text-ink-soft">
                               {cont.status === "in-progress"
-                                ? `Part ${cont.phaseIndex} of ${cont.totalPhases}`
+                                ? `Part ${Math.min(cont.phaseIndex + 1, cont.totalPhases)} of ${cont.totalPhases}`
                                 : `Part 1 of ${cont.totalPhases}`}
                             </span>
                             <span className="text-primary">
-                              {cont.percent === 0 ? "Not started yet" : `${cont.percent}% complete`}
+                              {cont.status !== "in-progress" && cont.percent === 0 ? "Not started yet" : `${cont.percent}% complete`}
                             </span>
                           </div>
                           {/* Inset ring keeps the empty (0%) track readable instead of
@@ -203,7 +204,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                             <div
                               className="h-full rounded-full bg-primary transition-all duration-500"
                               style={{
-                                width: `${Math.max(cont.percent, cont.status === "in-progress" ? 6 : 0)}%`,
+                                width: `${cont.percent}%`,
                               }}
                             />
                           </div>
@@ -212,7 +213,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                       )}
                     </div>
 
-                      <TactileButton className="mt-3 w-full" onClick={openContinue} noShadow>
+                      <TactileButton className="mt-3 w-full" onClick={openContinue}>
                         {ctaLabel} <ChevronRightIcon className="h-5 w-5 text-secondary" />
                       </TactileButton>
                   </div>
@@ -220,8 +221,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
               )}
             </div>
 
-            {/* Right rail — compact stack that shares the same viewport height */}
-            <aside className="mt-3 grid min-h-0 grid-cols-1 gap-3 sm:mt-0 sm:grid-rows-[auto_auto_minmax(0,1fr)] sm:overflow-hidden lg:gap-4">
+            <aside className="home-aside">
               <WeekStrip week={week} playedDates={playedDates} days={daysThisWeek} today={today} />
               <CoinsCard coins={coins} onOpenShop={() => onNavigate("shop")} />
               <BadgesCard
@@ -335,7 +335,7 @@ function CoinsCard({ coins, onOpenShop }: { coins: number; onOpenShop: () => voi
           </p>
           <button
             onClick={onOpenShop}
-            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-secondary/70 px-4 text-[12.5px] font-extrabold text-secondary-foreground transition-transform active:scale-95"
+            className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-secondary/70 px-4 text-[12.5px] font-extrabold text-secondary-foreground transition-transform active:scale-95"
           >
             Shop Rewards <ChevronRightIcon />
           </button>
@@ -368,11 +368,10 @@ function BadgesCard({
   completedCount: number;
   onSeeAll: () => void;
 }) {
-  const badges = getCatalogByCategory("badge");
-  const owned = new Set(childId ? getOwnedItems(childId) : []);
-  const earned = badges.filter((b) => owned.has(b.id));
-  const locked = badges.filter((b) => !owned.has(b.id)).slice(0, earned.length > 0 ? 2 : 3);
-  const shown = [...earned.slice(0, 3), ...locked];
+  const badges = getBadgeProgress(childId);
+  const earned = badges.filter(b => b.unlocked);
+  const locked = badges.filter(b => !b.unlocked);
+  const shown = [...earned, ...locked].slice(0, 3);
 
   const footnote =
     earned.length > 0
@@ -387,38 +386,22 @@ function BadgesCard({
         <CardHeading icon={<ShieldCheck className="h-5 w-5 text-primary" />} title="My Badges" />
         <button
           onClick={onSeeAll}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary"
         >
           See all <ChevronRightIcon />
         </button>
       </div>
 
-      {/* Tiles step down at short viewport heights so the card can always
-          fit the height its column offers instead of spilling below it. */}
-      <div className="mt-2 flex min-h-0 shrink items-center gap-2">
-        {shown.map((badge) => {
-          const isEarned = owned.has(badge.id);
-          return (
-            <span
-              key={badge.id}
-              title={isEarned ? badge.name : "Coming soon"}
-              className={cn(
-                "relative flex h-9 w-9 items-center justify-center rounded-2xl text-lg [@media(min-height:760px)]:h-11 [@media(min-height:760px)]:w-11 [@media(min-height:760px)]:text-xl",
-                isEarned ? "bg-secondary/25" : "bg-accent/60",
-              )}
-            >
-              <span className={cn(!isEarned && "opacity-25 blur-[1px] grayscale")}>
-                {badge.icon}
-              </span>
-              {!isEarned && (
-                <LockIcon className="absolute h-5 w-5 text-primary/70" aria-hidden={false} />
-              )}
-            </span>
-          );
-        })}
+      <div className="mt-2 flex items-center gap-3">
+        {shown.map(badge => (
+          <span key={badge.id} title={badge.unlocked ? badge.name : "Coming soon"}>
+            <RewardBadgeArt badgeId={badge.id} state={badge.unlocked ? "earned" : "locked"}
+              className="size-12" />
+          </span>
+        ))}
         {shown.length === 0 && <MedalIcon className="h-6 w-6 text-primary/40" />}
       </div>
-      <p className="mt-1.5 line-clamp-2 shrink-0 text-[11.5px] font-medium leading-snug text-ink-soft sm:hidden sm:[@media(min-height:720px)]:block">
+      <p className="mt-1.5 shrink-0 text-[11.5px] font-medium leading-snug text-ink-soft ">
         {footnote}
       </p>
     </Card>
@@ -445,7 +428,7 @@ function WordsStrip({
         />
         <button
           onClick={onViewAll}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:hidden"
+          className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:hidden"
         >
           View all <ChevronRightIcon />
         </button>

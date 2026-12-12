@@ -5,6 +5,7 @@
  * advance. Brain checks confirm / prompt.
  * --------------------------------------------- */
 
+import type { StoryStep } from "@/services/checkpoint";
 import { useState, useRef, useEffect, type ComponentType } from "react";
 import { CheckCircle2, Hand, Heart, MapPin, TriangleAlert, User } from "lucide-react";
 import { TactileButton } from "../TactileButton";
@@ -76,6 +77,10 @@ type BrainCheckState =
   | { type: "correct"; message: string }
   | { type: "wrong"; message: string };
 
+interface QuestionProps extends StoryPhaseProps {
+  resume?: StoryStep;
+  onStep?: (index: number, attempts: ActivityAttempt[]) => void;
+}
 
 export function ComprehensionPhase({
   storyData,
@@ -83,15 +88,26 @@ export function ComprehensionPhase({
   onClose,
   ttsSpeed = "normal",
   childId = "demo",
-}: StoryPhaseProps) {
+  resume,
+  onStep,
+}: QuestionProps) {
   const questions = storyData.comprehension_questions;
-  const [qi, setQi] = useState(0);
+  const saved = resume && resume.index < questions.length ? resume : undefined;
+  const [qi, setQi] = useState(saved?.index ?? 0);
+  const savedTries = saved?.attempts.filter((a) => a.question_index === saved.index) ?? [];
+  const correct = savedTries.find((a) => a.is_correct);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   useDevSubSteps(questions.length, qi, setQi, "question");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [brainCheck, setBrainCheck] = useState<BrainCheckState>({ type: "none" });
-  const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
-  const [currentAttempt, setCurrentAttempt] = useState(1);
-  const [wrongIds, setWrongIds] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(correct?.selected_option ?? null);
+  const [brainCheck, setBrainCheck] = useState<BrainCheckState>(() =>
+    correct ? success(questions[qi].story_element) : { type: "none" },
+  );
+  const [attempts, setAttempts] = useState<ActivityAttempt[]>(saved?.attempts ?? []);
+  const [currentAttempt, setCurrentAttempt] = useState(savedTries.length + 1);
+  const [wrongIds, setWrongIds] = useState(
+    () => new Set(savedTries.filter((a) => !a.is_correct).map((a) => a.selected_option)),
+  );
   const [reflecting, setReflecting] = useState(false);
 
   const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
@@ -101,7 +117,6 @@ export function ComprehensionPhase({
   useEffect(() => {
     return () => cancel();
   }, [qi, cancel]);
-
 
   const q = questions[qi];
   const BRAIN_PROMPTS: Record<string, string> = {
@@ -118,7 +133,17 @@ export function ComprehensionPhase({
     "Did you answer the question?";
   const progress = (qi / questions.length) * 100;
 
+  function success(element: StoryElement): BrainCheckState {
+    const elementLabel = ELEMENT_LABELS[element] ?? "Story";
+    const article = element === "action" ? "an" : "a";
+    return {
+      type: "correct",
+      message: `Great job answering with ${article} ${elementLabel.toUpperCase()}!`,
+    };
+  }
+
   function handleReveal() {
+    cancel();
     if (!selected) return;
     setReflecting(false);
 
@@ -136,7 +161,9 @@ export function ComprehensionPhase({
       is_correct: isCorrect,
       time_ms: elapsed,
     };
-    setAttempts((prev) => [...prev, attempt]);
+    const updated = [...attempts, attempt];
+    setAttempts(updated);
+    onStep?.(qi, updated);
 
     if (isCorrect) {
       earnCoins({
@@ -146,12 +173,7 @@ export function ComprehensionPhase({
         amount: comprehensionAward(currentAttempt),
         anchor: document.querySelector(`[data-answer-option="${selected}"]`),
       });
-      const elementLabel = ELEMENT_LABELS[q.story_element] ?? "Story";
-      const article = q.story_element === "action" ? "an" : "a";
-      setBrainCheck({
-        type: "correct",
-        message: `Great job answering with ${article} ${elementLabel.toUpperCase()}!`,
-      });
+      setBrainCheck(success(q.story_element));
     } else {
       setWrongIds((prev) => new Set(prev).add(selected));
       setBrainCheck({ type: "wrong", message: q.brain_check_wrong });
@@ -160,6 +182,7 @@ export function ComprehensionPhase({
   }
 
   function handleBrainCheckContinue() {
+    cancel();
     if (brainCheck.type === "correct") {
       if (qi + 1 >= questions.length) {
         earnCoins({
@@ -183,6 +206,7 @@ export function ComprehensionPhase({
         });
         return;
       }
+      onStep?.(qi + 1, attempts);
       setQi(qi + 1);
       setSelected(null);
       setBrainCheck({ type: "none" });
@@ -196,6 +220,15 @@ export function ComprehensionPhase({
   }
 
   const showingBrainCheck = brainCheck.type !== "none";
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    node.showModal();
+    return () => node.close();
+  }, [reflecting, showingBrainCheck]);
+  useEffect(() => {
+    if (stage.current) stage.current.scrollTop = 0;
+  }, [qi]);
 
   const hintSlide = storyData.slides.find((s) => s.story_element === q.story_element);
   const hintImage = resolveStoryImage(storyData.id, hintSlide?.image);
@@ -204,9 +237,8 @@ export function ComprehensionPhase({
   const elementLabel = ELEMENT_LABELS[q.story_element] ?? "Story";
   const elementStyle = ELEMENT_COLORS[q.story_element] ?? ELEMENT_COLORS.character;
 
-
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-background">
+    <div className="question-stage relative flex h-full flex-col overflow-hidden bg-background">
       <Star className="pointer-events-none absolute right-7 top-24 z-0 h-5 w-5 text-secondary/45 animate-sparkle" />
       <MiniPlane className="pointer-events-none absolute left-7 top-28 z-0 h-6 w-6 -rotate-12 text-secondary/40 animate-float" />
       <ProgressHeader
@@ -217,45 +249,63 @@ export function ComprehensionPhase({
 
       {/* Brain Check reflection (before the answer is revealed) */}
       {reflecting && !showingBrainCheck && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-ink/40 p-5 backdrop-blur-sm">
+        <dialog
+          ref={dialog}
+          aria-labelledby="reflection-title"
+          className="brain-dialog"
+          onCancel={(event) => {
+            event.preventDefault();
+            cancel();
+            setReflecting(false);
+          }}
+        >
           <div className="w-full max-w-[440px] rounded-[28px] bg-card p-6 text-center shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
               <BrainIcon />
             </div>
-            <h3 className="font-display text-[26px] font-extrabold text-primary">Brain Check!</h3>
-            <p className="mt-2 text-lg font-semibold text-ink">
-              {brainPrompt}
-            </p>
+            <h3 id="reflection-title" className="font-display text-[26px] font-extrabold text-primary">
+              Brain Check!
+            </h3>
+            <p className="mt-2 text-lg font-semibold text-ink">{brainPrompt}</p>
             <div className="mt-4 flex justify-center">
               <AudioButton
                 text={`Brain Check! ${brainPrompt}`}
                 size="lg"
                 tone="primary"
                 playing={isPlaying("brain-check-prompt")}
-                onClick={() =>
-                  toggle(
-                    `Brain Check! ${brainPrompt}`,
-                    "brain-check-prompt",
-                  )
-                }
+                onClick={() => toggle(`Brain Check! ${brainPrompt}`, "brain-check-prompt")}
               />
             </div>
             <div className="mt-5 space-y-3">
               <TactileButton variant="primary" onClick={handleReveal}>
                 Yes 👍
               </TactileButton>
-              <TactileButton variant="ghost" onClick={() => setReflecting(false)}>
+              <TactileButton
+                variant="ghost"
+                onClick={() => {
+                  cancel();
+                  setReflecting(false);
+                }}
+              >
                 No, let me think
               </TactileButton>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {/* Brain check overlay */}
 
       {showingBrainCheck && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm animate-slide-up">
+        <dialog
+          ref={dialog}
+          aria-labelledby="answer-feedback"
+          className="brain-dialog answer-dialog"
+          onCancel={(event) => {
+            event.preventDefault();
+            handleBrainCheckContinue();
+          }}
+        >
           <div
             className="w-full rounded-t-[32px] bg-card px-5 pb-7 pt-5 shadow-soft"
             onClick={(e) => e.stopPropagation()}
@@ -281,7 +331,11 @@ export function ComprehensionPhase({
                           brainCheck.type === "correct" ? "text-success" : "text-destructive",
                         )}
                       >
-                        {brainCheck.type === "correct" ? <CheckBadge size="sm" /> : <CrossBadge size="sm" />}
+                        {brainCheck.type === "correct" ? (
+                          <CheckBadge size="sm" />
+                        ) : (
+                          <CrossBadge size="sm" />
+                        )}
                         <span>{brainCheck.type === "correct" ? "Correct" : "Not quite"}</span>
                       </span>
 
@@ -309,7 +363,10 @@ export function ComprehensionPhase({
                           text={brainCheck.message}
                         />
                       )}
-                      <p className="min-w-0 flex-1 text-lg font-bold leading-snug text-primary">
+                      <p
+                        id="answer-feedback"
+                        className="min-w-0 flex-1 text-lg font-bold leading-snug text-primary"
+                      >
                         {brainCheck.message}
                       </p>
                     </div>
@@ -329,158 +386,143 @@ export function ComprehensionPhase({
                     : "Try again"}
                 </TactileButton>
               </div>
-
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
+      <div className="question-scroll" ref={stage}>
+        <div key={qi} className="question-book" data-element={q.story_element}>
+          {hintImage && (
+            <figure className="relative min-w-0">
+              <div className="scene-picture">
+                <img src={hintImage} alt="" draggable={false} />
+              </div>
+              <span
+                className={cn(
+                  "absolute -bottom-2.5 left-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] shadow-card sm:-bottom-3 sm:px-3 sm:py-1.5 sm:text-[11px]",
+                  elementStyle.bg,
+                  elementStyle.text,
+                )}
+              >
+                <ElementIcon className="h-3.5 w-3.5" />
+                {elementLabel}
+              </span>
+            </figure>
+          )}
 
-      {/* Question stage — one viewport, no scroll.
-          Mobile: stacked column. Desktop: image left / question + answers right. */}
-      <div
-        key={`q-${qi}`}
-        className="relative z-10 mx-auto flex min-h-0 w-full max-w-[520px] flex-1 flex-col justify-center gap-3 px-4 pb-4 pt-2 sm:max-w-[600px] sm:gap-4 sm:px-6 sm:pb-6 lg:max-w-[1040px] lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-center lg:gap-8 lg:px-8 lg:pb-6"
-      >
-        {/* Story image — takes the leftover vertical space on phone/tablet */}
-        {hintImage && (
-          <figure className="relative min-h-0 w-full flex-1 animate-slide-up sm:h-[52vh] sm:flex-none lg:h-auto lg:flex-none lg:self-center">
-            <div className="relative h-full min-h-[96px] w-full overflow-hidden rounded-[24px] sm:max-h-[52vh] border-[3px] border-card bg-card shadow-soft sm:rounded-[28px] sm:border-[5px] lg:h-auto lg:max-h-[58vh] lg:aspect-[4/3] lg:rounded-[32px] lg:border-[6px] lg:shadow-[0_24px_60px_-24px_color-mix(in_oklab,var(--primary)_45%,transparent)]">
-              <img src={hintImage} alt="" className="h-full w-full object-cover object-center" />
-              <div className="pointer-events-none absolute inset-0 rounded-[20px] ring-1 ring-inset ring-primary/10 lg:rounded-[26px]" />
+          {/* Question + answers */}
+          <div className="question-choices">
+            <div className="relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
+              <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-secondary/12" />
+              <div className="relative flex items-center gap-3">
+                {supported && (
+                  <AudioButton
+                    size="lg"
+                    tone="primary"
+                    playing={isPlaying("prompt")}
+                    onClick={() => toggle(q.prompt, "prompt")}
+                    text={q.prompt}
+                  />
+                )}
+
+                <h2 className="min-w-0 flex-1 font-display text-[19px] font-extrabold leading-tight text-primary sm:text-[22px] lg:text-[26px]">
+                  {q.prompt}
+                </h2>
+
+                {/* Element badge lives on the image now — marker hidden here */}
+              </div>
             </div>
-            <span
+
+            <div
               className={cn(
-                "absolute -bottom-2.5 left-4 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] shadow-card sm:-bottom-3 sm:px-3 sm:py-1.5 sm:text-[11px]",
-                elementStyle.bg,
-                elementStyle.text,
+                "grid gap-2 animate-slide-up sm:gap-2.5 lg:gap-2.5",
+                q.options.length % 2 === 0 ? "grid-cols-2" : "grid-cols-1",
               )}
             >
-              <ElementIcon className="h-3.5 w-3.5" />
-              {elementLabel}
-            </span>
-          </figure>
-        )}
-
-        {/* Question + answers */}
-        <div className="flex shrink-0 flex-col gap-2.5 sm:gap-3 lg:gap-4">
-
-          <div className="relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
-            <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-secondary/12" />
-            <div className="relative flex items-center gap-3">
-              {supported && (
-                <AudioButton
-                  size="lg"
-                  tone="primary"
-                  playing={isPlaying("prompt")}
-                  onClick={() => toggle(q.prompt, "prompt")}
-                  text={q.prompt}
-                />
-              )}
-
-              <h2 className="min-w-0 flex-1 font-display text-[19px] font-extrabold leading-tight text-primary sm:text-[22px] lg:text-[26px]">
-                {q.prompt}
-              </h2>
-
-              {/* Element badge lives on the image now — marker hidden here */}
-            </div>
-          </div>
-
-          <div
-            className={cn(
-              "grid gap-2 animate-slide-up sm:gap-2.5 lg:gap-2.5",
-              q.options.length % 2 === 0 ? "grid-cols-2" : "grid-cols-1",
-            )}
-          >
-            {q.options.map((opt) => {
-              const isSelected = selected === opt.id;
-              const isDisabled = wrongIds.has(opt.id);
-              const label = opt.label || opt.text || "";
-              return (
-                <div
-                  key={opt.id}
-                  data-answer-option={opt.id}
-                  className={cn(
-                    "flex min-h-[50px] w-full items-center gap-3 rounded-[18px] border-2 bg-card px-3 py-2 shadow-card transition-all sm:min-h-[56px] sm:rounded-[20px] sm:px-4 lg:min-h-[60px]",
-                    isSelected &&
-                      "border-primary bg-primary/5 shadow-[0_10px_24px_-14px_color-mix(in_oklab,var(--primary)_60%,transparent)]",
-                    !isSelected && !isDisabled && "border-accent/60 hover:border-primary/40",
-                    isDisabled && "opacity-40 border-destructive/30 bg-destructive/5",
-                  )}
-                >
-
-                  {supported && !isDisabled && (
-                    <AudioButton
-                      size="md"
-                      tone="quiet"
-                      playing={isPlaying(`opt-${opt.id}`)}
-                      onClick={() => toggle(label, `opt-${opt.id}`)}
-                      text={label}
-                      className="-my-1"
-                    />
-                  )}
-                  <button
-                    onClick={() => !isDisabled && setSelected(opt.id)}
-                    disabled={isDisabled}
-                    className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left"
+              {q.options.map((opt) => {
+                const isSelected = selected === opt.id;
+                const isDisabled = wrongIds.has(opt.id);
+                const label = opt.label || opt.text || "";
+                return (
+                  <div
+                    key={opt.id}
+                    data-answer-option={opt.id}
+                    className={cn(
+                      "flex min-h-[50px] w-full items-center gap-3 rounded-[18px] border-2 bg-card px-3 py-2 shadow-card transition-all sm:min-h-[56px] sm:rounded-[20px] sm:px-4 lg:min-h-[60px]",
+                      isSelected &&
+                        "border-primary bg-primary/5 shadow-[0_10px_24px_-14px_color-mix(in_oklab,var(--primary)_60%,transparent)]",
+                      !isSelected && !isDisabled && "border-accent/60 hover:border-primary/40",
+                      isDisabled && "opacity-40 border-destructive/30 bg-destructive/5",
+                    )}
                   >
-                    <span
-                      className={cn(
-                        "min-w-0 flex-1 text-[15px] font-bold leading-snug lg:text-[17px]",
-                        isDisabled ? "text-ink-soft line-through" : "text-ink",
-                      )}
+                    {supported && !isDisabled && (
+                      <AudioButton
+                        size="md"
+                        tone="quiet"
+                        playing={isPlaying(`opt-${opt.id}`)}
+                        onClick={() => toggle(label, `opt-${opt.id}`)}
+                        text={label}
+                        className="-my-1"
+                      />
+                    )}
+                    <button
+                      onClick={() => !isDisabled && setSelected(opt.id)}
+                      disabled={isDisabled}
+                      aria-pressed={isSelected}
+                      className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left"
                     >
-                      {label}
-                    </span>
-                    {isSelected && <SelectedCheck />}
-                    {isDisabled && <CrossBadge />}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                      <span
+                        className={cn(
+                          "min-w-0 flex-1 text-[15px] font-bold leading-snug lg:text-[17px]",
+                          isDisabled ? "text-ink-soft line-through" : "text-ink",
+                        )}
+                      >
+                        {label}
+                      </span>
+                      {isSelected && <SelectedCheck />}
+                      {isDisabled && <CrossBadge />}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
 
-          {/* Check button */}
-          <div className="mx-auto w-full shrink-0 lg:max-w-[380px]">
-            <TactileButton
-              variant="secondary"
-              onClick={() => setReflecting(true)}
-              disabled={!selected || showingBrainCheck || reflecting}
-              leadingIcon={
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  fill="none"
-                >
-                  <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              }
-            >
-              Check Answer
-            </TactileButton>
+            {/* Check button */}
+            <div className="mx-auto w-full shrink-0">
+              <TactileButton
+                variant="secondary"
+                onClick={() => {
+                  cancel();
+                  setReflecting(true);
+                }}
+                disabled={!selected || showingBrainCheck || reflecting}
+                leadingIcon={
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    stroke="currentColor"
+                    strokeWidth="3"
+                    fill="none"
+                  >
+                    <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                }
+              >
+                Check Answer
+              </TactileButton>
+            </div>
           </div>
         </div>
       </div>
-
-
-
     </div>
   );
 }
 
-
 function SelectedCheck() {
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-      <svg
-        viewBox="0 0 24 24"
-        className="h-3 w-3"
-        stroke="currentColor"
-        strokeWidth="3"
-        fill="none"
-      >
+      <svg viewBox="0 0 24 24" className="h-3 w-3" stroke="currentColor" strokeWidth="3" fill="none">
         <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -497,13 +539,7 @@ function CheckBadge({ size = "md" }: { size?: "sm" | "md" }) {
         box,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className={icon}
-        stroke="currentColor"
-        strokeWidth="3"
-        fill="none"
-      >
+      <svg viewBox="0 0 24 24" className={icon} stroke="currentColor" strokeWidth="3" fill="none">
         <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -520,13 +556,7 @@ function CrossBadge({ size = "md" }: { size?: "sm" | "md" }) {
         box,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className={icon}
-        stroke="currentColor"
-        strokeWidth="3"
-        fill="none"
-      >
+      <svg viewBox="0 0 24 24" className={icon} stroke="currentColor" strokeWidth="3" fill="none">
         <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
       </svg>
     </span>

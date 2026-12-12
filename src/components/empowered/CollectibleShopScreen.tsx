@@ -142,7 +142,7 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
           <img
             src={dariaAndFriend}
             alt=""
-            className="relative z-10 h-40 w-auto shrink-0 object-contain object-bottom lg:h-48"
+            className="relative z-10 h-32 max-w-[42%] w-auto shrink-0 object-contain object-bottom lg:h-48"
           />
         </div>
 
@@ -180,8 +180,7 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
           <p className="text-sm font-semibold text-ink-soft">{CATEGORY_TREATMENT[activeTab].description}</p>
         </div>
 
-        {/* Item slider (one row) */}
-        <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 stagger-in lg:-mx-8 lg:px-8">
+        <div className="shop-grid stagger-in">
 
           {items.map((item, i) => {
             const owned = isOwned(childId, item.id);
@@ -190,7 +189,7 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
                 key={item.id}
                 onClick={() => setSelectedItem(item)}
                 className={cn(
-                  "relative flex min-h-[214px] w-[180px] shrink-0 snap-start flex-col items-center overflow-hidden rounded-[26px] border-2 border-accent/50 bg-card text-center shadow-card transition-all hover-lift active:scale-[0.98]",
+                  "relative flex min-h-[214px] w-full min-w-0 flex-col items-center overflow-hidden rounded-[26px] border-2 border-accent/50 bg-card text-center shadow-card transition-all hover-lift active:scale-[0.98]",
                   owned && "border-success/35",
                 )}
               >

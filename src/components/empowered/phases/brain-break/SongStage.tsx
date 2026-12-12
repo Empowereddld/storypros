@@ -23,7 +23,7 @@ export function SongStage({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className="flex flex-col items-center text-center">
+    <div className="break-song flex flex-col items-center text-center">
       <img src={danDariaImg} alt="Dan and Daria popping in to sing" className="h-[220px] w-auto animate-bounce-in object-contain sm:h-[300px]" draggable={false} />
       <div className="mt-4 flex items-center gap-2 text-3xl animate-pop-in" aria-hidden>
         <span className="animate-bob">🎵</span><span className="animate-bob [animation-delay:200ms]">🎶</span><span className="animate-bob [animation-delay:400ms]">🎵</span>

@@ -101,7 +101,7 @@ export function DesktopNav() {
   }, [location.pathname]);
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-accent/50 bg-card/90 backdrop-blur lg:block">
+    <header className="story-nav sticky top-0 z-40 hidden border-b border-accent/50 bg-card/90 backdrop-blur lg:block">
       <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-6 px-6">
         <Link to="/home" aria-label="Story Pros home">
           <StoryProsLogo layout="row" size="sm" />
@@ -155,7 +155,7 @@ export function DemoBanner() {
   }
 
   return (
-    <div className="relative z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-secondary px-3 py-1.5 text-secondary-foreground">
+    <div className="demo-ribbon relative z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-secondary px-3 py-1.5 text-secondary-foreground">
       <span className="text-xs font-extrabold uppercase tracking-wide">Demo mode</span>
       <button
         onClick={restartOnboarding}

@@ -2,18 +2,24 @@ import { CoinPill } from "../CoinRewards";
 
 interface ProgressHeaderProps {
   progress: number;
+  segments?: number;
   label?: string;
   onClose: () => void;
   /** Set false to hide the coin balance (non-earning screens) */
   showCoins?: boolean;
 }
 
-export function ProgressHeader({ progress, label, onClose, showCoins = true }: ProgressHeaderProps) {
+export function ProgressHeader({
+  progress,
+  segments,
+  label,
+  onClose,
+  showCoins = true,
+}: ProgressHeaderProps) {
   const clamped = Math.min(100, Math.max(0, progress));
 
-
   return (
-    <header className="px-5 pt-4">
+    <header className="phase-toolbar px-5 pt-4">
       <div className="flex items-center gap-3">
         <button
           onClick={onClose}
@@ -32,13 +38,28 @@ export function ProgressHeader({ progress, label, onClose, showCoins = true }: P
           </svg>
         </button>
 
-        <div className="min-w-0 flex-1">
-          <div className="relative h-3 w-full overflow-hidden rounded-full bg-card shadow-card">
-            <div
-              className="absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-500"
-              style={{ width: `${clamped}%` }}
-            />
-          </div>
+        <div
+          className="min-w-0 flex-1"
+          role="progressbar"
+          aria-label={label ?? "Progress"}
+          aria-valuenow={Math.round(clamped)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          {segments ? (
+            <div className="reader-steps" aria-hidden>
+              {Array.from({ length: segments }, (_, i) => (
+                <i key={i} data-lit={i < Math.round((clamped * segments) / 100)} />
+              ))}
+            </div>
+          ) : (
+            <div className="relative h-3 w-full overflow-hidden rounded-full bg-card shadow-card">
+              <div
+                className="absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-500"
+                style={{ width: `${clamped}%` }}
+              />
+            </div>
+          )}
         </div>
 
         {label ? (
@@ -47,9 +68,7 @@ export function ProgressHeader({ progress, label, onClose, showCoins = true }: P
           </span>
         ) : null}
 
-
         {showCoins ? <CoinPill /> : null}
-
       </div>
     </header>
   );

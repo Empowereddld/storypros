@@ -160,7 +160,7 @@ export function PhonologicalPhase({
       )}
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-4 pb-4 pt-2 sm:px-6">
-        <div className="flex max-h-full w-full max-w-2xl flex-col overflow-hidden rounded-[36px] border-[6px] border-accent/50 bg-card shadow-soft animate-slide-up">
+        <div className="sound-page flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-[36px] border-[6px] border-accent/50 bg-card shadow-soft animate-slide-up">
           {/* Header / Question Area */}
           <section className="shrink-0 pb-2 pt-3 text-center sm:pb-3 sm:pt-4">
             <div className="flex justify-center">
@@ -188,7 +188,7 @@ export function PhonologicalPhase({
           </section>
 
           {/* Answer Options */}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 sm:px-7 sm:pb-4">
+          <div className="sound-bank px-4 pb-3 sm:px-7 sm:pb-4">
 
             <div className="space-y-2">
               {item.options.map((option, index) => {
@@ -197,10 +197,8 @@ export function PhonologicalPhase({
                 const isDisabled = wrongIds.has(option.id);
                 const letter = String.fromCharCode(65 + index);
                 return (
-                  <button
+                  <div
                     key={option.id}
-                    onClick={() => !isDisabled && setSelected(option.id)}
-                    disabled={isDisabled}
                     className={cn(
                       "group flex w-full items-center justify-between rounded-3xl border-3 bg-card p-2 text-left transition-all duration-200 sm:p-2.5",
                       isSelected && "border-primary bg-primary/5 shadow-md",
@@ -208,7 +206,8 @@ export function PhonologicalPhase({
                       isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
                     )}
                   >
-                    <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-5">
+                    <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left sm:gap-5"
+                      onClick={() => setSelected(option.id)} disabled={isDisabled} aria-pressed={isSelected}>
                       <span
                         className={cn(
                           "flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold sm:h-10 sm:w-10 sm:text-base",
@@ -228,7 +227,7 @@ export function PhonologicalPhase({
                       >
                         {label}
                       </span>
-                    </div>
+                    </button>
                     {supported && !isDisabled && (
                       <AudioButton
                         size="md"
@@ -239,7 +238,7 @@ export function PhonologicalPhase({
                         className="ml-2"
                       />
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>

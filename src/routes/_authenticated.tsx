@@ -64,14 +64,14 @@ function AuthenticatedLayout() {
   // Website layout: full-bleed canvas. Laptop (lg+) gets a top nav;
   // tablets/phones keep the screens' own bottom tabs + top-left menu.
   return (
-    <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-white via-accent/20 to-accent/45">
+    <div className="story-shell relative flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-white via-accent/20 to-accent/45">
       <DemoBanner />
       {!hideDesktopNav && <DesktopNav />}
 
 
-      <div className="relative flex-1 overflow-y-auto no-scrollbar">
-        <div className="relative mx-auto h-full w-full lg:max-w-5xl">
-          <div key={path} className="h-full animate-slide-up">
+      <div className="relative min-h-0 flex-1 overflow-y-auto no-scrollbar">
+        <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1240px]"}`}>
+          <div key={path} className="route-entry h-full">
             <Outlet />
           </div>
         </div>

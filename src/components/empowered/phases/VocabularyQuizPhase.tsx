@@ -283,8 +283,8 @@ export function VocabularyQuizPhase({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-4 pb-5 pt-3 sm:px-6">
-        <div className="mx-auto flex w-full max-w-[980px] flex-1 flex-col overflow-hidden">
+      <div className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6">
+        <div className="quiz-layout mx-auto flex w-full max-w-[980px] flex-col">
           {/* Hero: picture beside the target word */}
           <section className="flex items-center gap-4 rounded-[30px] bg-card p-4 shadow-soft animate-slide-up sm:gap-8 sm:p-4">
             <div className="flex h-[100px] w-[132px] shrink-0 items-center justify-center pl-6 sm:h-[130px] sm:w-[210px] sm:pl-12 lg:h-[150px] lg:w-[240px] lg:pl-14">
@@ -336,7 +336,7 @@ export function VocabularyQuizPhase({
           </section>
 
 
-          <div className="mt-3 flex-1 overflow-y-auto no-scrollbar pb-1 animate-slide-up sm:mt-4">
+          <div className="quiz-bank mt-3 flex-1 pb-1 animate-slide-up sm:mt-4">
             <div className="flex min-h-full flex-col justify-center">
             <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
               {question.options.map((option, index) => {
@@ -365,6 +365,7 @@ export function VocabularyQuizPhase({
                     <button
                       onClick={() => !isDisabled && setSelected(option.id)}
                       disabled={isDisabled}
+                      aria-pressed={isSelected}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left sm:flex-col sm:items-stretch sm:gap-3"
                     >
                       <span

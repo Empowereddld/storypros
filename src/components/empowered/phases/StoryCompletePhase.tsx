@@ -127,7 +127,7 @@ export function StoryCompletePhase({
       <Star className="pointer-events-none absolute right-10 top-40 z-0 h-4 w-4 text-primary/35 animate-sparkle" />
       <MiniPlane className="pointer-events-none absolute right-8 top-20 z-0 h-7 w-7 rotate-[18deg] text-secondary/55 animate-float" />
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-5 pb-4 pt-16 no-scrollbar">
+      <div className="celebration-page relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto px-5 pb-4 pt-16 no-scrollbar">
         {/* Celebration */}
         <div className="text-center">
           <div className="relative mx-auto h-[clamp(110px,22vh,200px)] max-w-[300px]">

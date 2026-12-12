@@ -76,7 +76,7 @@ export function BrainBreakPhase({
   }, [onComplete, variant]);
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-8 pt-6 sm:px-6">
+    <div className="break-stage h-full w-full overflow-y-auto bg-cream px-4 pb-8 pt-6 sm:px-6">
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center">
         {stage === "song" && <SongStage onDone={() => setStage("choose")} />}
         {stage === "choose" && (

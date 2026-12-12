@@ -124,7 +124,7 @@ export function JokePhase({
         <ProgressHeader progress={PROGRESS[step]} label="Joke" onClose={onClose} />
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-5 pt-4">
+      <div className="joke-page relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-5 pt-4">
         {step === "intro" && (
           <ActivityCard
             header={

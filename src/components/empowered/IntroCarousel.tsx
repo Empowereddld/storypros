@@ -89,7 +89,7 @@ export function IntroCarousel({ onComplete }: IntroCarouselProps) {
         {/* Slide content — one shared vertical anchor across slides */}
         <div
           key={index}
-          className="motion-safe:animate-slide-up flex flex-1 flex-col justify-center overflow-y-auto pb-5 pt-6"
+          className="motion-safe:animate-slide-up flex min-h-0 flex-1 flex-col justify-center-safe overflow-y-auto pb-5 pt-6"
         >
           {index === 0 && <SlidePurpose />}
           {index === 1 && <SlideRewards />}
@@ -107,6 +107,7 @@ export function IntroCarousel({ onComplete }: IntroCarouselProps) {
               key={i}
               type="button"
               onClick={() => go(i)}
+              style={{ minWidth: 48, minHeight: 48 }}
               aria-label={`Go to screen ${i + 1} of ${SLIDE_COUNT}`}
               aria-current={i === index ? "step" : undefined}
               className="flex h-8 items-center justify-center px-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

@@ -5,7 +5,7 @@ import { getAllStories } from "@/services/stories";
 import { getCompletedStoryIds, getPaperPlanes } from "@/services/progress";
 import { getCheckpoint } from "@/services/checkpoint";
 import { canAccessStory, isPremium } from "@/services/subscription";
-import { TOTAL_PLAYABLE_PHASES } from "@/services/continueStory";
+import { storyPercent } from "@/services/storySequence";
 import { resolveStoryImage } from "@/services/storyImages";
 import { MiniPlane, Star, StoryProsLogo, LockIcon, UserIcon } from "./StoryProsBrand";
 import {
@@ -55,9 +55,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
       const isCompleted = completed.has(story.id);
       const checkpoint = !isCompleted && childId ? getCheckpoint(childId, story.id) : null;
       const percent = checkpoint
-        ? Math.round(
-            (Math.min(checkpoint.phaseIndex, TOTAL_PLAYABLE_PHASES) / TOTAL_PLAYABLE_PHASES) * 100,
-          )
+        ? storyPercent(checkpoint.phaseIndex, checkpoint.step?.index, story.slides.length)
         : isCompleted
           ? 100
           : 0;
@@ -138,7 +136,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
           <section className="mt-5">
             <button
               onClick={() => onNavigate("story", featured.id)}
-              className="hover-lift mt-3 block w-full overflow-hidden rounded-[30px] border-[5px] border-card bg-card text-left shadow-soft active:scale-[0.99]"
+              className="library-feature hover-lift mt-3 block w-full overflow-hidden rounded-[30px] border-[5px] border-card bg-card text-left shadow-soft active:scale-[0.99]"
             >
               <div className="relative h-[230px] overflow-hidden rounded-[23px] bg-accent lg:h-[300px]">
                 {featured.image ? (
@@ -155,7 +153,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
                   {featured.locked ? <LockIcon /> : <ChevronRightIcon className="h-6 w-6" />}
                 </span>
                 <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-5 text-white">
-                  <h3 className="text-[22px] font-extrabold leading-[1.1] drop-shadow whitespace-nowrap sm:text-[31px]">
+                  <h3 className="text-[22px] font-extrabold leading-[1.1] drop-shadow text-balance sm:text-[31px]">
                     {featured.title}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2">
@@ -195,13 +193,14 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         )}
 
         <div className="mt-4 rounded-[28px] bg-card/80 p-2 shadow-card backdrop-blur">
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
+                aria-pressed={filter === tab.key}
                 onClick={() => setFilter(tab.key)}
                 className={cn(
-                  "press-pop rounded-[20px] px-1.5 py-2 text-[11px] font-extrabold transition-colors sm:px-2 sm:text-xs",
+                  "press-pop min-h-11 rounded-[20px] px-1.5 py-2 text-[11px] font-extrabold transition-colors sm:px-2 sm:text-xs",
                   filter === tab.key
                     ? "bg-primary text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)]"
                     : "text-ink-soft hover:bg-accent/60 hover:text-primary",
@@ -232,7 +231,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         {filtered.length === 0 ? (
           <EmptyLibraryState filter={filter} />
         ) : (
-          <div className="mt-3 grid grid-cols-2 gap-3 stagger-in lg:grid-cols-3 lg:gap-4">
+          <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 stagger-in lg:grid-cols-3 lg:gap-4">
             {filtered.map((story) => (
               <StoryCard
                 key={story.id}
@@ -255,7 +254,7 @@ function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) 
       onClick={onOpen}
       className="hover-lift flex min-h-[215px] flex-col overflow-hidden rounded-[26px] border border-accent/50 bg-card text-left shadow-card active:scale-[0.98]"
     >
-      <div className="relative h-[140px] overflow-hidden bg-accent">
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-accent">
         {story.image ? (
           <img
             src={story.image}
@@ -273,7 +272,7 @@ function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) 
       </div>
 
       <div className="flex flex-1 flex-col p-4">
-        <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug text-ink">
+        <h3 className="text-[15px] font-extrabold leading-snug text-ink">
           {story.title}
         </h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">

@@ -2,8 +2,8 @@
  * AudioButton — the one and only "tap to hear this" control
  *
  * One glyph (speaker), one meaning. It never becomes a play
- * triangle or a stop square, and it never animates while
- * playing — the playing state is a quiet tint + ring only.
+ * triangle or a stop square. Playback adds a coloured ring
+ * around the fixed speaker, with a brief pulse when motion is enabled.
  *
  * Sizes describe the VISIBLE circle. The tap target is always
  * at least 44px, whatever the circle size, so secondary
@@ -77,6 +77,7 @@ export function AudioButton({
       onPointerDown={(event) => event.stopPropagation()}
       disabled={disabled}
       aria-label={name}
+      data-listen=""
       aria-pressed={playing}
       className={cn(
         // >= 44px tap target regardless of the visible circle
@@ -99,7 +100,11 @@ export function AudioButton({
               : "bg-accent text-primary ring-transparent",
         )}
       >
-        <SpeakerGlyph className={ICON[size]} />
+        {playing ? (
+          <svg className={ICON[size]} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+            <rect x="5" y="5" width="14" height="14" rx="3" />
+          </svg>
+        ) : <SpeakerGlyph className={ICON[size]} />}
       </span>
       {label && (
         <span className="text-sm font-extrabold uppercase tracking-wide text-primary">{label}</span>

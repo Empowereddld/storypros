@@ -50,6 +50,7 @@ export function GrownUpsButton({
   }
 
   function begin() {
+    if (raf.current !== null) return;
     done.current = false;
     start.current = Date.now();
     setHolding(true);
@@ -59,7 +60,14 @@ export function GrownUpsButton({
   return (
     <button
       type="button"
-      onPointerDown={begin}
+      onKeyDown={e => {
+        if (e.key !== " " && e.key !== "Enter") return;
+        e.preventDefault();
+        if (!e.repeat) begin();
+      }}
+      onKeyUp={e => { if (e.key === " " || e.key === "Enter") stop(); }}
+      onBlur={stop}
+      onPointerDown={e => { if (e.isPrimary && e.button === 0) begin(); }}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}

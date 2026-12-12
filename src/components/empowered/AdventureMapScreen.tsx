@@ -107,6 +107,9 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
   );
 
   const completedCount = completedIds.length;
+  const [previewId, setPreviewId] = useState<string>();
+  const preview = checkpoints.find(c => c.storyId === previewId)
+    ?? checkpoints.find(c => c.state === "current") ?? checkpoints[0];
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-background">
@@ -135,6 +138,13 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
       </header>
 
       <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-28 lg:pb-12">
+        <div className="map-spread">
+          {preview?.cover && (
+            <button className="map-print hover-lift" onClick={() => onNavigate("story", preview.storyId)}>
+              <img key={preview.storyId} src={preview.cover} alt="" />
+              <span>{preview.title}<ChevronRightIcon className="size-6 shrink-0" /></span>
+            </button>
+          )}
         <div className="mx-auto w-full max-w-[560px] px-4 pt-4 sm:px-6">
           <header className="text-center">
             <h1 className="font-display text-[30px] font-extrabold leading-tight text-primary sm:text-[34px]">
@@ -178,6 +188,8 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
               {checkpoints.map((checkpoint, index) => (
                 <li
                   key={checkpoint.storyId}
+                  onPointerEnter={e => { if (e.pointerType === "mouse") setPreviewId(checkpoint.storyId); }}
+                  onFocus={() => setPreviewId(checkpoint.storyId)}
                   className={cn(
                     "relative",
                     index % 2 === 0 ? "mr-6 sm:mr-12" : "ml-6 sm:ml-12",
@@ -201,6 +213,7 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
               )}
             </ol>
           </div>
+        </div>
         </div>
       </div>
 

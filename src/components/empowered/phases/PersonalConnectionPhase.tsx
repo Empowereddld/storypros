@@ -53,7 +53,7 @@ export function PersonalConnectionPhase({
         <ProgressHeader progress={started ? 60 : 0} label="Your Turn" onClose={onClose} />
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col px-5 pb-5 pt-4">
+      <div className="reflection-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4">
         {!started ? (
           <section className="flex flex-1 flex-col items-center justify-center rounded-[34px] bg-card p-6 text-center shadow-soft animate-pop-in">
             <span className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-accent text-primary shadow-card">

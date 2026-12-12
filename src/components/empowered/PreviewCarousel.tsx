@@ -89,9 +89,10 @@ export function PreviewCarousel() {
               <div className="relative aspect-[4/3] w-full">
                 {slide.image ? (
                   <img
+                    key={slide.image}
                     src={slide.image}
                     alt={slide.label}
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="preview-page absolute inset-0 h-full w-full object-contain"
                   />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center bg-accent/35 px-8">
@@ -119,20 +120,20 @@ export function PreviewCarousel() {
       </p>
 
       {/* Controls: dots always, arrows on mobile too */}
-      <div className="mt-3 flex items-center gap-4">
+      <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-2">
         <ArrowButton direction="prev" onClick={() => go(index - 1)} className="sm:hidden" />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center">
           {SLIDES.map((s, i) => (
             <button
               key={s.label}
               onClick={() => setIndex(i)}
               aria-label={`Show ${s.label}`}
               aria-current={i === index}
-              className={cn(
-                "h-2.5 rounded-full transition-all",
-                i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40",
-              )}
-            />
+              className="grid h-11 w-8 place-items-center min-[375px]:w-9 sm:w-11"
+            >
+              <span className={cn("h-2.5 rounded-full transition-all",
+                i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40")} />
+            </button>
           ))}
         </div>
         <ArrowButton direction="next" onClick={() => go(index + 1)} className="sm:hidden" />

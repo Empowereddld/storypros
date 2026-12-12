@@ -18,6 +18,7 @@
 import { useState, useCallback, useEffect } from "react";
 import type { StoryData, StoryPhase, PhaseResult } from "@/types/story";
 import { recordPhaseAttempts, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
+import { PHASE_ORDER, storyPercent, TOTAL_PLAYABLE_PHASES } from "@/services/storySequence";
 import { saveCheckpoint, getCheckpoint, clearCheckpoint } from "@/services/checkpoint";
 import { startCoinSession, getSessionCoins, getSessionStartBalance, earnCoins } from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
@@ -94,30 +95,6 @@ const SECTION_INTROS: Partial<Record<StoryPhase, { title: string; buddy: Buddy; 
 };
 
 
-/** The ordered list of phases a child goes through */
-const PHASE_ORDER: StoryPhase[] = [
-  "slides",
-  "intro-questions",
-  "comprehension",
-  "intro-sequencing",
-  "sequencing",
-  "brain-break",
-  "intro-vocabulary",
-  "vocab-intro",
-  "vocab-quiz",
-  "intro-sentences",
-  "sentence-builder",
-  "brain-break-2",
-  "intro-jokes",
-  "joke",
-  "phonological",
-  "intro-retell",
-  "delayed-retell",
-  "retell-check",
-  "personal-connection",
-  "story-complete",
-];
-
 /** Human-readable labels for resume prompts. */
 const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
   slides: "the story",
@@ -147,7 +124,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const childId = activeChild?.id ?? "demo";
 
   // A checkpoint exists when a previous session ended mid-story
-  const [checkpoint] = useState(() => getCheckpoint(childId, storyData.id));
+  const [checkpoint, setCheckpoint] = useState(() => getCheckpoint(childId, storyData.id));
   const [showResumePrompt, setShowResumePrompt] = useState(!!checkpoint);
 
   const [phaseIndex, setPhaseIndex] = useState(0);
@@ -173,6 +150,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   const handleStartOver = useCallback(() => {
     clearCheckpoint(childId, storyData.id);
+    setCheckpoint(null);
     setShowResumePrompt(false);
   }, [childId, storyData.id]);
 
@@ -224,6 +202,12 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     onFinish();
   }, [onFinish]);
 
+  // Persist only deliberate actions. Rendering a screen (including the demo
+  // and assessment) must not create or advance the child's checkpoint.
+  const saveStep = (index: number, attempts: PhaseResult["attempts"] = []) =>
+    saveCheckpoint(childId, storyData.id, phaseIndex, phaseResults, { index, attempts });
+  const resume = checkpoint?.phaseIndex === phaseIndex ? checkpoint.step : undefined;
+
   // Common props for all phase components
   const phaseProps = {
     storyData,
@@ -255,9 +239,9 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     }
     switch (currentPhase) {
       case "slides":
-        return <StorySlidesPhase {...phaseProps} />;
+        return <StorySlidesPhase {...phaseProps} initialPage={resume?.index} onPage={saveStep} />;
       case "comprehension":
-        return <ComprehensionPhase {...phaseProps} />;
+        return <ComprehensionPhase {...phaseProps} resume={resume} onStep={saveStep} />;
       case "sequencing":
         return <SequencingPhase {...phaseProps} />;
       case "immediate-retell":
@@ -304,12 +288,12 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     const nextPhase = PHASE_ORDER[Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1)];
     const nextLabel = PHASE_LABELS[nextPhase] ?? "where you left off";
     const done = checkpoint.phaseIndex;
-    const total = PHASE_ORDER.length - 1; // story-complete isn't a playable step
-    const percent = Math.round((done / total) * 100);
+    const total = TOTAL_PLAYABLE_PHASES;
+    const percent = storyPercent(done, checkpoint.step?.index, storyData.slides.length);
     const cover = resolveStoryImage(storyData.id, storyData.slides[0]?.image);
 
     return (
-      <div className="relative flex h-full w-full flex-col overflow-y-auto bg-cream px-5">
+      <div className="story-resume relative flex h-full w-full flex-col overflow-y-auto bg-cream px-5">
         <AuthBackdrop />
         <Star className="absolute left-8 top-28 z-10 h-4 w-4 text-secondary animate-sparkle" />
         <Star className="absolute right-8 top-44 z-10 h-4 w-4 text-primary/35 animate-sparkle" />
@@ -365,7 +349,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
                 </p>
               </div>
 
-              <div className="mt-5 grid grid-cols-2 gap-3">
+              <div className="mt-5 grid gap-3 min-[420px]:grid-cols-2">
                 <TactileButton
                   className="h-12"
                   onClick={handleResume}
@@ -385,10 +369,10 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     );
   }
 
-  const overallProgress = Math.min(100, (phaseIndex / (PHASE_ORDER.length - 1)) * 100);
+  const overallProgress = Math.min(100, (phaseIndex / TOTAL_PLAYABLE_PHASES) * 100);
 
   return (
-    <div className="relative h-full min-h-0 w-full overflow-hidden bg-cream">
+    <div data-phase={currentPhase} className="story-stage relative h-full min-h-0 w-full overflow-hidden bg-cream">
       {currentPhase !== "story-complete" && (
         <div
           className="absolute inset-x-0 top-0 z-40 h-1 bg-accent/40"

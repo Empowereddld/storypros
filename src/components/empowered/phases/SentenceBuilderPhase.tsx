@@ -255,7 +255,7 @@ export function SentenceBuilderPhase({
       )}
 
 
-      <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-4">
+      <div className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4">
         <section className="rounded-[30px] bg-card p-5 shadow-soft animate-slide-up">
           <div className="flex items-center gap-3">
             <span className="flex h-14 w-14 items-center justify-center rounded-[22px] bg-accent text-primary">
@@ -295,7 +295,7 @@ export function SentenceBuilderPhase({
 
         </section>
 
-        <div className="mt-4 flex-1 overflow-y-auto no-scrollbar pb-2">
+        <div className="sentence-bank mt-4 flex-1 pb-2">
         <div className="flex min-h-full flex-col justify-center">
         <div className="space-y-3">
           {frame.choices.map((choice, index) => {

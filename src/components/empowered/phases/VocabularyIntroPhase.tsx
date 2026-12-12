@@ -287,11 +287,11 @@ export function VocabularyIntroPhase({
         />
       </div>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4 sm:overflow-hidden">
-        <div className="flex w-full max-w-[620px] flex-1 flex-col justify-center gap-4 sm:min-h-0">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4">
+        <div className="word-page flex w-full max-w-[620px] flex-col justify-center gap-4">
           {isIntro ? (
             /* ── Screen 1: word introduction ── */
-            <section className="flex flex-col items-center rounded-[40px] border border-accent/50 bg-card px-6 py-7 text-center shadow-soft animate-pop-in sm:px-10">
+            <section className="word-card flex flex-col items-center rounded-[40px] border border-accent/50 bg-card px-6 py-7 text-center shadow-soft animate-pop-in sm:px-10">
               <div className="relative">
                 <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[42px] bg-accent shadow-inner sm:h-48 sm:w-48">
                   {wordImage ? (
@@ -345,7 +345,7 @@ export function VocabularyIntroPhase({
             /* ── Screens 2-6: exactly ONE semantic feature ── */
             <section
               key={`${wordIdx}-${featureIdx}`}
-              className="flex min-h-0 flex-1 flex-col rounded-[40px] border-4 border-card bg-card px-5 pb-5 pt-5 shadow-soft animate-pop-in sm:px-8"
+              className="word-example flex flex-col rounded-[40px] border-4 border-card bg-card px-5 pb-5 pt-5 shadow-soft animate-pop-in sm:px-8"
             >
               {/* The word stays anchored top-left across all five feature screens */}
               <h2 className="shrink-0 text-left text-[26px] font-extrabold capitalize leading-none tracking-tight text-primary sm:text-[30px]">
@@ -374,7 +374,7 @@ export function VocabularyIntroPhase({
 
 
 
-              <div className="mt-4 flex min-h-0 w-full flex-1 items-center justify-center">
+              <div className="example-picture mt-4 flex w-full flex-1 items-center justify-center">
                 <div className="flex h-full max-h-[260px] min-h-[130px] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[32px] border-2 border-primary/10 bg-primary/[0.04] p-4 shadow-inner">
                   {featureImage ? (
                     <img

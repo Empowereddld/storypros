@@ -84,7 +84,7 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
   }, [onNext]);
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-10 pt-6 sm:px-6">
+    <div className="section-intro h-full w-full overflow-y-auto bg-cream px-4 pb-10 pt-6 sm:px-6">
       {/* Sits slightly above true centre so the panel never drifts into a tall void */}
       <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col justify-center py-2">
         <header className="animate-slide-up text-center" style={{ animationDelay: "0ms" }}>

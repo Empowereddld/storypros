@@ -39,6 +39,7 @@ export const TactileButton = forwardRef<HTMLButtonElement, TactileButtonProps>(
     return (
       <button
         ref={ref}
+        data-tactile={noShadow ? undefined : variant}
         className={cn(
           base,
           variants[variant],
@@ -52,7 +53,7 @@ export const TactileButton = forwardRef<HTMLButtonElement, TactileButtonProps>(
         {...props}
       >
         {leadingIcon && <span className="shrink-0">{leadingIcon}</span>}
-        <span className="inline-flex items-center gap-2 whitespace-nowrap">{children}</span>
+        <span className="inline-flex items-center gap-2 text-balance leading-tight">{children}</span>
       </button>
     );
   },

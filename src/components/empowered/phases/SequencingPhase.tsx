@@ -220,9 +220,9 @@ export function SequencingPhase({
         </div>
       )}
 
-      <div className="relative z-10 flex flex-1 flex-col overflow-hidden">
+      <div className="order-page relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
         {/* Timeline rail */}
-        <section className="flex shrink-0 flex-col gap-3 border-b border-accent/30 bg-card/50 px-4 pb-4 pt-3">
+        <section className="order-rail flex shrink-0 flex-col gap-3 border-b border-accent/30 bg-card/50 px-4 pb-4 pt-3">
           <div className="flex items-end justify-between">
             <div>
               <h1 className="text-[22px] font-extrabold leading-tight text-primary">
@@ -315,7 +315,7 @@ export function SequencingPhase({
         </section>
 
         {/* Story bank — centered in remaining space */}
-        <div className="relative z-10 flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 pb-4 pt-4">
+        <div className="order-bank relative z-10 flex flex-1 flex-col overflow-y-auto no-scrollbar px-4 pb-4 pt-4">
           <section className="mx-auto my-auto grid w-full max-w-[720px] grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:max-w-[960px] lg:gap-5">
             {shuffled.map((frame, index) => {
               const placed = order.includes(index);

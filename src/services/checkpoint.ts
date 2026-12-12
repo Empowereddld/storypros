@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────
  * Story checkpoints — pause/resume mid-story
  *
- * A story has 13 phases (~45+ minutes for some kids).
+ * The reader and questions also save individual steps.
  * After every completed phase we save a checkpoint so
  * a closed tab, dead battery, or interrupted session
  * resumes at the start of the next phase instead of
@@ -13,16 +13,24 @@
  * story completion or an explicit "start over".
  * ───────────────────────────────────────────── */
 
-import type { PhaseResult } from "@/types/story";
+import { PHASE_ORDER, TOTAL_PLAYABLE_PHASES } from "./storySequence";
+import type { PhaseResult, StoryPhase } from "@/types/story";
 
 const CHECKPOINT_PREFIX = "storypros_checkpoint";
 const CHECKPOINT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+export interface StoryStep {
+  index: number;
+  attempts: PhaseResult["attempts"];
+}
 
 export interface StoryCheckpoint {
   storyId: string;
   childId: string;
   /** Index into the engine's PHASE_ORDER — the next phase to play */
   phaseIndex: number;
+  phase?: StoryPhase;
+  step?: StoryStep;
   /** Results from the phases completed so far */
   phaseResults: PhaseResult[];
   savedAt: string; // ISO
@@ -38,12 +46,15 @@ export function saveCheckpoint(
   storyId: string,
   phaseIndex: number,
   phaseResults: PhaseResult[],
+  step?: StoryStep,
 ): void {
   try {
     const checkpoint: StoryCheckpoint = {
       storyId,
       childId,
       phaseIndex,
+      phase: PHASE_ORDER[phaseIndex],
+      step,
       phaseResults,
       savedAt: new Date().toISOString(),
     };
@@ -67,8 +78,26 @@ export function getCheckpoint(childId: string, storyId: string): StoryCheckpoint
       return null;
     }
 
-    // Only meaningful if at least one phase was completed
-    if (!checkpoint.phaseIndex || checkpoint.phaseIndex < 1) return null;
+    // Older checkpoints only had a numeric index. Prefer a stable phase id
+    // when reading a newer save, even if another activity was inserted.
+    if (checkpoint.phase) checkpoint.phaseIndex = PHASE_ORDER.indexOf(checkpoint.phase);
+    const { phaseIndex, step } = checkpoint;
+    if (
+      checkpoint.childId !== childId ||
+      checkpoint.storyId !== storyId ||
+      !Number.isInteger(phaseIndex) ||
+      phaseIndex < 0 ||
+      phaseIndex >= TOTAL_PLAYABLE_PHASES ||
+      !Array.isArray(checkpoint.phaseResults)
+    )
+      return null;
+    if (
+      step &&
+      (!Number.isInteger(step.index) || step.index < 0 || !Array.isArray(step.attempts))
+    ) {
+      delete checkpoint.step;
+    }
+    if (phaseIndex === 0 && !checkpoint.step) return null;
 
     return checkpoint;
   } catch {

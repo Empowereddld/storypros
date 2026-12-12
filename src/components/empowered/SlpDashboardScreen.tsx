@@ -241,7 +241,7 @@ function CaseloadView({
         </TactileButton>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 stagger-in">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 stagger-in">
         <MetricCard
           icon={<UserIcon className="h-6 w-6" />}
           value={totalChildren}
@@ -284,7 +284,7 @@ function CaseloadView({
               <div className="flex items-center gap-3">
                 <ChildAvatar name={child.childName} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-extrabold text-ink">{child.childName}</p>
+                  <p className="break-words text-lg font-extrabold text-ink">{child.childName}</p>
                   <p className="text-xs font-semibold text-ink-soft">
                     {child.tag && <span className="text-primary">{child.tag} - </span>}
                     {pending} assigned - {completed} completed
@@ -343,7 +343,7 @@ function ChildDetailView({
         <div className="flex items-center gap-4">
           <ChildAvatar name={child.childName} size="lg" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[30px] font-extrabold leading-none text-primary">
+            <h1 className="break-words text-[30px] font-extrabold leading-none text-primary">
               {child.childName}
             </h1>
             <p className="mt-2 text-sm font-semibold text-ink-soft">
@@ -354,7 +354,7 @@ function ChildDetailView({
         </div>
       </section>
 
-      <div className="grid grid-cols-4 gap-1 rounded-[22px] bg-accent/50 p-1 shadow-card">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-[22px] bg-accent/50 p-1 shadow-card">
         {(["progress", "assignments", "notes", "recordings"] as const).map((item) => (
           <button
             key={item}
@@ -426,7 +426,7 @@ function RetellRecordingsTab({ childId }: { childId: string }) {
       {recordings.map((recording) => (
         <div key={recording.id} className="rounded-[22px] bg-card p-4 shadow-card">
           <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-sm font-extrabold text-primary">{recording.storyTitle}</p>
+            <p className="break-words text-sm font-extrabold text-primary">{recording.storyTitle}</p>
             <span className="shrink-0 rounded-full bg-accent/50 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-soft">
               {recording.phase}
             </span>
@@ -495,7 +495,7 @@ function ProgressTab({ childId: _childId }: { childId: string }) {
                     >
                       {meta.icon}
                     </span>
-                    <span className="truncate text-sm font-extrabold text-ink">{meta.label}</span>
+                    <span className="break-words text-sm font-extrabold text-ink">{meta.label}</span>
                   </div>
                   <ScoreLabel score={score} />
                 </div>
@@ -574,7 +574,7 @@ function AssignmentsTab({
           <div className="flex items-center gap-3">
             <AssignmentStatusIcon status={assignment.status} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-base font-extrabold text-ink">{assignment.storyTitle}</p>
+              <p className="break-words text-base font-extrabold text-ink">{assignment.storyTitle}</p>
               <p className="text-xs font-semibold text-ink-soft">
                 Assigned {new Date(assignment.assignedAt).toLocaleDateString()}
                 {assignment.completedAt &&
