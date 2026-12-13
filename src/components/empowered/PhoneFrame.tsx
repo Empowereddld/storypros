@@ -32,7 +32,7 @@ export function PhoneFrame({ children, className, variant = "focus" }: PhoneFram
 
   // Focused column (login, signup, intro, demo picker)
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40">
+    <div className="focus-shell min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40">
       <div
         className={cn(
           "relative mx-auto flex h-dvh w-full flex-col overflow-hidden bg-cream",

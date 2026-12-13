@@ -1,4 +1,5 @@
 """Continuous resume, listening, retry and orientation sample using the normal controls."""
+from pathlib import Path
 from journey import boot, local, shot, sync_playwright, OUT, STORIES, os, sys, re
 def sample(browser,n,w,h,reduce=False,video=False):
     story=STORIES[n-1]
@@ -71,7 +72,7 @@ def sample(browser,n,w,h,reduce=False,video=False):
         raise
     finally:
         ctx.close()
-        if video: p.video.path().rename(OUT/(prefix+"journey.webm"))
+        if video: Path(p.video.path()).rename(OUT/(prefix+"journey.webm"))
 
 if __name__=="__main__":
     with sync_playwright() as pw:

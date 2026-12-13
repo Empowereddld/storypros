@@ -65,6 +65,7 @@ function NavLink({
   return (
     <Link
       to={to}
+      aria-current={active ? "page" : undefined}
       {...press.handlers}
       onClick={(event) => {
         if (press.didSpeak()) event.preventDefault();
@@ -129,13 +130,11 @@ export function DesktopNav() {
           <CoinIcon className="h-5 w-5" />
           {planes}
           <span className="text-xs font-bold opacity-80">coins</span>
-
         </Link>
       </div>
     </header>
   );
 }
-
 
 /** Slim always-visible bar while a demo session is active */
 export function DemoBanner() {

@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DesktopNav, DemoBanner } from "@/components/empowered/AppChrome";
 import { useAuth } from "@/contexts/AuthContext";
 import { processExpiredSubscriptions } from "@/services/subscription";
@@ -11,17 +11,25 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, activeChild } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
     processExpiredSubscriptions();
   }, []);
 
-  if (loading) {
+  // AuthProvider switches its child-scoped store in a passive effect. Mount
+  // consumers after that commit, including on direct links and child switches.
+  const child = activeChild?.id ?? null;
+  const [readyChild, setReadyChild] = useState<string | null>(null);
+  useEffect(() => setReadyChild(child), [child]);
+  if (loading || readyChild !== child) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary" aria-label="Loading" />
+        <div
+          className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
+          aria-label="Loading"
+        />
       </div>
     );
   }
@@ -68,10 +76,9 @@ function AuthenticatedLayout() {
       <DemoBanner />
       {!hideDesktopNav && <DesktopNav />}
 
-
       <div className="relative min-h-0 flex-1 overflow-y-auto no-scrollbar">
-        <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1240px]"}`}>
-          <div key={path} className="route-entry h-full">
+        <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1360px]"}`}>
+          <div key={path} data-route={path} className="route-entry h-full">
             <Outlet />
           </div>
         </div>
