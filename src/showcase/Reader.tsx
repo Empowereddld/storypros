@@ -71,7 +71,7 @@ export function Reader({
   showCollection,
   cue,
   play,
-  useToy,
+  useToy: playToy,
   sound,
 }: ReaderProps) {
   const [open, setOpen] = useState(s.reader !== null && !showCollection);
@@ -146,7 +146,7 @@ export function Reader({
                   ? "You earned 50 coins and a new toy!"
                   : "You already collected this toy. Your best stars are saved."}
               </p>
-              <button className="gold" onClick={() => useToy(won.i)}>
+              <button className="gold" onClick={() => playToy(won.i)}>
                 <Gift />
                 {"Play · " + prizes[won.i][0]}
               </button>
@@ -196,7 +196,7 @@ export function Reader({
           {books.map((book, i) => (
             <button
               key={book.id}
-              onClick={() => (showCollection && i in s.stars ? useToy(i) : start(i))}
+              onClick={() => (showCollection && i in s.stars ? playToy(i) : start(i))}
             >
               <Picture book={i} />
               <span>

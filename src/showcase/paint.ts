@@ -260,7 +260,7 @@ export function person(
     }
   }
   if (top === "teal") {
-    for (let i of [0, 1, 2]) box(-18, -19 + i * 7, 36, 3, 1, "#ffffffba");
+    for (const i of [0, 1, 2]) box(-18, -19 + i * 7, 36, 3, 1, "#ffffffba");
   }
   if (top === "jersey") {
     p("M-17 -27 L0 -17 L17 -27", null, "#f7f9ff", 3.2);
@@ -316,7 +316,7 @@ export function person(
   if (save.style === 6) clouds(c, hair, clock);
 
   if (save.style === 0) {
-    for (let i of [-1, 1]) {
+    for (const i of [-1, 1]) {
       transform(i * 34, -33, 0, 1.03);
       oval(0, 0, 19, 19, hair);
       for (let a = 0; a < 7; a++) oval(13 * cos(a * 0.898), 13 * sin(a * 0.898), 8, 8, hair);
@@ -336,7 +336,7 @@ export function person(
   if (save.style !== 4) oval(0, -10, 37, save.style === 12 ? 27 : 33, hair);
   c.restore();
 
-  for (let i of [-1, 1]) {
+  for (const i of [-1, 1]) {
     oval(i * 34, 5, 8, 10, skin);
     oval(i * 35, 5, 5, 6, light);
   }
@@ -355,7 +355,7 @@ export function person(
     oval(-9, -1, 20, 18, grad(-21, 15, "#fff2ba15", "#ffe29300"));
   }
   transform(6 * face, 0);
-  for (let i of [-1, 1]) {
+  for (const i of [-1, 1]) {
     if (blink || ((pose === "Dance" || pose === "Laugh") && pulse > 0.35)) {
       transform(i * 13, 4);
       p("M-5 1 Q0 -5 5 1", null, "#352139", 3);
@@ -381,7 +381,7 @@ export function person(
   else if (save.style === 7) fringe(c, hair);
   else if (save.style === 0 || save.style === 1 || save.style === 6) {
     for (let i = 0; i < 6; i++) {
-      let X = -30 + i * 12,
+      const X = -30 + i * 12,
         Y = -20 - 8 * sin(i * 0.628) - (save.style === 6 ? 4 : 0);
       oval(X, Y, 10.7, 11.6, hair);
       oval(X - 2, Y - 4, 4, 2.5, shine);

@@ -420,7 +420,7 @@ export function Stage(propsIn: StageProps) {
 
       if (["Cheer", "Dance", "Teleport", "High five", "Trick"].includes(act))
         for (let i = 0; i < 25; i++) {
-          let a = i * 2.4 + t;
+          const a = i * 2.4 + t;
           glint(
             x + (64 + 152 * t) * cos(a),
             y - 97 + (75 + 103 * t) * sin(a),

@@ -15,7 +15,7 @@ test("every showcase story has a complete illustrated path and a distinct award"
   }
 });
 test("purchase, equip, swap and re-equip deduct once and leave progress untouched", () => {
-  let s = starter();
+  const s = starter();
   assert.equal(new Set(catalog.map((item) => item.id)).size, catalog.length);
   const slots = new Set(catalog.map((item) => item.slot));
   assert.equal(slots.size, categories.length);

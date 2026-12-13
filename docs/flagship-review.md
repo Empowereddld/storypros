@@ -82,3 +82,15 @@ python scripts/flagship/pack.py ../Story-Pros.html dist/flagship dist/frames dis
 3. Decide whether Village ships. The private gate, independent door model and sample wallet cannot serve as live account entitlements. Define per-child ownership, first-completion awards, replay idempotency and recovery with the owner. Keep the production gate closed until implemented and verified.
 4. Test iPhone and iPad Safari, Android Chrome, split-screen, Bluetooth and hardware keyboards, screen readers, 200% zoom, contrast, interruptions, audio speed, silent mode, blocked autoplay, recorder cleanup and orientation under device constraints. Measure INP, 60 Hz frame pacing, media decode and memory on representative hardware. Profile the extra CSS and offline media cost. No physical-device or clinical sign-off was obtained.
 5. Have families and a speech-language pathologist evaluate independent use, cognitive load and distraction. Confirm art permissions and available timing data before any word-level synchronization. Review current backups, dependencies, build settings, failure alerts and rollback ownership before a separately authorized cutover. To back out of this experiment leave deployment on its current branch. Revert individual commits only in a separate review branch. No production migration or publication was performed.
+
+## Final verification addendum
+
+Commit 15e8089d adds the reload test and technical notes. The last source cleanup renames a callback binding in the legacy showcase reader so lint can distinguish it from a React hook and makes unchanged loop values constant. It makes no visible or scoring changes. Lint across all 78 changed JavaScript and TypeScript files relative to the original redesign returned zero errors and four warnings in Village (effect dependencies and fast refresh). The repository-wide check still has inherited formatting debt outside the changed set. Avoid sweeping unrelated files into this branch.
+
+The recorded walkthroughs and packaged review were captured on the release candidate before the final callback, dependency and lint cleanup. The interactive archive uses the same lesson and portal flows. It is a private demo bundle, not a deployed build. For exact branch and tree IDs run the commands below in a checkout of the published experimental ref.
+
+```sh
+git log -1 --format="%H %T"
+git log --oneline 56f2bcb5c26115c350c56f5726746acfd776cf9e..HEAD
+git diff --exit-code 56f2bcb5c26115c350c56f5726746acfd776cf9e HEAD -- content src/assets src/config src/data src/integrations src/contexts supabase
+```
