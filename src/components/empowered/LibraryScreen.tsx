@@ -1,3 +1,4 @@
+import {useProgressVersion} from "./useProgressVersion";
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -45,6 +46,7 @@ interface CardStory {
 
 export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const { activeChild, children } = useAuth();
+  const progressVersion = useProgressVersion();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
   const [filter, setFilter] = useState<FilterTab>("all");
   const planes = getPaperPlanes();
@@ -73,7 +75,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         locked: childId ? !canAccessStory(childId, story.id) : false,
       };
     });
-  }, [childId]);
+  }, [childId, progressVersion]);
 
   const startedStory = stories.find(
     (story) => story.inProgress && !story.isCompleted && !story.locked,
@@ -127,7 +129,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         </div>
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 pb-28 pt-2 lg:px-8 lg:pb-10 lg:pt-8">
+      <div className="shelf relative z-10 flex-1 overflow-y-auto">
         <section>
           <h1 className="text-[40px] font-extrabold leading-none text-primary">Story Library</h1>
         </section>
@@ -192,7 +194,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
           </section>
         )}
 
-        <div className="mt-4 rounded-[28px] bg-card/80 p-2 shadow-card backdrop-blur">
+        <div className="shelf-tabs">
           <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1">
             {TABS.map((tab) => (
               <button
@@ -212,7 +214,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex items-start justify-between gap-3">
+        <div className="shelf-summary">
           <div>
             <h2 className="text-[24px] font-extrabold text-primary">
               {paid ? "Available Now" : "More Stories"}
@@ -231,7 +233,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         {filtered.length === 0 ? (
           <EmptyLibraryState filter={filter} />
         ) : (
-          <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 stagger-in lg:grid-cols-3 lg:gap-4">
+          <div className="bookshelf">
             {filtered.map((story) => (
               <StoryCard
                 key={story.id}
@@ -251,27 +253,27 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
 function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) {
   return (
     <button
-      onClick={onOpen}
+      data-locked={story.locked} data-cover={story.id} onClick={onOpen}
       className="hover-lift flex min-h-[215px] flex-col overflow-hidden rounded-[26px] border border-accent/50 bg-card text-left shadow-card active:scale-[0.98]"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-accent">
+      <div className="shelf-cover relative aspect-video w-full overflow-hidden bg-accent">
         {story.image ? (
           <img
-            src={story.image}
+            loading={story.num > 4 ? "lazy" : "eager"} decoding="async" src={story.image}
             alt=""
             className="h-full w-full object-cover object-[center_30%]"
           />
         ) : (
           <FallbackCover compact />
         )}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/65 to-transparent" />
+        <div className="hidden" />
         <StateBadge story={story} />
         <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-card/95 text-[11px] font-extrabold text-primary shadow-card">
           {story.num}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="shelf-label flex flex-1 flex-col p-4">
         <h3 className="text-[15px] font-extrabold leading-snug text-ink">
           {story.title}
         </h3>

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {useProgressVersion} from "./useProgressVersion";
+import buddies from "@/assets/dan-daria-reading.webp";
+import { useMemo, type ReactNode } from "react";
 import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -54,15 +56,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
   const navigate = useNavigate();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
 
-  const [progressVersion, setProgressVersion] = useState(0);
-  useEffect(() => {
-    const onUpdate = () => setProgressVersion((v) => v + 1);
-    window.addEventListener("storypros:progress-updated", onUpdate);
-    // Cloud hydration can finish before this listener attaches — re-read once on mount
-    // so the coin total here always matches the counter in the top nav.
-    onUpdate();
-    return () => window.removeEventListener("storypros:progress-updated", onUpdate);
-  }, []);
+  const progressVersion = useProgressVersion();
 
   const completedCount = getCompletedStoryIds().length;
   const coins = getPaperPlanes();
@@ -127,9 +121,10 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
       </header>
 
       <div className="home-scroll relative z-10 min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1180px]">
+        <div className="mx-auto w-full max-w-[1280px]">
           {/* ── Greeting ── */}
-          <div className="flex shrink-0 items-end justify-between gap-3">
+          <div className="welcome-line">
+            <img src={buddies} className="welcome-buddies" alt="" />
             <div className="min-w-0">
               <h1 className="text-[26px] font-extrabold leading-tight text-primary lg:text-[34px]">
                 {greeting}
@@ -138,7 +133,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                 {subtitle}
               </p>
             </div>
-            <div className="hidden shrink-0 sm:block">
+            <div className="welcome-adult shrink-0">
               <GrownUpsButton onEnter={() => navigate({ to: "/settings" })} />
             </div>
           </div>
@@ -147,11 +142,11 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
           <div className="home-layout">
             <div className="min-w-0">
               {cont && (
-                <article className="home-story">
+                <article className="home-story spread">
                   <div className="scene-picture">
                     {cover ? (
                       <img
-                        src={cover}
+                        fetchPriority="high" src={cover}
                         alt=""
                         className="h-full w-full object-contain"
                       />
@@ -162,8 +157,8 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                     )}
                   </div>
 
-                  <div className="shrink-0 px-2 pb-1 pt-3 lg:px-3">
-                    <div className="flex items-center gap-3">
+                  <div className="cover-copy">
+                    <div className="cover-title">
                       <span
                         aria-hidden
                         className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary lg:h-12 lg:w-12"
@@ -181,7 +176,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                       />
                     </div>
 
-                    <div className="mt-3 rounded-[18px] bg-accent/25 px-4 py-2.5">
+                    <div className="cover-progress">
                       {cont.percent >= 100 ? (
                         <p className="text-center text-[14px] font-extrabold text-primary">
                           Story complete!
@@ -200,7 +195,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                           </div>
                           {/* Inset ring keeps the empty (0%) track readable instead of
                               looking like a rendering glitch. */}
-                          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full border border-primary/15 bg-card">
+                          <div className="cover-track">
                             <div
                               className="h-full rounded-full bg-primary transition-all duration-500"
                               style={{
@@ -213,7 +208,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                       )}
                     </div>
 
-                      <TactileButton className="mt-3 w-full" onClick={openContinue}>
+                      <TactileButton className="w-full" onClick={openContinue}>
                         {ctaLabel} <ChevronRightIcon className="h-5 w-5 text-secondary" />
                       </TactileButton>
                   </div>
@@ -240,7 +235,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
             />
           )}
 
-          <div className="mt-5 flex shrink-0 justify-center sm:hidden">
+          <div className="hidden">
             <GrownUpsButton onEnter={() => navigate({ to: "/settings" })} />
           </div>
         </div>
@@ -420,7 +415,7 @@ function WordsStrip({
   onViewAll: () => void;
 }) {
   return (
-    <section className="mt-3 shrink-0 rounded-[22px] bg-card p-3 shadow-soft lg:mt-4 lg:flex lg:items-center lg:gap-3 lg:p-3.5">
+    <section className="word-strip mt-3 shrink-0 rounded-[22px] bg-card p-3 shadow-soft lg:mt-4 lg:flex lg:items-center lg:gap-3 lg:p-3.5">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <CardHeading
           icon={<BookIcon className="h-5 w-5 text-primary" />}
@@ -436,13 +431,13 @@ function WordsStrip({
 
       {/* Chips keep their natural width (no truncated words) and the row itself
           clips/scrolls, so a long word can never bleed outside the white card. */}
-      <div className="mt-2.5 flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:mt-0 lg:flex-nowrap lg:overflow-x-auto lg:no-scrollbar">
+      <div className="word-list mt-2.5 flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:mt-0 lg:flex-nowrap lg:overflow-x-auto lg:no-scrollbar">
         {words.slice(0, 3).map((word) => {
           const image = resolveStoryImage(storyId, word.image);
           return (
             <div
               key={word.word}
-              className="flex items-center gap-2 rounded-full border border-accent/60 bg-card px-2 py-1.5 shadow-card sm:flex-auto lg:flex-none"
+              className="word-entry flex items-center gap-2 rounded-full border border-accent/60 bg-card px-2 py-1.5 shadow-card sm:flex-auto lg:flex-none"
             >
               <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent/50">
                 {image ? (

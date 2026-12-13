@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { DesktopNav, DemoBanner } from "@/components/empowered/AppChrome";
 import { useAuth } from "@/contexts/AuthContext";
 import { processExpiredSubscriptions } from "@/services/subscription";
@@ -11,14 +11,19 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, activeChild } = useAuth();
+  // AuthProvider scopes the local store in its effect. Don't mount a reader,
+  // start a coin session or show a previous profile's cached data before then.
+  const [scoped, setScoped] = useState<string>();
+  const scope = activeChild?.id ?? "";
+  useEffect(() => { setScoped(scope) }, [scope]);
   const location = useLocation();
 
   useEffect(() => {
     processExpiredSubscriptions();
   }, []);
 
-  if (loading) {
+  if (loading || scope !== scoped) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary" aria-label="Loading" />
@@ -70,8 +75,8 @@ function AuthenticatedLayout() {
 
 
       <div className="relative min-h-0 flex-1 overflow-y-auto no-scrollbar">
-        <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1240px]"}`}>
-          <div key={path} className="route-entry h-full">
+        <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1360px]"}`}>
+          <div key={path} data-route={path} className="route-entry h-full">
             <Outlet />
           </div>
         </div>

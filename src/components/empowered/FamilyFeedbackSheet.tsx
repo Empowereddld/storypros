@@ -7,7 +7,7 @@
  * Callers hide the entry points in demo mode.
  * ───────────────────────────────────────────── */
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { db, logSyncError } from "@/services/cloud";
@@ -33,6 +33,12 @@ interface FamilyFeedbackSheetProps {
 }
 
 export function FamilyFeedbackSheet({ context, onClose }: FamilyFeedbackSheetProps) {
+  const sheet=useRef<HTMLDialogElement>(null)
+  useLayoutEffect(()=>{
+    const dialog=sheet.current!
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
   const { profile } = useAuth();
   const [rating, setRating] = useState<number | null>(null);
   const [hard, setHard] = useState("");
@@ -69,10 +75,7 @@ export function FamilyFeedbackSheet({ context, onClose }: FamilyFeedbackSheetPro
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-4"
-      role="dialog"
-      aria-modal="true"
+    <dialog ref={sheet} onCancel={onClose} className="family-feedback"
       aria-labelledby="family-feedback-title"
     >
       <div className="relative flex max-h-full w-full max-w-lg flex-col overflow-y-auto rounded-t-[28px] bg-card p-5 shadow-soft no-scrollbar sm:rounded-[28px] sm:p-6">
@@ -170,6 +173,6 @@ export function FamilyFeedbackSheet({ context, onClose }: FamilyFeedbackSheetPro
           </>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

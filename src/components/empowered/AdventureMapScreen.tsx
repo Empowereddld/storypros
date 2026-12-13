@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import {useProgressVersion} from "./useProgressVersion";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { getStoriesByLevel } from "@/services/stories";
 import { getCompletedStoryIds, getCurrentLevel, getPaperPlanes } from "@/services/progress";
@@ -55,10 +56,13 @@ function buildCheckpoints(
   const done = accessible.filter(({ story }) => completedSet.has(story.id));
   const open = accessible.filter(({ story }) => !completedSet.has(story.id));
 
+  // Home resumes the earliest unfinished checkpoint. Respect access before promoting it.
+  const active = childId ? open.findIndex(({story}) => getCheckpoint(childId,story.id)) : -1;
+  if(active>0) open.unshift(...open.splice(active,1));
   const picked: Checkpoint[] = [];
 
   // One recently completed checkpoint, for a sense of momentum.
-  const lastDone = done[done.length - 1];
+  const lastDone = [...completedIds].reverse().map(id=>done.find(({story})=>story.id===id)).find(Boolean);
   if (lastDone) {
     picked.push({
       storyId: lastDone.story.id,
@@ -88,23 +92,14 @@ function buildCheckpoints(
 
 export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
   const { children, activeChild } = useAuth();
-  const [, setProgressVersion] = useState(0);
-
-  useEffect(() => {
-    const onUpdate = () => setProgressVersion((version) => version + 1);
-    window.addEventListener("storypros:progress-updated", onUpdate);
-    return () => window.removeEventListener("storypros:progress-updated", onUpdate);
-  }, []);
+  useProgressVersion();
 
   const level = getCurrentLevel();
   const completedIds = getCompletedStoryIds();
   const paperPlanes = getPaperPlanes();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
 
-  const { checkpoints, remaining, isFree } = useMemo(
-    () => buildCheckpoints(level, completedIds, childId),
-    [level, completedIds, childId],
-  );
+  const { checkpoints, remaining, isFree } = buildCheckpoints(level, completedIds, childId);
 
   const completedCount = completedIds.length;
   const [previewId, setPreviewId] = useState<string>();
@@ -137,15 +132,10 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
         />
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-28 lg:pb-12">
+      <div className="map-scroll relative z-10 flex-1 overflow-y-auto">
         <div className="map-spread">
-          {preview?.cover && (
-            <button className="map-print hover-lift" onClick={() => onNavigate("story", preview.storyId)}>
-              <img key={preview.storyId} src={preview.cover} alt="" />
-              <span>{preview.title}<ChevronRightIcon className="size-6 shrink-0" /></span>
-            </button>
-          )}
-        <div className="mx-auto w-full max-w-[560px] px-4 pt-4 sm:px-6">
+          {preview && <StoryPark selected={preview} stops={checkpoints} preview={setPreviewId} open={id=>onNavigate("story",id)} />}
+        <div className="park-index">
           <header className="text-center">
             <h1 className="font-display text-[30px] font-extrabold leading-tight text-primary sm:text-[34px]">
               Adventure Map
@@ -156,44 +146,15 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
             </p>
           </header>
 
-          <div className="relative mt-10">
-            {/* winding path behind the checkpoints */}
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden
-            >
-              <path
-                d="M 50 0 C 20 18, 80 32, 50 50 C 20 68, 80 82, 50 100"
-                fill="none"
-                stroke="oklch(0.83 0.08 305 / 0.55)"
-                strokeWidth="9"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M 50 0 C 20 18, 80 32, 50 50 C 20 68, 80 82, 50 100"
-                fill="none"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="8 10"
-                strokeLinecap="round"
-                opacity="0.8"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            <ol className="relative space-y-10">
-              {checkpoints.map((checkpoint, index) => (
+          <div className="park-list">
+            <ol>
+              {checkpoints.map((checkpoint) => (
                 <li
                   key={checkpoint.storyId}
-                  onPointerEnter={e => { if (e.pointerType === "mouse") setPreviewId(checkpoint.storyId); }}
-                  onFocus={() => setPreviewId(checkpoint.storyId)}
-                  className={cn(
-                    "relative",
-                    index % 2 === 0 ? "mr-6 sm:mr-12" : "ml-6 sm:ml-12",
-                  )}
+                  data-selected={preview?.storyId===checkpoint.storyId}
+                  onPointerEnter={e=>{if(e.pointerType==="mouse") setPreviewId(checkpoint.storyId)}}
+                  onFocus={()=>setPreviewId(checkpoint.storyId)}
+                  className="park-entry"
                 >
                   <CheckpointCard
                     checkpoint={checkpoint}
@@ -389,4 +350,47 @@ function LockIcon() {
       <path d="M8 10V8a4 4 0 018 0v2" strokeLinecap="round" />
     </svg>
   );
+}
+
+
+// Landmarks in the 900 x 660 viewBox. New stories fall back to evenly spaced stops.
+const positions:Record<string,[number,number]>={
+      "dan-and-the-paper-cut": [105, 506],
+      "darias-carnival-ticket": [167, 286],
+      "dan-joins-the-game": [324, 407],
+      "daria-and-the-puzzle-piece": [415, 265],
+      "dan-and-darias-treasure-hunt": [588, 365],
+      "the-kite-in-the-tree": [355, 153],
+      "the-sandcastle-and-the-wave": [644, 491],
+      "dan-talks-about-recess": [238, 538],
+      "daria-asks-for-the-next-step": [619, 238],
+      "dans-lunchroom-moment": [760, 314],
+      "daria-asks-again": [813, 149],
+
+}
+function StoryPark({stops,selected,open,preview}:{stops:Checkpoint[];selected:Checkpoint;open:(id:string)=>void;preview:(id:string)=>void}) {
+ const points=stops.map((stop,i)=>positions[stop.storyId]??[125+200*i,330])
+ const path=points.map(([x,y],i)=>{
+  if(!i)return "M"+x+" "+y
+  const [u,v]=points[i-1]
+  return "Q"+((u+x)/2+(y-v)*.29)+" "+((v+y)/2-(x-u)*.29)+" "+x+" "+y
+ })
+ const line=path.join(" ")
+ return <section className="park-page">
+ <div className="park">
+ <svg className="park-path" viewBox="0 0 900 660" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
+   <path d={line} stroke="#ab7947" strokeWidth={33} opacity=".22"/>
+   <path d={line} stroke="#fff7d8" strokeWidth={29}/>
+   <path d={line} stroke="#ac7967" strokeWidth={4} strokeDasharray="8 14"/>
+   {stops[0].state==="completed" && <path d={path.slice(0,2).join(" ")} stroke="#6229a0" strokeWidth={10}/>}
+ </svg>
+ {stops.map((stop,i)=><button key={stop.storyId} className="park-stop" data-status={stop.state} data-preview={selected.storyId===stop.storyId} aria-label={stop.title} aria-pressed={selected.storyId===stop.storyId} onClick={()=>preview(stop.storyId)} style={{left:points[i][0]/9+"%",top:points[i][1]/6.6+"%"}}>
+ {stop.state==="current" && <svg viewBox="0 0 68 60" className="park-plane" aria-hidden><path d="M3 19L64 3 31 56 24 32Z" fill="#ffcc32" stroke="#fff" strokeWidth={3}/><path d="M3 19L64 3 24 32Z" fill="#ffe475"/><path d="M24 32L64 3 33 37 31 56Z" fill="#c87521"/><path d="M33 37L64 3 50 53Z" fill="#ffb71d"/></svg>}
+ {stop.state==="completed"?<CheckIcon className="size-6"/>:stop.storyNum}
+ </button>)}
+ </div>
+ <button className="park-preview" onClick={()=>open(selected.storyId)}>
+ {selected.cover&&<img src={selected.cover} alt=""/>}<PaperPlaneIcon className="size-6"/>{selected.title}
+ </button>
+ </section>
 }

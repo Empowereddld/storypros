@@ -1,3 +1,4 @@
+import {useProgressVersion} from "./useProgressVersion";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -76,6 +77,7 @@ const TIPS = [
 
 export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardScreenProps) {
   const { activeChild, children } = useAuth();
+  const progressVersion = useProgressVersion();
   const child = activeChild ?? children[0];
   const childFirstName = child?.name?.trim().split(/\s+/)[0] || "your child";
   const [period, setPeriod] = useState<Period>("week");
@@ -143,7 +145,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       focusDomain,
       observationDomains,
     };
-  }, [period]);
+  }, [period, progressVersion, child?.id]);
 
   const storyTitle = view.story?.title ?? "Dan and the Paper Cut";
   const cover = view.story
@@ -155,7 +157,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
   const tip = TIPS[new Date().getDay() % TIPS.length];
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[oklch(0.99_0.005_300)]">
+    <div className="family-space flex h-full flex-col overflow-hidden bg-[oklch(0.99_0.005_300)]">
       <header className="flex items-center justify-between gap-3 border-b border-border/70 bg-card px-5 py-3">
         <button
           onClick={onClose}
@@ -177,7 +179,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar">
-        <div className="mx-auto w-full max-w-[1100px] px-6 pb-20 pt-8 lg:px-10">
+        <div className="family-report mx-auto w-full max-w-[1100px] px-6 pb-20 pt-8 lg:px-10">
           {/* Page header */}
           <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border/60 pb-6">
             <div>
@@ -225,7 +227,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
           {/* Section 1 — Weekly snapshot */}
           <Zone className="mt-8">
             <SectionLabel>Weekly snapshot</SectionLabel>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+            <div className="family-stats grid grid-cols-2 gap-5 lg:grid-cols-4">
               <StatCard label="Stories completed" value={String(view.storiesCompleted)} />
               <StatCard label="Skill areas practised" value={String(view.skillAreas)} />
               <StatCard label="Current focus" value={DOMAIN_FOCUS[view.focusDomain]} small />

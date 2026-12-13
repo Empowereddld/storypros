@@ -6,7 +6,7 @@
  * ownership logic and Coins spend preserved.
  * --------------------------------------------- */
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { TactileButton } from "./TactileButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { getPaperPlanes, spendPaperPlanes } from "@/services/progress";
@@ -285,13 +285,18 @@ function PurchaseModal({
   onPurchase: () => void;
   onClose: () => void;
 }) {
+  const sheet=useRef<HTMLDialogElement>(null)
+  useLayoutEffect(()=>{
+    const dialog=sheet.current!
+    dialog.showModal()
+    return ()=>dialog.close()
+  },[])
   const canAfford = planes >= item.price;
   const isEarnedReward = item.category === "badge" && item.price === 0 && !owned;
   const showPrice = item.price > 0 && !owned;
 
   return (
-    <div
-      className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm"
+    <dialog ref={sheet} onCancel={onClose} aria-labelledby="product-name" className="purchase-sheet"
       onClick={onClose}
     >
       <div
@@ -318,7 +323,7 @@ function PurchaseModal({
               >
                 {item.rarity}
               </span>
-              <h3 className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary">
+              <h3 id="product-name" className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary">
                 {item.name}
               </h3>
             </div>
@@ -394,7 +399,7 @@ function PurchaseModal({
           </TactileButton>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
