@@ -280,54 +280,6 @@ button:not(:disabled) {
 .shop-grid > button {
   max-width: 340px;
 }
-.map-print {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .map-spread:has(.map-print) {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(430px, 1fr);
-    align-items: start;
-    padding: 20px 32px;
-    gap: 18px;
-  }
-  .map-print {
-    display: block;
-    position: sticky;
-    top: 12%;
-    background: white;
-    padding: 12px;
-    box-shadow: var(--page-shadow);
-    border-radius: 32px;
-  }
-  .map-print img {
-    border-radius: 23px;
-    width: 100%;
-    animation: reveal-scene 0.2s ease-out;
-  }
-  .map-print span {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    text-align: left;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: var(--primary);
-    padding: 18px 10px;
-  }
-  .shop-grid {
-    grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-    gap: 20px;
-  }
-}
-.map-spread path[stroke-dasharray] {
-  animation: map-dash 1.45s var(--ease-story);
-}
-@keyframes map-dash {
-  from {
-    stroke-dashoffset: 72;
-  }
-}
 .library-feature > div:first-child {
   height: auto;
   min-height: 220px;

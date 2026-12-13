@@ -5,6 +5,7 @@
 @import "./experience.css";
 @import "./edition/shell.css";
 @import "./edition/book.css";
+@import "./edition/discovery.css";
 
 
 @custom-variant dark (&:is(.dark *));

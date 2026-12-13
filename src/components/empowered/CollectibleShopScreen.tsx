@@ -6,7 +6,7 @@
  * ownership logic and Coins spend preserved.
  * --------------------------------------------- */
 
-import { useState, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { TactileButton } from "./TactileButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { getPaperPlanes, spendPaperPlanes } from "@/services/progress";
@@ -87,14 +87,25 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
 
   const items = getCatalogByCategory(activeTab);
 
+  useEffect(() => {
+    const sync = () => setPlanes(getPaperPlanes());
+    window.addEventListener("storypros:progress-updated", sync);
+    return () => window.removeEventListener("storypros:progress-updated", sync);
+  }, []);
+  useEffect(() => {
+    if (!justPurchased) return;
+    const timer = window.setTimeout(() => setJustPurchased(null), 1800);
+    return () => clearTimeout(timer);
+  }, [justPurchased]);
+
   function handlePurchase(item: Collectible) {
-    const result = purchaseItem(childId, item.id, planes);
+    if (isOwned(childId, item.id)) return;
+    const result = purchaseItem(childId, item.id, getPaperPlanes());
     if (result.success && result.remaining !== undefined) {
       spendPaperPlanes(item.price);
       setPlanes(result.remaining);
       setSelectedItem(null);
       setJustPurchased(item);
-      setTimeout(() => setJustPurchased(null), 1800);
     }
   }
 
@@ -134,7 +145,9 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
         {/* Intro */}
         <div className="relative flex items-end justify-between overflow-hidden rounded-[34px] bg-gradient-to-br from-accent/60 via-card to-sky/50 px-6 pt-5 shadow-soft animate-pop-in lg:px-10">
           <div className="relative z-10 self-center py-4">
-            <h1 className="text-[44px] font-extrabold leading-none text-primary lg:text-[52px]">Shop</h1>
+            <h1 className="text-[44px] font-extrabold leading-none text-primary lg:text-[52px]">
+              Shop
+            </h1>
             <p className="mt-2 max-w-[280px] text-base font-semibold leading-snug text-ink-soft lg:text-lg">
               Use your coins to collect cool things!
             </p>
@@ -176,12 +189,15 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
         )}
 
         <div className="mt-4 flex items-baseline gap-3">
-          <h2 className="text-xl font-extrabold text-primary">{CATEGORY_TREATMENT[activeTab].label}</h2>
-          <p className="text-sm font-semibold text-ink-soft">{CATEGORY_TREATMENT[activeTab].description}</p>
+          <h2 className="text-xl font-extrabold text-primary">
+            {CATEGORY_TREATMENT[activeTab].label}
+          </h2>
+          <p className="text-sm font-semibold text-ink-soft">
+            {CATEGORY_TREATMENT[activeTab].description}
+          </p>
         </div>
 
         <div className="shop-grid stagger-in">
-
           {items.map((item, i) => {
             const owned = isOwned(childId, item.id);
             return (

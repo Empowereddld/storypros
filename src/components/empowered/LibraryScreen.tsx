@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, useRef, useEffect, useLayoutEffect, type ReactNode } from "react";
+import { StoryArt, liftCover } from "./StoryArt";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllStories } from "@/services/stories";
@@ -43,10 +44,40 @@ interface CardStory {
   locked: boolean;
 }
 
+// Session-only, scoped to the current child. No new persistent profile data.
+let shelf: { child: string; filter: FilterTab; offset: number; focus?: string } | undefined;
 export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const { activeChild, children } = useAuth();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
-  const [filter, setFilter] = useState<FilterTab>("all");
+  const [filter, setFilter] = useState<FilterTab>(() =>
+    shelf?.child === childId ? shelf.filter : "all",
+  );
+  const list = useRef<HTMLDivElement>(null);
+  const [revision, refresh] = useState(0);
+  useEffect(() => {
+    const sync = () => refresh((n) => n + 1);
+    window.addEventListener("storypros:progress-updated", sync);
+    return () => window.removeEventListener("storypros:progress-updated", sync);
+  }, []);
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    if (shelf?.child === childId && filter === shelf.filter) {
+      el.scrollTop = shelf.offset;
+      if (shelf.focus)
+        el.querySelector<HTMLElement>(`[data-cover="${shelf.focus}"]`)?.focus({
+          preventScroll: true,
+        });
+    }
+    return () => {
+      shelf = {
+        child: childId,
+        filter,
+        offset: el.scrollTop,
+        focus: (document.activeElement as HTMLElement)?.dataset.cover,
+      };
+    };
+  }, [childId, filter]);
   const planes = getPaperPlanes();
 
   const stories = useMemo<CardStory[]>(() => {
@@ -73,7 +104,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         locked: childId ? !canAccessStory(childId, story.id) : false,
       };
     });
-  }, [childId]);
+  }, [childId, revision]);
 
   const startedStory = stories.find(
     (story) => story.inProgress && !story.isCompleted && !story.locked,
@@ -127,7 +158,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         </div>
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 pb-28 pt-2 lg:px-8 lg:pb-10 lg:pt-8">
+      <div ref={list} className="shelf relative z-10 flex-1 overflow-y-auto">
         <section>
           <h1 className="text-[40px] font-extrabold leading-none text-primary">Story Library</h1>
         </section>
@@ -135,12 +166,13 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         {featured && (
           <section className="mt-5">
             <button
+              data-cover="featured"
               onClick={() => onNavigate("story", featured.id)}
               className="library-feature hover-lift mt-3 block w-full overflow-hidden rounded-[30px] border-[5px] border-card bg-card text-left shadow-soft active:scale-[0.99]"
             >
               <div className="relative h-[230px] overflow-hidden rounded-[23px] bg-accent lg:h-[300px]">
                 {featured.image ? (
-                  <img
+                  <StoryArt
                     src={featured.image}
                     alt=""
                     className="h-full w-full object-cover object-[center_30%]"
@@ -164,12 +196,9 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-extrabold text-gray-700">
                       {skillLabel(featured)}
                     </span>
-
                   </div>
-
                 </div>
               </div>
-
 
               <div className="px-4 pb-4 pt-3">
                 <div className="flex items-center justify-between text-xs font-extrabold">
@@ -192,7 +221,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
           </section>
         )}
 
-        <div className="mt-4 rounded-[28px] bg-card/80 p-2 shadow-card backdrop-blur">
+        <div className="shelf-tabs">
           <div className="grid grid-cols-2 min-[400px]:grid-cols-4 gap-1">
             {TABS.map((tab) => (
               <button
@@ -212,7 +241,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex items-start justify-between gap-3">
+        <div className="shelf-summary">
           <div>
             <h2 className="text-[24px] font-extrabold text-primary">
               {paid ? "Available Now" : "More Stories"}
@@ -231,7 +260,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         {filtered.length === 0 ? (
           <EmptyLibraryState filter={filter} />
         ) : (
-          <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 stagger-in lg:grid-cols-3 lg:gap-4">
+          <div className="bookshelf">
             {filtered.map((story) => (
               <StoryCard
                 key={story.id}
@@ -251,12 +280,18 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
 function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) {
   return (
     <button
-      onClick={onOpen}
+      data-cover={story.id}
+      data-locked={story.locked}
+      onClick={(event) => {
+        if (!story.locked && !story.inProgress) liftCover(event.currentTarget.querySelector("img"));
+        onOpen();
+      }}
       className="hover-lift flex min-h-[215px] flex-col overflow-hidden rounded-[26px] border border-accent/50 bg-card text-left shadow-card active:scale-[0.98]"
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-accent">
+      <div className="shelf-cover relative aspect-video w-full overflow-hidden bg-accent">
         {story.image ? (
-          <img
+          <StoryArt
+            loading={story.num > 4 ? "lazy" : "eager"}
             src={story.image}
             alt=""
             className="h-full w-full object-cover object-[center_30%]"
@@ -264,25 +299,21 @@ function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) 
         ) : (
           <FallbackCover compact />
         )}
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink/65 to-transparent" />
+        <div className="hidden" />
         <StateBadge story={story} />
         <span className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-card/95 text-[11px] font-extrabold text-primary shadow-card">
           {story.num}
         </span>
       </div>
 
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-[15px] font-extrabold leading-snug text-ink">
-          {story.title}
-        </h3>
+      <div className="shelf-label flex flex-1 flex-col p-4">
+        <h3 className="text-[15px] font-extrabold leading-snug text-ink">{story.title}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-extrabold text-primary">
             Level {story.level}
           </span>
           <SettingPill story={story} />
         </div>
-
-
 
         <div className="mt-auto pt-3">
           {story.locked ? (
@@ -377,9 +408,7 @@ function skillLabel(story: { id: string }) {
   return SKILL_BY_ID[story.id] ?? "Working Memory";
 }
 
-
 const SETTING_BY_ID: Record<string, string> = {
-
   "story-01-dan-and-the-paper-cut": "At Home",
   "story-02-darias-carnival-ticket": "Social",
   "story-03-dan-joins-the-game": "Social",
@@ -407,7 +436,6 @@ function SettingPill({ story }: { story: { id: string; theme: string } }) {
     </span>
   );
 }
-
 
 function EmptyLibraryState({ filter }: { filter: FilterTab }) {
   const copy =

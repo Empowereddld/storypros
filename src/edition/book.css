@@ -435,7 +435,7 @@
     padding-top: 16px;
   }
 }
-@container viewport (width<560px), (width<650px) and (height>510px) {
+@container viewport (width<560px) or ((width<650px) and (height>510px)) {
   .welcome-buddies {
     width: 60px;
   }

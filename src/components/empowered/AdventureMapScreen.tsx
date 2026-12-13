@@ -5,7 +5,9 @@ import { getCompletedStoryIds, getCurrentLevel, getPaperPlanes } from "@/service
 import { canAccessStory } from "@/services/subscription";
 import { resolveStoryImage } from "@/services/storyImages";
 import { getCheckpoint } from "@/services/checkpoint";
-import { TOTAL_PLAYABLE_PHASES } from "@/services/continueStory";
+import { StoryPark } from "./StoryPark";
+import { StoryArt } from "./StoryArt";
+import { getContinueStory, TOTAL_PLAYABLE_PHASES } from "@/services/continueStory";
 import { useAuth } from "@/contexts/AuthContext";
 import { MiniPlane, Star, StoryProsLogo } from "./StoryProsBrand";
 import { TactileButton } from "./TactileButton";
@@ -28,7 +30,7 @@ interface AdventureMapScreenProps {
 
 type CheckpointState = "completed" | "current" | "available";
 
-interface Checkpoint {
+export interface Checkpoint {
   storyId: string;
   title: string;
   cover: string | null;
@@ -69,7 +71,12 @@ function buildCheckpoints(
     });
   }
 
-  open.slice(0, 3).forEach(({ story, index }, i) => {
+  // Use the same eligible saved destination as Home. Keep all other open
+  // stops available through the library, in their original level order.
+  const resumeId = getContinueStory(childId)?.story.id;
+  const active = open.find((x) => x.story.id === resumeId);
+  const ordered = active ? [active, ...open.filter((x) => x !== active)] : open;
+  ordered.slice(0, 3).forEach(({ story, index }, i) => {
     const cp = childId ? getCheckpoint(childId, story.id) : null;
     picked.push({
       storyId: story.id,
@@ -108,8 +115,10 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
 
   const completedCount = completedIds.length;
   const [previewId, setPreviewId] = useState<string>();
-  const preview = checkpoints.find(c => c.storyId === previewId)
-    ?? checkpoints.find(c => c.state === "current") ?? checkpoints[0];
+  const preview =
+    checkpoints.find((c) => c.storyId === previewId) ??
+    checkpoints.find((c) => c.state === "current") ??
+    checkpoints[0];
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-background">
@@ -137,83 +146,54 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
         />
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar pb-28 lg:pb-12">
+      <div className="map-scroll relative z-10 flex-1 overflow-y-auto">
         <div className="map-spread">
-          {preview?.cover && (
-            <button className="map-print hover-lift" onClick={() => onNavigate("story", preview.storyId)}>
-              <img key={preview.storyId} src={preview.cover} alt="" />
-              <span>{preview.title}<ChevronRightIcon className="size-6 shrink-0" /></span>
-            </button>
-          )}
-        <div className="mx-auto w-full max-w-[560px] px-4 pt-4 sm:px-6">
-          <header className="text-center">
-            <h1 className="font-display text-[30px] font-extrabold leading-tight text-primary sm:text-[34px]">
-              Adventure Map
-            </h1>
-            <p className="mt-2.5 text-[15px] font-bold text-ink">Your next story is ready.</p>
-            <p className="mt-1.5 text-[12px] font-semibold text-ink-soft">
-              {completedCount} {completedCount === 1 ? "story" : "stories"} completed
-            </p>
-          </header>
+          <StoryPark
+            child={childId}
+            done={completedCount}
+            stops={checkpoints}
+            selected={preview?.storyId}
+            preview={setPreviewId}
+            open={(id) => onNavigate("story", id)}
+          />
+          <div className="park-index">
+            <header className="text-center">
+              <h1 className="font-display text-[30px] font-extrabold leading-tight text-primary sm:text-[34px]">
+                Adventure Map
+              </h1>
+              <p className="mt-2.5 text-[15px] font-bold text-ink">Your next story is ready.</p>
+              <p className="mt-1.5 text-[12px] font-semibold text-ink-soft">
+                {completedCount} {completedCount === 1 ? "story" : "stories"} completed
+              </p>
+            </header>
 
-          <div className="relative mt-10">
-            {/* winding path behind the checkpoints */}
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden
-            >
-              <path
-                d="M 50 0 C 20 18, 80 32, 50 50 C 20 68, 80 82, 50 100"
-                fill="none"
-                stroke="oklch(0.83 0.08 305 / 0.55)"
-                strokeWidth="9"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M 50 0 C 20 18, 80 32, 50 50 C 20 68, 80 82, 50 100"
-                fill="none"
-                stroke="white"
-                strokeWidth="2"
-                strokeDasharray="8 10"
-                strokeLinecap="round"
-                opacity="0.8"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
+            <div className="park-list">
+              <ol>
+                {checkpoints.map((checkpoint) => (
+                  <li
+                    key={checkpoint.storyId}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") setPreviewId(checkpoint.storyId);
+                    }}
+                    onFocus={() => setPreviewId(checkpoint.storyId)}
+                    data-selected={preview?.storyId === checkpoint.storyId}
+                    className="park-entry"
+                  >
+                    <CheckpointCard
+                      checkpoint={checkpoint}
+                      onStart={() => onNavigate("story", checkpoint.storyId)}
+                    />
+                  </li>
+                ))}
 
-            <ol className="relative space-y-10">
-              {checkpoints.map((checkpoint, index) => (
-                <li
-                  key={checkpoint.storyId}
-                  onPointerEnter={e => { if (e.pointerType === "mouse") setPreviewId(checkpoint.storyId); }}
-                  onFocus={() => setPreviewId(checkpoint.storyId)}
-                  className={cn(
-                    "relative",
-                    index % 2 === 0 ? "mr-6 sm:mr-12" : "ml-6 sm:ml-12",
-                  )}
-                >
-                  <CheckpointCard
-                    checkpoint={checkpoint}
-                    onStart={() => onNavigate("story", checkpoint.storyId)}
-                  />
-
-                </li>
-              ))}
-
-              {remaining > 0 && (
-                <li className="relative mx-3 sm:mx-6">
-                  <FutureMarker
-                    isFree={isFree}
-                    onUpgrade={() => onNavigate("paywall")}
-                  />
-                </li>
-              )}
-            </ol>
+                {remaining > 0 && (
+                  <li className="relative mx-3 sm:mx-6">
+                    <FutureMarker isFree={isFree} onUpgrade={() => onNavigate("paywall")} />
+                  </li>
+                )}
+              </ol>
+            </div>
           </div>
-        </div>
         </div>
       </div>
 
@@ -222,13 +202,7 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
   );
 }
 
-function CheckpointCard({
-  checkpoint,
-  onStart,
-}: {
-  checkpoint: Checkpoint;
-  onStart: () => void;
-}) {
+function CheckpointCard({ checkpoint, onStart }: { checkpoint: Checkpoint; onStart: () => void }) {
   const isCurrent = checkpoint.state === "current";
   const isCompleted = checkpoint.state === "completed";
 
@@ -256,7 +230,7 @@ function CheckpointCard({
           )}
         >
           {checkpoint.cover ? (
-            <img
+            <StoryArt
               src={checkpoint.cover}
               alt=""
               className={cn("h-full w-full object-cover", isCompleted && "opacity-80")}
@@ -301,7 +275,7 @@ function CheckpointCard({
           <button
             onClick={onStart}
             aria-label={`Open ${checkpoint.title}`}
-            className="press-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/60 text-primary"
+            className="press-pop flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/60 text-primary"
           >
             <ChevronRightIcon className="h-5 w-5" />
           </button>
@@ -311,7 +285,7 @@ function CheckpointCard({
       {isCurrent && (
         <TactileButton
           onClick={onStart}
-          className="mt-6 h-14 text-base"
+          className="mt-3 h-14 text-base"
           leadingIcon={<PaperPlaneIcon className="h-5 w-5" />}
         >
           {checkpoint.inProgress ? "Continue Story" : "Start Story"}
@@ -336,7 +310,7 @@ function FutureMarker({ isFree, onUpgrade }: { isFree: boolean; onUpgrade: () =>
       {isFree && (
         <button
           onClick={onUpgrade}
-          className="press-pop mt-5 inline-flex items-center rounded-full bg-accent/50 px-4 py-2 text-[13px] font-extrabold text-primary"
+          className="press-pop min-h-11 mt-3 inline-flex items-center rounded-full bg-accent/50 px-4 py-2 text-[13px] font-extrabold text-primary"
         >
           See Membership
         </button>
