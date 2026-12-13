@@ -71,12 +71,14 @@ def result(p):
         next:document.querySelector('.home-story h2')?.textContent}
     }""",[PROGRESS, CHILD])
 
-def run(p, n, capture=False, retry=False, again=False, assessment=False):
+def run(p, n, capture=False, retry=False, again=False, assessment=False, inspect=None):
     story = STORIES[n-1]
     saved = {}
     seen = []
     prefix = str(n)+("-again-" if again else "-")
     def grab(label):
+        if inspect:
+            inspect(label)
         if capture:
             shot(p, prefix+label)
     def click(name):

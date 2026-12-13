@@ -38,6 +38,8 @@ def sample(browser,n,w,h,reduce=False,video=False):
         view("resumed")
         for i in range(4):
             click("Next")
+            # Page turns intentionally ignore additional clicks during decoding.
+            p.wait_for_function("t=>document.querySelector('.reader-voice p')?.textContent===t", arg=story["slides"][i+2]["text"])
             if video: p.wait_for_timeout(800)
         click("Done")
         view("intro")
