@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { BookOpen, Store, House, Move, Check } from "lucide-react";
 import { pens, person, sin, cos, pi } from "./paint";
+import { trail } from "./trails";
 import { props } from "./props";
 import { places, type Place, type Save, type Point } from "./model";
 import { Play } from "./Play";
@@ -369,26 +370,11 @@ export function Stage(propsIn: StageProps) {
           );
       if (roomMode)
         for (const [id, p] of Object.entries(s.decor)) if (p.y <= y) object(id, p.x, p.y);
-      if (s.equipped.Trails !== "plain" && (active || isStudio)) {
-        const dir = x > 480 ? 1 : -1;
-        for (let i = 0; i < 15; i++) {
-          let r = (i / 15 + clock * 0.75) % 1;
-          if (s.equipped.Trails === "rainbow") {
-            for (let j = 0; j < 5; j++)
-              oval(
-                x + dir * (37 + 165 * r),
-                y - 22 - 48 * sin(pi * r) - j * 9,
-                12 - 7 * r,
-                6,
-                ["#bd81eb", "#4db8fd", "#81d998", "#fff16d", "#fb656e"][j],
-              );
-          } else
-            glint(
-              x + dir * (38 + r * 189),
-              y - 17 - 79 * sin(pi * r) + 21 * sin(i * 23),
-              10 * (1 - r),
-              "#fff5ac",
-            );
+      if (s.equipped.Trails !== "plain") {
+        if (m && !calm && now < m.start + m.duration) {
+          trail(c, s.equipped.Trails, x, y - 8, m.from.x - x, m.from.y - y, scale);
+        } else if (place === "shop" && !act) {
+          trail(c, s.equipped.Trails, x - 86, y - 28, -260, 0, 260 / 176, true);
         }
       }
       if (!isStudio && !club && place !== "moves" && place !== "garden") {

@@ -10,11 +10,11 @@ import {
   Store,
   UserRound,
   Bookmark,
-  Hand,
   Music2,
   PersonStanding,
 } from "lucide-react";
 import { Actor, type Destination } from "./Actor";
+import { moveIcons } from "./moveIcons";
 import { byId } from "./model";
 import { Picture } from "./Reader";
 import { available, books, walls, type Profile } from "./doorways";
@@ -151,6 +151,8 @@ export function World({
     swiped = useRef(false);
   const { wall, player } = p,
     facing = walls[wall];
+  const move = player.equipped.Moves;
+  const MoveIcon = moveIcons[move];
   const wasPaused = useRef(paused);
   useEffect(() => {
     if (wasPaused.current && !paused) {
@@ -332,17 +334,19 @@ export function World({
           <PersonStanding />
         </button>
         <button
-          aria-pressed={emote === "Wave"}
-          aria-label="Wave"
-          onClick={() => react("Wave")}
+          aria-pressed={emote === move}
+          aria-label={"Move · " + byId[move].name}
+          title={byId[move].name}
+          onClick={() => react(emote === move ? "" : move)}
           disabled={target !== undefined}
         >
-          <Hand />
+          <MoveIcon />
         </button>
         <button
           aria-label={"Dance · " + byId[player.equipped.Dances].name}
           aria-pressed={emote === player.equipped.Dances}
-          onClick={() => react(player.equipped.Dances)}
+          title={byId[player.equipped.Dances].name}
+          onClick={() => react(emote === player.equipped.Dances ? "" : player.equipped.Dances)}
           disabled={target !== undefined}
         >
           <Music2 />

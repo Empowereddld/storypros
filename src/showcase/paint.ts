@@ -1,6 +1,7 @@
 import { FINAL_ITEM, byId, hairColours, skins, type Save } from "./model";
 import { pens, pi, sin, cos } from "./pens";
 import { eyes, hairBack, hairTop, storyWings } from "./customArt";
+import { headphones, gesture } from "./gestures";
 import { clouds, fringe } from "./expressions";
 export { pens, pi, sin, cos };
 export function person(
@@ -47,6 +48,10 @@ export function person(
     disco = pose === "Disco" ? groove : 0;
   const shuffle = pose === "Shuffle" ? sin(t * 4 * pi) * pulse : 0;
   const robot = pose === "Robot" ? Math.tanh(6 * sin(t * 2 * pi)) * pulse : 0;
+  const hula = pose === "Hula" ? groove : 0;
+  const flex = pose === "Flex" ? Math.min(1, pulse * 1.45) ** 2 : 0;
+  const hop = pose === "Hop" ? Math.max(0, sin(((t - 0.16) * pi) / 0.68)) : 0;
+  const front = ["Heart", "Peek", "Clap", "Hula"].includes(pose);
   const dance = ["Dance", "Laugh", "Cheer"].includes(pose)
     ? sin(4 * pi * t) * pulse * 0.68
     : sway * 0.42 + disco * 0.22 + shuffle * 0.25;
@@ -59,8 +64,7 @@ export function person(
     : 0;
   const cheer = pose === "Cheer" ? pulse : 0;
   const sit = pose === "Sit" || pose === "Read" ? pulse : 0,
-    stretch = pose === "Stretch" ? pulse : 0,
-    clap = pose === "Clap" ? cycle : 0;
+    stretch = pose === "Stretch" ? pulse : 0;
   const blink = clock > 0 && clock % 4.8 > 4.66;
   if (["March", "Run", "Skip", "Moonwalk"].includes(pose))
     walk = sin(t * pi * (pose === "Run" ? 14 : 8)) * pulse;
@@ -69,6 +73,8 @@ export function person(
     (save.chair ? 0 : 2.5 * Math.abs(walk)) +
     7 * Math.abs(dance) +
     jump * 50 +
+    (save.chair ? 0 : hop * 20) +
+    3 * Math.abs(hula) +
     -sit * 12 +
     (pose === "Skip" ? Math.abs(walk) * 17 : 0) +
     1.2 * sin(clock * 3);
@@ -85,7 +91,7 @@ export function person(
   transform(0, 1, 0, 1, 0.25);
   oval(0, 0, 45, 45, shadow);
   end();
-  transform(sway * 9 + shuffle * 10, -bob - pivot, 0, 1 - 0.08 * Math.abs(face), 1);
+  transform(sway * 9 + shuffle * 10 - hula * 11, -bob - pivot, 0, 1 - 0.08 * Math.abs(face), 1);
   transform(0, pivot);
   transform(0, 32 - hip);
   if (extra === FINAL_ITEM) {
@@ -121,7 +127,8 @@ export function person(
   transform(
     0,
     -32,
-    sway * 0.18 +
+    hula * 0.14 +
+      sway * 0.18 +
       disco * 0.12 +
       robot * 0.08 +
       dance * 0.13 +
@@ -140,12 +147,12 @@ export function person(
     transform(
       11 * i,
       0,
-      angle - dance * 0.45 - i * (jump * 0.61 + jack * 0.57 + sit * 0.94 + kick * 1.3),
+      angle - dance * 0.45 - i * (hop * 0.32 + jump * 0.61 + jack * 0.57 + sit * 0.94 + kick * 1.3),
     );
     const leg = (hip - 6 + 2.5 * Math.abs(stride) - lift) / 26;
     box(-7, -5, 14, 11 * leg + 10, 6, story ? "#263559" : "#332d59");
     if (story) box(-6, -1, 2.3, 10 * leg, 1, "#667baa66");
-    transform(0, 11 * leg, bend + 0.2 * jump);
+    transform(0, 11 * leg, bend + 0.2 * jump + (save.chair ? 0 : 0.25 * hop));
     box(-6, -3, 12, 15 * leg + 2, 4, story ? "#354870" : "#44416d");
     transform(0, 15 * (leg - 1));
     box(-6, 8, 12, 6, 2, "#fff2cf");
@@ -179,9 +186,11 @@ export function person(
       end();
     }
   for (const i of [-1, 1]) {
-    if (pose === "Clap" || pose === "Think") continue;
+    if (front || pose === "Think") continue;
     const h = i === 1 ? wave * (1.4 + 0.22 * sin(t * 8 * pi)) + throwing : 0;
     const lift =
+      flex * 1.13 +
+      hop * 1.77 +
       jack * 1.85 +
       stretch * 2 +
       Math.max(0, disco * i) * 2.45 +
@@ -202,7 +211,9 @@ export function person(
       0,
       14 * torso,
       -i *
-        (robot * i * 1.45 +
+        (flex * 1.68 +
+          hop * 0.3 +
+          robot * i * 1.45 +
           Math.abs(shuffle) * 0.86 +
           0.13 +
           h * 0.66 +
@@ -291,7 +302,7 @@ export function person(
   transform(
     2 * face,
     story || tall ? -35 * torso - 29 * head : -57,
-    dance * 0.13 + wave * 0.11 + (story ? 0.027 * sin(clock * 2) : 0),
+    hula * 0.16 + dance * 0.13 + wave * 0.11 + (story ? 0.027 * sin(clock * 2) : 0),
     head,
     story ? head * 1.08 : head,
   );
@@ -415,6 +426,7 @@ export function person(
     box(-32, -56, 64, 32, 8, hue);
     for (const i of [-1, 0, 1]) oval(i * 23, -53 - 7 * (1 - Math.abs(i)), 21, 17, hue);
   }
+  if (extra === "phones") headphones(c);
   if (extra === "bow") {
     for (const i of [-1, 1]) oval(27 + 10 * i, -25, 11, 13, "#ff619e", "#ce3566", 2);
     oval(27, -25, 7, 7, "#ffb881");
@@ -422,10 +434,11 @@ export function person(
   end();
   if (pose === "Read" && pulse > 0.2)
     p("M-26 -20L0 -13 26 -20V5L0 11 -26 5Z", "#52baa8", "#fffad3", 3);
-  if (pose === "Clap" || pose === "Think") {
+  if (front) gesture(c, pose, t, torso, head, light, shirt, coat);
+  if (pose === "Think") {
     for (const i of [-1, 1]) {
-      const xx = i * (21 - 14 * clap);
-      const yy = -10 - (pose === "Think" ? pulse * 13 : 0);
+      const xx = i * 21;
+      const yy = -10 - pulse * 13;
       c.beginPath();
       c.moveTo(i * 21, -15);
       c.lineTo(xx, yy);

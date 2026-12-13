@@ -58,15 +58,18 @@ export const hairRows = [
 export const eyeShapes = ["Round", "Almond", "Wide", "Upturned", "Soft", "Hooded"];
 export const irisColours = ["#5b3220", "#ac6032", "#648950", "#408aa8", "#474250"];
 export const FINAL_ITEM = "storybookWings";
-export const danceIds = ["Dance", "Sway", "Disco", "Shuffle", "Robot"] as const;
+export const danceIds = ["Dance", "Sway", "Disco", "Shuffle", "Robot", "Hula"] as const;
+export const moveIds = ["Wave", "Clap", "Hop", "Flex", "Peek", "Heart"] as const;
+export const TRAIL_DEMO = "Trail demo";
 export const LOOP_LIMIT = 2;
 export function motionFrame(id: string, elapsed: number, calm: boolean) {
-  const length = id === "Wave" ? 1750 : 2250;
-  const active = !!id && elapsed >= 0 && elapsed < (calm ? 900 : length * LOOP_LIMIT);
+  const length = id === TRAIL_DEMO ? 2800 : id === "Wave" ? 1750 : 2250;
+  const repeats = id === TRAIL_DEMO ? 1 : LOOP_LIMIT;
+  const active = !!id && elapsed >= 0 && elapsed < (calm ? 900 : length * repeats);
   return { active, fraction: active ? (calm ? 0.38 : (elapsed % length) / length) : 0 };
 }
 export const pets = ["Puppy", "Kitten", "Bunny", "Turtle", "Squirrel", "Dragon", "Dinosaur"];
-export const categories = ["Tops", "Shoes", "Hats", "Extras", "Dances", "Trails"] as const;
+export const categories = ["Tops", "Shoes", "Hats", "Extras", "Moves", "Dances", "Trails"] as const;
 export type Slot = (typeof categories)[number];
 export type Item = { id: string; name: string; slot: Slot; price: number; color: string };
 const items: [string, string, Slot, number, string][] = [
@@ -96,14 +99,26 @@ const items: [string, string, Slot, number, string][] = [
   ["wings", "Fairy wings", "Extras", 45, "#b38bff"],
   ["bag", "Backpack", "Extras", 20, "#00ac98"],
   ["bow", "Pink bow", "Extras", 10, "#f05587"],
+  ["phones", "Headphones", "Extras", 30, "#0078b9"],
+  ["Wave", "Wave", "Moves", 0, "#358acb"],
+  ["Clap", "Clap", "Moves", 0, "#f39d24"],
+  ["Hop", "Joy jump", "Moves", 15, "#3da476"],
+  ["Flex", "Flex", "Moves", 20, "#7759cb"],
+  ["Peek", "Peekaboo", "Moves", 25, "#0dafa9"],
+  ["Heart", "Heart hands", "Moves", 35, "#d9447a"],
   ["Dance", "Bounce", "Dances", 0, "#784ee8"],
   ["Sway", "Side sway", "Dances", 20, "#1d9287"],
   ["Disco", "Disco", "Dances", 30, "#ea7a42"],
   ["Shuffle", "Shuffle", "Dances", 35, "#2885c4"],
   ["Robot", "Robot", "Dances", 40, "#c04787"],
+  ["Hula", "Hula", "Dances", 45, "#16a188"],
   ["plain", "No trail", "Trails", 0, "#dfd9fb"],
+  ["bubbles", "Bubbles", "Trails", 0, "#1eacdf"],
   ["rainbow", "Rainbow", "Trails", 40, "#fa6763"],
   ["sparkle", "Stardust", "Trails", 20, "#ffc330"],
+  ["hearts", "Hearts", "Trails", 20, "#fb5876"],
+  ["leaves", "Leaves", "Trails", 25, "#1da35d"],
+  ["notes", "Music notes", "Trails", 30, "#9c5fef"],
 ];
 export const catalog: Item[] = items.map(([id, name, slot, price, color]) => ({
   id,
@@ -148,6 +163,7 @@ export function starter() {
       Shoes: "black",
       Hats: "none",
       Extras: "bare",
+      Moves: "Wave",
       Dances: "Dance",
       Trails: "plain",
     } as Record<Slot, string>,
@@ -173,10 +189,12 @@ export type Save = ReturnType<typeof starter>;
 export function migrateAvatar(saved: Save): Save {
   const base = starter();
   const retired: Record<string, number> = { Cartwheel: 35, Glide: 35, Hero: 35, Spin: 25 };
-  const legacy = Object.hasOwn(saved.equipped, "Moves");
+  // The first build called the dance slot "Moves". The second had only Dances.
+  const legacy = !Object.hasOwn(saved.equipped, "Dances");
   const owned = [...new Set([...base.owned, ...saved.owned])];
-  const { Moves: unused, ...equipped } = saved.equipped as Save["equipped"] & { Moves?: string };
+  const equipped = { ...base.equipped, ...saved.equipped };
   if (legacy) {
+    equipped.Moves = "Wave";
     equipped.Dances = "Dance";
     if (equipped.Tops === "sun") equipped.Tops = "white";
     if (equipped.Shoes === "red") equipped.Shoes = "black";

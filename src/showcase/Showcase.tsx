@@ -45,6 +45,7 @@ import {
   ArrowUpFromDot,
 } from "lucide-react";
 import { Stage, type Cue } from "./Stage";
+import { moveIcons } from "./moveIcons";
 import { Tour } from "./Tour";
 import { Reader, Picture } from "./Reader";
 import {
@@ -58,6 +59,7 @@ import {
   breaks,
   prizes,
   danceIds,
+  moveIds,
   eyeShapes,
   hairRows,
   furniture,
@@ -339,6 +341,7 @@ export function Showcase() {
         ? { ...s, pet }
         : s;
   const isBook = place === "stories" || place === "collection";
+  const MoveIcon = moveIcons[s.equipped.Moves];
   const body = () => {
     if (place === "village")
       return (
@@ -349,17 +352,27 @@ export function Showcase() {
                 className={"sv-quick-" + name}
                 key={name}
                 onClick={() =>
-                  play(name === "Stand" ? "" : name === "Dance" ? s.equipped.Dances : name)
+                  play(
+                    name === "Stand"
+                      ? ""
+                      : name === "Dance"
+                        ? s.equipped.Dances
+                        : name === "Wave"
+                          ? s.equipped.Moves
+                          : name,
+                  )
                 }
               >
-                <Icon />
-                {name === "Dance"
-                  ? byId[s.equipped.Dances].name
-                  : name === "Plane"
-                    ? 0 in s.stars
-                      ? "Fly loop"
-                      : "Fly plane"
-                    : name}
+                {name === "Wave" ? <MoveIcon /> : <Icon />}
+                {name === "Wave"
+                  ? byId[s.equipped.Moves].name
+                  : name === "Dance"
+                    ? byId[s.equipped.Dances].name
+                    : name === "Plane"
+                      ? 0 in s.stars
+                        ? "Fly loop"
+                        : "Fly plane"
+                      : name}
               </button>
             ))}
           </div>
@@ -433,7 +446,7 @@ export function Showcase() {
           )}
           <div className="sv-controls">
             {action("", "Stand", <PersonStanding />)}
-            {action("Wave", "Wave", <Hand />)}
+            {action(s.equipped.Moves, byId[s.equipped.Moves].name, <MoveIcon />)}
             <button className="gold" onClick={() => go("shop")}>
               <Shirt />
               Outfits
@@ -470,11 +483,13 @@ export function Showcase() {
                       ? Crown
                       : slot === "Shoes"
                         ? Footprints
-                        : slot === "Dances"
-                          ? PersonStanding
-                          : slot === "Extras"
-                            ? Heart
-                            : Sparkles;
+                        : slot === "Moves"
+                          ? moveIcons[i.id]
+                          : slot === "Dances"
+                            ? Music2
+                            : slot === "Extras"
+                              ? Heart
+                              : Sparkles;
                 return (
                   <button
                     key={i.id}
@@ -500,11 +515,9 @@ export function Showcase() {
               })}
           </div>
           <div className="sv-controls">
-            {action(
-              slot === "Dances" ? trying : "",
-              slot === "Dances" ? "Dance" : "Stand",
-              slot === "Dances" ? <Music2 /> : <PersonStanding />,
-            )}
+            {action("", "Stand", <PersonStanding />)}
+            {(slot === "Dances" || slot === "Moves") &&
+              action(trying, "Play " + item.name, <Play />)}
             {owned || s.coins >= item.price ? (
               <button
                 className="gold"
@@ -571,7 +584,7 @@ export function Showcase() {
       return (
         <>
           <div className="sv-tabs">
-            {["Brain breaks", "Dances", "Expressions"].map((n, i) => (
+            {["Brain breaks", "Dances", "Moves", "Expressions"].map((n, i) => (
               <button
                 key={n}
                 onClick={() => {
@@ -589,7 +602,9 @@ export function Showcase() {
               ? breaks
               : tab === 1
                 ? [...danceIds]
-                : ["Wave", "Laugh", "Think", "Surprise", "Shrug", "Clap", "Cheer"]
+                : tab === 2
+                  ? [...moveIds]
+                  : ["Wave", "Laugh", "Think", "Surprise", "Shrug", "Clap", "Cheer"]
             ).map((n) => action(n, byId[n]?.name ?? n))}
           </div>
           <div className="sv-controls">

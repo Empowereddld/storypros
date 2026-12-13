@@ -5,10 +5,10 @@ import {
   PersonStanding,
   ZoomIn,
   ZoomOut,
-  Hand,
+  CircleSlash,
+  Play,
   Music2,
   Redo,
-  Sparkles,
   Star,
   Glasses,
   Accessibility,
@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Undo,
 } from "lucide-react";
+import { moveIcons } from "./moveIcons";
 import { Actor } from "./Actor";
 import { books, completedLibrary, wearPreview } from "./doorways";
 import {
@@ -29,6 +30,7 @@ import {
   eyeShapes,
   irisColours,
   FINAL_ITEM,
+  TRAIL_DEMO,
   type Slot,
   type Save,
 } from "./model";
@@ -53,26 +55,48 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 function Motion({
   move,
   onChange,
-  custom,
+  equipped,
+  slot,
 }: {
   move: string;
   onChange: (m: string) => void;
-  custom: string;
+  equipped: Save["equipped"];
+  slot?: Slot;
 }) {
+  const special = slot === "Moves" || slot === "Dances" || slot === "Trails";
+  const id = slot === "Trails" ? TRAIL_DEMO : slot && special ? equipped[slot] : "";
+  const MoveIcon = moveIcons[equipped.Moves];
+  function toggle(action: string) {
+    onChange(move === action ? "" : action);
+  }
   return (
     <div className="sp-motion">
-      {(
-        [
-          ["", PersonStanding],
-          ["Wave", Hand],
-          [custom, Music2],
-        ] as const
-      ).map(([m, Icon]) => (
-        <button key={m} aria-pressed={move === m} onClick={() => onChange(move === m ? "" : m)}>
-          <Icon />
-          {m === "" ? "Stand" : m === "Wave" ? "Wave" : "Dance"}
+      <button aria-pressed={!move} onClick={() => onChange("")}>
+        <PersonStanding />
+        Stand
+      </button>
+      {special ? (
+        <button
+          className="sp-play"
+          disabled={slot === "Trails" && equipped.Trails === "plain"}
+          aria-pressed={move === id}
+          onClick={() => toggle(id)}
+        >
+          <Play fill="currentColor" />
+          {slot === "Trails" ? "Try trail" : "Play " + byId[id].name}
         </button>
-      ))}
+      ) : (
+        <>
+          <button aria-pressed={move === equipped.Moves} onClick={() => toggle(equipped.Moves)}>
+            <MoveIcon />
+            {byId[equipped.Moves].name}
+          </button>
+          <button aria-pressed={move === equipped.Dances} onClick={() => toggle(equipped.Dances)}>
+            <Music2 />
+            Dance
+          </button>
+        </>
+      )}
     </div>
   );
 }
@@ -134,7 +158,7 @@ export function Avatar({ s, calm, save, done, sound, paused }: StudioProps) {
         >
           {zoom ? <ZoomOut /> : <ZoomIn />}
         </button>
-        <Motion custom={s.equipped.Dances} move={move} onChange={setMove} />
+        <Motion equipped={s.equipped} move={move} onChange={setMove} />
       </div>
       <div className="sp-editor">
         <div className="sp-tabs">
@@ -282,8 +306,7 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
   const [slot, setSlot] = useState<Slot>("Tops"),
     [id, pick] = useState(s.equipped.Tops),
     [closet, setCloset] = useState(false);
-  const [move, setMove] = useState(""),
-    [bought, setBought] = useState("");
+  const [move, setMove] = useState("");
   useEffect(() => {
     if (paused) setMove("");
   }, [paused]);
@@ -294,13 +317,17 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
   const collected = completedLibrary(s),
     gift = grand && collected && !owned;
   const dancing = slot === "Dances";
-  const badge = dancing ? "Selected" : "Wearing";
+  const gesture = slot === "Moves";
+  const action = gesture || dancing;
+  const effect = slot === "Trails";
+  const preview = action || effect;
+  const off = slot === "Extras" ? "bare" : effect ? "plain" : "";
+  const badge = preview || id === off ? "Selected" : "Wearing";
   const model = { ...s, equipped: { ...s.equipped, [slot]: id } };
   function select(next: string) {
     const k = byId[next].slot;
     pick(next);
     setSlot(k);
-    setBought("");
     setMove("");
     sound();
   }
@@ -311,15 +338,11 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
     <div className="sp-studio sp-boutique">
       <div className="sp-fitting store" style={{ backgroundImage: "url(" + shop + ")" }}>
         <span className="sp-try">
-          {wearing ? badge : dancing ? "Preview" : "Trying on"} · {item.name}
+          {id !== off && <>{wearing ? badge : preview ? "Preview" : "Trying on"} · </>}
+          {item.name}
         </span>
         <Actor player={model} calm={calm} move={move} paused={paused} onRest={() => setMove("")} />
-        <Motion custom={model.equipped.Dances} move={move} onChange={setMove} />
-        {bought && !calm && (
-          <div key={id} role="status" className="sp-purchased">
-            <Sparkles /> {bought}
-          </div>
-        )}
+        <Motion equipped={model.equipped} slot={slot} move={move} onChange={setMove} />
       </div>
       <div className="sp-editor">
         <div className="sp-tabs">
@@ -343,6 +366,19 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
             <Shirt />
             My clothes
           </button>
+          {off && (
+            <button
+              className="sp-off"
+              aria-pressed={id === off}
+              onClick={() => {
+                select(off);
+                if (s.equipped[slot] !== off) save(wearPreview(s, off));
+              }}
+            >
+              <CircleSlash />
+              {byId[off].name}
+            </button>
+          )}
         </div>
         <div className="sp-cats">
           {categories.map((k) => (
@@ -390,11 +426,22 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
                 {grand && <Check />}
               </button>
             )}
-          <div className="sp-stock">
+          {closet &&
+            off &&
+            !catalog.some((i) => i.slot === slot && i.id !== off && s.owned.includes(i.id)) && (
+              <button className="sp-browse" onClick={() => setCloset(false)}>
+                <ShoppingBag />
+                Shop for {slot.toLowerCase()}
+              </button>
+            )}
+          <div className={"sp-stock" + (preview ? " sp-collection" : "")}>
             {catalog
               .filter(
                 (i) =>
-                  i.id !== FINAL_ITEM && i.slot === slot && (!closet || s.owned.includes(i.id)),
+                  i.id !== FINAL_ITEM &&
+                  i.id !== off &&
+                  i.slot === slot &&
+                  (!closet || s.owned.includes(i.id)),
               )
               .map((i) => (
                 <button
@@ -410,7 +457,6 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
                       still
                       cropped={slot}
                     />
-                    {slot === "Dances" && <Music2 />}
                   </span>
                   <strong>{i.name}</strong>
                   <small>
@@ -435,9 +481,9 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
         <div className="sp-buy">
           <button onClick={done}>Done</button>
           {wearing ? (
-            <span role="status">
+            <span role="status" key={id} className="sp-equipped">
               <Check />
-              {badge} {item.name}
+              {id === off ? item.name : badge + " " + item.name}
             </span>
           ) : (
             <button
@@ -447,9 +493,6 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
                 save(wearPreview(s, id));
                 sound(true);
                 setMove("");
-                setBought(
-                  dancing ? "Dance selected!" : owned ? "Outfit changed!" : "Added to my clothes!",
-                );
               }}
             >
               {gift ? (
@@ -457,11 +500,18 @@ export function Shop({ s, calm, save, done, sound, paused }: StudioProps) {
               ) : owned ? (
                 <>
                   <Check />
-                  {dancing ? "Select" : "Wear"}
+                  {preview ? "Select" : "Wear"}
                 </>
               ) : s.coins >= item.price ? (
                 <>
-                  {dancing ? "Buy dance" : "Buy & wear"} <Star />
+                  {dancing
+                    ? "Buy dance"
+                    : gesture
+                      ? "Buy move"
+                      : effect
+                        ? "Buy trail"
+                        : "Buy & wear"}{" "}
+                  <Star />
                   {item.price}
                 </>
               ) : (

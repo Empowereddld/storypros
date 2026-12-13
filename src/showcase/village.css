@@ -34,8 +34,7 @@
     .sp-toggles,
     .sp-cats,
     .sp-modes,
-    .sp-try,
-    .sp-purchased
+    .sp-try
   ) {
   display: flex;
   align-items: center;
@@ -938,8 +937,7 @@
   background: linear-gradient(0deg, #29143966, transparent 26%);
 }
 .sp-game .sp-motion,
-.sp-try,
-.sp-purchased {
+.sp-try {
   position: absolute;
   bottom: 4%;
   left: 50%;
@@ -1004,34 +1002,11 @@
   z-index: 1;
   pointer-events: none;
 }
-.sp-game .sp-try,
-.sp-game .sp-purchased {
+.sp-game .sp-try {
   bottom: auto;
   top: 4%;
   color: #45216f;
   padding: 10px 16px;
-}
-.sp-game .sp-purchased {
-  background: #245847;
-  color: white;
-  top: 18%;
-  animation: sp-message 2s both;
-  pointer-events: none;
-}
-@keyframes sp-message {
-  0% {
-    opacity: 0;
-    translate: -50% 10px;
-  }
-  12%,
-  80% {
-    opacity: 1;
-    translate: -50% 0;
-  }
-  100% {
-    opacity: 0;
-    translate: -50% -10px;
-  }
 }
 .sp-editor {
   display: flex;
@@ -1710,5 +1685,113 @@
   }
   .sp-game .sp-item small {
     font-size: 12px;
+  }
+}
+
+.sp-trail {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 2;
+  pointer-events: none;
+}
+.sp-game .sp-boutique .sp-editor {
+  container-type: inline-size;
+}
+.sp-game .sp-boutique .sp-cats {
+  display: grid;
+  grid-template-columns: 0.86fr 1fr 0.84fr 1.05fr 1.08fr 1.21fr 0.96fr;
+  gap: 1px;
+  padding: 4px 2%;
+}
+.sp-game .sp-boutique .sp-cats button {
+  font-size: clamp(12px, 3.24cqw, 15px);
+  padding: 6px 0;
+  min-width: 0;
+  border-radius: 14px;
+}
+.sp-game .sp-boutique .sp-tabs:has(.sp-off) {
+  padding-inline: 3%;
+}
+.sp-game .sp-boutique .sp-tabs:has(.sp-off) button {
+  padding-inline: 5px;
+  gap: 5px;
+  font-size: clamp(13px, 3.7cqw, 16px);
+  white-space: nowrap;
+}
+.sp-game .sp-tabs .sp-off {
+  box-shadow: inset 0 0 0 1px #d6c7ea;
+  color: #5c4481;
+}
+.sp-game .sp-tabs .sp-off[aria-pressed="true"] {
+  background: #eae2fa;
+  color: #522c98;
+}
+.sp-game .sp-shelf .sp-collection {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(110px, 1fr));
+  height: 100%;
+  max-height: 446px;
+}
+.sp-game .sp-collection .sp-item {
+  font-size: clamp(13px, 3.4cqw, 16px);
+  gap: 3px;
+  padding: 4px 4px 7px;
+}
+.sp-game .sp-collection .sp-item span {
+  flex: 1;
+  min-height: 0;
+}
+.sp-game .sp-stock.sp-collection .sp-item canvas {
+  width: 100%;
+  height: 100%;
+}
+.sp-game .sp-buy .sp-equipped {
+  background: #e6f7ed;
+  padding: 8px 12px;
+  border-radius: 16px;
+  gap: 5px;
+}
+@media (orientation: portrait) and (min-height: 701px) and (max-width: 600px) {
+  .sp-game .sp-boutique {
+    grid-template-rows: 39% 61%;
+  }
+  .sp-game .sp-boutique .sp-shelf {
+    padding-block: 8px 12px;
+  }
+}
+@media (max-width: 360px), (max-height: 500px) {
+  .sp-game .sp-buy .sp-equipped {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+.sp-game .sp-motion button.sp-play:not([aria-pressed="true"]):not(:disabled) {
+  background: #efe6ff;
+  color: #5d2d9e;
+}
+.sp-game .sp-motion .sp-play:disabled {
+  opacity: 0.5;
+}
+@container (max-width: 365px) {
+  .sp-game .sp-boutique .sp-tabs:has(.sp-off) button {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .sp-game .sp-boutique .sp-tabs:has(.sp-off) button svg {
+    width: 16px;
+  }
+  .sp-game .sp-boutique .sp-cats {
+    padding-inline: 2px;
+  }
+  .sp-game .sp-boutique .sp-cats button {
+    letter-spacing: -0.035em;
+  }
+  .sp-game .sp-motion button {
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .sp-game .sp-motion button svg {
+    width: 17px;
   }
 }
