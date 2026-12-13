@@ -9,11 +9,14 @@ import words from "@/assets/preview-story-words.png.asset.json";
 import reading from "@/assets/dan-daria-reading.webp";
 import buddies from "@/assets/dan-daria-highfive.webp";
 
-const captures = import.meta.glob<string>("./previews/*.jpg", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+const captures: Record<string, string> =
+  import.meta.env.MODE === "private-review"
+    ? import.meta.glob<string>("./previews/{ask,read,words,order,connect,dashboard}.jpg", {
+        eager: true,
+        query: "?url",
+        import: "default",
+      })
+    : {};
 
 function artwork(id: string, source: string, fallback: string) {
   const local = captures["./previews/" + id + ".jpg"];

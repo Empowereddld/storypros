@@ -1,4 +1,8 @@
 import reading from "@/assets/dan-daria-reading.webp";
+import thinking from "@/assets/dan-daria-thinking.webp";
+import surprised from "@/assets/dan-daria-surprised.webp";
+import airplane from "@/assets/dan-daria-airplane.webp";
+import friends from "@/assets/dan-daria-highfive.webp";
 import { previews } from "@/edition/previewAssets";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -46,6 +50,7 @@ export function PreviewCarousel() {
 
   const go = (next: number) => setIndex((next + SLIDES.length) % SLIDES.length);
   const slide = SLIDES[index];
+  const fallback = [reading, surprised, thinking, airplane, friends][index];
 
   return (
     <div
@@ -82,16 +87,14 @@ export function PreviewCarousel() {
               <div className="relative aspect-[4/3] w-full">
                 {slide.image ? (
                   <img
-                    key={slide.image}
+                    key={slide.label}
                     loading="lazy"
                     width={1024}
                     height={768}
                     src={slide.image}
                     onError={({ currentTarget }) => {
-                      if (currentTarget.getAttribute("src") !== reading) {
-                        currentTarget.alt = "";
-                        currentTarget.src = reading;
-                      }
+                      if (currentTarget.getAttribute("src") !== fallback)
+                        currentTarget.src = fallback;
                     }}
                     alt={slide.label}
                     className="preview-page absolute inset-0 h-full w-full object-contain"

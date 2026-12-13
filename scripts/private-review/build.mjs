@@ -34,6 +34,7 @@ const css = styles
   );
 const { output } = await build({
   configFile: false,
+  mode: "private-review",
   envDir: false,
   define: { "import.meta.env.VITE_PRIVATE_VILLAGE": '"enabled"' },
   publicDir: false,

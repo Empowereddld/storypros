@@ -195,6 +195,10 @@ def run(p, n, capture=False, retry=False, again=False, assessment=False, inspect
     phase("delayed-retell")
     click("Done")
     phase("retell-check")
+    # Both editions schedule this spoken explanation 300 ms after entry.
+    # A fast click can legitimately cancel it. Observe the real lookup before
+    # advancing so the strict cross-build comparison is deterministic.
+    p.wait_for_function("window.spoken.some(t => t.startsWith('A complete story includes'))")
     click("Keep Going")
     phase("personal-connection")
     grab("reflect")
