@@ -43,7 +43,8 @@ All runs used synthetic accounts, local storage or mocked services. The public a
 | Source and build | Frozen dependencies, production build, TypeScript and 21 unit tests passed. The 106 changed JS/TS paths produced zero lint errors, five hook or fast-refresh warnings and two JSX files outside ESLint configuration. Repository-wide lint debt remains. |
 | Content | 138 protected hashes and 1,841 inventoried text and label entries checked against the base with reviewed exceptions for shared labels, wrappers and reused account text. Broader string scan flagged 11 files for inspection. Story JSON, 655 recordings, source assets, auth context, scoring, coin and progress services, subscription logic and backend tree remained unchanged. Artwork delivery and speech playback helpers did change. |
 | Chromium | Ran all 11 first completions and all 11 replays on the base and integrated builds. All 22 outcomes, awards, narration lookups and 440 phase comparisons passed. Compared visible wording and accessible labels, allowing restored initial balances and validating temporary notices against the ledger. The paired run used programmatic activation of visible controls. Separate pointer tests exercised the lessons and compact layouts. |
-| Timing | A fast advance could cancel the 300 ms retell prompt before the test observed it. The test now waits for the narration lookup. One comparison captured “Hear it again” on one side and the active speaker on the other. Repeated story 2 and its replay in both builds during actual playback. The strict comparison passed without changing the comparison rules. |
+| Timing | A fast advance could cancel the 300 ms retell prompt before the test observed it. The test now waits for the narration lookup. One comparison captured “Hear it again” on one side and the active speaker on the other. Repeating story 2 and its replay captured both buttons in the idle state. The strict comparison passed without changing its rules. These snapshots verify interface state and narration requests only. |
+| Retell speech | The story-check explanation has no matching MP3 in either version. It falls back to device speech. Headless Chromium exposed zero voices. The native speech request reached the browser and the child could advance, but the playback indicator did not appear. The optional active-playback assertion failed. A separate test simulated speech start and failure and verified replay, interruption and advancement. Confirm audible playback on real devices and obtain an approved recording if consistent offline narration is required. |
 | Smaller screens | All 178 vocabulary questions in 11 stories passed compact and rotated checks. Captured 192 views at 320×568, 390×844, 844×390, 820×1180, 1024×768 and 1440×900. The map's decorative plane extends beyond the third marker. Recheck the map on physical devices. |
 | Additional engines | WebKit at 820×1180 completed and replayed Dan Joins the Game. Firefox at 1024×768 completed and replayed Daria Asks Again. Browser emulation only. |
 | Family and access | Synthetic profile switching, free and beta routes, entitlement refresh, shop double-tap, cancellation, focus return, password controls, delayed hydration and interrupted checkpoint recovery passed. An early cold-start failure led to the demo-entry fix. Twelve repeated cold entries passed on the candidate and the normal build kept the Village gate closed. |
@@ -101,6 +102,7 @@ python tests/continuity.py
 python tests/discovery.py
 python tests/compact.py
 python tests/retell.py
+python tests/retell_speech.py
 python tests/media.py
 python tests/breaks.py
 python tests/resilience.py
@@ -109,13 +111,12 @@ python tests/shop.py
 python tests/surfaces.py --perf
 RUN_DIR=/tmp/storypros-review/webkit python tests/journey.py 3 --browser webkit --size 820x1180 --replay
 RUN_DIR=/tmp/storypros-review/firefox python tests/journey.py 11 --browser firefox --size 1024x768 --replay
-export REQUIRE_RETELL_PLAYBACK=1
 STORY_URL=http://127.0.0.1:4171 RUN_DIR=/tmp/storypros-review/base python tests/journey.py --replay
 python tests/journey.py --replay
 python tests/compare_runs.py /tmp/storypros-review/base /tmp/storypros-review/current
 ```
 
-The checked-in journey uses Playwright pointer clicks. The playback option requires a browser capable of playing the bundled audio. It makes the two snapshots wait for the same speaker state. If media fails, inspect the resource and playback trace before interpreting a difference in labels.
+The checked-in journey uses Playwright pointer clicks. Run `REQUIRE_RETELL_PLAYBACK=1 python tests/retell_speech.py` on a system with native speech voices for the additional playback assertion. The same option on `tests/journey.py` waits for the active speaker label at story check. Verify the audible words and timing separately. A speech request or simulated event alone does not establish audibility.
 
 For the offline viewer, capture both builds at the same three sizes. Place the private walkthroughs in `motion/full.mp4`, `motion/reduced.mp4` and `motion/village.mp4` under the capture directory. Use the private archive to reproduce all local landing assets. Supply a new output filename on each run.
 
