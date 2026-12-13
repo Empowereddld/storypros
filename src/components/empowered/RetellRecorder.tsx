@@ -39,12 +39,20 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const alive = useRef(false);
+  const pending = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
 
   useEffect(() => {
+    alive.current = true;
     return () => {
+      alive.current = false;
+      const recorder=recorderRef.current;
+      if(recorder){recorder.onstop=null;recorder.ondataavailable=null}
+      chunksRef.current=[];
+
       if (timerRef.current) clearInterval(timerRef.current);
       recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
       audioRef.current?.pause();
@@ -63,9 +71,14 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
   }
 
   async function start() {
+    if(pending.current || recorderRef.current?.state==="recording")return;
+    pending.current=true
     clearRecording();
+    let activeStream:MediaStream|undefined
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      activeStream=stream;
+      if(!alive.current){stream.getTracks().forEach(t=>t.stop());return}
       const recorder = new MediaRecorder(stream, pickRecorderOptions());
       chunksRef.current = [];
       recorder.ondataavailable = (e) => {
@@ -73,7 +86,10 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
       };
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
+        if(!alive.current || recorderRef.current!==recorder)return
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        chunksRef.current=[]
+        recorderRef.current=null
         const u = URL.createObjectURL(blob);
         urlRef.current = u;
         setUrl(u);
@@ -86,13 +102,14 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
       setStatus("recording");
       timerRef.current = setInterval(() => setSeconds(Math.round((Date.now() - startedAt) / 1000)), 250);
     } catch {
-      setStatus("denied");
-    }
+      activeStream?.getTracks().forEach(t=>t.stop())
+      if(alive.current)setStatus("denied");
+    } finally { pending.current=false }
   }
 
   function stop() {
     if (timerRef.current) clearInterval(timerRef.current);
-    recorderRef.current?.stop();
+    if(recorderRef.current?.state==="recording")recorderRef.current.stop();
   }
 
   function togglePlay() {
@@ -105,7 +122,7 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
     const audio = new Audio(url);
     audioRef.current = audio;
     audio.onended = () => setStatus("ready");
-    void audio.play();
+    void audio.play().catch(()=>{if(alive.current && audioRef.current===audio)setStatus("ready")});
     setStatus("playing");
   }
 

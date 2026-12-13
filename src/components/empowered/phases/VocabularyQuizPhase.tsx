@@ -370,7 +370,7 @@ export function VocabularyQuizPhase({
                       className="flex min-w-0 flex-1 items-center gap-3 text-left sm:flex-col sm:items-stretch sm:gap-3"
                     >
                       <span
-                        aria-hidden
+                        aria-hidden data-group={isGroupCue}
                         className={cn(
                           "choice-cue flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
                           isGroupCue

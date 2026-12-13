@@ -8,6 +8,7 @@ const bridge=parent===window?null:parent.review
 const params=new URLSearchParams(location.search)
 const {path,phase,session}=bridge?.options??{path:params.get('path')||'/home',phase:params.get('phase'),session:params.get('session')??'demo'}
 window.requestedPhase=phase
+if(phase && !bridge)for(const k of Object.keys(localStorage))if(k.startsWith('storypros_checkpoint_'))localStorage.removeItem(k)
 if(session) {
  const persona=DEMO_PERSONAS[0]
  if(session!=='setup')seedDemoPersonaData(persona)
@@ -22,3 +23,15 @@ const observer=new MutationObserver(notify)
 observer.observe(app,{childList:true,attributes:true,attributeFilter:['data-phase'],subtree:true})
 window.leaveReview=()=>{observer.disconnect();root.unmount();stop()}
 root.render(<RouterProvider router={router}/>)
+// The reviewer shell must never send an external request or follow an outbound link.
+const offline=()=>bridge?.notice('External links are off in the private review.')
+window.open=()=>{offline();return null}
+document.addEventListener('click',event=>{
+ const link=(event.target as Element)?.closest('a')
+ if(!link)return
+ const href=link.getAttribute('href')
+ if(!href||href.startsWith('#')||event.defaultPrevented)return
+ event.preventDefault()
+ if(href.startsWith('/')&&!href.startsWith('//')){router.navigate({to:href});return}
+ offline()
+})

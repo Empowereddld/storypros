@@ -3202,7 +3202,7 @@ html[data-settled] * {
 @container viewport (min-width: 560px) and (max-width: 919px) {
   .story-home .home-aside > div:first-child {grid-column:1/-1}
 }
-.story-home > div[aria-hidden],.question-prompt > div[aria-hidden]{display:none}
+.story-home > div[aria-hidden],.question-prompt > .absolute{display:none}
 .reader-top .phase-toolbar,.question-stage>.phase-toolbar>div {max-width:none;width:100%;flex:1 1 0%;min-width:0}
 .reader-top>.phase-toolbar>div {max-width:100%;width:100%}
 .reader-top,.question-stage>.phase-toolbar{justify-content:space-between}
@@ -3221,3 +3221,9 @@ html[data-settled] * {
 .story-stage .reward-slip {top:40px;right:calc(105px + var(--gutter));max-width:min(300px,50vw)}
 @media(max-width:640px),(max-height:480px){.reward-slip span{display:none}.story-stage .reward-slip{top:28px;right:112px}}
 .break-board .break-film {object-fit:contain;max-width:100%;height:min(48dvh,400px)}
+.story-shell .route-entry:has(.story-stage) {isolation:isolate}
+[data-phase] .story-shell .route-entry {height:100%}
+.quiz-options .choice-cue[data-group=true] {white-space:nowrap;line-height:1;overflow-wrap:normal}
+@container viewport (width < 680px) or (height < 510px){
+ .quiz-options .choice-cue[data-group=true]{font-size:clamp(.9rem,4.3cqw,1.1rem);letter-spacing:-.08em}
+}

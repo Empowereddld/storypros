@@ -30,7 +30,7 @@ export function PlaygroundScreen() {
   const returnToGames = useCallback(() => setSelected(null), []);
 
   return (
-    <main className="min-h-dvh bg-background text-foreground">
+    <main className="playground min-h-dvh bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <Link to="/playground" onClick={returnToGames} className="font-display text-xl font-extrabold text-primary">Story Pros · Playground</Link>
@@ -47,7 +47,7 @@ export function PlaygroundScreen() {
           <div className="mb-3 flex justify-end">
             <Button variant="ghost" className="min-h-12" onClick={() => setRound((value) => value + 1)}><RotateCcw /> Restart</Button>
           </div>
-          <div key={`${selected.id}-${round}`} className="min-h-[640px]">
+          <div key={`${selected.id}-${round}`} className="game-well min-h-[640px]">
             {selected.move ? (
               <MovementBreak move={selected.move} onDone={returnToGames} />
             ) : selected.id !== "jumping-jacks" && selected.id !== "frog-hop" ? (

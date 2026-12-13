@@ -115,7 +115,8 @@ const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
 
 interface StoryEngineProps {
   storyData: StoryData;
-  onFinish: () => void; // called when child exits story (complete or quit)
+  // A result is only supplied after Continue on the completion screen.
+  onFinish: (completed?: PhaseResult[]) => void;
 }
 
 export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
@@ -168,7 +169,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
       // If story complete phase just finished, we're done
       if (result.phase === "story-complete") {
-        onFinish();
+        onFinish(updated);
         return;
       }
 

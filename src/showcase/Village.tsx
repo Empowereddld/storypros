@@ -31,7 +31,7 @@ import {
   modes,
   type Mode,
 } from "./doorways";
-import type { Save } from "./model";
+import { finish, type Save } from "./model";
 import "./village.css";
 
 const nav = [
@@ -83,7 +83,10 @@ function target() {
 function here(key: string) {
   window.location.hash = key;
 }
-export function Village() {
+interface VillageProps {
+  lesson?: (index: number, leave: (misses?: number) => void) => ReactNode;
+}
+export function Village({lesson}: VillageProps = {}) {
   const [route, setRoute] = useState(target);
   const [p, set] = useState(initial);
   const [panel, open] = useState<"settings" | "reset" | number | null>(null);
@@ -272,6 +275,16 @@ export function Village() {
     );
   const studio = { s, calm, save, paused: panel !== null, done: () => go(prev.current), sound };
   const isWorld = route === "village" || route === "room";
+  if (reading && lesson && s.reader) {
+    const index = s.reader.book
+    return lesson(index, (misses) => {
+      // The private star wallet is independent from the lesson ledger. A quit
+      // leaves the engine checkpoint intact and never awards a village prize.
+      if(misses !== undefined) update(finish(s,index,misses))
+      else save({...s,reader:null})
+      go("room")
+    })
+  }
   if (reading)
     return (
       <main className={"sv-app sp-reading" + (calm ? " sv-calm" : "")}>
