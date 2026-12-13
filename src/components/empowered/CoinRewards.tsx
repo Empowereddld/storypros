@@ -87,6 +87,10 @@ export function CoinRewardLayer() {
           x: arc ? rect.right - coin!.left + 8 : 14,
           y: arc ? coin!.top - rect.top + coin!.height / 2 : 32,
         });
+        // Group awards that land together. Later frames must never announce
+        // the same award again, even when a child moves through screens quickly.
+        amount = 0;
+        labels.clear();
         timeout = window.setTimeout(clear, 1050);
       });
     }

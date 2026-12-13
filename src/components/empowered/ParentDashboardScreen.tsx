@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllCompletions } from "@/services/progress";
@@ -100,7 +101,8 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
     };
   }, [child?.id]);
 
-  const view = useMemo(() => {
+  useFamilyRefresh();
+  const view = (() => {
     const cutoff =
       period === "all" ? 0 : Date.now() - (period === "week" ? 7 : 30) * 24 * 60 * 60 * 1000;
     const all = [...getAllCompletions()].sort(
@@ -140,7 +142,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       focusDomain,
       observationDomains,
     };
-  }, [period, child?.id]);
+  })();
 
   const storyTitle = view.story?.title ?? "Dan and the Paper Cut";
   const cover = view.story

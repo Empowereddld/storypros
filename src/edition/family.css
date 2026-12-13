@@ -11,7 +11,7 @@
 .family-stats>div{border:none;border-radius:0;background:transparent;padding:24px;display:flex;flex-direction:column;gap:12px}
 .family-stats>div+div{border-inline-start:1px solid #e5e1ee}
 .family-stats>div:first-child{background:#f2eaff}
-.family-stats>div>p:first-child{font-size:.92rem;text-transform:none;letter-spacing:0;color:#534961}
+.family-stats>div>p:first-child{font-size:.92rem;text-transform:uppercase;letter-spacing:0;color:#534961}
 .family-stats>div>p:last-child{font-size:2.1rem;color:#421982;line-height:1.18;letter-spacing:-.025em;margin:0}
 .family-stats>div:nth-child(3)>p:last-child{font-size:1.25rem}
 .family-report>section>.grid:not(.family-stats){gap:18px}

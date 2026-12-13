@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { liftCover } from "@/hooks/useCover";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useRef, type ReactNode } from "react";
 import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -12,7 +14,7 @@ import { RewardBadgeArt } from "./RewardBadgeArt";
 import type { VocabularyWord } from "@/types/story";
 import { TactileButton } from "@/components/empowered/TactileButton";
 import buddies from "@/assets/dan-daria-reading.webp";
-import { StoryArt, liftCover } from "./StoryArt";
+import { StoryArt } from "./StoryArt";
 import { StoryProsLogo } from "@/components/empowered/StoryProsBrand";
 import { SpeakButton } from "@/components/empowered/SpeakButton";
 import treasureChest from "@/assets/treasure-chest.png";
@@ -54,26 +56,12 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
   const navigate = useNavigate();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
 
-  const [progressVersion, setProgressVersion] = useState(0);
-  useEffect(() => {
-    const onUpdate = () => setProgressVersion((v) => v + 1);
-    window.addEventListener("storypros:progress-updated", onUpdate);
-    // Cloud hydration can finish before this listener attaches — re-read once on mount
-    // so the coin total here always matches the counter in the top nav.
-    onUpdate();
-    return () => window.removeEventListener("storypros:progress-updated", onUpdate);
-  }, []);
-
+  useFamilyRefresh();
   const completedCount = getCompletedStoryIds().length;
   const coins = getPaperPlanes();
   const playedDates = getPlayedDates();
-  const cont = useMemo<ContinueInfo | null>(
-    () => getContinueStory(childId),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [childId, progressVersion],
-  );
-
-  const week = useMemo(currentWeekDates, [progressVersion]);
+  const cont: ContinueInfo | null = getContinueStory(childId);
+  const week = currentWeekDates();
   const today = week[(new Date().getDay() + 6) % 7];
   const doneToday = playedDates.includes(today);
   const daysThisWeek = week.filter((d) => playedDates.includes(d)).length;

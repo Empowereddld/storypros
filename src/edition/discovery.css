@@ -266,3 +266,33 @@
     gap: 24px;
   }
 }
+
+.purchase-sheet {
+  width: min(94vw, 520px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 28px;
+  color: var(--ink);
+  box-shadow: var(--page-shadow);
+}
+.purchase-sheet::backdrop {
+  background: #21123380;
+  backdrop-filter: blur(3px);
+}
+.purchase-sheet h3 {
+  scroll-margin-top: 18px;
+}
+.purchase-sheet [data-tactile] {
+  min-height: 48px;
+}
+@media (height < 640px) {
+  .purchase-sheet .h-40 {
+    height: 86px;
+  }
+  .purchase-sheet .h-40 > * {
+    max-height: 100%;
+    object-fit: contain;
+  }
+}

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { getStoriesByLevel } from "@/services/stories";
 import { getCompletedStoryIds, getCurrentLevel, getPaperPlanes } from "@/services/progress";
@@ -95,24 +96,13 @@ function buildCheckpoints(
 
 export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
   const { children, activeChild } = useAuth();
-  const [, setProgressVersion] = useState(0);
-
-  useEffect(() => {
-    const onUpdate = () => setProgressVersion((version) => version + 1);
-    window.addEventListener("storypros:progress-updated", onUpdate);
-    return () => window.removeEventListener("storypros:progress-updated", onUpdate);
-  }, []);
-
+  useFamilyRefresh();
   const level = getCurrentLevel();
   const completedIds = getCompletedStoryIds();
   const paperPlanes = getPaperPlanes();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
 
-  const { checkpoints, remaining, isFree } = useMemo(
-    () => buildCheckpoints(level, completedIds, childId),
-    [level, completedIds, childId],
-  );
-
+  const { checkpoints, remaining, isFree } = buildCheckpoints(level, completedIds, childId);
   const completedCount = completedIds.length;
   const [previewId, setPreviewId] = useState<string>();
   const preview =

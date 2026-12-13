@@ -48,16 +48,19 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
     channel.current = undefined;
   }
   useEffect(() => {
-    const hide = () => {
-      if (!document.hidden) return;
+    function cancelRequest() {
       epoch.current++;
       requesting.current = false;
+    }
+    const hide = () => {
+      if (!document.hidden) return;
+      cancelRequest();
       if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     };
     document.addEventListener("visibilitychange", hide);
     return () => {
       document.removeEventListener("visibilitychange", hide);
-      epoch.current++;
+      cancelRequest();
       stopTimer();
       const recorder = recorderRef.current;
       if (recorder) {

@@ -1,3 +1,5 @@
+import { emitDataUpdated } from "@/services/cloud";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
 /* ---------------------------------------------
  * Coins Collectible Shop
  * Rebuilt from the "Shop" mockup: logo + currency
@@ -6,7 +8,7 @@
  * ownership logic and Coins spend preserved.
  * --------------------------------------------- */
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { TactileButton } from "./TactileButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { getPaperPlanes, spendPaperPlanes } from "@/services/progress";
@@ -82,16 +84,12 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
 
   const [activeTab, setActiveTab] = useState<CollectibleCategory>("airplane_design");
   const [selectedItem, setSelectedItem] = useState<Collectible | null>(null);
-  const [planes, setPlanes] = useState(getPaperPlanes());
+  useFamilyRefresh();
+  const planes = getPaperPlanes();
   const [justPurchased, setJustPurchased] = useState<Collectible | null>(null);
 
   const items = getCatalogByCategory(activeTab);
 
-  useEffect(() => {
-    const sync = () => setPlanes(getPaperPlanes());
-    window.addEventListener("storypros:progress-updated", sync);
-    return () => window.removeEventListener("storypros:progress-updated", sync);
-  }, []);
   useEffect(() => {
     if (!justPurchased) return;
     const timer = window.setTimeout(() => setJustPurchased(null), 1800);
@@ -103,7 +101,8 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
     const result = purchaseItem(childId, item.id, getPaperPlanes());
     if (result.success && result.remaining !== undefined) {
       spendPaperPlanes(item.price);
-      setPlanes(result.remaining);
+      emitDataUpdated("progress");
+
       setSelectedItem(null);
       setJustPurchased(item);
     }
@@ -305,15 +304,26 @@ function PurchaseModal({
   const isEarnedReward = item.category === "badge" && item.price === 0 && !owned;
   const showPrice = item.price > 0 && !owned;
 
+  const sheet = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = sheet.current!;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("h3")?.focus({ preventScroll: true });
+    dialog.scrollTop = 0;
+    return () => dialog.close();
+  }, []);
+
   return (
-    <div
-      className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm"
-      onClick={onClose}
+    <dialog
+      ref={sheet}
+      className="purchase-sheet"
+      aria-labelledby="reward-name"
+      onCancel={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div
-        className="w-full rounded-t-[36px] bg-card p-5 pb-7 shadow-soft animate-slide-up"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="w-full bg-card p-5 pb-7">
         <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
         <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-accent/50 via-card to-sky/40 p-4">
           <Star className="absolute left-5 top-5 h-4 w-4 text-secondary animate-sparkle" />
@@ -334,7 +344,11 @@ function PurchaseModal({
               >
                 {item.rarity}
               </span>
-              <h3 className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary">
+              <h3
+                id="reward-name"
+                tabIndex={-1}
+                className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary"
+              >
                 {item.name}
               </h3>
             </div>
@@ -410,7 +424,7 @@ function PurchaseModal({
           </TactileButton>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
 

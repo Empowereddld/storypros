@@ -1,5 +1,7 @@
-import { useMemo, useState, useRef, useEffect, useLayoutEffect, type ReactNode } from "react";
-import { StoryArt, liftCover } from "./StoryArt";
+import { liftCover } from "@/hooks/useCover";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
+import { StoryArt } from "./StoryArt";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllStories } from "@/services/stories";
@@ -53,12 +55,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
     shelf?.child === childId ? shelf.filter : "all",
   );
   const list = useRef<HTMLDivElement>(null);
-  const [revision, refresh] = useState(0);
-  useEffect(() => {
-    const sync = () => refresh((n) => n + 1);
-    window.addEventListener("storypros:progress-updated", sync);
-    return () => window.removeEventListener("storypros:progress-updated", sync);
-  }, []);
+  useFamilyRefresh();
   useLayoutEffect(() => {
     const el = list.current;
     if (!el) return;
@@ -80,31 +77,29 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   }, [childId, filter]);
   const planes = getPaperPlanes();
 
-  const stories = useMemo<CardStory[]>(() => {
-    const completed = new Set(getCompletedStoryIds());
-    return getAllStories().map((story, index) => {
-      const isCompleted = completed.has(story.id);
-      const checkpoint = !isCompleted && childId ? getCheckpoint(childId, story.id) : null;
-      const percent = checkpoint
-        ? storyPercent(checkpoint.phaseIndex, checkpoint.step?.index, story.slides.length)
-        : isCompleted
-          ? 100
-          : 0;
+  const completed = new Set(getCompletedStoryIds());
+  const stories: CardStory[] = getAllStories().map((story, index) => {
+    const isCompleted = completed.has(story.id);
+    const checkpoint = !isCompleted && childId ? getCheckpoint(childId, story.id) : null;
+    const percent = checkpoint
+      ? storyPercent(checkpoint.phaseIndex, checkpoint.step?.index, story.slides.length)
+      : isCompleted
+        ? 100
+        : 0;
 
-      return {
-        id: story.id,
-        title: story.title,
-        theme: story.theme,
-        level: story.level,
-        image: resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp"),
-        num: index + 1,
-        isCompleted,
-        inProgress: !!checkpoint,
-        percent,
-        locked: childId ? !canAccessStory(childId, story.id) : false,
-      };
-    });
-  }, [childId, revision]);
+    return {
+      id: story.id,
+      title: story.title,
+      theme: story.theme,
+      level: story.level,
+      image: resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp"),
+      num: index + 1,
+      isCompleted,
+      inProgress: !!checkpoint,
+      percent,
+      locked: childId ? !canAccessStory(childId, story.id) : false,
+    };
+  });
 
   const startedStory = stories.find(
     (story) => story.inProgress && !story.isCompleted && !story.locked,
@@ -112,7 +107,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const featured = startedStory;
   const paid = childId ? isPremium(childId) : false;
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     switch (filter) {
       case "available":
         return stories.filter((story) => !story.locked && !story.isCompleted && !story.inProgress);
@@ -123,7 +118,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
       default:
         return stories;
     }
-  }, [stories, filter]);
+  })();
 
   const completedCount = stories.filter((story) => story.isCompleted).length;
 

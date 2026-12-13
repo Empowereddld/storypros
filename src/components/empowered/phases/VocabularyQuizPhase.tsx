@@ -368,17 +368,6 @@ export function VocabularyQuizPhase({
                         aria-pressed={isSelected}
                         className="flex min-w-0 flex-1 items-center gap-3 text-left sm:flex-col sm:items-stretch sm:gap-3"
                       >
-                      <span aria-hidden
-                        className={cn(
-                          "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
-                          isSelected
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-card text-primary",
-                        )}
-                      >
-                        {String.fromCharCode(65 + index)}
-                      </span>
-
                         <span
                           aria-hidden
                           className={cn(
@@ -396,11 +385,22 @@ export function VocabularyQuizPhase({
                         </span>
                         <span
                           className={cn(
-                            "min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
+                            "choice-label min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
                             isDisabled ? "text-ink-soft line-through" : "text-ink",
                           )}
                         >
                           {label}
+                        </span>
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
+                            isSelected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-card text-primary",
+                          )}
+                        >
+                          {String.fromCharCode(65 + index)}
                         </span>
                       </button>
 

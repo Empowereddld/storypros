@@ -1,3 +1,4 @@
+import { useCover } from "@/hooks/useCover";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { CheckCircle2, Hand, Heart, MapPin, TriangleAlert, User } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -5,7 +6,7 @@ import { highlightConnective } from "@/lib/highlightConnective";
 import type { StoryElement, StoryPhaseProps } from "@/types/story";
 import { resolveStoryImage } from "@/services/storyImages";
 import { saveData } from "@/lib/motion";
-import { StoryArt, useCover } from "../StoryArt";
+import { StoryArt } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { StoryProsLogo } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";

@@ -198,7 +198,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
       setPhaseIndex(nextIdx);
     },
-    [phaseResults, phaseIndex, storyData.id, totalPaperPlanes, onFinish, childId],
+    [phaseResults, phaseIndex, storyData.id, onFinish, childId],
   );
 
   const handleClose = useCallback(() => {
