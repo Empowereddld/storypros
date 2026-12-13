@@ -27,7 +27,9 @@ export function DemoScreen({
   onBack,
   onPlayground,
 }: DemoScreenProps) {
-  const { startDemoSession } = useAuth();
+  // Let the initial signed-out session settle before creating the sample family.
+  // Otherwise a very early tap can be followed by a redirect to sign-in.
+  const { startDemoSession, loading } = useAuth();
 
   function handleExplore() {
     startDemoSession(DEMO_PERSONA_ID);
@@ -67,6 +69,7 @@ export function DemoScreen({
             <ChevronRightIcon className="h-5 w-5 text-primary" />
           </Button>
           <button
+            disabled={loading}
             onClick={handleExplore}
             className="press-pop hover-lift flex w-full items-center gap-3 rounded-[24px] border border-accent/60 bg-card p-4 text-left shadow-card transition-all"
           >
@@ -85,6 +88,7 @@ export function DemoScreen({
           </button>
 
           <button
+            disabled={loading}
             onClick={handleOnboardingWalkthrough}
             className="press-pop hover-lift flex w-full items-center gap-3 rounded-[24px] border-2 border-primary/50 bg-primary/5 p-4 text-left shadow-card transition-all"
           >

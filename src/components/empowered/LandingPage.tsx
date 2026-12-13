@@ -1,4 +1,5 @@
 import { previews } from "@/edition/previewAssets";
+import { useAuth } from "@/contexts/AuthContext";
 /* ─────────────────────────────────────────────
  * Landing Page — the public front door
  *
@@ -174,6 +175,7 @@ const SKILL_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 };
 
 export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
+  const { loading } = useAuth();
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -212,6 +214,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           </nav>
           <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3">
             <button
+              disabled={loading}
               onClick={onDemo}
               className="press-pop inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl bg-secondary px-3 py-2 text-[13px] font-extrabold text-secondary-foreground shadow-[0_3px_0_0_var(--secondary-deep)] transition-all hover:brightness-105 lg:px-4 lg:text-sm"
             >
@@ -310,6 +313,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
             <div className="mt-6 flex flex-col items-center gap-2.5 sm:mt-8 sm:flex-row sm:justify-center sm:gap-3 lg:items-center lg:justify-start">
               <button
+                disabled={loading}
                 onClick={onDemo}
                 className="press-pop inline-flex h-[52px] w-full max-w-[264px] items-center justify-center gap-2 whitespace-nowrap rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 sm:h-[56px] sm:w-auto sm:max-w-none sm:px-7 lg:px-7"
               >
@@ -505,6 +509,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
           <div className="mt-8 text-center">
             <button
+              disabled={loading}
               onClick={onDemo}
               className="press-pop inline-flex h-14 items-center justify-center gap-2 rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground transition-colors hover:bg-primary/90"
             >
@@ -815,6 +820,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                 </ul>
                 <div className="flex-1" />
                 <button
+                  disabled={loading}
                   onClick={onDemo}
                   className="press-pop mt-6 inline-flex h-12 w-full items-center justify-center rounded-3xl border-2 border-primary/60 bg-card text-sm font-extrabold text-primary transition-colors hover:bg-primary/5"
                 >
@@ -924,6 +930,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                   </p>
                   <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                     <button
+                      disabled={loading}
                       onClick={onDemo}
                       className="press-pop inline-flex h-[54px] items-center justify-center whitespace-nowrap rounded-3xl bg-primary px-7 text-base font-extrabold text-primary-foreground transition-all hover:brightness-105 sm:min-w-[204px]"
                     >
