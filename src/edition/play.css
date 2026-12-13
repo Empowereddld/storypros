@@ -1,0 +1,163 @@
+.playground,
+.break-workshop,
+.refocus-stage {
+  background: linear-gradient(180deg, #fdfaff, #f0efff);
+}
+.playground header {
+  background: white;
+  border-bottom: 1px solid #e6e2f4;
+}
+.playground h1 {
+  font-size: clamp(2rem, 4vw, 3.45rem);
+  letter-spacing: -0.035em;
+}
+.play-cards > button {
+  border: 1px solid #ded8f0;
+  border-radius: 26px;
+  box-shadow:
+    0 4px #e0dbf2,
+    0 9px 20px #3c23670b;
+}
+.play-cards > button > span:first-child {
+  background: white;
+  aspect-ratio: 1.86;
+  padding: 12px;
+}
+.play-cards > button > span:last-child {
+  background: #f7f2ff;
+  min-height: 96px;
+  padding: 12px 18px;
+}
+.play-cards > button:nth-child(3n + 2) > span:last-child {
+  background: #e4f6ef;
+}
+.play-cards > button:nth-child(3n) > span:last-child {
+  background: #fff3d9;
+}
+.play-cards > button:hover {
+  border-color: #6332a5;
+}
+.play-cards > button:focus-visible {
+  outline-offset: 4px;
+}
+.playground .break-workshop {
+  height: auto;
+  background: transparent;
+  padding: 0;
+}
+.break-workshop > section {
+  border: none;
+  background: white;
+  box-shadow: var(--page-shadow);
+  min-height: min(76dvh, 660px);
+  padding: clamp(10px, 1.8vw, 24px);
+}
+.break-workshop header {
+  border-bottom: none;
+  gap: 8px;
+  padding: 6px 8px;
+}
+.break-workshop [role="timer"] {
+  font-variant-numeric: tabular-nums;
+}
+.break-workshop aside {
+  background: #f6f1fe;
+  min-width: 0;
+}
+.break-workshop aside > div {
+  background: white;
+}
+.break-workshop .break-board {
+  padding: 12px;
+  border: 2px solid #f0edf7;
+  min-width: 0;
+}
+.break-board canvas {
+  width: min(100%, 65dvh);
+  height: auto;
+}
+.break-film {
+  width: 100%;
+  height: clamp(215px, 48dvh, 490px);
+  object-fit: contain;
+}
+.break-workshop section > button,
+.break-song button {
+  min-height: 48px;
+  color: var(--primary);
+  font-size: 1rem;
+}
+.break-workshop .break-board [data-tactile] {
+  min-width: min(260px, 100%);
+}
+.refocus-stage {
+  justify-content: safe center;
+}
+.refocus-stage > div {
+  box-shadow: var(--page-shadow);
+  max-width: 750px;
+}
+@media (width<640px) {
+  .playground header a {
+    font-size: 1rem;
+  }
+  .play-cards > button {
+    display: grid;
+    grid-template-columns: 32% 68%;
+    align-items: center;
+    background: white;
+  }
+  .play-cards > button > span:first-child {
+    aspect-ratio: 1;
+    padding: 6px;
+  }
+  .play-cards > button > span:last-child {
+    height: 100%;
+    gap: 4px;
+    padding: 10px;
+    white-space: normal;
+    min-width: 0;
+  }
+  .play-cards > button > span:last-child > span:last-child {
+    width: 40px;
+    height: 40px;
+  }
+  .play-cards .text-lg {
+    font-size: 1rem;
+  }
+  .break-workshop {
+    padding: 6px;
+  }
+  .break-workshop header h1 {
+    font-size: 1.08rem;
+  }
+  .break-workshop .break-board {
+    padding: 5px;
+  }
+  .break-board button[aria-pressed] {
+    width: 44px;
+    height: 44px;
+  }
+  .break-workshop aside {
+    padding: 6px;
+  }
+}
+@media (height<510px) {
+  .break-workshop > section {
+    min-height: auto;
+  }
+  .break-workshop .break-board {
+    min-height: 190px;
+  }
+  .break-film {
+    height: 160px;
+  }
+  .refocus-stage img {
+    height: 85px;
+  }
+}
+.break-board > div:has(.grid-cols-4) {max-width:clamp(246px,56dvh,620px)}
+.break-board canvas[aria-label^="Colouring"] {max-width:clamp(242px,46dvh,680px)}
+.playground:has(.game-well) header + div {padding-block:6px}
+.playground:has(.game-well) header + div>div:first-child {margin:0}
+.break-board .grid-cols-4 button[aria-pressed]{width:100%;height:auto}
