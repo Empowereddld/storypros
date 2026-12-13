@@ -194,6 +194,9 @@ def run(p, n, capture=False, retry=False, again=False, assessment=False, inspect
     intro("retell")
     phase("delayed-retell")
     click("Done")
+    # For audio-capable browsers, compare the same playback state across builds.
+    if os.getenv("REQUIRE_RETELL_PLAYBACK") == "1":
+        p.locator('[data-phase="retell-check"] [aria-label="Playing. Tap to start over"]').wait_for()
     phase("retell-check")
     # Both editions schedule this spoken explanation 300 ms after entry.
     # A fast click can legitimately cancel it. Observe the real lookup before
