@@ -5,7 +5,7 @@
  * earned, with an optional skill breakdown.
  * --------------------------------------------- */
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { TactileButton } from "../TactileButton";
 import type { StoryPhaseProps, PhaseResult } from "@/types/story";
 import {
@@ -14,7 +14,7 @@ import {
   scoreToLabel,
   type SkillDomain,
 } from "@/services/scoring";
-import { cn } from "@/lib/utils";
+
 import { ListenButton, useListen } from "./ListenButton";
 import dariaAndFriend from "@/assets/dan-daria-celebrate.webp";
 import { AuthBackdrop, MiniPlane, Star } from "../StoryProsBrand";
@@ -78,7 +78,7 @@ export function StoryCompletePhase({
   ttsSpeed = "normal",
 }: StoryPhaseProps<StoryCompleteData>) {
   const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
-  const [celebrationDone, setCelebrationDone] = useState(false);
+
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { profile } = useAuth();
   const showFeedbackLink = !!profile && !profile.isDemo;
@@ -105,11 +105,6 @@ export function StoryCompletePhase({
     : overallScore;
   const stars = !hasScores ? 3 : ratingScore >= 85 ? 3 : ratingScore >= 60 ? 2 : 1;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setCelebrationDone(true), 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
   function handleFinish() {
     cancel();
     onComplete({
@@ -129,35 +124,43 @@ export function StoryCompletePhase({
 
       <div className="celebration-page relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto px-5 pb-4 pt-16 no-scrollbar">
         {/* Celebration */}
-        <div className="text-center">
-          <div className="relative mx-auto h-[clamp(110px,22vh,200px)] max-w-[300px]">
+        <div className="finish-heading text-center">
+          <div className="finish-art relative mx-auto">
             <div className="absolute inset-x-6 bottom-2 h-16 rounded-full bg-secondary/12 blur-xl" />
             <img
               src={dariaAndFriend}
               alt=""
-              className={cn(
-                "relative z-10 mx-auto h-full w-auto object-contain",
-                !celebrationDone && "animate-bounce-in",
-              )}
+              className="relative z-10 mx-auto h-full w-auto object-contain"
             />
           </div>
 
           <div className="relative -mt-6 flex justify-center">
-            <span className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-card bg-secondary text-secondary-foreground shadow-soft animate-star-pop">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" stroke="currentColor" strokeWidth="3" fill="none">
+            <span className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-card bg-secondary text-secondary-foreground shadow-soft">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                stroke="currentColor"
+                strokeWidth="3"
+                fill="none"
+              >
                 <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
           </div>
 
           <div className="mt-3 flex items-center justify-center gap-3">
-            <h1 className="font-display text-[clamp(28px,4.6vh,42px)] font-extrabold leading-none text-primary animate-slide-up">
+            <h1 className="font-display text-[clamp(28px,4.6vh,42px)] font-extrabold leading-none text-primary">
               You did it!
             </h1>
             {supported && (
               <ListenButton
                 playing={isPlaying("done")}
-                onClick={() => toggle(`You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`, "done")}
+                onClick={() =>
+                  toggle(
+                    `You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`,
+                    "done",
+                  )
+                }
                 ariaLabel="Hear the message"
               />
             )}
@@ -168,7 +171,7 @@ export function StoryCompletePhase({
         </div>
 
         {/* Coins */}
-        <div className="w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card animate-pop-in">
+        <div className="finish-coins w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-secondary-deep">
               <CoinIcon className="h-5 w-5" /> Your coins
@@ -176,7 +179,12 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("coins")}
-                onClick={() => toggle(`You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`, "coins")}
+                onClick={() =>
+                  toggle(
+                    `You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`,
+                    "coins",
+                  )
+                }
                 ariaLabel="Hear your coins"
               />
             )}
@@ -184,11 +192,15 @@ export function StoryCompletePhase({
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-secondary/15 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Earned</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">+{paperPlanesEarned}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">
+                +{paperPlanesEarned}
+              </span>
             </div>
             <div className="rounded-2xl bg-accent/40 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Total</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">{totalPaperPlanes}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">
+                {totalPaperPlanes}
+              </span>
             </div>
           </div>
         </div>

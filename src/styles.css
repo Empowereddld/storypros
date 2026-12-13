@@ -8,6 +8,7 @@
 @import "./edition/discovery.css";
 @import "./edition/activities.css";
 @import "./edition/play.css";
+@import "./edition/finish.css";
 
 
 @custom-variant dark (&:is(.dark *));

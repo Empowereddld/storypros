@@ -83,7 +83,8 @@ export function useListen(ttsSpeed: Speed = "normal") {
   return {
     supported: isSupported(),
     audible,
-    isPlaying: (key: string) => activeKey === key,
+    isRequested: (key: string) => activeKey === key,
+    isPlaying: (key: string) => audible === key,
     toggle,
     cancel,
   };

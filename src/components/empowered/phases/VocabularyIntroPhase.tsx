@@ -177,7 +177,7 @@ export function VocabularyIntroPhase({
   );
 
   // Vocab narration is clamped to at most "normal" speed for clarity.
-  const { supported, isPlaying, toggle, cancel } = useListen(
+  const { supported, isPlaying, isRequested, toggle, cancel } = useListen(
     ttsSpeed === "fast" ? "normal" : ttsSpeed,
   );
 
@@ -207,7 +207,7 @@ export function VocabularyIntroPhase({
   );
 
   function playWithTrack(text: string, audioKey: string) {
-    if (!isPlaying(audioKey)) {
+    if (!isRequested(audioKey)) {
       setHeard((prev) => {
         if (prev.has(heardKey)) return prev;
         const next = new Set(prev);
