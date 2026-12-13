@@ -9,14 +9,16 @@ import { TactileButton } from "@/components/empowered/TactileButton";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [
-    { title: "Set a New Password | Story Pros" },
-    { name: "description", content: "Choose a new password for your Story Pros account." },
-    { property: "og:title", content: "Set a New Password | Story Pros" },
-    { property: "og:description", content: "Choose a new password for your Story Pros account." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Set a New Password | Story Pros" },
+      { name: "description", content: "Choose a new password for your Story Pros account." },
+      { property: "og:title", content: "Set a New Password | Story Pros" },
+      { property: "og:description", content: "Choose a new password for your Story Pros account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ResetPasswordPage,
 });
 
@@ -46,7 +48,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="relative flex h-full flex-col overflow-hidden bg-cream">
         <AuthBackdrop />
 
@@ -87,6 +89,7 @@ function ResetPasswordPage() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  aria-label="New password"
                   placeholder="New password"
                   autoComplete="new-password"
                   className="w-full rounded-2xl border-2 border-accent/70 bg-card py-3.5 pl-12 pr-4 text-base font-semibold text-ink placeholder:font-medium placeholder:text-ink-soft/50 transition-colors focus:border-primary focus:outline-none"

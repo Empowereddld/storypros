@@ -5,14 +5,22 @@ import { useAuth } from "@/contexts/AuthContext";
 import { markIntroSeen } from "@/lib/introSeen";
 
 export const Route = createFileRoute("/intro")({
-  head: () => ({ meta: [
-    {"title": "Meet Dan and Daria | Story Pros"},
-    {"name": "description", "content": "Meet the Story Pros characters before starting your story adventure."},
-    {"property": "og:title", "content": "Meet Dan and Daria | Story Pros"},
-    {"property": "og:description", "content": "Meet the Story Pros characters before starting your story adventure."},
-    {"property": "og:type", "content": "website"},
-    {"name": "twitter:card", "content": "summary_large_image"},
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Meet Dan and Daria | Story Pros" },
+      {
+        name: "description",
+        content: "Meet the Story Pros characters before starting your story adventure.",
+      },
+      { property: "og:title", content: "Meet Dan and Daria | Story Pros" },
+      {
+        property: "og:description",
+        content: "Meet the Story Pros characters before starting your story adventure.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: IntroPage,
 });
 
@@ -34,7 +42,7 @@ function IntroPage() {
   };
 
   return (
-    <PhoneFrame>
+    <PhoneFrame className="intro-sheet">
       <div className="h-full animate-slide-up">
         <IntroCarousel onComplete={next} />
       </div>

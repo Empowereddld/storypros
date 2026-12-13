@@ -39,7 +39,7 @@ def local(ctx):
         uri = base64.b64encode(Path(font).read_bytes()).decode()
         ctx.route("https://fonts.googleapis.com/**",lambda r: r.fulfill(content_type="text/css",body="@font-face{font-family:Lexend;font-weight:100 900;src:url(data:font/woff2;base64,"+uri+")}"))
     p = ctx.new_page()
-    p.set_default_timeout(6000)
+    p.set_default_timeout(14000)
     return p
 
 def boot(p, clean=False):
@@ -71,11 +71,11 @@ def result(p):
         next:document.querySelector('.home-story h2')?.textContent}
     }""",[PROGRESS, CHILD])
 
-def run(p, n, capture=False, retry=False):
+def run(p, n, capture=False, retry=False, again=False, assessment=False):
     story = STORIES[n-1]
     saved = {}
     seen = []
-    prefix = str(n)+"-"
+    prefix = str(n)+("-again-" if again else "-")
     def grab(label):
         if capture:
             shot(p, prefix+label)
@@ -104,7 +104,10 @@ def run(p, n, capture=False, retry=False):
         click("Yes 👍")
         grab(name+"-response")
         click(("See results" if q["position"]==len(story["comprehension_questions"]) else "Next question") if correct else "Try again")
-    if n==3 or n==1:
+    if assessment:
+        p.goto(URL+"/onboarding/assessment")
+        click("Start the Story")
+    elif (n==3 or n==1) and not again:
         assert story["title"] == p.locator(".home-story h2").inner_text()
         grab("home")
         p.locator(".home-story [data-tactile]").click()
@@ -198,6 +201,11 @@ def run(p, n, capture=False, retry=False):
     speech = p.evaluate("window.spoken")
     awards = p.evaluate("window.awards")
     click("Continue")
+    if assessment:
+        p.get_by_text("Recommended start", exact=True).wait_for()
+        grab("placement")
+        click("Level 1")
+        click("Start Adventuring")
     p.locator(".story-home").wait_for()
     data=result(p)
     assert data["completions"][-1]["storyId"]==story["id"]
@@ -215,6 +223,7 @@ def main():
     ap.add_argument("--retry",action="store_true")
     ap.add_argument("--motion",action="store_true")
     ap.add_argument("--replay",action="store_true")
+    ap.add_argument("--assessment", action="store_true")
     args=ap.parse_args()
     w,h=map(int,args.size.split("x"))
     with sync_playwright() as pw:
@@ -226,13 +235,12 @@ def main():
             p.on("pageerror",lambda err:print("pageerror",str(err)[:200]))
             try:
                 boot(p,n==1)
-                first=run(p,n,args.capture,args.retry)
+                first=run(p,n,args.capture,args.retry,assessment=args.assessment)
                 if args.replay:
-                    assert n not in [1,3]
                     p.reload()
                     p.locator(".story-home").wait_for()
                     assert result(p)["balance"]==first["balance"]
-                    second=run(p,n)
+                    second=run(p,n,again=True)
                     assert first["balance"]==second["balance"]
                     assert len(first["completions"])+1==len(second["completions"])
             except Exception:

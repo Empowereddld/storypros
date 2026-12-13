@@ -37,3 +37,6 @@ dist-ssr
 .claude/
 
 __pycache__/
+
+# Synthetic review frames stay local.
+src/edition/previews/*.jpg

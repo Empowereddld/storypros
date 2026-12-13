@@ -20,14 +20,22 @@ import { ChevronRightIcon } from "@/components/empowered/StoryProsUi";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/review")({
-  head: () => ({ meta: [
-    {"title": "Design Review | Story Pros"},
-    {"name": "description", "content": "Review Story Pros screens and share feedback with the team."},
-    {"property": "og:title", "content": "Design Review | Story Pros"},
-    {"property": "og:description", "content": "Review Story Pros screens and share feedback with the team."},
-    {"property": "og:type", "content": "website"},
-    {"name": "twitter:card", "content": "summary_large_image"},
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Design Review | Story Pros" },
+      {
+        name: "description",
+        content: "Review Story Pros screens and share feedback with the team.",
+      },
+      { property: "og:title", content: "Design Review | Story Pros" },
+      {
+        property: "og:description",
+        content: "Review Story Pros screens and share feedback with the team.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: ReviewPage,
 });
 
@@ -93,7 +101,7 @@ function ReviewPage() {
   }
 
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
+    <div className="review-sheet min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-accent/40 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-4 sm:px-6">

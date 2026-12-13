@@ -1,6 +1,13 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { AuthBackdrop, IconInput, MiniPlane, Star, StoryProsLogo, UserIcon } from "./StoryProsBrand";
+import {
+  AuthBackdrop,
+  IconInput,
+  MiniPlane,
+  Star,
+  StoryProsLogo,
+  UserIcon,
+} from "./StoryProsBrand";
 import { TactileButton } from "./TactileButton";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 
@@ -23,15 +30,7 @@ interface DataFormScreenProps {
 
 const AGES = CHILD_AGE_OPTIONS;
 
-const DIAGNOSES = [
-  "DLD",
-  "ADHD",
-  "Dyslexia",
-  "DCD",
-  "Autism",
-  "Neurotypical",
-  "Unsure",
-];
+const DIAGNOSES = ["DLD", "ADHD", "Dyslexia", "DCD", "Autism", "Neurotypical", "Unsure"];
 
 function RequiredStar() {
   return (
@@ -43,7 +42,6 @@ function RequiredStar() {
     </>
   );
 }
-
 
 export function DataFormScreen({
   onSubmit,
@@ -75,9 +73,8 @@ export function DataFormScreen({
     values.country.trim().length > 0 &&
     (values.diagnoses.length > 0 || values.otherDiagnosis.trim().length > 0);
 
-
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden">
+    <div className="profile-form relative flex min-h-full flex-col overflow-hidden">
       <AuthBackdrop />
       <MiniPlane
         className="absolute right-6 top-24 z-0 hidden h-10 w-10 rotate-[18deg] text-secondary/80 sm:block"
@@ -116,9 +113,6 @@ export function DataFormScreen({
             = required
           </p>
         </div>
-
-
-
 
         <div className="mt-8 space-y-8">
           <div className="rounded-[24px] border border-border/70 bg-card/95 p-6 sm:p-7 shadow-soft backdrop-blur animate-slide-up">
@@ -197,17 +191,12 @@ export function DataFormScreen({
           </div>
 
           <div className="rounded-[24px] border border-border/70 bg-card/95 p-6 sm:p-7 shadow-soft backdrop-blur animate-slide-up">
-            <h2 className="font-display text-lg font-extrabold text-primary">
-              Diagnosis
-            </h2>
+            <h2 className="font-display text-lg font-extrabold text-primary">Diagnosis</h2>
             <fieldset className="mt-5">
               <legend className="text-sm font-extrabold text-primary">
-                Does your child have a diagnosis?{" "}
-                <RequiredStar />
+                Does your child have a diagnosis? <RequiredStar />
               </legend>
-              <p className="mt-1.5 text-xs font-semibold text-ink-soft">
-                Select all that apply.
-              </p>
+              <p className="mt-1.5 text-xs font-semibold text-ink-soft">Select all that apply.</p>
 
               <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {DIAGNOSES.map((item) => {
@@ -254,10 +243,8 @@ export function DataFormScreen({
                   className="mt-2 h-[56px] w-full rounded-2xl border-2 border-primary/30 bg-card px-4 text-base font-semibold text-ink outline-none transition-colors placeholder:font-medium placeholder:text-ink-soft focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 />
               </div>
-
             </fieldset>
           </div>
-
         </div>
 
         <div className="mt-8 space-y-2.5">
@@ -292,8 +279,6 @@ export function DataFormScreen({
             </p>
           ) : null}
         </div>
-
-
       </div>
     </div>
   );
@@ -371,7 +356,10 @@ function GlobeIcon() {
       aria-hidden
     >
       <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" strokeLinecap="round" />
+      <path
+        d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }
@@ -380,12 +368,7 @@ function Spinner() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5 animate-spin" fill="none" aria-hidden>
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.3" />
-      <path
-        d="M21 12a9 9 0 0 0-9-9"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

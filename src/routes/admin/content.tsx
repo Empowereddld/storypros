@@ -12,14 +12,19 @@ import { TactileButton } from "@/components/empowered/TactileButton";
 import type { StoryData } from "@/types/story";
 
 export const Route = createFileRoute("/admin/content")({
-  head: () => ({ meta: [
-    {"title": "Content Review | Story Pros"},
-    {"name": "description", "content": "Validate Story Pros story content before importing it."},
-    {"property": "og:title", "content": "Content Review | Story Pros"},
-    {"property": "og:description", "content": "Validate Story Pros story content before importing it."},
-    {"property": "og:type", "content": "website"},
-    {"name": "twitter:card", "content": "summary_large_image"},
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Content Review | Story Pros" },
+      { name: "description", content: "Validate Story Pros story content before importing it." },
+      { property: "og:title", content: "Content Review | Story Pros" },
+      {
+        property: "og:description",
+        content: "Validate Story Pros story content before importing it.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: AdminContent,
 });
 
@@ -236,7 +241,7 @@ function AdminContent() {
 
   return (
     <PhoneFrame>
-      <div className="relative flex h-full flex-col overflow-hidden bg-background">
+      <div className="import-view relative flex h-full flex-col overflow-hidden bg-background">
         <AuthBackdrop />
         <Star className="absolute left-8 top-28 z-10 h-4 w-4 text-secondary animate-sparkle" />
         <MiniPlane className="absolute right-10 top-24 z-10 h-8 w-8 rotate-12 text-secondary animate-float" />

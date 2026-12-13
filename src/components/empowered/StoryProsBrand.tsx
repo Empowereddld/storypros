@@ -187,6 +187,8 @@ export function IconInput({
       </span>
       <input
         id={id}
+        aria-label={id ? undefined : placeholder}
+        name={autoComplete}
         type={effectiveType}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -210,7 +212,6 @@ export function IconInput({
           {show ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       )}
-
     </div>
   );
 }

@@ -1,22 +1,8 @@
-/* ─────────────────────────────────────────────
- * PreviewCarousel
- * A compact, swipeable peek inside Story Pros.
- * One centred tablet frame, arrow + swipe + dot
- * navigation, one short caption per screen.
- *
- * The slides currently hold labelled placeholders.
- * Drop a real screenshot into `image` on each slide
- * and the layout, sizing and behaviour stay identical.
- * ───────────────────────────────────────────── */
-
+import reading from "@/assets/dan-daria-reading.webp";
+import { previews } from "@/edition/previewAssets";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import readListenAsset from "@/assets/preview-read-listen.png.asset.json";
-import storyWordsAsset from "@/assets/preview-story-words.png.asset.json";
-import checkUnderstandingAsset from "@/assets/preview-check-understanding.png.asset.json";
-import orderRetellAsset from "@/assets/preview-order-retell-v3.png.asset.json";
-import connectToYouAsset from "@/assets/preview-connect-to-you.png.asset.json";
 
 interface PreviewSlide {
   label: string;
@@ -29,41 +15,46 @@ const SLIDES: PreviewSlide[] = [
   {
     label: "Read & Listen",
     caption: "Read or listen to a short story, one page at a time.",
-    image: readListenAsset.url,
+    image: previews.read,
   },
   {
     label: "Story Words",
     caption: "Learn important words in context, not just definitions.",
-    image: storyWordsAsset.url,
+    image: previews.words,
   },
   {
     label: "Check Understanding",
     caption: "Answer supported questions and build understanding.",
-    image: checkUnderstandingAsset.url,
+    image: previews.ask,
   },
   {
     label: "Put It in Order & Retell",
     caption: "Organize the story, then retell it in your own words.",
-    image: orderRetellAsset.url,
+    image: previews.order,
   },
 
   {
     label: "Connect It to You",
     caption: "Connect the story to something from your own life.",
-    image: connectToYouAsset.url,
+    image: previews.connect,
   },
 ];
 
-
 export function PreviewCarousel() {
   const [index, setIndex] = useState(0);
-  const touchStartX = useRef<number | null>(null);
+  const origin = useRef<React.Touch | null>(null);
 
   const go = (next: number) => setIndex((next + SLIDES.length) % SLIDES.length);
   const slide = SLIDES[index];
 
   return (
-    <div className="mt-8 flex flex-col items-center">
+    <div
+      className="story-preview mt-8 flex flex-col items-center"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(index + 1);
+        if (e.key === "ArrowLeft") go(index - 1);
+      }}
+    >
       <div className="flex w-full items-center justify-center gap-3 sm:gap-5">
         <ArrowButton
           direction="prev"
@@ -72,15 +63,17 @@ export function PreviewCarousel() {
         />
 
         <div
-          className="w-full max-w-[400px] lg:max-w-[500px]"
+          className="w-full max-w-[720px]"
           onTouchStart={(e) => {
-            touchStartX.current = e.touches[0].clientX;
+            origin.current = e.touches.length === 1 ? e.touches[0] : null;
           }}
           onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const delta = e.changedTouches[0].clientX - touchStartX.current;
-            if (Math.abs(delta) > 40) go(index + (delta < 0 ? 1 : -1));
-            touchStartX.current = null;
+            if (!origin.current || e.touches.length) return;
+            const delta = e.changedTouches[0].clientX - origin.current.clientX;
+            const dy = e.changedTouches[0].clientY - origin.current.clientY;
+            if (Math.abs(delta) > Math.max(40, Math.abs(dy) * 1.3))
+              go(index + (delta < 0 ? 1 : -1));
+            origin.current = null;
           }}
         >
           <div className="relative rounded-[22px] border-[8px] border-ink/85 bg-cream shadow-[0_22px_50px_-16px_rgba(28,28,21,0.35)]">
@@ -90,7 +83,16 @@ export function PreviewCarousel() {
                 {slide.image ? (
                   <img
                     key={slide.image}
+                    loading="lazy"
+                    width={1024}
+                    height={768}
                     src={slide.image}
+                    onError={({ currentTarget }) => {
+                      if (currentTarget.getAttribute("src") !== reading) {
+                        currentTarget.alt = "";
+                        currentTarget.src = reading;
+                      }
+                    }}
                     alt={slide.label}
                     className="preview-page absolute inset-0 h-full w-full object-contain"
                   />
@@ -114,7 +116,11 @@ export function PreviewCarousel() {
       </div>
 
       {/* Caption */}
-      <p className="mt-6 min-h-[52px] max-w-md text-center text-base font-medium leading-relaxed text-ink-soft">
+      <p
+        aria-live="polite"
+        aria-atomic="true"
+        className="mt-6 min-h-[52px] max-w-md text-center text-base font-medium leading-relaxed text-ink-soft"
+      >
         <span className="mb-1 block text-sm font-extrabold text-primary">{slide.label}</span>
         {slide.caption}
       </p>
@@ -131,8 +137,12 @@ export function PreviewCarousel() {
               aria-current={i === index}
               className="grid h-11 w-8 place-items-center min-[375px]:w-9 sm:w-11"
             >
-              <span className={cn("h-2.5 rounded-full transition-all",
-                i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40")} />
+              <span
+                className={cn(
+                  "h-2.5 rounded-full transition-all",
+                  i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40",
+                )}
+              />
             </button>
           ))}
         </div>

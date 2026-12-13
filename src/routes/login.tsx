@@ -7,9 +7,15 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in | Story Pros" },
-      { name: "description", content: "Sign in to Story Pros or enjoy standalone games in the public Playground." },
+      {
+        name: "description",
+        content: "Sign in to Story Pros or enjoy standalone games in the public Playground.",
+      },
       { property: "og:title", content: "Sign in | Story Pros" },
-      { property: "og:description", content: "Continue your Story Pros adventures or visit the Playground." },
+      {
+        property: "og:description",
+        content: "Continue your Story Pros adventures or visit the Playground.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -20,7 +26,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="h-full animate-slide-up">
         <LoginScreen
           onSignUp={() => navigate({ to: "/signup" })}
@@ -35,7 +41,9 @@ function LoginPage() {
           onDemo={() => navigate({ to: "/demo" })}
         />
         <div className="bg-background pb-6 text-center">
-          <Button asChild variant="link" className="min-h-12"><Link to="/playground">Playground · Play without signing in</Link></Button>
+          <Button asChild variant="link" className="min-h-12">
+            <Link to="/playground">Playground · Play without signing in</Link>
+          </Button>
         </div>
       </div>
     </PhoneFrame>

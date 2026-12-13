@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import danDariaThumbsUp from "@/assets/dan-daria-thumbsup.webp";
 import { PREMIUM_PRICE_DISPLAY, startPremiumSubscription } from "@/services/subscription";
 import { TactileButton } from "./TactileButton";
@@ -55,6 +55,15 @@ export function PaywallScreen({
   onClose,
   onSubscribed,
 }: PaywallScreenProps) {
+  const mounted = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -65,9 +74,10 @@ export function PaywallScreen({
     setError("");
     try {
       const result = await startPremiumSubscription(childId);
+      if (!mounted.current) return;
       if (result.success) {
         setShowSuccess(true);
-        setTimeout(() => onSubscribed(), 1500);
+        timer.current = window.setTimeout(() => onSubscribed(), 1500);
       } else {
         setError("We couldn't unlock Premium. Please try again.");
       }
@@ -98,7 +108,7 @@ export function PaywallScreen({
   }
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-cream">
+    <div className="membership relative flex h-full flex-col overflow-hidden bg-cream">
       <div className="absolute inset-0 bg-gradient-to-b from-white via-accent/15 to-accent/45" />
       <MiniPlane className="absolute right-8 top-32 h-8 w-8 rotate-12 text-secondary/75" />
       <Star className="absolute left-8 top-28 h-4 w-4 text-secondary/80" />
@@ -128,7 +138,7 @@ export function PaywallScreen({
         </span>
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto px-5 pb-6 pt-5 no-scrollbar">
+      <div className="member-details relative z-10 flex-1 overflow-y-auto px-5 pb-6 pt-5 no-scrollbar">
         <section className="grid gap-4">
           <div className="flex items-end gap-3">
             <div className="min-w-0 flex-1">
@@ -190,9 +200,7 @@ export function PaywallScreen({
               </p>
             </div>
             <div className="text-right">
-              <p className="font-display text-2xl font-extrabold text-primary">
-                Free
-              </p>
+              <p className="font-display text-2xl font-extrabold text-primary">Free</p>
               <p className="text-[11px] font-bold text-ink-soft">during beta</p>
             </div>
           </div>
@@ -249,11 +257,15 @@ export function PaywallScreen({
         </section>
       </div>
 
-      <div className="relative z-20 px-5 pb-5 pt-3">
+      <div className="member-actions relative z-20 px-5 pb-5 pt-3">
         <p className="mb-3 rounded-2xl bg-success/15 px-4 py-2.5 text-center text-sm font-bold text-success">
           Free during the beta. You won't be charged.
         </p>
-        {error && <p role="alert" className="mb-3 text-center text-sm font-semibold text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mb-3 text-center text-sm font-semibold text-destructive">
+            {error}
+          </p>
+        )}
         <TactileButton
           onClick={handleSubscribe}
           disabled={loading}
@@ -261,16 +273,13 @@ export function PaywallScreen({
         >
           {loading ? "Unlocking..." : "Unlock Premium for free"}
         </TactileButton>
-        <TactileButton
-          variant="ghost"
-          onClick={onClose}
-          className="mt-3 text-sm"
-        >
+        <TactileButton variant="ghost" onClick={onClose} className="mt-3 text-sm">
           Not now
         </TactileButton>
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] font-semibold leading-relaxed text-ink-soft/90">
           <LockIcon className="h-3.5 w-3.5" />
-          Planned price after beta: {PREMIUM_PRICE_DISPLAY} USD per child. We'll tell you before any paid plan starts.
+          Planned price after beta: {PREMIUM_PRICE_DISPLAY} USD per child. We'll tell you before any
+          paid plan starts.
           <ChevronRightIcon className="h-3.5 w-3.5" />
         </p>
       </div>

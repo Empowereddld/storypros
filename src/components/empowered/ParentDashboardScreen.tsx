@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllCompletions } from "@/services/progress";
 import { getAllStories, getStory } from "@/services/stories";
+import { StoryArt } from "./StoryArt";
 import { resolveStoryImage } from "@/services/storyImages";
 import { getRetellRecordings } from "@/services/retell";
 import { SAVE_RETELL_RECORDINGS } from "@/config/features";
@@ -106,13 +107,12 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     );
     const inPeriod = all.filter((c) => new Date(c.completedAt).getTime() >= cutoff);
-    const scoped = inPeriod.length > 0 ? inPeriod : all.slice(0, 1);
-    const latest = scoped[0];
+    const latest = all[0];
     const story = latest ? getStory(latest.storyId) : (getAllStories()[0] ?? null);
 
     // Practised domains: any domain with recorded activity in the scoped completions.
     const totals = new Map<SkillDomain, { sum: number; count: number }>();
-    for (const c of scoped) {
+    for (const c of inPeriod) {
       for (const [key, value] of Object.entries(c.domainScores ?? {})) {
         const domain = key as SkillDomain;
         if (domain === "retell") continue;
@@ -127,10 +127,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       .map(([domain, { sum, count }]) => ({ domain, avg: sum / count }))
       .sort((a, b) => b.avg - a.avg);
 
-    const fallback: SkillDomain[] = ["vocabulary", "listening", "story_structure"];
-    const observationDomains = (
-      ranked.length > 0 ? ranked.map((r) => r.domain) : fallback
-    ).slice(0, 3);
+    const observationDomains = ranked.map((r) => r.domain).slice(0, 3);
 
     // Current focus = the practised area where the most support was used.
     const focusDomain = ranked.length > 0 ? ranked[ranked.length - 1].domain : "vocabulary";
@@ -139,11 +136,11 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       story,
       completedAt: latest?.completedAt ?? null,
       storiesCompleted: inPeriod.length,
-      skillAreas: totals.size > 0 ? totals.size : fallback.length,
+      skillAreas: totals.size,
       focusDomain,
       observationDomains,
     };
-  }, [period]);
+  }, [period, child?.id]);
 
   const storyTitle = view.story?.title ?? "Dan and the Paper Cut";
   const cover = view.story
@@ -155,7 +152,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
   const tip = TIPS[new Date().getDay() % TIPS.length];
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[oklch(0.99_0.005_300)]">
+    <div className="family-space flex h-full flex-col overflow-hidden bg-[oklch(0.99_0.005_300)]">
       <header className="flex items-center justify-between gap-3 border-b border-border/70 bg-card px-5 py-3">
         <button
           onClick={onClose}
@@ -177,7 +174,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar">
-        <div className="mx-auto w-full max-w-[1100px] px-6 pb-20 pt-8 lg:px-10">
+        <div className="family-report mx-auto w-full max-w-[1100px] px-6 pb-20 pt-8 lg:px-10">
           {/* Page header */}
           <div className="flex flex-wrap items-end justify-between gap-5 border-b border-border/60 pb-6">
             <div>
@@ -207,6 +204,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                 {PERIODS.map((p) => (
                   <button
                     key={p.id}
+                    aria-pressed={period === p.id}
                     onClick={() => setPeriod(p.id)}
                     className={cn(
                       "rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors",
@@ -225,10 +223,14 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
           {/* Section 1 — Weekly snapshot */}
           <Zone className="mt-8">
             <SectionLabel>Weekly snapshot</SectionLabel>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4">
+            <div className="family-stats grid grid-cols-2 gap-5 lg:grid-cols-4">
               <StatCard label="Stories completed" value={String(view.storiesCompleted)} />
               <StatCard label="Skill areas practised" value={String(view.skillAreas)} />
-              <StatCard label="Current focus" value={DOMAIN_FOCUS[view.focusDomain]} small />
+              <StatCard
+                label="Current focus"
+                value={view.skillAreas ? DOMAIN_FOCUS[view.focusDomain] : "Not completed yet"}
+                small
+              />
               <StatCard label="Saved retells" value={String(retellCount)} />
             </div>
           </Zone>
@@ -243,6 +245,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                   What we noticed this week
                 </h3>
                 <ul className="mt-5 space-y-5">
+                  {!view.skillAreas && <li>Not completed yet</li>}
                   {view.observationDomains.map((domain) => (
                     <li key={domain} className="flex gap-3">
                       <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary/70" />
@@ -336,7 +339,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                 <div className="sm:flex">
                   <div className="h-36 w-full shrink-0 bg-accent/40 sm:h-auto sm:w-44">
                     {cover ? (
-                      <img
+                      <StoryArt
                         src={cover}
                         alt={storyTitle}
                         loading="lazy"
@@ -364,23 +367,23 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
               </SmallCard>
 
               {SAVE_RETELL_RECORDINGS && (
-              <SmallCard>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                  Saved retells
-                </p>
-                <h3 className="mt-2 text-[17px] font-bold text-ink">
-                  {retellCount} {retellCount === 1 ? "retell" : "retells"} saved
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                  Listen to your child’s saved story retells.
-                </p>
-                <button
-                  onClick={() => onNavigate?.("retell-library")}
-                  className="mt-4 self-start rounded-xl border border-primary/40 bg-card px-4 py-2 text-[14px] font-semibold text-primary transition-colors hover:bg-accent/40"
-                >
-                  Listen
-                </button>
-              </SmallCard>
+                <SmallCard>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Saved retells
+                  </p>
+                  <h3 className="mt-2 text-[17px] font-bold text-ink">
+                    {retellCount} {retellCount === 1 ? "retell" : "retells"} saved
+                  </h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+                    Listen to your child’s saved story retells.
+                  </p>
+                  <button
+                    onClick={() => onNavigate?.("retell-library")}
+                    className="mt-4 self-start rounded-xl border border-primary/40 bg-card px-4 py-2 text-[14px] font-semibold text-primary transition-colors hover:bg-accent/40"
+                  >
+                    Listen
+                  </button>
+                </SmallCard>
               )}
             </div>
           </Zone>

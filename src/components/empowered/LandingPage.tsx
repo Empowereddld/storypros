@@ -1,3 +1,4 @@
+import { previews } from "@/edition/previewAssets";
 /* ─────────────────────────────────────────────
  * Landing Page — the public front door
  *
@@ -38,7 +39,6 @@ import {
   X,
 } from "lucide-react";
 
-
 const PILLAR_ICONS: Record<string, typeof MessagesSquare> = {
   MessagesSquare,
   GraduationCap,
@@ -46,18 +46,31 @@ const PILLAR_ICONS: Record<string, typeof MessagesSquare> = {
 };
 import { Reveal } from "./CharacterSection";
 import { StoryMathFormula } from "./StoryMathFormula";
-import familyDashboardAsset from "@/assets/family-dashboard.png.asset.json";
 import familyCtaAsset from "@/assets/family-cta.png.asset.json";
-import heroTabletAsset from "@/assets/hero-tablet.png.asset.json";
+import friends from "@/assets/dan-daria-highfive.webp";
+function showFallback(image: HTMLImageElement, src: string) {
+  if (image.dataset.fallback) {
+    if (image.getAttribute("src") !== readingBuddies) image.src = readingBuddies;
+    return;
+  }
+  image.dataset.fallback = "true";
+  image.alt = "";
+  image.src = src;
+}
 
 import stepReadAsset from "@/assets/step-read-understand.png.asset.json";
 import stepRetellAsset from "@/assets/step-retell-support.png.asset.json";
 import stepConnectAsset from "@/assets/step-connect-real-life.png.asset.json";
 
-
 const PATHWAY_IMAGES = [
-  { url: stepReadAsset.url, alt: "A child listening to a Story Pros story on a tablet with headphones" },
-  { url: stepRetellAsset.url, alt: "A mother and daughter retelling a Story Pros story together at a table" },
+  {
+    url: stepReadAsset.url,
+    alt: "A child listening to a Story Pros story on a tablet with headphones",
+  },
+  {
+    url: stepRetellAsset.url,
+    alt: "A mother and daughter retelling a Story Pros story together at a table",
+  },
   { url: stepConnectAsset.url, alt: "Two children sharing a tablet and talking about a story" },
 ];
 import { PreviewCarousel } from "./PreviewCarousel";
@@ -67,7 +80,6 @@ import {
   PRICE,
   PRICE_PERIOD,
   HERO,
-
   PARENT_PROBLEM,
   WHY_STORIES,
   WHY_STORIES_BENEFITS,
@@ -80,12 +92,10 @@ import {
   DESIGNED_FOR_INTRO,
   DESIGNED_FOR_NOTE,
   FOUNDERS,
-
   PRICING_HEADLINE,
   PRICING_SUBHEAD,
   FREE_TIER,
   MEMBERSHIP_TIER,
-
   FAQS,
 } from "@/data/landingContent";
 
@@ -124,7 +134,6 @@ const SKILL_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
   LayoutGrid,
 };
 
-
 export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -153,7 +162,11 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           <StoryProsLogo layout="row" size="sm" className="h-9" />
           <nav className="hidden items-center gap-3.5 text-[12.5px] font-bold text-ink-soft lg:flex lg:gap-6 lg:text-sm">
             {NAV_LINKS.map((link) => (
-              <a key={link.href} href={link.href} className="whitespace-nowrap transition-colors hover:text-primary">
+              <a
+                key={link.href}
+                href={link.href}
+                className="whitespace-nowrap transition-colors hover:text-primary"
+              >
                 {link.label}
               </a>
             ))}
@@ -196,7 +209,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
-
         </div>
 
         {/* Mobile menu panel */}
@@ -240,7 +252,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         )}
       </header>
 
-
       {/* ── Hero: audience → product → experience → action ── */}
       <section className="landing-hero relative overflow-hidden">
         <div className="mx-auto grid w-full max-w-[1240px] items-center gap-6 px-5 pb-8 pt-4 sm:gap-9 sm:px-8 sm:pb-10 sm:pt-8 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] lg:gap-[56px] lg:pb-[24px] lg:pt-[40px] min-[1200px]:min-h-[calc(100svh-72px)] min-[1200px]:py-[48px]">
@@ -259,8 +270,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             </p>
 
             <div className="mt-6 flex flex-col items-center gap-2.5 sm:mt-8 sm:flex-row sm:justify-center sm:gap-3 lg:items-center lg:justify-start">
-
-
               <button
                 onClick={onDemo}
                 className="press-pop inline-flex h-[52px] w-full max-w-[264px] items-center justify-center gap-2 whitespace-nowrap rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 sm:h-[56px] sm:w-auto sm:max-w-none sm:px-7 lg:px-7"
@@ -279,33 +288,34 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             </div>
           </div>
 
-
           {/* The app preview does the visual talking */}
           <div className="landing-scene relative mx-auto w-full max-w-[440px] sm:max-w-[500px] lg:max-w-[620px] min-[1200px]:max-w-[680px]">
             <img
-              src={heroTabletAsset.url}
+              src={previews.ask}
+              onError={(e) => showFallback(e.currentTarget, readingBuddies)}
+              width={1024}
+              height={768}
               alt="A Story Pros comprehension question on a tablet"
               loading="eager"
               className="landing-tablet w-full"
               fetchPriority="high"
             />
             <svg className="flight-route" viewBox="0 0 520 145" aria-hidden>
-              <path className="flight-ink" pathLength="1" d="M5 128C180 70 308 22 286 75S155 48 264 45Q346 53 417 25" />
+              <path
+                className="flight-ink"
+                pathLength="1"
+                d="M5 128C180 70 308 22 286 75S155 48 264 45Q346 53 417 25"
+              />
               <g className="paper-flight">
                 <path fill="#ffca2c" d="M-27 -20L40 0L-27 22L-15 0Z" />
                 <path fill="#e5960a" d="M-15 0L40 0L-22 10Z" />
                 <path fill="#ffeb92" d="M-27 -20L40 0L-17 -4Z" />
               </g>
             </svg>
-            <img className="reading-buddies" src={readingBuddies} alt="" aria-hidden="true"
-            />
+            <img className="reading-buddies" src={readingBuddies} alt="" aria-hidden="true" />
           </div>
-
         </div>
-
       </section>
-
-
 
       {/* ── Parent problem (two-column editorial) ── */}
       <section className="px-5 pb-16 pt-12 sm:px-6 sm:pb-20 sm:pt-16 lg:pb-[88px] lg:pt-[88px]">
@@ -330,11 +340,9 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                 </p>
               ))}
             </div>
-
           </div>
         </Reveal>
       </section>
-
 
       {/* ── Why stories: one connected story framework ── */}
       <section
@@ -367,7 +375,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
             {/* Beat 3 — where the framework helps */}
             <div className="mt-16 sm:mt-20">
-
               <h3 className="font-display text-[22px] font-extrabold text-primary sm:text-[26px]">
                 {WHY_STORIES_BENEFITS.heading}
               </h3>
@@ -403,8 +410,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </Reveal>
       </section>
 
-
-
       {/* ── How Story Pros works: the four-part pathway ── */}
       <section id="how-it-works" className="scroll-mt-20">
         <div className="mx-auto w-full max-w-6xl px-4 pt-16 pb-20 sm:px-6">
@@ -412,8 +417,8 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             How Story Pros Works
           </h2>
           <p className="mt-4 max-w-2xl text-base font-medium leading-relaxed text-ink-soft">
-            A familiar, supportive routine helps children focus on language, not on figuring out what
-            to do next.
+            A familiar, supportive routine helps children focus on language, not on figuring out
+            what to do next.
           </p>
 
           <div className="mt-10 grid gap-5 md:grid-cols-3 md:gap-4 lg:gap-6">
@@ -422,6 +427,9 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                 <article className="flex h-full flex-col overflow-hidden rounded-[24px] border border-accent/60 bg-card shadow-card">
                   <img
                     src={PATHWAY_IMAGES[i]?.url}
+                    onError={(e) =>
+                      showFallback(e.currentTarget, [previews.read, previews.order, previews.connect][i])
+                    }
                     alt={PATHWAY_IMAGES[i]?.alt}
                     loading="lazy"
                     className="aspect-[4/3] w-full object-cover"
@@ -448,7 +456,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               Same 3-step rhythm, every story.
             </span>
           </div>
-
         </div>
       </section>
 
@@ -476,7 +483,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           </div>
         </div>
       </section>
-
 
       {/* ── What children practise ── */}
       <section
@@ -527,6 +533,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           <div className="hidden lg:block">
             <img
               src={communityCircleZoomAsset.url}
+              onError={(e) => showFallback(e.currentTarget, friends)}
               alt="Children meeting together on a video call during a Story Pros Community Circle"
               loading="lazy"
               width={1447}
@@ -550,6 +557,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             {/* Mobile/tablet image sits between the body copy and the chips */}
             <img
               src={communityCircleZoomAsset.url}
+              onError={(e) => showFallback(e.currentTarget, friends)}
               alt="Children meeting together on a video call during a Story Pros Community Circle"
               loading="lazy"
               width={1447}
@@ -558,38 +566,35 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             />
 
             <div className="mt-6">
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {COMMUNITY.chips.map((chip) => {
+                  const Icon = SKILL_ICONS[chip.icon];
+                  return (
+                    <li
+                      key={chip.label}
+                      className="flex items-center gap-2.5 rounded-2xl border border-accent/50 bg-card px-3.5 py-2.5"
+                    >
+                      {Icon && <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
+                      <span className="text-[14.5px] font-semibold text-ink">{chip.label}</span>
+                    </li>
+                  );
+                })}
+              </ul>
 
-            <ul className="grid gap-2.5 sm:grid-cols-2">
-              {COMMUNITY.chips.map((chip) => {
-                const Icon = SKILL_ICONS[chip.icon];
-                return (
-                  <li
-                    key={chip.label}
-                    className="flex items-center gap-2.5 rounded-2xl border border-accent/50 bg-card px-3.5 py-2.5"
-                  >
-                    {Icon && <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden />}
-                    <span className="text-[14.5px] font-semibold text-ink">{chip.label}</span>
-                  </li>
-                );
-              })}
-            </ul>
+              <p className="mt-4 text-[13.5px] font-medium leading-relaxed text-ink-soft">
+                {COMMUNITY.note}
+              </p>
 
-            <p className="mt-4 text-[13.5px] font-medium leading-relaxed text-ink-soft">
-              {COMMUNITY.note}
-            </p>
-
-            <a
-              href="#membership"
-              className="press-pop mt-6 inline-flex h-[52px] items-center justify-center whitespace-nowrap rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
-            >
-              {COMMUNITY.cta}
-            </a>
+              <a
+                href="#membership"
+                className="press-pop mt-6 inline-flex h-[52px] items-center justify-center whitespace-nowrap rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2"
+              >
+                {COMMUNITY.cta}
+              </a>
             </div>
           </div>
         </div>
-
       </section>
-
 
       {/* ── Family dashboard (product proof) ── */}
       <section className="scroll-mt-20 bg-card/40">
@@ -600,7 +605,10 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               <div className="order-2 lg:order-2">
                 <div className="rounded-[28px] border border-accent/50 bg-accent/25 p-3 sm:p-5">
                   <img
-                    src={familyDashboardAsset.url}
+                    src={previews.dashboard}
+                    onError={(e) => showFallback(e.currentTarget, readingBuddies)}
+                    width={1024}
+                    height={1397}
                     alt="The Story Pros Family Dashboard on a tablet, showing what a child practised this week, a next step for home, a story just completed, and saved retells"
                     loading="lazy"
                     className="w-full rounded-[18px] drop-shadow-[0_14px_34px_rgba(82,29,153,0.10)]"
@@ -643,15 +651,11 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                     );
                   })}
                 </ul>
-
               </div>
             </div>
-
-
           </Reveal>
         </div>
       </section>
-
 
       {/* ── Who Story Pros is designed for (centered 2x3 grid) ── */}
       <section id="designed-for" className="scroll-mt-20">
@@ -689,14 +693,12 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               })}
             </ul>
 
-
             <p className="mx-auto mt-8 max-w-2xl text-center text-[13.5px] font-medium leading-relaxed text-ink-soft/80">
               {DESIGNED_FOR_NOTE}
             </p>
           </Reveal>
         </div>
       </section>
-
 
       {/* ── Built with expertise ── */}
       <section className="scroll-mt-20 bg-accent/25">
@@ -719,7 +721,11 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                   {/* Mobile: compact icon + text row. sm+: centered card. */}
                   <div className="flex h-full items-start gap-3 rounded-[18px] bg-card/70 px-4 py-3.5 text-left sm:flex-col sm:items-center sm:rounded-[22px] sm:border sm:border-accent/50 sm:bg-card sm:px-5 sm:py-6 sm:text-center sm:shadow-card">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/60 sm:h-11 sm:w-11">
-                      <Icon className="h-[18px] w-[18px] text-primary sm:h-5 sm:w-5" strokeWidth={1.75} aria-hidden />
+                      <Icon
+                        className="h-[18px] w-[18px] text-primary sm:h-5 sm:w-5"
+                        strokeWidth={1.75}
+                        aria-hidden
+                      />
                     </span>
                     <div className="min-w-0 sm:contents">
                       <p className="text-[15px] font-extrabold text-primary sm:mt-4 sm:text-base">
@@ -734,7 +740,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               );
             })}
           </div>
-
 
           <p className="mx-auto mt-8 max-w-2xl text-[13.5px] font-medium leading-relaxed text-ink-soft/80">
             {FOUNDERS.close}
@@ -834,7 +839,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </div>
       </section>
 
-
       {/* ── FAQ ── */}
       <section id="faq" className="scroll-mt-20 border-y border-accent/40 bg-card/50">
         <div className="mx-auto w-full max-w-[820px] px-4 py-14 sm:px-6">
@@ -859,7 +863,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </div>
       </section>
 
-
       {/* ── Final CTA: split banner, one product visual ── */}
       <section className="bg-accent/20">
         <div className="mx-auto w-full max-w-[1180px] px-4 py-16 sm:px-6 sm:py-20 lg:py-24">
@@ -870,12 +873,12 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                 <div className="relative h-[240px] sm:h-[300px] lg:h-auto lg:min-h-[440px]">
                   <img
                     src={familyCtaAsset.url}
+                    onError={(e) => showFallback(e.currentTarget, readingBuddies)}
                     alt="A mother and her son reading a Story Pros story together on a tablet at home"
                     loading="lazy"
                     className="absolute inset-0 h-full w-full object-cover object-[50%_38%]"
                   />
                 </div>
-
 
                 {/* Copy side */}
                 <div className="flex flex-col justify-center px-6 py-10 text-left sm:px-10 sm:py-12 lg:px-14 lg:py-16">
@@ -911,7 +914,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
         </div>
       </section>
 
-
       {/* ── Footer ── */}
       <footer className="border-t border-accent/50 bg-accent/40">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
@@ -922,7 +924,6 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             </p>
             <p className="mt-1 text-xs font-semibold text-ink-soft/80">By Empowered DLD</p>
           </div>
-
 
           <div>
             <p className="text-xs font-extrabold uppercase tracking-wide text-primary">
@@ -1010,7 +1011,6 @@ function FaqItem({
     </div>
   );
 }
-
 
 function CheckMark() {
   return (
