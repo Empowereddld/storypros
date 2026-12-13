@@ -57,7 +57,9 @@ import {
   categories,
   breaks,
   prizes,
-  moves,
+  danceIds,
+  eyeShapes,
+  hairRows,
   furniture,
   skins,
   hairColours,
@@ -193,7 +195,7 @@ const quick = [
   ["Jump", ArrowUpFromDot],
   ["Dance", Music2],
   ["Plane", Send],
-  ["Run", Footprints],
+  ["Stand", PersonStanding],
   ["Cheer", PartyPopper],
 ] as const;
 type Modal = "reel" | "map" | "settings" | "puzzle" | "safety" | "reset" | "tour" | null;
@@ -204,7 +206,7 @@ export function Showcase() {
     [modal, open] = useState<Modal>(null);
   const [cue, queue] = useState<Cue>({ id: "", seq: 0 }),
     [slot, category] = useState<Slot>("Tops"),
-    [trying, tryOn] = useState("plum"),
+    [trying, tryOn] = useState(s.equipped.Tops),
     [pet, choosePet] = useState(s.pet);
   const [tab, select] = useState(0),
     [group, groupMode] = useState(false),
@@ -278,7 +280,7 @@ export function Showcase() {
     location(p);
     open(null);
     category("Tops");
-    tryOn("plum");
+    tryOn(s.equipped.Tops);
     select(0);
     choosePet(s.pet);
     pick("");
@@ -346,11 +348,13 @@ export function Showcase() {
               <button
                 className={"sv-quick-" + name}
                 key={name}
-                onClick={() => play(name === "Dance" ? s.equipped.Moves : name)}
+                onClick={() =>
+                  play(name === "Stand" ? "" : name === "Dance" ? s.equipped.Dances : name)
+                }
               >
                 <Icon />
                 {name === "Dance"
-                  ? byId[s.equipped.Moves].name
+                  ? byId[s.equipped.Dances].name
                   : name === "Plane"
                     ? 0 in s.stars
                       ? "Fly loop"
@@ -404,13 +408,13 @@ export function Showcase() {
               </div>
               <h3>{tab ? "Hair style" : "Eyes"}</h3>
               <div className="sv-controls">
-                {(tab ? styles : ["Round", "Almond", "Ocean"]).map((n, i) => (
+                {(tab ? hairRows.flat() : eyeShapes.map((_, i) => i)).map((i) => (
                   <button
-                    key={n}
+                    key={i}
                     aria-pressed={(tab ? s.style : s.eyes) === i}
                     onClick={() => patch(tab ? { style: i } : { eyes: i })}
                   >
-                    {n}
+                    {tab ? styles[i] : eyeShapes[i]}
                   </button>
                 ))}
               </div>
@@ -428,7 +432,7 @@ export function Showcase() {
             </div>
           )}
           <div className="sv-controls">
-            {action("Turn", "Turn", <Orbit />)}
+            {action("", "Stand", <PersonStanding />)}
             {action("Wave", "Wave", <Hand />)}
             <button className="gold" onClick={() => go("shop")}>
               <Shirt />
@@ -448,7 +452,7 @@ export function Showcase() {
                 onClick={() => {
                   category(n);
                   tryOn(s.equipped[n]);
-                  play(n === "Moves" ? s.equipped[n] : "");
+                  play("");
                 }}
               >
                 {n}
@@ -466,7 +470,7 @@ export function Showcase() {
                       ? Crown
                       : slot === "Shoes"
                         ? Footprints
-                        : slot === "Moves"
+                        : slot === "Dances"
                           ? PersonStanding
                           : slot === "Extras"
                             ? Heart
@@ -477,7 +481,7 @@ export function Showcase() {
                     aria-pressed={trying === i.id}
                     onClick={() => {
                       tryOn(i.id);
-                      play(slot === "Moves" ? i.id : "");
+                      play("");
                     }}
                   >
                     <Icon fill={i.color} stroke="#4a346a" />
@@ -497,9 +501,9 @@ export function Showcase() {
           </div>
           <div className="sv-controls">
             {action(
-              slot === "Moves" ? trying : "Turn",
-              slot === "Moves" ? "Replay" : "Turn",
-              <Orbit />,
+              slot === "Dances" ? trying : "",
+              slot === "Dances" ? "Dance" : "Stand",
+              slot === "Dances" ? <Music2 /> : <PersonStanding />,
             )}
             {owned || s.coins >= item.price ? (
               <button
@@ -508,7 +512,7 @@ export function Showcase() {
                 onClick={() => {
                   set((old) => equip(old, trying));
                   say(owned ? "Equipped " + item.name : item.name + " · −" + item.price + " coins");
-                  play(slot === "Moves" ? trying : "Cheer");
+                  play("");
                 }}
               >
                 {active ? <Check /> : <ShoppingBag />}
@@ -567,7 +571,7 @@ export function Showcase() {
       return (
         <>
           <div className="sv-tabs">
-            {["Brain breaks", "Movement", "Expressions"].map((n, i) => (
+            {["Brain breaks", "Dances", "Expressions"].map((n, i) => (
               <button
                 key={n}
                 onClick={() => {
@@ -584,9 +588,9 @@ export function Showcase() {
             {(tab === 0
               ? breaks
               : tab === 1
-                ? [...moves.slice(1, 9), "Teleport", "Moonwalk", "Sit", "Read"]
+                ? [...danceIds]
                 : ["Wave", "Laugh", "Think", "Surprise", "Shrug", "Clap", "Cheer"]
-            ).map((n) => action(n))}
+            ).map((n) => action(n, byId[n]?.name ?? n))}
           </div>
           <div className="sv-controls">
             {action(cue.id || "Jumping jacks", "Replay", <RotateCcw />)}
@@ -1012,7 +1016,7 @@ export function Showcase() {
                   "Read a story, answer questions and unlock a toy.",
                 ],
                 ["park", "Try every toy", "Fly a kite, do a loop or kick a ball."],
-                ["moves", "Explore motion", "Try a brain break or perform a cartwheel."],
+                ["moves", "Explore motion", "Try a brain break or a dance."],
                 [
                   "room",
                   "Decorate your room",

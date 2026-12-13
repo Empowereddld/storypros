@@ -43,15 +43,3 @@ export function fringe(c: CanvasRenderingContext2D, hair: string) {
     2,
   );
 }
-export function iris(c: CanvasRenderingContext2D, i: number, eyes: number, face: number) {
-  const { transform, end, oval, p, grad } = pens(c);
-  transform(i * 13, 3, 0, i, eyes === 1 ? 0.81 : 1);
-  oval(0, 1, 8.4, 8, "#fffbef");
-  const x = face * i * 2 - 0.65;
-  oval(x, 1, 5.8, 7.1, grad(-5, 7, "#1d1123", eyes === 2 ? "#3395ae" : "#b66b37"), "#331822", 0.8);
-  oval(x, 0, 3.9, 5, "#201627");
-  oval(x - 2 * i, -2, 2.1, 2.35, "#fff");
-  oval(x + 2 * i, 4, 0.95, 0.95, "#fff9d2");
-  p("M-8 0 C-6 -9 5 -10 9 -2 L11 -3", null, "#351e22", 2.1);
-  end();
-}

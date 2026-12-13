@@ -1,5 +1,5 @@
 import { getStoriesByLevel } from "../services/stories";
-import { starter, categories, byId, type Save } from "./model";
+import { FINAL_ITEM, equip, migrateAvatar, starter, categories, byId, type Save } from "./model";
 
 export const books = getStoriesByLevel(1);
 export const walls = Array.from({ length: Math.ceil(books.length / 3) }, (_, w) =>
@@ -7,13 +7,13 @@ export const walls = Array.from({ length: Math.ceil(books.length / 3) }, (_, w) 
 );
 export const modes = { path: "Story path", first: "First story", all: "All stories" };
 export type Mode = keyof typeof modes;
-export const builds = ["Classic", "Taller", "Storybook"] as const;
+
 export const villageKey = "storypros-focused-village-v1";
 export type Bookmark = NonNullable<Save["reader"]>;
 export type Profile = ReturnType<typeof fresh>;
 export function fresh() {
   return {
-    player: { ...starter(), build: 2, hair: 6, skin: 5, style: 6 },
+    player: { ...starter(), hair: 6, skin: 5, style: 9 },
     mode: "path" as Mode,
     wall: 0,
     bookmarks: {} as Record<number, Bookmark>,
@@ -44,11 +44,10 @@ export function restore(raw: string | null): Profile {
   if (!raw) return fresh();
   try {
     const p = JSON.parse(raw) as Profile;
-    const s = p.player;
+    const s = migrateAvatar(p.player);
     if (
       !Object.hasOwn(modes, p.mode) ||
       !walls[p.wall] ||
-      !builds[s.build] ||
       !Number.isInteger(s.coins) ||
       s.coins < 0 ||
       !Array.isArray(s.owned) ||
@@ -72,4 +71,14 @@ export function restore(raw: string | null): Profile {
   } catch {
     return fresh();
   }
+}
+
+// The wallet is finite. A full collection earns the wings even if all the stars were spent.
+export function completedLibrary(player: Save) {
+  return books.length > 0 && books.every((_, i) => Object.hasOwn(player.stars, i));
+}
+
+export function wearPreview(player: Save, id: string) {
+  const earned = id === FINAL_ITEM && !player.owned.includes(id) && completedLibrary(player);
+  return equip(earned ? { ...player, owned: [...player.owned, id] } : player, id);
 }

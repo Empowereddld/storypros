@@ -1,6 +1,7 @@
-import { byId, hairColours, skins, type Save } from "./model";
+import { FINAL_ITEM, byId, hairColours, skins, type Save } from "./model";
 import { pens, pi, sin, cos } from "./pens";
-import { iris, clouds, fringe } from "./expressions";
+import { eyes, hairBack, hairTop, storyWings } from "./customArt";
+import { clouds, fringe } from "./expressions";
 export { pens, pi, sin, cos };
 export function person(
   c: CanvasRenderingContext2D,
@@ -17,13 +18,14 @@ export function person(
 ) {
   const { transform, end, oval, box, p, grad, glint } = pens(c);
   const { Tops: top, Shoes: shoe, Hats: hat, Extras: extra } = save.equipped;
+  if (!pose && !walk) clock = 0;
   const coat = top === "plum",
     hair = hairColours[save.hair],
     light = skins[save.skin],
     skin = "#4b1e2790",
     shine = "#ffffff28",
     shirt = byId[top].color,
-    seam = "#41184775";
+    seam = top === "white" ? "#83778d60" : "#41184775";
   const story = save.build === 2,
     tall = save.build === 1;
   const hip = save.chair ? 32 : tall ? 71 : story ? 60 : 32;
@@ -31,49 +33,43 @@ export function person(
   const head = tall ? 0.87 : story ? 0.68 : 1;
   const pivot = hip + torso * 31;
   const satin = c.createLinearGradient(-21, 0, 21, 0);
-  ["#45163955", "#ffffff2a", "#ffffff07", "#40102730", "#4b11275c"].forEach((v, i) =>
-    satin.addColorStop(i / 4, v),
-  );
+  (top === "white"
+    ? ["#a59cb233", "#ffffff2a", "#ffffff07", "#766d7e09", "#90879933"]
+    : ["#45163955", "#ffffff2a", "#ffffff07", "#40102730", "#4b11275c"]
+  ).forEach((v, i) => satin.addColorStop(i / 4, v));
   const pulse = sin(t * pi),
-    beat = sin(6 * pi * t) * pulse,
-    cycle = sin(t * 3 * pi) ** 2;
+    cycle = sin(t * 2 * pi) ** 2;
   const wave = ["Wave", "High five", "Follow me"].includes(pose) ? pulse : 0,
     jack = pose === "Jumping jacks" ? cycle : 0,
     frog = pose === "Frog hops" ? cycle : 0;
-  const dance = ["Dance", "Laugh", "Cheer"].includes(pose) ? beat : 0,
-    jump =
-      pose === "Jump"
-        ? 4 * t * (1 - t)
-        : pose === "Hero"
-          ? Math.max(0, sin(1.5 * pi * t))
-          : frog * 0.68 + jack * 0.23;
+  const groove = sin(t * 2 * pi) * pulse;
+  const sway = pose === "Sway" ? groove : 0,
+    disco = pose === "Disco" ? groove : 0;
+  const shuffle = pose === "Shuffle" ? sin(t * 4 * pi) * pulse : 0;
+  const robot = pose === "Robot" ? Math.tanh(6 * sin(t * 2 * pi)) * pulse : 0;
+  const dance = ["Dance", "Laugh", "Cheer"].includes(pose)
+    ? sin(4 * pi * t) * pulse * 0.68
+    : sway * 0.42 + disco * 0.22 + shuffle * 0.25;
+  const jump = pose === "Jump" ? 4 * t * (1 - t) : frog * 0.68 + jack * 0.23;
+  if (shuffle) walk = shuffle;
   const throwing = ["Plane", "Throw", "Fetch", "Pass", "Bubbles", "Kite", "Water", "Kick"].includes(
     pose,
   )
     ? sin(Math.min(1, t * 3) * pi)
     : 0;
-  const glide = pose === "Glide" ? pulse : 0,
-    flip = pose === "Cartwheel" && !save.chair ? t * 2 * pi : 0,
-    cheer = pose === "Cheer" ? pulse : 0;
-  const turn =
-    pose === "Spin" || pose === "Turn" || (pose === "Cartwheel" && save.chair)
-      ? cos(2 * pi * t)
-      : 1;
+  const cheer = pose === "Cheer" ? pulse : 0;
   const sit = pose === "Sit" || pose === "Read" ? pulse : 0,
     stretch = pose === "Stretch" ? pulse : 0,
     clap = pose === "Clap" ? cycle : 0;
   const blink = clock > 0 && clock % 4.8 > 4.66;
   if (["March", "Run", "Skip", "Moonwalk"].includes(pose))
     walk = sin(t * pi * (pose === "Run" ? 14 : 8)) * pulse;
-  const swing = save.chair ? 0 : walk * (hip > 32 ? 0.4 : 0.56),
-    slump = pose === "Hero" ? Math.max(0, -sin(3 * pi * t - 2 * pi)) * (t > 2 / 3 ? 1 : 0) : 0;
+  const swing = save.chair ? 0 : walk * (hip > 32 ? 0.4 : 0.56);
   const bob =
     (save.chair ? 0 : 2.5 * Math.abs(walk)) +
     7 * Math.abs(dance) +
     jump * 50 +
-    glide * 36 -
-    sit * 12 -
-    slump * 14 +
+    -sit * 12 +
     (pose === "Skip" ? Math.abs(walk) * 17 : 0) +
     1.2 * sin(clock * 3);
   transform(
@@ -89,9 +85,14 @@ export function person(
   transform(0, 1, 0, 1, 0.25);
   oval(0, 0, 45, 45, shadow);
   end();
-  transform(0, -bob - pivot, flip, turn * (1 - 0.08 * Math.abs(face)), 1);
+  transform(sway * 9 + shuffle * 10, -bob - pivot, 0, 1 - 0.08 * Math.abs(face), 1);
   transform(0, pivot);
   transform(0, 32 - hip);
+  if (extra === FINAL_ITEM) {
+    transform(0, 0, 0, save.chair ? 0.81 : 1);
+    storyWings(c, pulse * (pose === "Wave" || dance || robot || shuffle ? 1 : 0));
+    end();
+  }
   if (extra === "wings") {
     for (const i of [-1, 1]) {
       transform(0, -32 - 21 * torso, 0, i, torso);
@@ -120,7 +121,13 @@ export function person(
   transform(
     0,
     -32,
-    dance * 0.13 + face * 0.08 + stretch * 0.24 + (pose === "Think" ? -0.16 * pulse : 0),
+    sway * 0.18 +
+      disco * 0.12 +
+      robot * 0.08 +
+      dance * 0.13 +
+      face * 0.08 +
+      stretch * 0.24 +
+      (pose === "Think" ? -0.16 * pulse : 0),
   );
   for (const i of [-1, 1]) {
     const kick = pose === "Kick" && i === 1 ? sin(Math.min(1, t * 3) * pi) : 0;
@@ -133,9 +140,7 @@ export function person(
     transform(
       11 * i,
       0,
-      angle -
-        dance * 0.45 -
-        i * (jump * 0.61 + jack * 0.57 + sit * 0.94 + slump * 0.99 + glide * 0.38 + kick * 1.3),
+      angle - dance * 0.45 - i * (jump * 0.61 + jack * 0.57 + sit * 0.94 + kick * 1.3),
     );
     const leg = (hip - 6 + 2.5 * Math.abs(stride) - lift) / 26;
     box(-7, -5, 14, 11 * leg + 10, 6, story ? "#263559" : "#332d59");
@@ -145,7 +150,7 @@ export function person(
     transform(0, 15 * (leg - 1));
     box(-6, 8, 12, 6, 2, "#fff2cf");
     transform(0, 15, -angle - bend + stride * 0.09, i * (1 + 0.08 * stride), 1 + 0.08 * stride);
-    box(-8, -4, 23, 12, 6, "#863d40");
+    box(-8, -4, 23, 12, 6, shoe === "black" ? "#18161e" : "#863d40");
     box(-8, shoe === "boots" ? -11 : -6, 23, shoe === "boots" ? 17 : 11, 5, byId[shoe].color);
     box(-9, 2, 25, 5, 2, "#fff8dd");
     box(-7, -5, 18, 2, 1, "#fff6de59");
@@ -179,10 +184,12 @@ export function person(
     const lift =
       jack * 1.85 +
       stretch * 2 +
-      glide * 1.26 +
+      Math.max(0, disco * i) * 2.45 +
+      Math.abs(sway) * 0.86 +
+      Math.max(0, robot * i) * 1.25 +
+      Math.abs(shuffle) * 0.5 +
       cheer * 1.45 +
-      (pose === "Shrug" ? 0.84 * pulse : 0) +
-      (flip ? pulse * 2 : 0);
+      (pose === "Shrug" ? 0.84 * pulse : 0);
     transform(
       20 * i,
       -24 * torso,
@@ -191,7 +198,17 @@ export function person(
     box(-5, -1, 10, 16 * torso, 4, light);
     box(-7, -3, 14, 22, 6, seam);
     box(-6, -5, 12, 21, 5, coat ? "#f7e5b6" : shirt);
-    transform(0, 14 * torso, -i * (0.13 + h * 0.66 + jump * 0.31 + Math.abs(dance) * 0.38));
+    transform(
+      0,
+      14 * torso,
+      -i *
+        (robot * i * 1.45 +
+          Math.abs(shuffle) * 0.86 +
+          0.13 +
+          h * 0.66 +
+          jump * 0.31 +
+          Math.abs(dance) * 0.38),
+    );
     box(-5, -4, 11, 14 * torso + 4, 5, coat ? shirt : light);
     transform(0, 13 * (torso - 1));
     box(-5, -4, 10, 17, 5, grad(-5, 13, "#4514314a", "#ffffff0d"));
@@ -210,13 +227,18 @@ export function person(
     2.4,
   );
   p("M-13 -31 Q0 -37 13 -31 Q24 -29 20 -13 L21 2 Q2 7 -21 2 L-20 -13 Q-24 -30 -13 -31Z", satin);
-  p("M-19 -1 Q0 3 19 -1", null, coat ? "#f8dea9" : seam, 3);
+  if (top !== "white") p("M-19 -1 Q0 3 19 -1", null, coat ? "#f8dea9" : seam, 3);
   if (coat) {
     p("M-6 -31 L0 -20 6 -31 M0 -20 V1", null, "#f7e5b6", 2);
     glint(11, -16, 6, "#ffdb62");
     p("M-16 -12 L-10 -9", null, "#fffcda", 2);
   } else {
-    p("M-12 -30 Q0 -20 12 -30", null, "#fff9dfc9", 3);
+    p(
+      "M-12 -30 Q0 -20 12 -30",
+      null,
+      top === "white" ? "#e8e6ee" : "#fff9dfc9",
+      top === "white" ? 1.5 : 3,
+    );
     if (top === "sun" || top === "star") {
       p(
         "M0 -23 L3 -17 L10 -16 L5 -11 L6 -5 L0 -8 L-6 -5 L-5 -11 L-10 -16 L-3 -17Z",
@@ -226,8 +248,12 @@ export function person(
       );
     }
   }
-  if (top === "teal" || top === "jersey") {
+  if (top === "teal") {
     for (let i of [0, 1, 2]) box(-18, -19 + i * 7, 36, 3, 1, "#ffffffba");
+  }
+  if (top === "jersey") {
+    p("M-17 -27 L0 -17 L17 -27", null, "#f7f9ff", 3.2);
+    for (const side of [-1, 1]) box(14 * side - 2, -14, 4, 9, 1, "#ffefdd");
   }
   if (top === "leaf") {
     box(-15, -18, 12, 11, 2, "#4a782c");
@@ -238,6 +264,17 @@ export function person(
     box(-15, -16, 30, 12, 3, "#83bbda");
     box(-12, -13, 12, 3, 1, "#325c92");
     oval(8, -10, 3, 3, "#ff6d43");
+  }
+  if (extra === FINAL_ITEM) {
+    p("M-18 -26 Q0 -10 18 -26", null, "#b76720", 3);
+    p("M-18 -27 Q0 -11 18 -27", null, "#ffe47b", 2);
+    p(
+      "M0 -18 Q-6 -22 -12 -20 V-9 Q-5 -10 0 -7 Q5 -10 12 -9 V-20 Q6 -22 0 -18Z",
+      "#31217c",
+      "#ffcd62",
+      1.8,
+    );
+    glint(0, -14, 5, "#8affff");
   }
   if (extra === "scarf") {
     box(-21, -34, 42, 12, 5, "#d6364d");
@@ -250,7 +287,6 @@ export function person(
   end();
   if (story || tall) {
     box(-8, -39 * torso, 16, 12 * torso, 7, light);
-    oval(0, -35 * torso, 8, 3, skin);
   }
   transform(
     2 * face,
@@ -259,6 +295,13 @@ export function person(
     head,
     story ? head * 1.08 : head,
   );
+  // Never paint the hair under the jaw, even for the widest or longest styles.
+  c.save();
+  c.beginPath();
+  c.rect(-105, -90, 210, 180);
+  c.rect(-18, 24, 36, 66);
+  c.clip("evenodd");
+  hairBack(c, save.style, hair);
   if (save.style === 6) clouds(c, hair, clock);
 
   if (save.style === 0) {
@@ -279,7 +322,8 @@ export function person(
         oval(i * (32 + 3 * sin(a * 0.63)), 4 + a * 7, 8, 8, hair);
         if (a === 5) oval(i * 34, 36, 6, 5, "#ec6faa");
       }
-  if (save.style !== 4) oval(0, -5, 38, 39, hair);
+  if (save.style !== 4) oval(0, -10, 37, save.style === 12 ? 27 : 33, hair);
+  c.restore();
 
   for (let i of [-1, 1]) {
     oval(i * 34, 5, 8, 10, skin);
@@ -301,30 +345,19 @@ export function person(
   }
   transform(6 * face, 0);
   for (let i of [-1, 1]) {
-    oval(i * 21, 13, 7, 3.5, "#da544a70");
     if (blink || ((pose === "Dance" || pose === "Laugh") && pulse > 0.35)) {
       transform(i * 13, 4);
       p("M-5 1 Q0 -5 5 1", null, "#352139", 3);
       end();
-    } else if (story) iris(c, i, save.eyes, face);
-    else {
-      oval(i * 13, 4, 4.4, save.eyes === 1 ? 5 : 6.6, save.eyes === 2 ? "#264d63" : "#2d1a2d");
-      oval(i * 13 + 1.4, 1.6, 1.6, 2, "#fff");
-    }
-    transform(i * 14, story ? -10 : -6, -0.09 * i);
-    p("M-5 0 Q-1 -3 4 0", null, hair, story ? 3.5 : 2.5);
+    } else eyes(c, i, save.eyes, save.iris, face);
+    transform(i * 14, -9, -0.09 * i);
+    p("M-5 0 Q-1 -3 5 0", null, hair, 2.8);
     end();
   }
-  if (story) {
-    p("M-3 10 Q-1 13 3 10", null, skin, 1.6);
-    oval(-1, 9, 2, 0.9, "#ffffff55");
-    if (save.glasses) {
-      for (const i of [-1, 1]) box(14 * i - 12, -6, 24, 20, 7, "#ffffff16", "#221e2b", 3);
-      p("M-3 1 H3 M-26 1L-33 -1 M26 1L33 -1", null, "#221e2b", 3);
-    }
-  } else if (save.glasses) {
-    for (let i of [-1, 1]) oval(i * 14, 5, 11.8, 10, "#ffffff21", "#241f4c", 2.8);
-    p("M-3 4 H3", null, "#241f4c", 3);
+  p("M-2 10 Q0 12 2 10", null, skin, 1.4);
+  if (save.glasses) {
+    for (const i of [-1, 1]) oval(i * 14, 3.6, 11.65, 11.65, "#ffffff12", "#261c39", 2.35);
+    p("M-2.5 2 Q0 0 2.5 2 M-26 1L-33 -1 M26 1L33 -1", null, "#261c39", 2.35);
   }
   if (pose === "Surprise" && pulse > 0.4) oval(0, 19, 5, 6, "#622138");
   else {
@@ -333,7 +366,8 @@ export function person(
     oval(0, 21, 3.8, 1.7, "#ff8490");
   }
   end();
-  if (save.style === 7) fringe(c, hair);
+  if (save.style >= 8) hairTop(c, save.style, hair);
+  else if (save.style === 7) fringe(c, hair);
   else if (save.style === 0 || save.style === 1 || save.style === 6) {
     for (let i = 0; i < 6; i++) {
       let X = -30 + i * 12,

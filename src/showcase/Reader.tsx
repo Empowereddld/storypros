@@ -116,7 +116,7 @@ export function Reader({
     setWon(null);
     setOpen(true);
     const reader = r?.book === book ? r : { book, page: 0, missed: [] };
-    if ([6, 10].includes(reader.page)) play(breaks[reader.page === 6 ? 0 : 1]);
+    play("");
     update({ ...s, reader });
   }
   if (won)
@@ -243,7 +243,7 @@ export function Reader({
       sound(true);
       return;
     }
-    if (n === 6 || n === 10) play(breaks[n === 6 ? 0 : 1]);
+    if (n === 6 || n === 10 || isBreak) play("");
     update({ ...s, reader: { ...r, page: n } });
   }
   return (
@@ -270,7 +270,7 @@ export function Reader({
             key={activity}
             s={s}
             place="moves"
-            cue={cue.id === activity ? cue : { id: activity, seq: 0 }}
+            cue={cue.id === activity ? cue : { id: "", seq: cue.seq }}
             go={() => {}}
             play={play}
             breakMode
@@ -280,9 +280,19 @@ export function Reader({
             <h2>{activity}</h2>
             <p>Brain break {page === 6 ? "1" : "2"} of 2</p>
             <button onClick={() => play(activity)}>
-              <RotateCcw />
-              Again
+              {cue.id === activity ? (
+                <>
+                  <RotateCcw />
+                  Again
+                </>
+              ) : (
+                <>
+                  <Play />
+                  Play
+                </>
+              )}
             </button>
+            <button onClick={() => play("")}>Stand</button>
             <button className="primary" onClick={() => step(page + 1)}>
               Continue
             </button>

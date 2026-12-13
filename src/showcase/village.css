@@ -33,7 +33,6 @@
     .sp-buy,
     .sp-toggles,
     .sp-cats,
-    .sp-builds,
     .sp-modes,
     .sp-try,
     .sp-purchased
@@ -177,8 +176,7 @@
   cursor: crosshair;
 }
 .sp-game .sp-place,
-.sp-game .sp-door,
-.sp-game .sp-mirrors button {
+.sp-game .sp-door {
   position: absolute;
   display: block;
   background: none;
@@ -256,7 +254,7 @@
     #fff0 90deg
   );
   mask-image: radial-gradient(#000, #0008 42%, transparent 70%);
-  animation: sp-swirl 7s linear infinite;
+
   mix-blend-mode: screen;
 }
 .sp-dust {
@@ -268,7 +266,6 @@
   aspect-ratio: 1;
   background: #fff9ae;
   clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
-  animation: sp-glint 3s ease-in-out infinite;
 }
 .sp-walker {
   position: absolute;
@@ -434,7 +431,6 @@
   inset: 1px;
   border-radius: inherit;
   box-shadow: 0 0 2cqh 0.8cqh var(--glow);
-  animation: sp-glow 2.7s ease-in-out infinite;
 }
 .sp-view {
   inset: 5.4% 7% 4%;
@@ -454,7 +450,6 @@
   border-radius: inherit;
   background: linear-gradient(122deg, transparent 22%, #fff5 32%, transparent 44%);
   background-size: 320% 100%;
-  animation: sp-shine 6s ease-in-out infinite;
 }
 .sp-view img {
   width: 100%;
@@ -606,29 +601,6 @@
 .sp-game .walking .sp-gateway,
 .sp-game .walking span {
   animation: sp-pop 0.6s ease-in-out;
-}
-@keyframes sp-glow {
-  50% {
-    opacity: 0.56;
-  }
-}
-@keyframes sp-glint {
-  0%,
-  100% {
-    opacity: 0.08;
-    scale: 0.35;
-  }
-  50% {
-    opacity: 1;
-    scale: 1.15;
-    translate: 4px -14px;
-    rotate: 60deg;
-  }
-}
-@keyframes sp-swirl {
-  to {
-    rotate: 360deg;
-  }
 }
 @keyframes sp-in {
   from {
@@ -958,7 +930,7 @@
   mask-image: linear-gradient(120deg, black, transparent 40%, black);
 }
 .sp-fitting.store {
-  background-size: cover;
+  background-size: 100% 100%;
   background-position: center;
   background-color: #9257ae;
 }
@@ -991,84 +963,46 @@
   background: #6536b8;
   color: white;
 }
-.sp-mirrors {
+.sp-mannequin {
   position: absolute;
-  inset: 5% 3% 18%;
-  display: flex;
-  gap: 2.2%;
-  justify-content: center;
+  inset: 2% 2% max(17%, 66px);
+  isolation: isolate;
 }
-.sp-game .sp-mirrors button {
-  position: relative;
-  flex: 1;
-  max-width: 100%;
-  border-radius: 120px 120px 26px 26px;
-  background: linear-gradient(#ffffff82, #fff3);
-  border: 2px solid #ffffff98;
-}
-.sp-game .sp-mirrors button[aria-pressed="true"] {
-  box-shadow:
-    inset 0 0 0 3px #fff,
-    0 7px 0 #6b3dc3,
-    0 12px 24px #54198b20;
-  background: linear-gradient(#fffbed, #fff5);
-  border: 3px solid #753dc5;
-}
-.sp-mirrors button:only-child,
-.sp-mirrors button:only-child[aria-pressed="true"] {
-  background: none;
-  box-shadow: none;
-  border: none;
-}
-.sp-mirrors button:before {
+.sp-mannequin:before {
   content: "";
   position: absolute;
-  bottom: 17%;
-  left: 10%;
-  width: 80%;
-  height: 10%;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(78%, 64cqh);
+  height: 11%;
   border-radius: 50%;
-  background: linear-gradient(0deg, #ffd48b, #fffbde);
+  background: linear-gradient(0deg, #ffc986, #fff7d8);
   box-shadow:
-    0 6px 0 #e8a75e,
-    0 11px 14px #87399b38;
+    0 6px #d89551,
+    0 10px 12px #87399b3b;
+  z-index: -1;
 }
-.sp-mirrors button:only-child:before {
-  width: 48%;
-  left: 26%;
-  bottom: 8%;
-}
-.sp-mirrors button span {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  bottom: 5%;
-  left: 0;
+.sp-mannequin .sp-actor {
   width: 100%;
-  font-size: clamp(0.83rem, 2.5cqw, 1.2rem);
-  font-weight: 750;
-  color: #4f2f86;
+  height: 100%;
+  display: block;
 }
-.sp-mirrors button span svg {
-  width: 1em;
+.sp-game .sp-zoom {
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  color: #6737af;
 }
-.sp-mirrors button .sp-actor,
 .store > .sp-actor {
-  position: absolute;
-  inset: 0;
-  width: 100%;
   height: 83%;
-}
-.sp-mirrors button:only-child .sp-actor {
-  height: 93%;
-}
-.store > .sp-actor {
-  height: 89%;
   width: 80%;
   left: 10%;
   filter: drop-shadow(0 6px 7px #45162755);
+}
+.sp-game .sp-try {
+  z-index: 1;
+  pointer-events: none;
 }
 .sp-game .sp-try,
 .sp-game .sp-purchased {
@@ -1153,34 +1087,6 @@
 .sp-buy span {
   color: #146f61;
   font-size: 0.9rem;
-}
-.sp-inspire {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-radius: 24px;
-  background: #fff3d8;
-  padding: 16px;
-  margin: 24px 0;
-}
-.sp-inspire img {
-  width: 40%;
-  max-width: 180px;
-}
-.sp-inspire button {
-  font-size: 0.87rem;
-  padding: 8px 12px;
-  min-height: 42px;
-  background: #fffef9;
-  margin: 10px 7px 0 0;
-  box-shadow: 0 3px #ebcb97;
-}
-.sp-game .sp-builds {
-  margin-top: 14px;
-  flex-wrap: wrap;
-}
-.sp-builds button {
-  flex: 1;
 }
 .sp-group {
   margin-bottom: 22px;
@@ -1315,28 +1221,15 @@
     grid-template-columns: 1fr;
     grid-template-rows: 44% 56%;
   }
-  .sp-mirrors {
-    inset: 4% 3% max(20%, 64px);
-  }
   .sp-game .sp-motion {
     bottom: 2.5%;
     padding: 2px;
-  }
-  .sp-game .sp-mirrors button span {
-    font-size: clamp(12px, 3.4cqw, 18px);
-    gap: 2px;
-  }
-  .sp-game .sp-mirrors button:before {
-    bottom: 20%;
-  }
-  .sp-mirrors button .sp-actor {
-    height: 80%;
   }
   .sp-game .store {
     background-size: 100% 100%;
   }
   .store > .sp-actor {
-    height: 85%;
+    height: 83%;
     top: -1%;
   }
   .sp-game .sp-try {
@@ -1362,28 +1255,6 @@
   }
   .sp-game .sp-scroll h2 {
     font-size: 1.1rem;
-  }
-  .sp-inspire {
-    padding: 10px;
-    margin: 16px 0;
-  }
-  .sp-inspire img {
-    max-width: 120px;
-    width: 28%;
-  }
-  .sp-inspire button {
-    font-size: 0.79rem;
-    padding: 5px 9px;
-  }
-  .sp-inspire h3 {
-    font-size: 0.95rem;
-  }
-  .sp-game .sp-builds button {
-    font-size: 0.88rem;
-    padding: 9px;
-  }
-  .sp-game .sp-builds {
-    margin-top: 8px;
   }
   .sp-game .sp-buy button {
     padding: 9px 12px;
@@ -1537,12 +1408,6 @@
   .sp-game .sp-scroll {
     padding: 9px 4% 15px;
   }
-  .sp-game .sp-mirrors {
-    inset: 3% 3% 23%;
-  }
-  .sp-game .sp-mirrors button span {
-    font-size: 12px;
-  }
   .sp-game .sp-try {
     font-size: 11px;
     max-width: 32%;
@@ -1599,5 +1464,251 @@
   53% {
     scale: 1.02;
     filter: drop-shadow(0 0 10px #ffd06b);
+  }
+}
+/* No animated background at rest. Glow is an availability cue. */
+.sp-world > .sp-dust,
+.sp-vortex {
+  display: none;
+}
+.sp-view .sp-dust i {
+  opacity: 0.66;
+  scale: 0.72;
+}
+.sp-game .sp-action button[aria-pressed="true"] {
+  background: #6437ac;
+  color: white;
+  box-shadow:
+    0 3px #402361,
+    inset 0 0 0 2px #fff4cc;
+}
+.sp-game .sp-action button[aria-pressed="true"] svg {
+  color: #fff;
+}
+.sp-game .sp-group-row:has(.sp-cut) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.sp-game .sp-group-row:has(.sp-eyes) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sp-game .sp-group-row .sp-cut {
+  width: 100%;
+  padding: 5px 3px 9px;
+  gap: 3px;
+  font-size: 0.88rem;
+}
+.sp-game .sp-group-row .sp-cut canvas {
+  max-width: 100px;
+}
+.sp-game .sp-group-row .sp-eyes canvas {
+  aspect-ratio: 2.05;
+  max-width: 126px;
+  border-radius: 10px;
+}
+.sp-game .sp-options-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sp-game .sp-unhat {
+  margin: 0 0 15px;
+}
+.sp-game .sp-treasure {
+  display: flex;
+  border-radius: 19px;
+  width: 100%;
+  padding: 5px 14px 5px 7px;
+  gap: 10px;
+  justify-content: flex-start;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 10% 40%, #6551a7, transparent 52%),
+    linear-gradient(130deg, #171550, #3e246b);
+  border: 2px solid #f4cf70;
+  color: white;
+  box-shadow: 0 3px 0 #c88838;
+  margin: 0 0 16px;
+}
+.sp-game .sp-treasure[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px #8a5bd1,
+    inset 0 0 0 1px #ffe39b;
+}
+.sp-treasure canvas {
+  height: 88px;
+  width: 92px;
+  flex: none;
+}
+.sp-treasure span {
+  display: grid;
+  gap: 5px;
+}
+.sp-treasure strong {
+  font-size: 1.08rem;
+}
+.sp-treasure small {
+  font-size: 0.91rem;
+  color: #ffe7a1;
+}
+.sp-game .sp-treasure svg.lucide-star {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.09em;
+  fill: #ffca58;
+  color: #ffe065;
+  margin-right: 4px;
+}
+.sp-game .sp-treasure svg.lucide-check {
+  margin-left: auto;
+}
+.sp-game .sp-wallet b {
+  animation: none;
+}
+.sp-game .sp-main {
+  animation: none;
+}
+.sp-game .sp-motion {
+  bottom: max(8px, 3%);
+}
+.sp-game .store > .sp-actor {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  height: min(83%, calc(100% - 50px));
+  top: 0;
+}
+.sp-game .sp-motion button {
+  padding: 8px 12px;
+  min-height: 44px;
+}
+.sp-game .sp-action button,
+.sp-game .sp-cats button {
+  min-height: 44px;
+}
+.sp-game .sp-door .sp-gateway:before {
+  opacity: 0.85;
+}
+@media (max-width: 780px), (max-height: 600px) {
+  .sp-game .sp-group-row .sp-cut {
+    font-size: 0.8rem;
+  }
+  .sp-game .sp-treasure {
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 4px 9px 4px 4px;
+  }
+  .sp-treasure canvas {
+    height: 70px;
+    width: 77px;
+  }
+  .sp-treasure strong {
+    font-size: 0.95rem;
+  }
+  .sp-treasure small {
+    font-size: 0.8rem;
+  }
+  .sp-game .sp-motion button {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+  .sp-game .sp-motion {
+    padding: 3px;
+  }
+  .sp-game .sp-colour {
+    width: calc((100% - 7 * 8px) / 8);
+    max-width: 45px;
+    min-height: 0;
+    aspect-ratio: 1;
+  }
+  .sp-game .sp-group-row {
+    gap: 8px;
+  }
+  .sp-game .sp-group {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 410px) {
+  .sp-game .sp-hint {
+    font-size: 12px;
+    gap: 4px;
+    padding: 8px;
+  }
+  .sp-game .sp-action {
+    gap: 5px;
+  }
+  .sp-game .sp-cats {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .sp-game .sp-cats button {
+    font-size: clamp(11px, 3.24vw, 13px);
+    padding-inline: 1px;
+  }
+  .sp-game .sp-group-row:has(.sp-cut) {
+    gap: 6px;
+  }
+}
+@media (max-width: 359px), (max-height: 500px) {
+  .sp-game .sp-motion button {
+    padding: 6px;
+    font-size: 13px;
+    min-height: 40px;
+  }
+  .sp-game .sp-group-row .sp-cut {
+    font-size: 12px;
+  }
+  .sp-game .sp-treasure {
+    margin-bottom: 10px;
+  }
+  .sp-treasure canvas {
+    height: 57px;
+    width: 60px;
+  }
+}
+/* Leave room to browse beneath the fitting stage even on small phones. */
+@media (max-height: 700px) and (max-width: 600px) and (orientation: portrait) {
+  .sp-game .sp-boutique {
+    grid-template-rows: 39% 61%;
+  }
+  .sp-game .sp-boutique .sp-tabs,
+  .sp-game .sp-boutique .sp-buy {
+    padding: 4px 10px 6px;
+  }
+  .sp-game .sp-boutique .sp-shelf {
+    padding: 7px 10px 14px;
+  }
+  .sp-game .sp-tops {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-tops .sp-treasure {
+    order: 2;
+    flex: none;
+    margin-top: 12px;
+  }
+  .sp-shelf .sp-stock {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .sp-game .sp-stock .sp-item {
+    padding: 3px 3px 5px;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .sp-game .sp-item span {
+    display: flex;
+    justify-content: center;
+  }
+  .sp-game .sp-item canvas {
+    width: 56px;
+    height: 56px;
+  }
+  .sp-game .sp-item small {
+    font-size: 12px;
   }
 }

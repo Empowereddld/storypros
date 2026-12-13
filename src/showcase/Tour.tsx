@@ -50,9 +50,9 @@ export function Tour({
     decor: { ...s.decor, Trophy: { x: 262, y: 444 }, Lamp: { x: 865, y: 420 } },
     equipped: {
       ...s.equipped,
-      Tops: index > 1 ? "plum" : "sun",
+      Tops: index > 1 ? "plum" : "white",
       Hats: index === 2 ? "crown" : "none",
-      Shoes: index > 1 ? "ice" : "red",
+      Shoes: index > 1 ? "ice" : "black",
     },
   };
   return (

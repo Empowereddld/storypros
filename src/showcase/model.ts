@@ -25,12 +25,52 @@ export const hairColours = [
   "#391b18",
   "#69341d",
 ];
-export const styles = ["Puffs", "Curls", "Fringe", "Bob", "Bald", "Braids"];
+// Style IDs are persisted. Display order is independent of those IDs.
+export const styles = [
+  "Puffs",
+  "Curls",
+  "Fringe",
+  "Bob",
+  "Bald",
+  "Braids",
+  "Full curls",
+  "Waves",
+  "Fade",
+  "Coils",
+  "Quiff",
+  "Twists",
+  "Buzz cut",
+  "High top",
+  "Side part",
+  "Ponytail",
+  "Bun",
+  "Long waves",
+  "Locs",
+  "Pixie",
+];
+export const hairRows = [
+  [8, 9, 10, 11],
+  [12, 13, 14, 7],
+  [1, 2, 4, 19],
+  [0, 3, 5, 6],
+  [15, 16, 17, 18],
+];
+export const eyeShapes = ["Round", "Almond", "Wide", "Upturned", "Soft", "Hooded"];
+export const irisColours = ["#5b3220", "#ac6032", "#648950", "#408aa8", "#474250"];
+export const FINAL_ITEM = "storybookWings";
+export const danceIds = ["Dance", "Sway", "Disco", "Shuffle", "Robot"] as const;
+export const LOOP_LIMIT = 2;
+export function motionFrame(id: string, elapsed: number, calm: boolean) {
+  const length = id === "Wave" ? 1750 : 2250;
+  const active = !!id && elapsed >= 0 && elapsed < (calm ? 900 : length * LOOP_LIMIT);
+  return { active, fraction: active ? (calm ? 0.38 : (elapsed % length) / length) : 0 };
+}
 export const pets = ["Puppy", "Kitten", "Bunny", "Turtle", "Squirrel", "Dragon", "Dinosaur"];
-export const categories = ["Tops", "Shoes", "Hats", "Extras", "Moves", "Trails"] as const;
+export const categories = ["Tops", "Shoes", "Hats", "Extras", "Dances", "Trails"] as const;
 export type Slot = (typeof categories)[number];
 export type Item = { id: string; name: string; slot: Slot; price: number; color: string };
 const items: [string, string, Slot, number, string][] = [
+  ["white", "White tee", "Tops", 0, "#ffffff"],
   ["sun", "Sunshine", "Tops", 0, "#ffba22"],
   ["plum", "Violet jacket", "Tops", 25, "#744cd5"],
   ["coral", "Cherry hoodie", "Tops", 30, "#ed5367"],
@@ -39,6 +79,7 @@ const items: [string, string, Slot, number, string][] = [
   ["space", "Space suit", "Tops", 65, "#eef3ff"],
   ["leaf", "Explorer", "Tops", 35, "#78af4d"],
   ["star", "Star cape", "Tops", 70, "#4650b2"],
+  ["black", "Black runners", "Shoes", 0, "#1c1d28"],
   ["red", "Red runners", "Shoes", 0, "#ef453b"],
   ["ice", "Ice pops", "Shoes", 15, "#10beb7"],
   ["boots", "Rain boots", "Shoes", 20, "#ffb521"],
@@ -49,16 +90,17 @@ const items: [string, string, Slot, number, string][] = [
   ["beanie", "Winter hat", "Hats", 20, "#ff7162"],
   ["cat", "Cat ears", "Hats", 15, "#764487"],
   ["chef", "Chef hat", "Hats", 35, "#fff4df"],
+  [FINAL_ITEM, "Storykeeper wings", "Extras", 450, "#5c47c8"],
   ["bare", "No extra", "Extras", 0, "#dfd9fb"],
   ["scarf", "Cosy scarf", "Extras", 10, "#d84b4f"],
   ["wings", "Fairy wings", "Extras", 45, "#b38bff"],
   ["bag", "Backpack", "Extras", 20, "#00ac98"],
   ["bow", "Pink bow", "Extras", 10, "#f05587"],
-  ["Dance", "Dance", "Moves", 0, "#784ee8"],
-  ["Cartwheel", "Cartwheel", "Moves", 35, "#1fb2c6"],
-  ["Glide", "Glide", "Moves", 35, "#e6725a"],
-  ["Hero", "Hero landing", "Moves", 35, "#f9bc2c"],
-  ["Spin", "Spin", "Moves", 25, "#379c6c"],
+  ["Dance", "Bounce", "Dances", 0, "#784ee8"],
+  ["Sway", "Side sway", "Dances", 20, "#1d9287"],
+  ["Disco", "Disco", "Dances", 30, "#ea7a42"],
+  ["Shuffle", "Shuffle", "Dances", 35, "#2885c4"],
+  ["Robot", "Robot", "Dances", 40, "#c04787"],
   ["plain", "No trail", "Trails", 0, "#dfd9fb"],
   ["rainbow", "Rainbow", "Trails", 40, "#fa6763"],
   ["sparkle", "Stardust", "Trails", 20, "#ffc330"],
@@ -84,36 +126,17 @@ export const prizes = [
   ["Picnic basket", "Picnic"],
   ["Watering can", "Water"],
 ] as const;
-export const moves = [
-  "Wave",
-  "Jump",
-  "Dance",
-  "Skip",
-  "Run",
-  "Spin",
-  "Cartwheel",
-  "Glide",
-  "Hero",
-  "Laugh",
-  "Think",
-  "Surprise",
-  "Shrug",
-  "Clap",
-  "Cheer",
-  "Sit",
-  "Teleport",
-  "Moonwalk",
-];
 export const breaks = ["Jumping jacks", "Frog hops", "Dance", "March", "Stretch"];
 export const furniture = ["Lamp", "Plant", "Trophy", "Ball", "Books", "Cushion"];
 export type Point = { x: number; y: number };
 export function starter() {
   return {
-    build: 0,
+    build: 1,
     skin: 0,
     hair: 0,
     style: 0,
     eyes: 0,
+    iris: 0,
     glasses: false,
     chair: false,
     pet: 0,
@@ -121,11 +144,11 @@ export function starter() {
     coins: 100,
     owned: catalog.filter((i) => i.price === 0).map((i) => i.id),
     equipped: {
-      Tops: "sun",
-      Shoes: "red",
+      Tops: "white",
+      Shoes: "black",
       Hats: "none",
       Extras: "bare",
-      Moves: "Dance",
+      Dances: "Dance",
       Trails: "plain",
     } as Record<Slot, string>,
     stars: {} as Record<number, number>,
@@ -146,11 +169,36 @@ export function starter() {
   };
 }
 export type Save = ReturnType<typeof starter>;
+// Retired actions were paid items. Refund each purchase once when importing an old save.
+export function migrateAvatar(saved: Save): Save {
+  const base = starter();
+  const retired: Record<string, number> = { Cartwheel: 35, Glide: 35, Hero: 35, Spin: 25 };
+  const legacy = Object.hasOwn(saved.equipped, "Moves");
+  const owned = [...new Set([...base.owned, ...saved.owned])];
+  const { Moves: unused, ...equipped } = saved.equipped as Save["equipped"] & { Moves?: string };
+  if (legacy) {
+    equipped.Dances = "Dance";
+    if (equipped.Tops === "sun") equipped.Tops = "white";
+    if (equipped.Shoes === "red") equipped.Shoes = "black";
+  }
+  return {
+    ...base,
+    ...saved,
+    build: 1,
+    iris: saved.iris ?? (saved.eyes === 2 ? 3 : 0),
+    eyes: legacy && saved.eyes === 2 ? 0 : saved.eyes,
+    equipped,
+    coins:
+      saved.coins +
+      owned.reduce((sum, id) => sum + (Object.hasOwn(retired, id) ? retired[id] : 0), 0),
+    owned: owned.filter((id) => !Object.hasOwn(retired, id)),
+  };
+}
 export function load() {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw) {
-      const v = JSON.parse(raw) as Save;
+      const v = migrateAvatar(JSON.parse(raw) as Save);
       if (
         Array.isArray(v.owned) &&
         v.stars &&

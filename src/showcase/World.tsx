@@ -12,8 +12,10 @@ import {
   Bookmark,
   Hand,
   Music2,
+  PersonStanding,
 } from "lucide-react";
 import { Actor, type Destination } from "./Actor";
+import { byId } from "./model";
 import { Picture } from "./Reader";
 import { available, books, walls, type Profile } from "./doorways";
 import village from "./village.webp";
@@ -139,6 +141,7 @@ export function World({
   sound,
 }: WorldProps) {
   const [order, setOrder] = useState<Destination>({ x: 50, y: 90 });
+  const [travelling, travel] = useState(false);
   const [target, setTarget] = useState<number | string>();
   const [emote, setEmote] = useState(""),
     [seq, setSeq] = useState(0),
@@ -152,18 +155,28 @@ export function World({
   useEffect(() => {
     if (wasPaused.current && !paused) {
       // Step back from the doorway after closing its detail view to reveal the plaque.
-      setOrder((prev) => (prev.y < 80 ? { x: prev.x, y: 90 } : prev));
+      setOrder((prev) => (!prev.stop && prev.y < 80 ? { x: prev.x, y: 90 } : prev));
+    }
+    if (paused) {
+      setEmote("");
+      if (travelling) {
+        travel(false);
+        setTarget(undefined);
+        setOrder({ x: 0, y: 0, stop: true });
+      }
     }
     wasPaused.current = paused;
-  }, [paused]);
+  }, [paused, travelling]);
   function walk(x: number, y: number, which?: string | number, done?: () => void) {
     setEmote("");
     setSeq((n) => n + 1);
+    travel(true);
     setTarget(which);
     setOrder({
       x,
       y,
       arrive: () => {
+        travel(false);
         setTarget(undefined);
         done?.();
       },
@@ -188,8 +201,10 @@ export function World({
     }
   }
   function react(id: string) {
+    travel(false);
     setEmote(id);
-    setSeq((n) => n + 1);
+    setOrder({ x: 0, y: 0, stop: true });
+    setTarget(undefined);
     sound();
   }
   return (
@@ -295,17 +310,39 @@ export function World({
           ))}
         </>
       )}
-      {seq > 0 && !emote && (
+      {seq > 0 && !emote && !order.stop && (
         <span className="sp-ripple" key={seq} style={{ left: order.x + "%", top: order.y + "%" }} />
       )}
-      <Actor player={player} order={order} move={emote} calm={calm} paused={paused} replay={seq} />
+      <Actor
+        player={player}
+        order={order}
+        move={emote}
+        calm={calm}
+        paused={paused}
+        replay={seq}
+        onRest={() => setEmote("")}
+      />
       <div className="sp-action">
-        <button aria-label="Wave" onClick={() => react("Wave")} disabled={target !== undefined}>
+        <button
+          aria-label="Stand"
+          aria-pressed={!emote && !travelling}
+          title="Stand"
+          onClick={() => react("")}
+        >
+          <PersonStanding />
+        </button>
+        <button
+          aria-pressed={emote === "Wave"}
+          aria-label="Wave"
+          onClick={() => react("Wave")}
+          disabled={target !== undefined}
+        >
           <Hand />
         </button>
         <button
-          aria-label={"Show move · " + player.equipped.Moves}
-          onClick={() => react(player.equipped.Moves)}
+          aria-label={"Dance · " + byId[player.equipped.Dances].name}
+          aria-pressed={emote === player.equipped.Dances}
+          onClick={() => react(player.equipped.Dances)}
           disabled={target !== undefined}
         >
           <Music2 />

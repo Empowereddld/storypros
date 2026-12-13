@@ -37,8 +37,8 @@ function duration(act: string) {
   if (["Frog hops", "Jumping jacks", "March", "Stretch", "Dance"].includes(act)) return 3350;
   if (["Kite", "Ferris", "Picnic", "Bubbles", "Water", "Treasure", "Castle", "Read"].includes(act))
     return 5100;
-  if (["Jump", "Spin", "Clap", "Hero", "Cartwheel"].includes(act)) return 1150;
-  if (["Plane", "Glide", "Fetch", "Pass", "Kick", "Scoot", "Moonwalk"].includes(act)) return 2400;
+  if (["Jump", "Clap"].includes(act)) return 1150;
+  if (["Plane", "Fetch", "Pass", "Kick", "Scoot", "Moonwalk"].includes(act)) return 2400;
   return 1640;
 }
 export function Stage(propsIn: StageProps) {
@@ -85,7 +85,7 @@ export function Stage(propsIn: StageProps) {
   });
   function walk(x: number, y: number, gate?: Place) {
     if (isStudio) {
-      propsIn.play("Turn");
+      propsIn.play("");
       return;
     }
     const pos = position.current,
@@ -228,7 +228,7 @@ export function Stage(propsIn: StageProps) {
           : elapsed < (calm ? 1000 : length)
             ? cue.id
             : "";
-      const clock = calm ? 0 : now / 1000;
+      const clock = calm || (!act && !movement.current) ? 0 : now / 1000;
       let x = position.current.x,
         y = position.current.y,
         walk = 0,
@@ -258,15 +258,15 @@ export function Stage(propsIn: StageProps) {
         }
       }
       if (!calm && !m && !isStudio && !club) {
-        if (["Run", "Moonwalk", "Skip", "Glide", "Scoot", "Cartwheel"].includes(act))
-          x += (x > 480 ? -1 : 1) * sin(t * pi) * (act === "Cartwheel" ? 129 : 245);
+        if (["Run", "Moonwalk", "Skip", "Scoot"].includes(act))
+          x += (x > 480 ? -1 : 1) * sin(t * pi) * 245;
         if (act === "Teleport") x += (x > 480 ? -1 : 1) * 245 * sin(t * pi) ** 0.22;
       }
       c.setTransform(el.width / 960, 0, 0, el.height / 540, 0, 0);
       c.clearRect(0, 0, 960, 540);
       const active = !!(act && !pin) || !!m;
       const scale = isStudio
-        ? 2.21
+        ? 1.86
         : place === "moves"
           ? s.build === 0
             ? 1.98
@@ -343,12 +343,7 @@ export function Stage(propsIn: StageProps) {
           };
           const phase = calm ? t : clamp((elapsed - i * 40) / length);
           const high = act === "High five" && i === 0;
-          const response =
-            act === "Pass"
-              ? "Kick"
-              : act === "Follow me"
-                ? "Jumping jacks"
-                : act || (!calm && sin(clock * 0.73 + i * 3) > 0.94 ? "Wave" : "");
+          const response = act === "Pass" ? "Kick" : act === "Follow me" ? "Jumping jacks" : act;
           person(
             c,
             other,
@@ -437,7 +432,7 @@ export function Stage(propsIn: StageProps) {
         );
       }
 
-      if (["Cheer", "Dance", "Hero", "Teleport", "High five", "Trick"].includes(act))
+      if (["Cheer", "Dance", "Teleport", "High five", "Trick"].includes(act))
         for (let i = 0; i < 25; i++) {
           let a = i * 2.4 + t;
           glint(
@@ -463,7 +458,7 @@ export function Stage(propsIn: StageProps) {
         c.fillText("Jumping jacks", -72, 10);
         end();
       }
-      if (!calm || active) raf = requestAnimationFrame(tick);
+      if (active) raf = requestAnimationFrame(tick);
     }
     function tick(time: number) {
       if (
@@ -554,7 +549,7 @@ export function Stage(propsIn: StageProps) {
       {propsIn.preview && place === "park" && (
         <span className="sv-over sv-preview">Toy preview</span>
       )}
-      {propsIn.breakMode && (
+      {propsIn.breakMode && cue.id && (
         <span className="sv-over">
           <Check />
           {cue.id}

@@ -184,8 +184,7 @@ export function Village() {
     unlock(undefined);
     read(true);
     sound(true);
-    if (next.player.reader?.page === 6) play("Jumping jacks");
-    if (next.player.reader?.page === 10) play("Frog hops");
+    play("");
   }
   function topic(i: number) {
     const b = books[i],
@@ -271,7 +270,7 @@ export function Village() {
         <Showcase />
       </>
     );
-  const studio = { s, calm, save, done: () => go(prev.current), sound };
+  const studio = { s, calm, save, paused: panel !== null, done: () => go(prev.current), sound };
   const isWorld = route === "village" || route === "room";
   if (reading)
     return (
