@@ -20,6 +20,7 @@ import { Route as PlaygroundRouteImport } from './routes/playground'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewRouteImport } from './routes/review'
+import { Route as ShowcaseRouteImport } from './routes/showcase'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAchievementsRouteImport } from './routes/_authenticated/achievements'
@@ -90,6 +91,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ReviewRoute = ReviewRouteImport.update({
   id: '/review',
   path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShowcaseRoute = ShowcaseRouteImport.update({
+  id: '/showcase',
+  path: '/showcase',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignupRoute = SignupRouteImport.update({
@@ -195,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/showcase': typeof ShowcaseRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/showcase': typeof ShowcaseRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/achievements': typeof AuthenticatedAchievementsRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/showcase': typeof ShowcaseRoute
   '/signup': typeof SignupRoute
   '/terms': typeof TermsRoute
   '/_authenticated/achievements': typeof AuthenticatedAchievementsRoute
@@ -286,6 +295,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/review'
+    | '/showcase'
     | '/signup'
     | '/terms'
     | '/achievements'
@@ -315,6 +325,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/review'
+    | '/showcase'
     | '/signup'
     | '/terms'
     | '/achievements'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/review'
+    | '/showcase'
     | '/signup'
     | '/terms'
     | '/_authenticated/achievements'
@@ -376,6 +388,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewRoute: typeof ReviewRoute
+  ShowcaseRoute: typeof ShowcaseRoute
   SignupRoute: typeof SignupRoute
   TermsRoute: typeof TermsRoute
   AdminContentRoute: typeof AdminContentRoute
@@ -458,6 +471,13 @@ declare module '@tanstack/react-router' {
       path: '/review'
       fullPath: '/review'
       preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/showcase': {
+      id: '/showcase'
+      path: '/showcase'
+      fullPath: '/showcase'
+      preLoaderRoute: typeof ShowcaseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/signup': {
@@ -633,6 +653,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewRoute: ReviewRoute,
+  ShowcaseRoute: ShowcaseRoute,
   SignupRoute: SignupRoute,
   TermsRoute: TermsRoute,
   AdminContentRoute: AdminContentRoute,

@@ -30,6 +30,13 @@ for (const [path, url] of Object.entries(modules)) {
   byKey[path.slice(i + MARKER.length)] = url;
 }
 
+// Retain the local art for offline previews when a replacement CDN is unavailable.
+const bundledByKey = { ...byKey };
+
+export function resolveBundledStoryImage(storyId: string, filename: string): string | null {
+  return bundledByKey[`${storyId}/${filename}`] ?? null;
+}
+
 for (const [path, asset] of Object.entries(assetPointers)) {
   const i = path.indexOf(MARKER);
   if (i === -1) continue;
