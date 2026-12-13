@@ -4,7 +4,9 @@
  * given line; otherwise falls back to the Web Speech API (SpeechSynthesis).
  * Provides speak/stop/isSpeaking functions.
  * ───────────────────────────────────────────── */
-import { getClipUrl } from "./storyAudio";
+// Keep the clip manifest off entry routes. Warm it at the first listening
+// control, without fetching any audio bytes or starting playback.
+const loadClips = () => import("./storyAudio");
 
 export interface TTSOptions {
   rate: number; // 0.6 = slow, 0.85 = normal, 1.1 = fast
@@ -80,7 +82,9 @@ export async function speak(text: string, options: TTSOptions): Promise<void> {
     options.onPlaying?.();
   };
   try {
-    const clip = await getClipUrl(text).catch(() => null);
+    const clip = await loadClips()
+      .then(({ getClipUrl }) => (mine === request ? getClipUrl(text) : null))
+      .catch(() => null);
     if (mine !== request) return;
     if (clip) {
       try {
@@ -162,5 +166,6 @@ export function isSpeaking(): boolean {
   return active || !!release || !!interrupt || (isSupported() && window.speechSynthesis.speaking);
 }
 export function preloadVoices(): void {
+  void loadClips().catch(() => undefined);
   if (isSupported()) window.speechSynthesis.getVoices();
 }

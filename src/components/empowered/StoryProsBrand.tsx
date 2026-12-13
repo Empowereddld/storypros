@@ -63,6 +63,8 @@ export function StoryProsLogo({
   return (
     <img
       src={logoLockup}
+      width={440}
+      height={159}
       alt="Story Pros"
       className={cn(lockupHeight, "w-auto object-contain", className)}
     />

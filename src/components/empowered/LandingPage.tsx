@@ -12,7 +12,7 @@ import { previews } from "@/edition/previewAssets";
  * from the Story Pros design system.
  * ───────────────────────────────────────────── */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import readingBuddies from "@/assets/dan-daria-reading.webp";
 import { StoryProsLogo } from "./StoryProsBrand";
 import { PaperPlaneIcon, ChevronRightIcon } from "./StoryProsUi";
@@ -61,6 +61,45 @@ function showFallback(image: HTMLImageElement, src: string) {
 import stepReadAsset from "@/assets/step-read-understand.png.asset.json";
 import stepRetellAsset from "@/assets/step-retell-support.png.asset.json";
 import stepConnectAsset from "@/assets/step-connect-real-life.png.asset.json";
+
+// Some browsers eagerly request all three below-the-fold scenes, plus
+// their fallbacks. Reserve their space and fetch near the viewport.
+function PathwayArt({ index }: { index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  const art = PATHWAY_IMAGES[index];
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined" || !ref.current) {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        setNear(true);
+      },
+      { rootMargin: "480px 0px" },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="aspect-[4/3] w-full shrink-0 bg-accent/20">
+      {near && (
+        <img
+          src={art.url}
+          onError={(e) =>
+            showFallback(e.currentTarget, [previews.read, previews.order, previews.connect][index])
+          }
+          alt={art.alt}
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
+      )}
+    </div>
+  );
+}
 
 const PATHWAY_IMAGES = [
   {
@@ -425,15 +464,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             {PATHWAY.map((step, i) => (
               <Reveal key={step.step} delay={i * 100}>
                 <article className="flex h-full flex-col overflow-hidden rounded-[24px] border border-accent/60 bg-card shadow-card">
-                  <img
-                    src={PATHWAY_IMAGES[i]?.url}
-                    onError={(e) =>
-                      showFallback(e.currentTarget, [previews.read, previews.order, previews.connect][i])
-                    }
-                    alt={PATHWAY_IMAGES[i]?.alt}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover"
-                  />
+                  <PathwayArt index={i} />
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-secondary-foreground/80">
                       Step {step.step}
