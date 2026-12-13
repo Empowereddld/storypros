@@ -158,6 +158,8 @@ def run(p, n, capture=False, retry=False, again=False, assessment=False, inspect
     phase("vocab-quiz")
     for j,word in enumerate(story["vocabulary_words"]):
         for i,q in enumerate(word["quiz_questions"]):
+            if inspect:
+                inspect(f"vocab-item-{j}-{i}")
             if retry and i==0:
                 choose(q["options"],False)
                 click("Try Again")

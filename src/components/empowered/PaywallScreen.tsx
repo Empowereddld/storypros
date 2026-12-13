@@ -184,7 +184,7 @@ export function PaywallScreen({
         </section>
 
         <section className="mt-5 rounded-[1.75rem] border-2 border-primary/35 bg-card p-4 shadow-card">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-[380px]:flex-wrap max-[380px]:gap-2">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-secondary/25 text-secondary-foreground">
               <PaperPlaneIcon className="h-9 w-9" />
             </span>
@@ -199,7 +199,7 @@ export function PaywallScreen({
                 All stories, progress tools, and full reward access.
               </p>
             </div>
-            <div className="text-right">
+            <div className="text-right max-[380px]:flex max-[380px]:w-full max-[380px]:items-baseline max-[380px]:justify-center max-[380px]:gap-2">
               <p className="font-display text-2xl font-extrabold text-primary">Free</p>
               <p className="text-[11px] font-bold text-ink-soft">during beta</p>
             </div>

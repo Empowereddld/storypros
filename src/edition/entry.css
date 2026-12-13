@@ -31,7 +31,7 @@
  .landing-hero h1+p{font-size:1rem}
  .landing-hero h1+p+div{margin-top:18px;gap:14px}
  .story-preview>div:last-child{gap:4px}
- .story-preview >div:last-child>div button{width:clamp(32px,10vw,44px)}
+ .story-preview >div:last-child>div button{width:44px}
 }
 .focus-shell{background:url(./horizon.svg) bottom center/100% 25% no-repeat,linear-gradient(150deg,#fffcf4,#f0f2ff 75%,#e3dff7)}
 .focus-shell .entry-sheet,.focus-shell .intro-sheet{background:transparent;box-shadow:none;height:calc(100dvh - env(safe-area-inset-top))}
@@ -84,3 +84,11 @@
 .entry-sheet .demo-panel img[alt="Story Pros"]{height:42px;padding-top:0}
 .entry-sheet .demo-panel>div:last-child>*{flex-shrink:0}
 .story-landing img[alt^="The Story Pros Family Dashboard"]{height:auto;border:6px solid #2d2640}
+.story-landing :is(header,footer) a[href="#faq"]{min-width:44px;justify-content:center;text-align:center}
+.legal-sheet :is(header,footer) a{min-height:44px;display:inline-flex;align-items:center}
+@media(width<410px){
+ .story-preview>div:last-child{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+ .story-preview>div:last-child>div{grid-column:1/-1;grid-row:1}
+ .story-preview>div:last-child>button:first-child{justify-self:end}
+ .story-preview>div:last-child>button:last-child{justify-self:start}
+}

@@ -829,3 +829,17 @@
     padding-top: 8px;
   }
 }
+/* Keep the whole response, including the longest element name, beside the speaker. */
+.answer-dialog #answer-feedback { overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .answer-dialog[open] > div { padding-inline: 14px; }
+  .answer-dialog .animate-pop-in { padding: 12px; }
+  .answer-dialog .flex:has(> img + div #answer-feedback) {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .answer-dialog img { max-height: 85px; }
+  .answer-dialog img + div { width: 100%; }
+  .answer-dialog #answer-feedback { font-size: 1.04rem; }
+}

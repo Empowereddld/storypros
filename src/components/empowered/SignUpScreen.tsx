@@ -223,7 +223,7 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
           {/* Divider */}
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-primary/15" />
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">or</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">or</span>
             <div className="h-px flex-1 bg-primary/15" />
           </div>
 

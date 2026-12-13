@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function SentenceBuilderPhase({
 }: StoryPhaseProps) {
   const frames = storyData.sentence_frames;
   const [frameIdx, setFrameIdx] = useState(0);
+  const stepPanel = useStepScroll(frameIdx);
   useDevSubSteps(frames.length, frameIdx, setFrameIdx, "frame");
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>({ type: "none" });
@@ -256,7 +258,10 @@ export function SentenceBuilderPhase({
         </ActivitySheet>
       )}
 
-      <div className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4">
+      <div
+        ref={stepPanel}
+        className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4"
+      >
         <section
           onDragOver={(event) => event.preventDefault()}
           onDrop={(event) => {

@@ -105,3 +105,14 @@
 .import-view main section{box-shadow:none}
 .import-view textarea{font-size:1rem;line-height:1.5}
 @media(width<520px){.family-feedback{margin:auto auto 0;border-radius:22px 22px 0 0}}
+.choose-profile .profile-portrait{height:clamp(130px,26dvh,228px);margin-top:16px}
+.choose-profile .stagger-in>button{align-items:center;overflow-wrap:anywhere}
+.choose-profile .stagger-in>button:focus-visible{outline:3px solid #30105c;outline-offset:2px}
+@media (max-width: 500px){
+ .choose-profile{padding:12px}
+ .choose-profile .profile-portrait{height:clamp(120px,22dvh,162px);margin-top:20px}
+ .choose-profile .stagger-in>button>span.absolute.z-20{width:28px;height:28px;right:4px;top:4px}
+ .choose-profile h1{font-size:clamp(1.34rem,6.5vw,1.75rem);margin-top:12px}
+ .choose-profile .stagger-in>button:last-child{padding-inline:6px}
+ .choose-profile .stagger-in>button:last-child span:last-child{font-size:1.05rem}
+}

@@ -134,7 +134,7 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
             </div>
           </div>
 
-          <p className="mt-6 text-center text-[12px] font-medium leading-snug text-ink-soft/80">
+          <p className="mt-6 text-center text-[12px] font-medium leading-snug text-ink-soft">
             A grown-up can change the level any time.
           </p>
 

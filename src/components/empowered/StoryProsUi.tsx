@@ -42,7 +42,7 @@ export function CurrencyBadge({
     <button
       onClick={onClick}
       aria-label={`${count} Coins, open shop`}
-      className="active:scale-95 transition-transform"
+      className="inline-flex min-h-11 min-w-11 items-center justify-center active:scale-95 transition-transform"
     >
       {content}
     </button>
@@ -182,7 +182,6 @@ function NavTab({
   );
 }
 
-
 function FeedbackTabIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
@@ -233,7 +232,6 @@ export function CoinIcon({ className = "h-4 w-4" }: { className?: string }) {
     </svg>
   );
 }
-
 
 export function BookCheckIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (

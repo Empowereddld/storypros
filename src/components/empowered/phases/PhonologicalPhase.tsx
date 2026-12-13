@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -23,6 +24,7 @@ export function PhonologicalPhase({
 }: StoryPhaseProps) {
   const items = storyData.phonological_items;
   const [questionIndex, setQuestionIndex] = useState(0);
+  const stepPanel = useStepScroll(questionIndex);
   useDevSubSteps(items.length, questionIndex, setQuestionIndex, "item");
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>({ type: "none" });
@@ -161,7 +163,10 @@ export function PhonologicalPhase({
       )}
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-4 pb-4 pt-2 sm:px-6">
-        <div className="sound-page flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-[36px] border-[6px] border-accent/50 bg-card shadow-soft animate-slide-up">
+        <div
+          ref={stepPanel}
+          className="sound-page flex max-h-full w-full max-w-2xl flex-col overflow-y-auto rounded-[36px] border-[6px] border-accent/50 bg-card shadow-soft animate-slide-up"
+        >
           {/* Header / Question Area */}
           <section className="shrink-0 pb-2 pt-3 text-center sm:pb-3 sm:pt-4">
             <div className="flex justify-center">

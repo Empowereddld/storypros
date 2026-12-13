@@ -17,7 +17,7 @@
 .quiz-word>div:last-child{flex:initial}
 .quiz-word h1{font-size:clamp(1.6rem,4.1vw,3rem);overflow-wrap:anywhere}
 .quiz-prompt{border:var(--soft-stroke)}
-.quiz-prompt p{font-size:clamp(1.1rem,2vw,1.5rem)}
+.quiz-prompt p{font-size:clamp(1.1rem,2vw,1.5rem);overflow-wrap:anywhere}
 .quiz-bank [data-answer-option] .choice-letter{top:8px;left:8px;width:32px;height:32px}
 .quiz-bank .quiz-options [data-answer-option]{padding:8px;gap:8px;position:relative}
 .quiz-bank .quiz-options [data-answer-option] button:not([data-listen]){gap:10px}
@@ -82,7 +82,7 @@
  .sound-bank,.sound-action{padding:0;background:transparent}
  .sound-action button{width:100%}
 }
-@container viewport (width<640px) and (height>=500px){
+@container viewport (width<560px) or ((width<640px) and (height>=500px)){
  .quiz-layout{min-height:auto}
  .quiz-bank .choice-cue{width:clamp(60px,22vw,100px);height:80px;padding-top:12px;font-size:1.6rem}
  .quiz-bank [data-answer-option] .choice-letter{width:23px;height:23px;font-size:.76rem;left:3px;top:2px}
@@ -96,7 +96,7 @@
  .order-rail p{font-size:1rem}
  .order-slots{grid-template-columns:repeat(3,minmax(0,1fr))}
  .order-slots button{min-height:56px;aspect-ratio:1.8}
- .order-slots button>span{font-size:.65rem}
+ .order-slots button>span{font-size:.7rem}
  .order-bank section{gap:8px}
  .order-bank button{border-radius:12px;border-width:3px}
  .word-page section{padding:16px}
@@ -128,10 +128,10 @@
  .quiz-word>div:first-child{height:74px;width:100%}
  .quiz-prompt{margin:0;padding:10px;gap:6px}
  .quiz-bank{grid-column:2;grid-row:1/3;margin:0}
- .quiz-options{grid-template-columns:1fr;gap:8px}
+ .quiz-options{grid-template-columns:minmax(0,1fr);gap:8px}
  .quiz-options .choice-cue{width:65px;height:58px;font-size:1.5rem}
  .quiz-options button:not([data-listen]){flex-direction:row;align-items:center;text-align:left}
- .quiz-options button:not([data-listen])>.choice-label{text-align:left;padding:0}
+ .quiz-options button:not([data-listen])>.choice-label{flex:1 1 0;text-align:left;padding:0}
  .quiz-options [data-listen]{position:static}
  .quiz-bank [data-answer-option] .choice-letter{width:20px;height:20px;top:0;left:0;font-size:.75rem}
  .quiz-action{margin:10px auto 0}
@@ -153,4 +153,34 @@
  .quiz-options .choice-cue{font-size:1.15rem;overflow-wrap:anywhere}
  .quiz-layout .quiz-options button:not([data-listen]){align-self:stretch}
  .quiz-layout .quiz-prompt{grid-row:2}
+}
+/* A demo ribbon or split window reduces the usable height of a narrow phone. */
+@container viewport (width < 380px){
+ .quiz-page{padding-inline:10px}
+ .quiz-bank .choice-cue{width:clamp(58px,19vw,71px);height:62px;font-size:1.1rem;padding:10px 2px 2px}
+ .quiz-bank .quiz-options [data-answer-option] button:not([data-listen]){gap:6px}
+ .quiz-prompt p{font-size:1rem}
+ .order-rail{gap:8px}
+ .order-slots button{min-height:60px;aspect-ratio:auto}
+}
+@container viewport (height < 500px) and (width >= 560px){
+ .quiz-bank .quiz-options [data-answer-option]{padding:4px;gap:4px}
+ .quiz-bank .quiz-options [data-answer-option] button:not([data-listen]){gap:7px}
+ .quiz-options .choice-cue{width:58px;height:54px;padding:5px}
+ .quiz-layout .quiz-prompt p{font-size:1rem}
+ .quiz-layout .quiz-action{margin-top:10px}
+}
+
+@container viewport (width < 380px) and (height < 530px) {
+ .quiz-page{padding-block:5px 10px}
+ .quiz-page .quiz-word{padding:0;gap:8px}
+ .quiz-word>div:first-child{height:58px;width:21%}
+ .quiz-word h1{font-size:1.4rem}
+ .quiz-prompt{margin-top:6px;padding:5px 8px;gap:4px}
+ .quiz-prompt>span{width:30px;height:30px}
+ .quiz-bank{margin-top:7px}
+ .quiz-options{gap:7px}
+ .quiz-bank .quiz-options [data-answer-option]{padding:3px}
+ .quiz-bank .choice-cue{height:56px}
+ .quiz-action{margin-top:10px}
 }

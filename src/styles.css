@@ -366,7 +366,8 @@
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* A nonzero duration on * transitions even the widths of picture cues on rotation. */
+    transition: none !important;
     scroll-behavior: auto !important;
   }
   .animate-float, .animate-bob, .animate-sparkle, .animate-pulse-glow,

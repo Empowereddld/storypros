@@ -76,6 +76,7 @@ export function StoryPark({
             type="button"
             className="park-stop"
             aria-label={`Open ${s.title}`}
+            aria-describedby={s.state !== "completed" ? `map-position-${s.storyId}` : undefined}
             data-status={s.state}
             data-preview={selected === s.storyId}
             onPointerEnter={(e) => {
@@ -85,7 +86,13 @@ export function StoryPark({
             onClick={() => open(s.storyId)}
             style={{ left: points[i][0] / 9 + "%", top: points[i][1] / 6.6 + "%" } as CSSProperties}
           >
-            {s.state === "completed" ? <Check aria-hidden /> : s.storyNum}
+            {s.state === "completed" ? (
+              <Check aria-hidden />
+            ) : (
+              <span id={`map-position-${s.storyId}`} aria-hidden="true">
+                {s.storyNum}
+              </span>
+            )}
             {s.state === "current" && (
               <svg className="park-plane" viewBox="0 0 68 60" aria-hidden="true">
                 <path

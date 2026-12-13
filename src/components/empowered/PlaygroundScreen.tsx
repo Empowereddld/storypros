@@ -50,7 +50,7 @@ export function PlaygroundScreen() {
           <Link
             to="/playground"
             onClick={returnToGames}
-            className="font-display text-xl font-extrabold text-primary"
+            className="inline-flex min-h-11 items-center font-display text-xl font-extrabold text-primary"
           >
             Story Pros · Playground
           </Link>
@@ -97,6 +97,7 @@ export function PlaygroundScreen() {
                   disabled={!ready}
                   variant="outline"
                   aria-label={`Play ${activity.label}`}
+                  aria-describedby={`duration-${activity.id}`}
                   onClick={() => setSelected(activity)}
                   className="group h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-lg border-2 bg-card p-0 text-left shadow-card hover:border-primary hover:bg-card"
                 >
@@ -114,7 +115,11 @@ export function PlaygroundScreen() {
                       <span className="block text-lg font-bold leading-snug text-primary">
                         {activity.label}
                       </span>
-                      <span className="mt-2 block text-sm text-muted-foreground">
+                      <span
+                        id={`duration-${activity.id}`}
+                        aria-hidden="true"
+                        className="mt-2 block text-sm text-muted-foreground"
+                      >
                         {activity.seconds} seconds
                       </span>
                     </span>

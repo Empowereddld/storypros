@@ -35,7 +35,7 @@ const CATEGORIES: CollectibleCategory[] = ["airplane_design", "badge", "wallpape
 
 const RARITY_COLORS: Record<string, string> = {
   common: "bg-ink-soft/20 text-ink-soft",
-  uncommon: "bg-success/20 text-success",
+  uncommon: "bg-[#e0f4e6] text-success",
   rare: "bg-primary/20 text-primary",
   legendary: "bg-secondary/30 text-secondary-foreground",
 };
@@ -166,9 +166,10 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
             return (
               <button
                 key={cat}
+                aria-pressed={active}
                 onClick={() => setActiveTab(cat)}
                 className={cn(
-                  "press-pop flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition-all",
+                  "press-pop flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-bold transition-all",
                   active
                     ? "bg-primary text-primary-foreground shadow-[0_4px_0_var(--primary-deep)]"
                     : "border border-accent bg-card text-ink-soft shadow-card hover:text-primary",
@@ -210,7 +211,7 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
               >
                 <span
                   className={cn(
-                    "absolute right-2 top-2 z-10 rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase",
+                    "absolute right-2 top-2 z-10 rounded-full px-2 py-0.5 text-[11px] font-extrabold uppercase",
                     RARITY_COLORS[item.rarity],
                   )}
                 >

@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 /* ─────────────────────────────────────────────
  * Level 1 vocabulary teaching flow
  *
@@ -155,6 +156,7 @@ export function VocabularyIntroPhase({
   const [wordIdx, setWordIdx] = useState(0);
   // -1 = word intro screen, 0..4 = one semantic feature per screen
   const [featureIdx, setFeatureIdx] = useState(-1);
+  const stepPanel = useStepScroll(`${wordIdx}-${featureIdx}`);
 
   const stepsPerWord = SFA_KEYS.length + 1;
   // Each word has its own number of screens (intro + its feature screens).
@@ -286,7 +288,10 @@ export function VocabularyIntroPhase({
         />
       </div>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4">
+      <div
+        ref={stepPanel}
+        className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4"
+      >
         <div className="word-page flex w-full max-w-[620px] flex-col justify-center gap-4">
           {isIntro ? (
             /* ── Screen 1: word introduction ── */

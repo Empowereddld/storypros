@@ -267,6 +267,7 @@ export function SequencingPhase({
                     type="button"
                     key={index}
                     data-slot={index}
+                    aria-describedby={filled ? undefined : `order-position-${index}`}
                     onClick={() => filled && handleSelectFrame(shuffledIndex)}
                     onDragOver={(event) => {
                       event.preventDefault();
@@ -319,7 +320,11 @@ export function SequencingPhase({
                         <span className="mt-1.5 w-full px-0.5 text-[8px] font-black uppercase leading-tight tracking-tight sm:text-[9px] md:text-[10px] lg:text-[11px]">
                           {label}
                         </span>
-                        <span className="mb-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-dotted border-primary/25 text-[9px] font-extrabold text-primary/30 sm:h-6 sm:w-6 sm:text-[10px]">
+                        <span
+                          id={`order-position-${index}`}
+                          aria-hidden="true"
+                          className="mb-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-dotted border-primary/25 text-[9px] font-extrabold text-primary/30 sm:h-6 sm:w-6 sm:text-[10px]"
+                        >
                           {index + 1}
                         </span>
                       </>

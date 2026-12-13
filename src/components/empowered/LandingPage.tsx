@@ -724,7 +724,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
               })}
             </ul>
 
-            <p className="mx-auto mt-8 max-w-2xl text-center text-[13.5px] font-medium leading-relaxed text-ink-soft/80">
+            <p className="mx-auto mt-8 max-w-2xl text-center text-[13.5px] font-medium leading-relaxed text-ink-soft">
               {DESIGNED_FOR_NOTE}
             </p>
           </Reveal>
@@ -772,7 +772,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             })}
           </div>
 
-          <p className="mx-auto mt-8 max-w-2xl text-[13.5px] font-medium leading-relaxed text-ink-soft/80">
+          <p className="mx-auto mt-8 max-w-2xl text-[13.5px] font-medium leading-relaxed text-ink-soft">
             {FOUNDERS.close}
           </p>
         </div>
@@ -848,7 +848,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3.5 pl-[26px] text-[13px] font-medium leading-relaxed text-ink-soft/80">
+                <p className="mt-3.5 pl-[26px] text-[13px] font-medium leading-relaxed text-ink-soft">
                   {MEMBERSHIP_TIER.supporting}
                 </p>
                 <div className="flex-1" />
@@ -953,7 +953,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
             <p className="mt-3 max-w-xs text-sm font-medium leading-relaxed text-ink-soft">
               Story-based language learning for ages 5–12.
             </p>
-            <p className="mt-1 text-xs font-semibold text-ink-soft/80">By Empowered DLD</p>
+            <p className="mt-1 text-xs font-semibold text-ink-soft">By Empowered DLD</p>
           </div>
 
           <div>

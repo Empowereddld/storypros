@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 import { useEffect, useState } from "react";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { StoryPhaseProps } from "@/types/story";
@@ -63,6 +64,7 @@ export function JokePhase({
   ttsSpeed = "normal",
 }: StoryPhaseProps) {
   const [step, setStep] = useState<Step>("intro");
+  const stepPanel = useStepScroll(step);
   const [revealed, setRevealed] = useState(false);
   const JOKE_STEPS: Step[] = ["intro", "meaning1", "meaning2", "joke"];
   useDevSubSteps(
@@ -118,7 +120,10 @@ export function JokePhase({
         <ProgressHeader progress={PROGRESS[step]} label="Joke" onClose={onClose} />
       </div>
 
-      <div className="joke-page relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-5 pt-4">
+      <div
+        ref={stepPanel}
+        className="joke-page relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-5 pb-5 pt-4"
+      >
         {step === "intro" && (
           <ActivityCard
             header={

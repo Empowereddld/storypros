@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -102,6 +103,7 @@ export function VocabularyQuizPhase({
   const words = storyData.vocabulary_words;
   const [wordIdx, setWordIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
+  const stepPanel = useStepScroll(`${wordIdx}-${qIdx}`);
   const devFlatQuestions = words.flatMap((w, wi) =>
     w.quiz_questions.map((_, qi2) => ({ wi, qi2 })),
   );
@@ -282,7 +284,10 @@ export function VocabularyQuizPhase({
         </ActivitySheet>
       )}
 
-      <div className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6">
+      <div
+        ref={stepPanel}
+        className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6"
+      >
         <div className="quiz-layout mx-auto flex w-full max-w-[980px] flex-col">
           {/* Hero: picture beside the target word */}
           <section className="quiz-word flex items-center gap-4 rounded-[30px] bg-card p-4 shadow-soft animate-slide-up sm:gap-8 sm:p-4">
