@@ -93,7 +93,7 @@ function ReviewPage() {
   }
 
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
+    <div className="review-sheet min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b border-accent/40 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-4xl items-center justify-between px-4 sm:px-6">

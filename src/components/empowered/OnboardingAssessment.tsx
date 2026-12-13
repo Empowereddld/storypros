@@ -106,7 +106,7 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
           <ArrowLeftIcon />
         </button>
 
-        <div className="relative z-20 flex h-full flex-col items-center justify-center px-5 py-6">
+        <div className="assessment-start relative z-20 flex h-full flex-col items-center justify-center px-5 py-6">
           <StoryProsLogo layout="row" size="md" className="animate-pop-in" />
 
           <div className="mt-7 text-center animate-slide-up">
@@ -159,7 +159,7 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
       <Star className="absolute left-9 top-24 z-10 h-5 w-5 text-secondary animate-sparkle" />
       <Star className="absolute right-10 top-36 z-10 h-4 w-4 text-primary/40 animate-sparkle" />
 
-      <div className="relative z-20 flex h-full flex-col px-5 pb-5 pt-4">
+      <div className="assessment-outcome relative z-20 flex h-full flex-col px-5 pb-5 pt-4">
         <StoryProsLogo layout="row" size="sm" className="mx-auto" />
 
         <div className="mt-3 text-center animate-slide-up">

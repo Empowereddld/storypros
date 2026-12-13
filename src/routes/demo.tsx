@@ -19,7 +19,7 @@ export const Route = createFileRoute("/demo")({
 function DemoPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="h-full animate-slide-up">
         <DemoScreen
           onSelect={() => navigate({ to: "/home" })}

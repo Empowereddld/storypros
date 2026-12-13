@@ -46,7 +46,7 @@ function ResetPasswordPage() {
   }
 
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="relative flex h-full flex-col overflow-hidden bg-cream">
         <AuthBackdrop />
 

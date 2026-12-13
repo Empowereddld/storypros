@@ -17,7 +17,7 @@ export const Route = createFileRoute("/signup")({
 function SignUpPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="h-full animate-slide-up">
         <SignUpScreen
           onContinue={(role) => {

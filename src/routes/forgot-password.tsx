@@ -17,7 +17,7 @@ export const Route = createFileRoute("/forgot-password")({
 function ForgotPasswordPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="h-full animate-slide-up">
         <ForgotPasswordScreen onBack={() => navigate({ to: "/login" })} />
       </div>

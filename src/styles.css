@@ -3,6 +3,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./experience.css";
+@import "./flagship.css";
 
 
 @custom-variant dark (&:is(.dark *));

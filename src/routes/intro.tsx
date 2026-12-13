@@ -34,7 +34,7 @@ function IntroPage() {
   };
 
   return (
-    <PhoneFrame>
+    <PhoneFrame className="intro-sheet">
       <div className="h-full animate-slide-up">
         <IntroCarousel onComplete={next} />
       </div>

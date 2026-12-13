@@ -20,7 +20,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
+    <PhoneFrame className="entry-sheet">
       <div className="h-full animate-slide-up">
         <LoginScreen
           onSignUp={() => navigate({ to: "/signup" })}

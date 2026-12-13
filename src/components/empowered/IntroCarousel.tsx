@@ -40,7 +40,7 @@ export function IntroCarousel({ onComplete }: IntroCarouselProps) {
 
   return (
     <div
-      className="relative flex h-full flex-col"
+      className="welcome-book relative flex h-full flex-col"
       onTouchStart={(e) => {
         touchStartX.current = e.touches[0]?.clientX ?? null;
       }}
@@ -89,7 +89,7 @@ export function IntroCarousel({ onComplete }: IntroCarouselProps) {
         {/* Slide content — one shared vertical anchor across slides */}
         <div
           key={index}
-          className="motion-safe:animate-slide-up flex min-h-0 flex-1 flex-col justify-center-safe overflow-y-auto pb-5 pt-6"
+          className="welcome-page motion-safe:animate-slide-up flex min-h-0 flex-1 flex-col justify-center-safe overflow-y-auto pb-5 pt-6"
         >
           {index === 0 && <SlidePurpose />}
           {index === 1 && <SlideRewards />}
@@ -159,7 +159,7 @@ function Support({ children }: { children: ReactNode }) {
 
 function SlidePurpose() {
   return (
-    <div className="flex flex-col items-center">
+    <div className="welcome-purpose flex flex-col items-center">
       <img
         src={danDariaReading}
         alt=""
@@ -197,7 +197,7 @@ function SlideRewards() {
         className="mx-auto mt-5 h-[110px] w-auto object-contain"
       />
 
-      <div className="mt-5 rounded-3xl border border-accent/60 bg-card p-5 shadow-card">
+      <div className="welcome-rewards">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 font-bold text-primary">
             <CoinIcon className="h-5 w-5 text-secondary" /> Coins

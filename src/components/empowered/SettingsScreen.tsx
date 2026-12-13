@@ -194,7 +194,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar">
-        <div className="mx-auto w-full max-w-[840px] px-5 pb-16 pt-8 lg:px-8">
+        <div className="family-settings mx-auto w-full max-w-[840px] px-5 pb-16 pt-8 lg:px-8">
           <h1 className="font-display text-[30px] font-bold leading-tight text-primary lg:text-[34px]">
             Parent Settings
           </h1>

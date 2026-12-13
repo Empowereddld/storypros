@@ -16,7 +16,7 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
+    <div className="legal-sheet min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
       <header className="sticky top-0 z-40 border-b border-accent/40 bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link to="/" aria-label="Story Pros home">

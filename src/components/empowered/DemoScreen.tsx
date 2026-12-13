@@ -35,7 +35,7 @@ export function DemoScreen({ onSelect, onSelectOnboarding, onBack, onPlayground 
   }
 
   return (
-    <div className="relative flex h-full flex-col bg-cream">
+    <div className="demo-panel relative flex h-full flex-col bg-cream">
       <AuthBackdrop />
 
       <div className="relative z-10 flex h-full flex-col overflow-y-auto no-scrollbar px-6 pb-8">

@@ -63,7 +63,7 @@ export function PreviewCarousel() {
   const slide = SLIDES[index];
 
   return (
-    <div className="mt-8 flex flex-col items-center">
+    <div className="story-preview mt-8 flex flex-col items-center">
       <div className="flex w-full items-center justify-center gap-3 sm:gap-5">
         <ArrowButton
           direction="prev"

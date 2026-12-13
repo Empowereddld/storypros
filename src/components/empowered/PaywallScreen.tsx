@@ -128,7 +128,7 @@ export function PaywallScreen({
         </span>
       </header>
 
-      <div className="relative z-10 flex-1 overflow-y-auto px-5 pb-6 pt-5 no-scrollbar">
+      <div className="member-details relative z-10 flex-1 overflow-y-auto px-5 pb-6 pt-5 no-scrollbar">
         <section className="grid gap-4">
           <div className="flex items-end gap-3">
             <div className="min-w-0 flex-1">
@@ -249,7 +249,7 @@ export function PaywallScreen({
         </section>
       </div>
 
-      <div className="relative z-20 px-5 pb-5 pt-3">
+      <div className="member-actions relative z-20 px-5 pb-5 pt-3">
         <p className="mb-3 rounded-2xl bg-success/15 px-4 py-2.5 text-center text-sm font-bold text-success">
           Free during the beta. You won't be charged.
         </p>

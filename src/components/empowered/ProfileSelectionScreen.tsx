@@ -39,7 +39,7 @@ export function ProfileSelectionScreen({ onSelected, onAddChild }: ProfileSelect
       <Star className="absolute right-10 top-36 z-10 h-4 w-4 text-primary/40 animate-sparkle" />
       <MiniPlane className="absolute right-8 top-20 z-10 h-8 w-8 rotate-[18deg] text-secondary animate-float" />
 
-      <div className="relative z-10 flex h-full flex-col px-5 pb-5 pt-5">
+      <div className="choose-profile relative z-10 flex h-full flex-col px-5 pb-5 pt-5">
         <StoryProsLogo layout="row" size="md" className="mx-auto scale-95" />
 
         <h1 className="mt-5 text-center font-display text-[30px] font-extrabold leading-tight text-primary">
@@ -98,7 +98,7 @@ export function ProfileSelectionScreen({ onSelected, onAddChild }: ProfileSelect
                         className="h-full w-full object-cover object-top scale-[1.55]"
                       />
                     </span>
-                    <span className="line-clamp-2 text-[27px] font-display font-extrabold leading-none text-primary">
+                    <span className="line-clamp-2 profile-name text-[27px] font-display font-extrabold leading-none text-primary">
                       {child.name}
                     </span>
                     {child.age ? (
