@@ -58,7 +58,7 @@ export function PlaygroundScreen() {
       ) : (
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
           <h1 className="font-display text-4xl font-extrabold text-primary">Playground</h1>
-          <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="play-cards mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {activities.map((activity) => {
               const image = resolveBreakArt(activity.art);
               return (

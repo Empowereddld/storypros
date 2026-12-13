@@ -28,7 +28,7 @@ export function RefocusStage({ onGo, ttsSpeed = "normal" }: { onGo: () => void; 
   }, [supported]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col items-center justify-center overflow-y-auto bg-secondary/20 p-5 text-center">
+    <div className="refocus-stage flex h-full min-h-0 flex-col items-center justify-center overflow-y-auto bg-secondary/20 p-5 text-center">
       <div className="w-full max-w-2xl rounded-[28px] bg-card p-5 shadow-card animate-pop-in">
         <img src={resolveBreakArt("break-refocus-dan-daria") ?? danDariaImg} alt="Dan and Daria cheering" className="mx-auto h-40 w-auto object-contain animate-bounce-in" />
         <div className="mt-3 flex items-center justify-center gap-2 rounded-[22px] bg-accent/30 p-4 text-lg font-bold text-ink">

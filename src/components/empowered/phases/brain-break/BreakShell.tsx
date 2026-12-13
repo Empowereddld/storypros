@@ -72,7 +72,7 @@ export function BreakShell({
   }, [timer.finished, onDone]);
 
   return (
-    <div className="h-full min-h-0 overflow-y-auto bg-secondary/25 p-3 sm:p-6">
+    <div className="break-workshop h-full min-h-0 overflow-y-auto bg-secondary/25 p-3 sm:p-6">
       <section className="mx-auto flex min-h-full w-full max-w-5xl flex-col rounded-[28px] border-4 border-secondary/70 bg-secondary/25 p-3 shadow-soft animate-pop-in sm:p-5">
         <header className="flex items-center gap-3 rounded-[22px] bg-card px-4 py-3">
           <h1 className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight text-primary sm:text-2xl">{title}</h1>
@@ -91,7 +91,7 @@ export function BreakShell({
             </aside>
           )}
 
-          <div className={cn("relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4", layout === "centre" && "min-h-[340px]")}>
+          <div className={cn("break-board relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4", layout === "centre" && "min-h-[340px]")}>
             {!timer.running && !timer.finished ? (
               <>
               {startImage ? <img src={startImage} alt="" className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain motion-safe:animate-float" /> : layout === "centre" && <span className="mb-5 text-[120px] leading-none motion-safe:animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}

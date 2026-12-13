@@ -120,7 +120,7 @@ export function DelayedRetellPhase({
             })}
           </div>
 
-          <div className="mt-5 flex justify-center">
+          <div className="recorder-dock mt-5 flex justify-center">
             <RetellRecorder childId={childId} storyId={storyData.id} phase="delayed" size="large" />
           </div>
 

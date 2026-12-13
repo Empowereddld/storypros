@@ -1,3 +1,4 @@
+import {AnswerSheet} from "./AnswerSheet";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { cn } from "@/lib/utils";
@@ -188,7 +189,7 @@ export function SequencingPhase({
       </div>
 
       {showingFeedback && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <AnswerSheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -217,7 +218,7 @@ export function SequencingPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </AnswerSheet>
       )}
 
       <div className="order-page relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -239,7 +240,7 @@ export function SequencingPhase({
 
           <div className="relative">
             {/* Dotted timeline rail */}
-            <div className="relative flex w-full items-center gap-1.5 py-2 sm:gap-2 lg:gap-3">
+            <div className="order-slots relative flex w-full items-center gap-1.5 py-2 sm:gap-2 lg:gap-3">
               <span
                 className="pointer-events-none absolute left-1/2 top-1/2 w-[calc(100%-240px)] -translate-x-1/2 -translate-y-1/2 border-t-2 border-dotted border-primary/20 sm:w-[calc(100%-260px)] md:w-[calc(100%-280px)] lg:w-[calc(100%-300px)]"
                 aria-hidden
@@ -360,7 +361,7 @@ export function SequencingPhase({
           </section>
         </div>
 
-        <div className="relative z-10 mx-4 mb-4">
+        <div className="order-check relative z-10 mx-4 mb-4">
           <TactileButton
             onClick={handleCheck}
             disabled={order.length !== frames.length || showingFeedback}

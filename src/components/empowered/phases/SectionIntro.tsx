@@ -86,7 +86,7 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
   return (
     <div className="section-intro h-full w-full overflow-y-auto bg-cream px-4 pb-10 pt-6 sm:px-6">
       {/* Sits slightly above true centre so the panel never drifts into a tall void */}
-      <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col justify-center py-2">
+      <div className="intro-page mx-auto flex min-h-full w-full max-w-[640px] flex-col justify-center py-2">
         <header className="animate-slide-up text-center" style={{ animationDelay: "0ms" }}>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
             Next activity
@@ -98,12 +98,12 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
 
         {/* One panel holds the buddy, the instruction and the action */}
         <section
-          className="animate-slide-up mt-6 rounded-[28px] border border-primary/10 bg-card px-4 pb-5 pt-5 shadow-card sm:mt-7 sm:px-7 sm:pb-6 sm:pt-6"
+          className="animate-slide-up intro-spread mt-6 rounded-[28px] border border-primary/10 bg-card px-4 pb-5 pt-5 shadow-card sm:mt-7 sm:px-7 sm:pb-6 sm:pt-6"
           style={{ animationDelay: "120ms" }}
         >
-          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:gap-7">
+          <div className="intro-script flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:gap-7">
             {/* Buddy, grounded with a soft contact shadow */}
-            <div className="relative shrink-0 pb-3">
+            <div className="intro-buddy relative shrink-0 pb-3">
               <img
                 src={b.image}
                 alt={b.alt}
@@ -142,7 +142,7 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
             </div>
           </div>
 
-          <div className="mt-6 border-t border-primary/10 pt-5">
+          <div className="intro-actions mt-6 border-t border-primary/10 pt-5">
             <div className="flex justify-center">
               <TactileButton
                 onClick={handleNext}

@@ -292,7 +292,7 @@ export function VocabularyIntroPhase({
           {isIntro ? (
             /* ── Screen 1: word introduction ── */
             <section className="word-card flex flex-col items-center rounded-[40px] border border-accent/50 bg-card px-6 py-7 text-center shadow-soft animate-pop-in sm:px-10">
-              <div className="relative">
+              <div className="word-art relative">
                 <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[42px] bg-accent shadow-inner sm:h-48 sm:w-48">
                   {wordImage ? (
                     <img src={wordImage} alt={word.word} className="h-full w-full object-contain p-3" />
@@ -326,7 +326,7 @@ export function VocabularyIntroPhase({
                 {word.word}
               </h1>
 
-              <div className="mt-5 w-full max-w-[420px] rounded-[30px] border border-accent/60 bg-accent/20 p-4">
+              <div className="word-line mt-5 w-full max-w-[420px] rounded-[30px] border border-accent/60 bg-accent/20 p-4">
                 <div className="flex items-center gap-3 text-left">
                   {supported && (
                     <ListenButton
@@ -353,7 +353,7 @@ export function VocabularyIntroPhase({
               </h2>
 
               {/* Feature icon + label: one unit, identical across all five screens */}
-              <div className="mt-4 flex shrink-0 flex-col items-center gap-2.5">
+              <div className="word-concept mt-4 flex shrink-0 flex-col items-center gap-2.5">
                 <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[24px] bg-secondary p-[15px] text-primary shadow-[0_6px_14px_-6px_color-mix(in_oklab,var(--secondary)_70%,black)] sm:h-[84px] sm:w-[84px] sm:p-[17px]">
                   {(() => {
                     const Icon = SFA_ICONS[featureKey as SFAKey];
@@ -407,7 +407,7 @@ export function VocabularyIntroPhase({
           )}
 
           {/* ── Navigation ── */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="word-actions flex shrink-0 items-center gap-3">
             {!isVeryFirstScreen && (
               <button
                 type="button"

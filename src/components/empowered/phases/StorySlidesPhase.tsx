@@ -83,6 +83,18 @@ export function StorySlidesPhase({
   useDevSubSteps(slides.length, page, setPage, "page");
   const current = slides[page];
   const slideImg = resolveStoryImage(storyData.id, current.image);
+  const ahead = slides[page+1]?.image;
+  useEffect(() => {
+    const saveData = (navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+    const url = ahead && resolveStoryImage(storyData.id, ahead);
+    if (!url || saveData) return;
+    const timer = window.setTimeout(() => {
+      const image = new Image();
+      image.fetchPriority = "low";
+      image.src = url;
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [ahead, storyData.id]);
   const ElementIcon = ELEMENT_ICONS[current.story_element] ?? User;
   const elementLabel = ELEMENT_LABELS[current.story_element];
   const isLast = page === slides.length - 1;
@@ -95,12 +107,6 @@ export function StorySlidesPhase({
     onPage?.(next);
     if (scroll.current) scroll.current.scrollTop = 0;
   }
-
-  useEffect(() => {
-    const file = slides[page + 1]?.image;
-    const url = file && resolveStoryImage(storyData.id, file);
-    if (url) new Image().src = url;
-  }, [page, slides, storyData.id]);
 
   function handleBack() {
     if (page > 0) goto(page - 1);
@@ -145,7 +151,7 @@ export function StorySlidesPhase({
         />
       </div>
       <div className="reader-scroll" ref={scroll}>
-        <article className="reader-book" data-element={current.story_element}>
+        <article className="reader-book spread" data-element={current.story_element}>
           <div
             className="scene-picture"
             onTouchStart={(e) => {
@@ -173,7 +179,7 @@ export function StorySlidesPhase({
             )}
           </div>
           <div className="reader-panel">
-            <div className="flex items-center gap-2">
+            <div className="reader-cue flex items-center gap-2">
               <span className="element-tag">
                 <ElementIcon className="h-5 w-5" />
                 {elementLabel}
@@ -188,7 +194,7 @@ export function StorySlidesPhase({
                 />
               )}
             </div>
-            <div className="reader-voice">
+            <div className="reader-voice" data-speaking={isPlaying("sentence")}>
               {supported && (
                 <AudioButton
                   size="lg"

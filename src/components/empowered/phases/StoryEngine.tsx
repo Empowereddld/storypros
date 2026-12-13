@@ -128,6 +128,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const [showResumePrompt, setShowResumePrompt] = useState(!!checkpoint);
 
   const [phaseIndex, setPhaseIndex] = useState(0);
+  const [pageIndex, setPageIndex] = useState(0);
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [paperPlanesEarned, setPaperPlanesEarned] = useState(0);
   const [totalPaperPlanes, setTotalPaperPlanes] = useState(getPaperPlanes());
@@ -143,6 +144,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const handleResume = useCallback(() => {
     if (checkpoint) {
       setPhaseResults(checkpoint.phaseResults);
+      setPageIndex(checkpoint.step?.index ?? 0);
       setPhaseIndex(Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1));
     }
     setShowResumePrompt(false);
@@ -239,7 +241,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     }
     switch (currentPhase) {
       case "slides":
-        return <StorySlidesPhase {...phaseProps} initialPage={resume?.index} onPage={saveStep} />;
+        return <StorySlidesPhase {...phaseProps} initialPage={resume?.index} onPage={(index) => { setPageIndex(index); saveStep(index); }} />;
       case "comprehension":
         return <ComprehensionPhase {...phaseProps} resume={resume} onStep={saveStep} />;
       case "sequencing":
@@ -369,7 +371,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     );
   }
 
-  const overallProgress = Math.min(100, (phaseIndex / TOTAL_PLAYABLE_PHASES) * 100);
+  const overallProgress = storyPercent(phaseIndex, pageIndex, storyData.slides.length);
 
   return (
     <div data-phase={currentPhase} className="story-stage relative h-full min-h-0 w-full overflow-hidden bg-cream">

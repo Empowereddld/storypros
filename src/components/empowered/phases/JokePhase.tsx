@@ -41,7 +41,7 @@ interface ActivityCardProps {
 
 function ActivityCard({ children, header, headerClassName }: ActivityCardProps) {
   return (
-    <div className="w-full max-w-[520px] overflow-hidden rounded-[34px] bg-card shadow-soft animate-pop-in">
+    <div className="joke-card w-full max-w-[520px] overflow-hidden rounded-[34px] bg-card shadow-soft animate-pop-in">
       <div
         className={cn(
           "relative bg-primary px-6 pb-12 pt-6 text-center",
@@ -55,7 +55,7 @@ function ActivityCard({ children, header, headerClassName }: ActivityCardProps) 
           aria-hidden
         />
       </div>
-      <div className="relative z-10 flex flex-col gap-6 px-6 pb-8 pt-4">
+      <div className="joke-content relative z-10 flex flex-col gap-6 px-6 pb-8 pt-4">
         {children}
       </div>
     </div>

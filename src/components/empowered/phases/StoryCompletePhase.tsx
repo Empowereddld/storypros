@@ -129,8 +129,8 @@ export function StoryCompletePhase({
 
       <div className="celebration-page relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto px-5 pb-4 pt-16 no-scrollbar">
         {/* Celebration */}
-        <div className="text-center">
-          <div className="relative mx-auto h-[clamp(110px,22vh,200px)] max-w-[300px]">
+        <div className="finish-heading text-center">
+          <div className="finish-art relative mx-auto">
             <div className="absolute inset-x-6 bottom-2 h-16 rounded-full bg-secondary/12 blur-xl" />
             <img
               src={dariaAndFriend}
@@ -168,7 +168,7 @@ export function StoryCompletePhase({
         </div>
 
         {/* Coins */}
-        <div className="w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card animate-pop-in">
+        <div className="finish-coins w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card animate-pop-in">
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-secondary-deep">
               <CoinIcon className="h-5 w-5" /> Your coins

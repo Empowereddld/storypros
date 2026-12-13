@@ -4,7 +4,7 @@
  * given line; otherwise falls back to the Web Speech API (SpeechSynthesis).
  * Provides speak/stop/isSpeaking functions.
  * ───────────────────────────────────────────── */
-import { getClipUrl } from "./storyAudio";
+let playback = 0;
 
 export interface TTSOptions {
   rate: number; // 0.6 = slow, 0.85 = normal, 1.1 = fast
@@ -61,7 +61,9 @@ function getPreferredVoice(): SpeechSynthesisVoice | null {
 export async function speak(text: string, options: TTSOptions): Promise<void> {
   stop();
 
-  const clipUrl = await getClipUrl(text).catch(() => null);
+  const token = playback;
+  const clipUrl = await import("./storyAudio").then(({getClipUrl})=>getClipUrl(text)).catch(() => null);
+  if (token !== playback) return;
   if (clipUrl) {
     try {
       await playClip(clipUrl, options);
@@ -71,7 +73,7 @@ export async function speak(text: string, options: TTSOptions): Promise<void> {
     }
   }
 
-  await speakWithBrowserTts(text, options);
+  if(token === playback) await speakWithBrowserTts(text, options);
 }
 
 /** Play a pre-generated narrator clip */
@@ -81,6 +83,7 @@ function playClip(url: string, options: TTSOptions): Promise<void> {
     audio.playbackRate = options.rate;
 
     const finish = () => {
+      if (currentAudio !== audio) { resolve(); return; }
       currentAudio = null;
       currentAudioFinish = null;
       resolve();
@@ -90,6 +93,7 @@ function playClip(url: string, options: TTSOptions): Promise<void> {
     currentAudioFinish = finish;
 
     audio.onerror = () => {
+      if (currentAudio !== audio) { resolve(); return; }
       currentAudio = null;
       currentAudioFinish = null;
       reject(new Error("Audio clip playback failed"));
@@ -97,6 +101,7 @@ function playClip(url: string, options: TTSOptions): Promise<void> {
 
     currentAudio = audio;
     audio.play().catch((err) => {
+      if (currentAudio !== audio) { resolve(); return; }
       currentAudio = null;
       currentAudioFinish = null;
       reject(err);
@@ -120,12 +125,12 @@ function speakWithBrowserTts(text: string, options: TTSOptions): Promise<void> {
     if (voice) utterance.voice = voice;
 
     utterance.onend = () => {
-      currentUtterance = null;
+      if(currentUtterance === utterance) currentUtterance = null;
       resolve();
     };
 
     utterance.onerror = (event) => {
-      currentUtterance = null;
+      if(currentUtterance === utterance) currentUtterance = null;
       // "interrupted" is expected when we call stop()
       if (event.error === "interrupted" || event.error === "canceled") {
         resolve();
@@ -146,6 +151,7 @@ export function speedToRate(speed: "slow" | "normal" | "fast"): number {
 
 /** Stop any current speech */
 export function stop(): void {
+  playback++;
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;

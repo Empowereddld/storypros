@@ -1,3 +1,4 @@
+import {AnswerSheet} from "./AnswerSheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
@@ -239,7 +240,7 @@ export function VocabularyQuizPhase({
       </div>
 
       {showingFeedback && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <AnswerSheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -280,13 +281,13 @@ export function VocabularyQuizPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </AnswerSheet>
       )}
 
       <div className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6">
         <div className="quiz-layout mx-auto flex w-full max-w-[980px] flex-col">
           {/* Hero: picture beside the target word */}
-          <section className="flex items-center gap-4 rounded-[30px] bg-card p-4 shadow-soft animate-slide-up sm:gap-8 sm:p-4">
+          <section className="quiz-word flex items-center gap-4 rounded-[30px] bg-card p-4 shadow-soft animate-slide-up sm:gap-8 sm:p-4">
             <div className="flex h-[100px] w-[132px] shrink-0 items-center justify-center pl-6 sm:h-[130px] sm:w-[210px] sm:pl-12 lg:h-[150px] lg:w-[240px] lg:pl-14">
               {wordImage ? (
                 <img
@@ -308,7 +309,7 @@ export function VocabularyQuizPhase({
 
 
           {/* Question bar */}
-          <section className="mt-3 flex items-center gap-3 rounded-[26px] bg-card px-4 py-3 shadow-soft sm:mt-4">
+          <section className="quiz-prompt mt-3 flex items-center gap-3 rounded-[26px] bg-card px-4 py-3 shadow-soft sm:mt-4">
             {(() => {
               const feature = featureForPrompt(question.prompt);
               if (!feature) return null;
@@ -338,7 +339,7 @@ export function VocabularyQuizPhase({
 
           <div className="quiz-bank mt-3 flex-1 pb-1 animate-slide-up sm:mt-4">
             <div className="flex min-h-full flex-col justify-center">
-            <div className="grid gap-3 sm:grid-cols-3 sm:gap-5">
+            <div className="quiz-options grid gap-3 sm:grid-cols-3 sm:gap-5">
               {question.options.map((option, index) => {
                 const isSelected = selected === option.id;
                 const isDisabled = wrongIds.has(option.id);
@@ -371,7 +372,7 @@ export function VocabularyQuizPhase({
                       <span
                         aria-hidden
                         className={cn(
-                          "flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
+                          "choice-cue flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
                           isGroupCue
                             ? "text-xl sm:text-3xl lg:text-4xl"
                             : "text-4xl sm:text-[52px] lg:text-[60px]",
@@ -382,7 +383,7 @@ export function VocabularyQuizPhase({
                       </span>
                       <span
                         className={cn(
-                          "min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
+                          "choice-label min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
                           isDisabled ? "text-ink-soft line-through" : "text-ink",
                         )}
                       >
@@ -392,7 +393,7 @@ export function VocabularyQuizPhase({
 
                     <span
                       className={cn(
-                        "absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
+                        "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
                         isSelected
                           ? "bg-primary text-primary-foreground"
                           : "bg-card text-primary",
@@ -416,7 +417,7 @@ export function VocabularyQuizPhase({
               })}
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="quiz-action mt-4 flex justify-center">
               <TactileButton
                 fullWidth={false}
                 onClick={handleCheck}

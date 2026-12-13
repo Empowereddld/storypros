@@ -15,7 +15,8 @@ export function DanceParty({ onDone, ttsSpeed = "normal" }: { onDone: () => void
 
 function DariaDance({ secondsLeft, cheer }: { secondsLeft: number; cheer: (line?: string) => void }) {
   const [pose, setPose] = useState(1);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(()=>typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const poses = [1, 2, 3, 4].map((index) => resolveBreakArt(`dance-daria-${index}`));
   const hasPoses = poses.some(Boolean);
 
@@ -45,14 +46,15 @@ function DariaDance({ secondsLeft, cheer }: { secondsLeft: number; cheer: (line?
   }, []);
 
   useEffect(() => {
-    if (reducedMotion || !hasPoses) return;
+    if (!failed || reducedMotion || !hasPoses) return;
     const interval = window.setInterval(() => setPose((current) => current === 4 ? 1 : current + 1), 500);
     return () => window.clearInterval(interval);
-  }, [reducedMotion, hasPoses]);
+  }, [reducedMotion, hasPoses,failed]);
 
   useEffect(() => {
     if (secondsLeft === DURATIONS.creative / 2) cheer(COPY.danceHalfway);
   }, [secondsLeft, cheer]);
 
-  return <video src={dariaDanceVideo.url} poster={poses[0] ?? dariaFallback} autoPlay={!reducedMotion} loop muted playsInline aria-label="Daria dancing" className="h-[min(56vh,400px)] w-auto max-w-full object-contain mix-blend-multiply" />;
+  if(failed || reducedMotion)return <img className="break-film" src={poses[reducedMotion ? 0 : pose-1] ?? dariaFallback} alt="Daria dancing" />;
+  return <video onError={()=>setFailed(true)} src={dariaDanceVideo.url} poster={poses[0] ?? dariaFallback} autoPlay={!reducedMotion} loop muted playsInline aria-label="Daria dancing" className="break-film h-[min(56vh,400px)] w-auto max-w-full object-contain mix-blend-multiply" />;
 }

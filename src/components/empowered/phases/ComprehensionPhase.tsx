@@ -392,7 +392,7 @@ export function ComprehensionPhase({
       )}
 
       <div className="question-scroll" ref={stage}>
-        <div key={qi} className="question-book" data-element={q.story_element}>
+        <div key={qi} className="question-book spread" data-element={q.story_element}>
           {hintImage && (
             <figure className="relative min-w-0">
               <div className="scene-picture">
@@ -413,7 +413,7 @@ export function ComprehensionPhase({
 
           {/* Question + answers */}
           <div className="question-choices">
-            <div className="relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
+            <div className="question-prompt relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
               <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-secondary/12" />
               <div className="relative flex items-center gap-3">
                 {supported && (

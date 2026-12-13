@@ -17,7 +17,8 @@ export function MovementBreak({ move, ttsSpeed = "normal", onDone }: { move: Mov
 
 function MovementPlay({ move, running, secondsLeft }: { move: Move; running: boolean; finished: boolean; secondsLeft: number; cheer: (line?: string) => void }) {
   const [pose, setPose] = useState(1);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(()=>typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const firstPose = resolveBreakArt(`move-${move.id}-1`);
   const secondPose = resolveBreakArt(`move-${move.id}-2`);
   const hasTwoPoses = Boolean(firstPose && secondPose);
@@ -31,20 +32,20 @@ function MovementPlay({ move, running, secondsLeft }: { move: Move; running: boo
   }, []);
 
   useEffect(() => {
-    if (!running || reducedMotion || !hasTwoPoses) return;
+    if ((!failed && MOVE_VIDEOS[move.id]) || !running || reducedMotion || !hasTwoPoses) return;
     const interval = window.setInterval(() => setPose((current) => current === 1 ? 2 : 1), 600);
     return () => window.clearInterval(interval);
-  }, [running, reducedMotion, hasTwoPoses]);
+  }, [running, reducedMotion, hasTwoPoses,failed,move.id]);
 
   const poseImage = pose === 1 ? firstPose : secondPose;
   const encouraging = secondsLeft > DURATIONS.movement / 2 ? COPY.movementEarly : COPY.movementLate;
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center text-center">
-      {MOVE_VIDEOS[move.id] ? (
-        <video src={MOVE_VIDEOS[move.id]} poster={firstPose ?? undefined} autoPlay={!reducedMotion} loop muted playsInline aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(52vh,360px)] w-auto max-w-full object-contain mix-blend-multiply" />
+      {!failed && !reducedMotion && MOVE_VIDEOS[move.id] ? (
+        <video onError={()=>setFailed(true)} src={MOVE_VIDEOS[move.id]} poster={firstPose ?? undefined} autoPlay={!reducedMotion} loop muted playsInline aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`} className="break-film h-[min(52vh,360px)] w-auto max-w-full object-contain mix-blend-multiply" />
       ) : poseImage ? (
-        <img key={poseImage} src={poseImage} alt={`Ming showing ${move.label.replace(" with Ming", "")}`} className="h-[min(48vh,300px)] w-auto max-w-full object-contain" />
+        <img key={poseImage} src={poseImage} alt={`Ming showing ${move.label.replace(" with Ming", "")}`} className="break-film h-[min(48vh,300px)] w-auto max-w-full object-contain" />
       ) : (
         <span className={`text-[clamp(8rem,30vw,15rem)] leading-none ${reducedMotion ? "" : "motion-safe:animate-bob"}`} aria-hidden>{move.emoji}</span>
       )}

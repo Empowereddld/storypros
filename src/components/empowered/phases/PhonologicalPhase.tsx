@@ -1,3 +1,4 @@
+import {AnswerSheet} from "./AnswerSheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
@@ -118,7 +119,7 @@ export function PhonologicalPhase({
       </div>
 
       {showingFeedback && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <AnswerSheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -156,7 +157,7 @@ export function PhonologicalPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </AnswerSheet>
       )}
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-4 pb-4 pt-2 sm:px-6">
@@ -198,7 +199,7 @@ export function PhonologicalPhase({
                 const letter = String.fromCharCode(65 + index);
                 return (
                   <div
-                    key={option.id}
+                    data-answer-option={option.id} key={option.id}
                     className={cn(
                       "group flex w-full items-center justify-between rounded-3xl border-3 bg-card p-2 text-left transition-all duration-200 sm:p-2.5",
                       isSelected && "border-primary bg-primary/5 shadow-md",
@@ -245,7 +246,7 @@ export function PhonologicalPhase({
           </div>
 
           {/* Action Area */}
-          <div className="shrink-0 bg-accent/30 p-3 sm:p-4">
+          <div className="sound-action shrink-0 bg-accent/30 p-3 sm:p-4">
             <TactileButton
               onClick={handleCheck}
               disabled={!selected || showingFeedback}
