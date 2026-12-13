@@ -54,7 +54,6 @@ const SLIDES: PreviewSlide[] = [
   },
 ];
 
-
 export function PreviewCarousel() {
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
@@ -131,8 +130,12 @@ export function PreviewCarousel() {
               aria-current={i === index}
               className="grid h-11 w-8 place-items-center min-[375px]:w-9 sm:w-11"
             >
-              <span className={cn("h-2.5 rounded-full transition-all",
-                i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40")} />
+              <span
+                className={cn(
+                  "h-2.5 rounded-full transition-all",
+                  i === index ? "w-7 bg-primary" : "w-2.5 bg-primary/25 hover:bg-primary/40",
+                )}
+              />
             </button>
           ))}
         </div>

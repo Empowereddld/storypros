@@ -1,4 +1,4 @@
-import {useProgressVersion} from "./useProgressVersion";
+import { useProgressVersion } from "./useProgressVersion";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -130,9 +130,10 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       .sort((a, b) => b.avg - a.avg);
 
     const fallback: SkillDomain[] = ["vocabulary", "listening", "story_structure"];
-    const observationDomains = (
-      ranked.length > 0 ? ranked.map((r) => r.domain) : fallback
-    ).slice(0, 3);
+    const observationDomains = (ranked.length > 0 ? ranked.map((r) => r.domain) : fallback).slice(
+      0,
+      3,
+    );
 
     // Current focus = the practised area where the most support was used.
     const focusDomain = ranked.length > 0 ? ranked[ranked.length - 1].domain : "vocabulary";
@@ -145,6 +146,8 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       focusDomain,
       observationDomains,
     };
+    // The cache is external to React. A hydration notification invalidates this snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period, progressVersion, child?.id]);
 
   const storyTitle = view.story?.title ?? "Dan and the Paper Cut";
@@ -366,23 +369,23 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
               </SmallCard>
 
               {SAVE_RETELL_RECORDINGS && (
-              <SmallCard>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-                  Saved retells
-                </p>
-                <h3 className="mt-2 text-[17px] font-bold text-ink">
-                  {retellCount} {retellCount === 1 ? "retell" : "retells"} saved
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
-                  Listen to your child’s saved story retells.
-                </p>
-                <button
-                  onClick={() => onNavigate?.("retell-library")}
-                  className="mt-4 self-start rounded-xl border border-primary/40 bg-card px-4 py-2 text-[14px] font-semibold text-primary transition-colors hover:bg-accent/40"
-                >
-                  Listen
-                </button>
-              </SmallCard>
+                <SmallCard>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                    Saved retells
+                  </p>
+                  <h3 className="mt-2 text-[17px] font-bold text-ink">
+                    {retellCount} {retellCount === 1 ? "retell" : "retells"} saved
+                  </h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
+                    Listen to your child’s saved story retells.
+                  </p>
+                  <button
+                    onClick={() => onNavigate?.("retell-library")}
+                    className="mt-4 self-start rounded-xl border border-primary/40 bg-card px-4 py-2 text-[14px] font-semibold text-primary transition-colors hover:bg-accent/40"
+                  >
+                    Listen
+                  </button>
+                </SmallCard>
               )}
             </div>
           </Zone>

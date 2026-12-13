@@ -16,7 +16,9 @@ function AuthenticatedLayout() {
   // start a coin session or show a previous profile's cached data before then.
   const [scoped, setScoped] = useState<string>();
   const scope = activeChild?.id ?? "";
-  useEffect(() => { setScoped(scope) }, [scope]);
+  useEffect(() => {
+    setScoped(scope);
+  }, [scope]);
   const location = useLocation();
 
   useEffect(() => {
@@ -26,7 +28,10 @@ function AuthenticatedLayout() {
   if (loading || scope !== scoped) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary" aria-label="Loading" />
+        <div
+          className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
+          aria-label="Loading"
+        />
       </div>
     );
   }
@@ -72,7 +77,6 @@ function AuthenticatedLayout() {
     <div className="story-shell relative flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-white via-accent/20 to-accent/45">
       <DemoBanner />
       {!hideDesktopNav && <DesktopNav />}
-
 
       <div className="relative min-h-0 flex-1 overflow-y-auto no-scrollbar">
         <div className={`relative mx-auto h-full w-full ${isStory ? "" : "max-w-[1360px]"}`}>

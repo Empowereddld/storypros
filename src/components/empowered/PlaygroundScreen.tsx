@@ -17,10 +17,22 @@ type PlaygroundActivity = {
 
 const activities: PlaygroundActivity[] = [
   { ...CHOICE_CARDS.tictactoe, seconds: 90 },
-  { id: "jumping-jacks", label: MOVES[0].label, art: "break-ming-jumping-jacks", seconds: 60, move: MOVES[0] },
+  {
+    id: "jumping-jacks",
+    label: MOVES[0].label,
+    art: "break-ming-jumping-jacks",
+    seconds: 60,
+    move: MOVES[0],
+  },
   { ...CHOICE_CARDS.dance, seconds: 90 },
   { ...CHOICE_CARDS.memory, seconds: 90 },
-  { id: "frog-hop", label: MOVES[1].label, art: "break-ming-frog-hop", seconds: 60, move: MOVES[1] },
+  {
+    id: "frog-hop",
+    label: MOVES[1].label,
+    art: "break-ming-frog-hop",
+    seconds: 60,
+    move: MOVES[1],
+  },
   { ...CHOICE_CARDS.paint, seconds: 90 },
 ];
 
@@ -33,11 +45,21 @@ export function PlaygroundScreen() {
     <main className="playground min-h-dvh bg-background text-foreground">
       <header className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
-          <Link to="/playground" onClick={returnToGames} className="font-display text-xl font-extrabold text-primary">Story Pros · Playground</Link>
+          <Link
+            to="/playground"
+            onClick={returnToGames}
+            className="font-display text-xl font-extrabold text-primary"
+          >
+            Story Pros · Playground
+          </Link>
           {selected ? (
-            <Button variant="outline" className="min-h-12" onClick={returnToGames}><ArrowLeft /> All games</Button>
+            <Button variant="outline" className="min-h-12" onClick={returnToGames}>
+              <ArrowLeft /> All games
+            </Button>
           ) : (
-            <Button asChild variant="ghost" className="min-h-12"><Link to="/login">Sign in</Link></Button>
+            <Button asChild variant="ghost" className="min-h-12">
+              <Link to="/login">Sign in</Link>
+            </Button>
           )}
         </div>
       </header>
@@ -45,7 +67,13 @@ export function PlaygroundScreen() {
       {selected ? (
         <div className="mx-auto max-w-6xl px-2 py-5 sm:px-6">
           <div className="mb-3 flex justify-end">
-            <Button variant="ghost" className="min-h-12" onClick={() => setRound((value) => value + 1)}><RotateCcw /> Restart</Button>
+            <Button
+              variant="ghost"
+              className="min-h-12"
+              onClick={() => setRound((value) => value + 1)}
+            >
+              <RotateCcw /> Restart
+            </Button>
           </div>
           <div key={`${selected.id}-${round}`} className="game-well min-h-[640px]">
             {selected.move ? (
@@ -70,14 +98,26 @@ export function PlaygroundScreen() {
                   className="group h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-lg border-2 bg-card p-0 text-left shadow-card hover:border-primary hover:bg-card"
                 >
                   <span className="flex aspect-[4/3] w-full items-center justify-center bg-accent/30 p-4">
-                    {image && <img src={image} alt="" className="h-full w-full object-contain transition-transform motion-safe:group-hover:scale-105" />}
+                    {image && (
+                      <img
+                        src={image}
+                        alt=""
+                        className="h-full w-full object-contain transition-transform motion-safe:group-hover:scale-105"
+                      />
+                    )}
                   </span>
                   <span className="flex min-h-28 items-center justify-between gap-3 p-5">
                     <span className="min-w-0">
-                      <span className="block text-lg font-bold leading-snug text-primary">{activity.label}</span>
-                      <span className="mt-2 block text-sm text-muted-foreground">{activity.seconds} seconds</span>
+                      <span className="block text-lg font-bold leading-snug text-primary">
+                        {activity.label}
+                      </span>
+                      <span className="mt-2 block text-sm text-muted-foreground">
+                        {activity.seconds} seconds
+                      </span>
                     </span>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground"><Play aria-hidden="true" /></span>
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                      <Play aria-hidden="true" />
+                    </span>
                   </span>
                 </Button>
               );

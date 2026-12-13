@@ -5,7 +5,6 @@
  *   3. Meet Dan & Daria
  * ───────────────────────────────────────────── */
 
-
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { TactileButton } from "./TactileButton";
 import { cn } from "@/lib/utils";
@@ -131,7 +130,6 @@ export function IntroCarousel({ onComplete }: IntroCarouselProps) {
             {isLast ? "Get Started" : "Next"}
           </TactileButton>
         </div>
-
       </div>
     </div>
   );
@@ -278,9 +276,7 @@ function CharacterCard({ name, img }: { name: string; img: string }) {
 }
 
 function Pill({ children }: { children: ReactNode }) {
-  return (
-    <span className="rounded-full bg-accent/50 px-2.5 py-1.5 text-center">{children}</span>
-  );
+  return <span className="rounded-full bg-accent/50 px-2.5 py-1.5 text-center">{children}</span>;
 }
 
 /* ───────── Icons ───────── */
@@ -352,4 +348,3 @@ function ChevronLeftIcon() {
     </svg>
   );
 }
-

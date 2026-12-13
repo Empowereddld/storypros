@@ -1,4 +1,4 @@
-import {useProgressVersion} from "./useProgressVersion";
+import { useProgressVersion } from "./useProgressVersion";
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
@@ -75,6 +75,8 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         locked: childId ? !canAccessStory(childId, story.id) : false,
       };
     });
+    // The cache is external to React. A hydration notification invalidates this snapshot.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId, progressVersion]);
 
   const startedStory = stories.find(
@@ -166,12 +168,9 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-extrabold text-gray-700">
                       {skillLabel(featured)}
                     </span>
-
                   </div>
-
                 </div>
               </div>
-
 
               <div className="px-4 pb-4 pt-3">
                 <div className="flex items-center justify-between text-xs font-extrabold">
@@ -253,13 +252,17 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
 function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) {
   return (
     <button
-      data-locked={story.locked} data-cover={story.id} onClick={onOpen}
+      data-locked={story.locked}
+      data-cover={story.id}
+      onClick={onOpen}
       className="hover-lift flex min-h-[215px] flex-col overflow-hidden rounded-[26px] border border-accent/50 bg-card text-left shadow-card active:scale-[0.98]"
     >
       <div className="shelf-cover relative aspect-video w-full overflow-hidden bg-accent">
         {story.image ? (
           <img
-            loading={story.num > 4 ? "lazy" : "eager"} decoding="async" src={story.image}
+            loading={story.num > 4 ? "lazy" : "eager"}
+            decoding="async"
+            src={story.image}
             alt=""
             className="h-full w-full object-cover object-[center_30%]"
           />
@@ -274,17 +277,13 @@ function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) 
       </div>
 
       <div className="shelf-label flex flex-1 flex-col p-4">
-        <h3 className="text-[15px] font-extrabold leading-snug text-ink">
-          {story.title}
-        </h3>
+        <h3 className="text-[15px] font-extrabold leading-snug text-ink">{story.title}</h3>
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-extrabold text-primary">
             Level {story.level}
           </span>
           <SettingPill story={story} />
         </div>
-
-
 
         <div className="mt-auto pt-3">
           {story.locked ? (
@@ -379,9 +378,7 @@ function skillLabel(story: { id: string }) {
   return SKILL_BY_ID[story.id] ?? "Working Memory";
 }
 
-
 const SETTING_BY_ID: Record<string, string> = {
-
   "story-01-dan-and-the-paper-cut": "At Home",
   "story-02-darias-carnival-ticket": "Social",
   "story-03-dan-joins-the-game": "Social",
@@ -409,7 +406,6 @@ function SettingPill({ story }: { story: { id: string; theme: string } }) {
     </span>
   );
 }
-
 
 function EmptyLibraryState({ filter }: { filter: FilterTab }) {
   const copy =

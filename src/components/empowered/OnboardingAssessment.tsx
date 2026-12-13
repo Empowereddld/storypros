@@ -147,8 +147,6 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
             </span>
           </TactileButton>
         </div>
-
-
       </div>
     );
   }
@@ -353,7 +351,6 @@ function ArrowLeftIcon() {
 }
 
 function ArrowRightIcon() {
-
   return (
     <svg
       viewBox="0 0 24 24"

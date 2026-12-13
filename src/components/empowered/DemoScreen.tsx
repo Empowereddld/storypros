@@ -21,7 +21,12 @@ interface DemoScreenProps {
   onPlayground: () => void;
 }
 
-export function DemoScreen({ onSelect, onSelectOnboarding, onBack, onPlayground }: DemoScreenProps) {
+export function DemoScreen({
+  onSelect,
+  onSelectOnboarding,
+  onBack,
+  onPlayground,
+}: DemoScreenProps) {
   const { startDemoSession } = useAuth();
 
   function handleExplore() {
@@ -55,7 +60,9 @@ export function DemoScreen({ onSelect, onSelectOnboarding, onBack, onPlayground 
             variant="outline"
             className="h-auto min-h-20 w-full justify-between gap-3 whitespace-normal rounded-3xl border-accent/60 bg-card p-4 text-left shadow-card"
           >
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-primary"><Gamepad2 /></span>
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+              <Gamepad2 />
+            </span>
             <span className="min-w-0 flex-1 text-lg font-extrabold text-primary">Playground</span>
             <ChevronRightIcon className="h-5 w-5 text-primary" />
           </Button>

@@ -346,7 +346,9 @@ function RowButton({
         >
           {accent ? `+ ${title}` : title}
         </span>
-        {subtitle && <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{subtitle}</span>}
+        {subtitle && (
+          <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{subtitle}</span>
+        )}
       </span>
       <span className="flex shrink-0 items-center gap-3">
         {meta && <span className="text-[12px] font-medium text-ink-soft">{meta}</span>}
@@ -355,7 +357,6 @@ function RowButton({
     </button>
   );
 }
-
 
 function EditChildSection({
   child,
@@ -597,8 +598,8 @@ function DeleteAccountSection({
       <div className="relative z-10 flex-1 overflow-y-auto px-5 pb-5 pt-4 no-scrollbar">
         <section className="rounded-[30px] border border-accent/60 bg-card/92 p-5 shadow-soft">
           <p className="text-[15px] font-semibold leading-relaxed text-ink">
-            Deleting your account removes your profile, your children's profiles, their
-            progress, and any saved voice recordings.
+            Deleting your account removes your profile, your children's profiles, their progress,
+            and any saved voice recordings.
           </p>
           <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
             During the beta, we do this by hand. Send us a request and we will delete everything
@@ -616,8 +617,8 @@ function DeleteAccountSection({
               Request account deletion
             </TactileButton>
             <p className="text-center text-sm font-semibold leading-relaxed text-ink-soft">
-              If your email app doesn't open, email {LEGAL.contactEmail} from your account email
-              and ask us to delete your account. Your account stays active until we confirm deletion.
+              If your email app doesn't open, email {LEGAL.contactEmail} from your account email and
+              ask us to delete your account. Your account stays active until we confirm deletion.
             </p>
 
             {confirming ? (
@@ -864,7 +865,6 @@ function SchoolIcon() {
   );
 }
 
-
 function SettingsBackdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -890,4 +890,3 @@ function SettingsBackdrop() {
     </div>
   );
 }
-

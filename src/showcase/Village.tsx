@@ -86,7 +86,7 @@ function here(key: string) {
 interface VillageProps {
   lesson?: (index: number, leave: (misses?: number) => void) => ReactNode;
 }
-export function Village({lesson}: VillageProps = {}) {
+export function Village({ lesson }: VillageProps = {}) {
   const [route, setRoute] = useState(target);
   const [p, set] = useState(initial);
   const [panel, open] = useState<"settings" | "reset" | number | null>(null);
@@ -276,14 +276,14 @@ export function Village({lesson}: VillageProps = {}) {
   const studio = { s, calm, save, paused: panel !== null, done: () => go(prev.current), sound };
   const isWorld = route === "village" || route === "room";
   if (reading && lesson && s.reader) {
-    const index = s.reader.book
+    const index = s.reader.book;
     return lesson(index, (misses) => {
       // The private star wallet is independent from the lesson ledger. A quit
       // leaves the engine checkpoint intact and never awards a village prize.
-      if(misses !== undefined) update(finish(s,index,misses))
-      else save({...s,reader:null})
-      go("room")
-    })
+      if (misses !== undefined) update(finish(s, index, misses));
+      else save({ ...s, reader: null });
+      go("room");
+    });
   }
   if (reading)
     return (

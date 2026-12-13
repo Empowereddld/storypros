@@ -134,7 +134,9 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
         {/* Intro */}
         <div className="relative flex items-end justify-between overflow-hidden rounded-[34px] bg-gradient-to-br from-accent/60 via-card to-sky/50 px-6 pt-5 shadow-soft animate-pop-in lg:px-10">
           <div className="relative z-10 self-center py-4">
-            <h1 className="text-[44px] font-extrabold leading-none text-primary lg:text-[52px]">Shop</h1>
+            <h1 className="text-[44px] font-extrabold leading-none text-primary lg:text-[52px]">
+              Shop
+            </h1>
             <p className="mt-2 max-w-[280px] text-base font-semibold leading-snug text-ink-soft lg:text-lg">
               Use your coins to collect cool things!
             </p>
@@ -176,12 +178,15 @@ export function CollectibleShopScreen({ onClose }: CollectibleShopScreenProps) {
         )}
 
         <div className="mt-4 flex items-baseline gap-3">
-          <h2 className="text-xl font-extrabold text-primary">{CATEGORY_TREATMENT[activeTab].label}</h2>
-          <p className="text-sm font-semibold text-ink-soft">{CATEGORY_TREATMENT[activeTab].description}</p>
+          <h2 className="text-xl font-extrabold text-primary">
+            {CATEGORY_TREATMENT[activeTab].label}
+          </h2>
+          <p className="text-sm font-semibold text-ink-soft">
+            {CATEGORY_TREATMENT[activeTab].description}
+          </p>
         </div>
 
         <div className="shop-grid stagger-in">
-
           {items.map((item, i) => {
             const owned = isOwned(childId, item.id);
             return (
@@ -285,18 +290,22 @@ function PurchaseModal({
   onPurchase: () => void;
   onClose: () => void;
 }) {
-  const sheet=useRef<HTMLDialogElement>(null)
-  useLayoutEffect(()=>{
-    const dialog=sheet.current!
-    dialog.showModal()
-    return ()=>dialog.close()
-  },[])
+  const sheet = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = sheet.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
   const canAfford = planes >= item.price;
   const isEarnedReward = item.category === "badge" && item.price === 0 && !owned;
   const showPrice = item.price > 0 && !owned;
 
   return (
-    <dialog ref={sheet} onCancel={onClose} aria-labelledby="product-name" className="purchase-sheet"
+    <dialog
+      ref={sheet}
+      onCancel={onClose}
+      aria-labelledby="product-name"
+      className="purchase-sheet"
       onClick={onClose}
     >
       <div
@@ -323,7 +332,10 @@ function PurchaseModal({
               >
                 {item.rarity}
               </span>
-              <h3 id="product-name" className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary">
+              <h3
+                id="product-name"
+                className="mt-2 font-display text-2xl font-extrabold leading-tight text-primary"
+              >
                 {item.name}
               </h3>
             </div>

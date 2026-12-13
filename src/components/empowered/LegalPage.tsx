@@ -8,13 +8,7 @@ import { type ReactNode } from "react";
 import { StoryProsLogo } from "./StoryProsBrand";
 import { LEGAL, LEGAL_HAS_PLACEHOLDERS } from "@/data/legalConfig";
 
-export function LegalPage({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
+export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="legal-sheet min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40 text-ink">
       <header className="sticky top-0 z-40 border-b border-accent/40 bg-cream/90 backdrop-blur">
@@ -33,9 +27,7 @@ export function LegalPage({
 
       <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
         <h1 className="font-display text-3xl font-extrabold text-primary sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-sm font-semibold text-ink-soft">
-          Effective: {LEGAL.effectiveDate}
-        </p>
+        <p className="mt-2 text-sm font-semibold text-ink-soft">Effective: {LEGAL.effectiveDate}</p>
         {LEGAL_HAS_PLACEHOLDERS && (
           <p className="mt-3 rounded-2xl bg-secondary/20 px-4 py-2 text-xs font-bold text-secondary-foreground">
             Beta preview. A few company details are still being finalized.

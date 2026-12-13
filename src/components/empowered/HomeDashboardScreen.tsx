@@ -1,4 +1,4 @@
-import {useProgressVersion} from "./useProgressVersion";
+import { useProgressVersion } from "./useProgressVersion";
 import buddies from "@/assets/dan-daria-reading.webp";
 import { useMemo, type ReactNode } from "react";
 import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
@@ -16,8 +16,6 @@ import { TactileButton } from "@/components/empowered/TactileButton";
 import { MiniPlane, Star, StoryProsLogo } from "@/components/empowered/StoryProsBrand";
 import { SpeakButton } from "@/components/empowered/SpeakButton";
 import treasureChest from "@/assets/treasure-chest.png";
-
-
 
 import { GrownUpsButton } from "@/components/empowered/GrownUpsButton";
 import {
@@ -146,7 +144,8 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                   <div className="scene-picture">
                     {cover ? (
                       <img
-                        fetchPriority="high" src={cover}
+                        fetchPriority="high"
+                        src={cover}
                         alt=""
                         className="h-full w-full object-contain"
                       />
@@ -190,7 +189,9 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                                 : `Part 1 of ${cont.totalPhases}`}
                             </span>
                             <span className="text-primary">
-                              {cont.status !== "in-progress" && cont.percent === 0 ? "Not started yet" : `${cont.percent}% complete`}
+                              {cont.status !== "in-progress" && cont.percent === 0
+                                ? "Not started yet"
+                                : `${cont.percent}% complete`}
                             </span>
                           </div>
                           {/* Inset ring keeps the empty (0%) track readable instead of
@@ -203,14 +204,13 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
                               }}
                             />
                           </div>
-
                         </>
                       )}
                     </div>
 
-                      <TactileButton className="w-full" onClick={openContinue}>
-                        {ctaLabel} <ChevronRightIcon className="h-5 w-5 text-secondary" />
-                      </TactileButton>
+                    <TactileButton className="w-full" onClick={openContinue}>
+                      {ctaLabel} <ChevronRightIcon className="h-5 w-5 text-secondary" />
+                    </TactileButton>
                   </div>
                 </article>
               )}
@@ -245,7 +245,6 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
     </div>
   );
 }
-
 
 /* ───────── Week streak strip (real per-day data) ───────── */
 
@@ -294,10 +293,7 @@ function WeekStrip({
                 {!filled && isToday && <StarIcon filled className="h-3.5 w-3.5 text-secondary" />}
               </span>
               <span
-                className={cn(
-                  "text-[10px] font-bold",
-                  isToday ? "text-primary" : "text-ink-soft",
-                )}
+                className={cn("text-[10px] font-bold", isToday ? "text-primary" : "text-ink-soft")}
               >
                 {DAY_LABELS[i]}
               </span>
@@ -306,8 +302,6 @@ function WeekStrip({
         })}
       </div>
       <p className="mt-1.5 text-[11.5px] font-medium leading-snug text-ink-soft">{milestone}</p>
-
-
     </Card>
   );
 }
@@ -344,13 +338,10 @@ function CoinsCard({ coins, onOpenShop }: { coins: number; onOpenShop: () => voi
           height={816}
           className="pointer-events-none -mr-1 h-16 w-16 shrink-0 self-end object-contain drop-shadow-sm lg:h-20 lg:w-20"
         />
-
-
       </div>
     </Card>
   );
 }
-
 
 /* ───────── Badges: earned in colour, next ones locked ───────── */
 
@@ -364,8 +355,8 @@ function BadgesCard({
   onSeeAll: () => void;
 }) {
   const badges = getBadgeProgress(childId);
-  const earned = badges.filter(b => b.unlocked);
-  const locked = badges.filter(b => !b.unlocked);
+  const earned = badges.filter((b) => b.unlocked);
+  const locked = badges.filter((b) => !b.unlocked);
   const shown = [...earned, ...locked].slice(0, 3);
 
   const footnote =
@@ -388,10 +379,13 @@ function BadgesCard({
       </div>
 
       <div className="mt-2 flex items-center gap-3">
-        {shown.map(badge => (
+        {shown.map((badge) => (
           <span key={badge.id} title={badge.unlocked ? badge.name : "Coming soon"}>
-            <RewardBadgeArt badgeId={badge.id} state={badge.unlocked ? "earned" : "locked"}
-              className="size-12" />
+            <RewardBadgeArt
+              badgeId={badge.id}
+              state={badge.unlocked ? "earned" : "locked"}
+              className="size-12"
+            />
           </span>
         ))}
         {shown.length === 0 && <MedalIcon className="h-6 w-6 text-primary/40" />}
@@ -417,10 +411,7 @@ function WordsStrip({
   return (
     <section className="word-strip mt-3 shrink-0 rounded-[22px] bg-card p-3 shadow-soft lg:mt-4 lg:flex lg:items-center lg:gap-3 lg:p-3.5">
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <CardHeading
-          icon={<BookIcon className="h-5 w-5 text-primary" />}
-          title="New Words"
-        />
+        <CardHeading icon={<BookIcon className="h-5 w-5 text-primary" />} title="New Words" />
         <button
           onClick={onViewAll}
           className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:hidden"
@@ -455,7 +446,6 @@ function WordsStrip({
         })}
       </div>
 
-
       <button
         onClick={onViewAll}
         className="hidden shrink-0 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:inline-flex"
@@ -465,7 +455,6 @@ function WordsStrip({
     </section>
   );
 }
-
 
 function CardHeading({ icon, title }: { icon: ReactNode; title: string }) {
   return (
@@ -485,4 +474,3 @@ function Card({ children, className }: { children: ReactNode; className?: string
     </div>
   );
 }
-

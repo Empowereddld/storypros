@@ -49,9 +49,12 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
     alive.current = true;
     return () => {
       alive.current = false;
-      const recorder=recorderRef.current;
-      if(recorder){recorder.onstop=null;recorder.ondataavailable=null}
-      chunksRef.current=[];
+      const recorder = recorderRef.current;
+      if (recorder) {
+        recorder.onstop = null;
+        recorder.ondataavailable = null;
+      }
+      chunksRef.current = [];
 
       if (timerRef.current) clearInterval(timerRef.current);
       recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
@@ -71,14 +74,17 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
   }
 
   async function start() {
-    if(pending.current || recorderRef.current?.state==="recording")return;
-    pending.current=true
+    if (pending.current || recorderRef.current?.state === "recording") return;
+    pending.current = true;
     clearRecording();
-    let activeStream:MediaStream|undefined
+    let activeStream: MediaStream | undefined;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      activeStream=stream;
-      if(!alive.current){stream.getTracks().forEach(t=>t.stop());return}
+      activeStream = stream;
+      if (!alive.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       const recorder = new MediaRecorder(stream, pickRecorderOptions());
       chunksRef.current = [];
       recorder.ondataavailable = (e) => {
@@ -86,10 +92,10 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
       };
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        if(!alive.current || recorderRef.current!==recorder)return
+        if (!alive.current || recorderRef.current !== recorder) return;
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
-        chunksRef.current=[]
-        recorderRef.current=null
+        chunksRef.current = [];
+        recorderRef.current = null;
         const u = URL.createObjectURL(blob);
         urlRef.current = u;
         setUrl(u);
@@ -100,16 +106,21 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
       recorder.start();
       setSeconds(0);
       setStatus("recording");
-      timerRef.current = setInterval(() => setSeconds(Math.round((Date.now() - startedAt) / 1000)), 250);
+      timerRef.current = setInterval(
+        () => setSeconds(Math.round((Date.now() - startedAt) / 1000)),
+        250,
+      );
     } catch {
-      activeStream?.getTracks().forEach(t=>t.stop())
-      if(alive.current)setStatus("denied");
-    } finally { pending.current=false }
+      activeStream?.getTracks().forEach((t) => t.stop());
+      if (alive.current) setStatus("denied");
+    } finally {
+      pending.current = false;
+    }
   }
 
   function stop() {
     if (timerRef.current) clearInterval(timerRef.current);
-    if(recorderRef.current?.state==="recording")recorderRef.current.stop();
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
   }
 
   function togglePlay() {
@@ -122,7 +133,9 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
     const audio = new Audio(url);
     audioRef.current = audio;
     audio.onended = () => setStatus("ready");
-    void audio.play().catch(()=>{if(alive.current && audioRef.current===audio)setStatus("ready")});
+    void audio.play().catch(() => {
+      if (alive.current && audioRef.current === audio) setStatus("ready");
+    });
     setStatus("playing");
   }
 
@@ -201,13 +214,30 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
             className="flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft press-pop"
           >
             {playing ? (
-              <span className="flex gap-1.5"><span className="h-7 w-2.5 rounded bg-primary-foreground" /><span className="h-7 w-2.5 rounded bg-primary-foreground" /></span>
+              <span className="flex gap-1.5">
+                <span className="h-7 w-2.5 rounded bg-primary-foreground" />
+                <span className="h-7 w-2.5 rounded bg-primary-foreground" />
+              </span>
             ) : (
-              <svg viewBox="0 0 24 24" className="ml-1 h-9 w-9" fill="currentColor" aria-hidden><path d="M7 4.5v15l13-7.5z" /></svg>
+              <svg viewBox="0 0 24 24" className="ml-1 h-9 w-9" fill="currentColor" aria-hidden>
+                <path d="M7 4.5v15l13-7.5z" />
+              </svg>
             )}
           </button>
-          <RoundAction label="Delete" onClick={remove} className="bg-destructive/15 text-destructive">
-            <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
+          <RoundAction
+            label="Delete"
+            onClick={remove}
+            className="bg-destructive/15 text-destructive"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-6 w-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              aria-hidden
+            >
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
             </svg>
           </RoundAction>
@@ -227,17 +257,26 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
         aria-label={recording ? "Stop recording" : "Start recording"}
         className={cn(
           "relative flex h-20 w-20 items-center justify-center rounded-full shadow-soft press-pop transition-colors",
-          recording ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground",
+          recording
+            ? "bg-destructive text-destructive-foreground"
+            : "bg-primary text-primary-foreground",
         )}
       >
-        {recording && <span className="absolute inset-0 rounded-full bg-destructive/40 animate-ping" aria-hidden />}
+        {recording && (
+          <span
+            className="absolute inset-0 rounded-full bg-destructive/40 animate-ping"
+            aria-hidden
+          />
+        )}
         {recording ? (
           <span className="relative h-7 w-7 rounded-md bg-destructive-foreground" />
         ) : (
           <MicIcon className="h-9 w-9" />
         )}
       </button>
-      <p className={cn("text-base font-extrabold", recording ? "text-destructive" : "text-primary")}>
+      <p
+        className={cn("text-base font-extrabold", recording ? "text-destructive" : "text-primary")}
+      >
         {recording ? `Recording... ${formatTime(seconds)} · tap to stop` : "Tap to record"}
       </p>
     </div>
@@ -260,7 +299,10 @@ function RoundAction({
       <button
         onClick={onClick}
         aria-label={label}
-        className={cn("flex h-14 w-14 items-center justify-center rounded-full shadow-card press-pop", className)}
+        className={cn(
+          "flex h-14 w-14 items-center justify-center rounded-full shadow-card press-pop",
+          className,
+        )}
       >
         {children}
       </button>
@@ -358,7 +400,10 @@ function CloudRecorder({ childId, storyId, phase, size = "compact" }: RetellReco
           )}
         >
           {recording && (
-            <span className="absolute inset-0 rounded-full bg-destructive/40 animate-ping" aria-hidden />
+            <span
+              className="absolute inset-0 rounded-full bg-destructive/40 animate-ping"
+              aria-hidden
+            />
           )}
           {recording ? (
             <span className="relative h-7 w-7 rounded-md bg-destructive-foreground" />

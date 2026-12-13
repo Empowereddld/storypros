@@ -190,9 +190,7 @@ export function PaywallScreen({
               </p>
             </div>
             <div className="text-right">
-              <p className="font-display text-2xl font-extrabold text-primary">
-                Free
-              </p>
+              <p className="font-display text-2xl font-extrabold text-primary">Free</p>
               <p className="text-[11px] font-bold text-ink-soft">during beta</p>
             </div>
           </div>
@@ -253,7 +251,11 @@ export function PaywallScreen({
         <p className="mb-3 rounded-2xl bg-success/15 px-4 py-2.5 text-center text-sm font-bold text-success">
           Free during the beta. You won't be charged.
         </p>
-        {error && <p role="alert" className="mb-3 text-center text-sm font-semibold text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="mb-3 text-center text-sm font-semibold text-destructive">
+            {error}
+          </p>
+        )}
         <TactileButton
           onClick={handleSubscribe}
           disabled={loading}
@@ -261,16 +263,13 @@ export function PaywallScreen({
         >
           {loading ? "Unlocking..." : "Unlock Premium for free"}
         </TactileButton>
-        <TactileButton
-          variant="ghost"
-          onClick={onClose}
-          className="mt-3 text-sm"
-        >
+        <TactileButton variant="ghost" onClick={onClose} className="mt-3 text-sm">
           Not now
         </TactileButton>
         <p className="mt-2 flex items-center justify-center gap-1.5 text-center text-[11px] font-semibold leading-relaxed text-ink-soft/90">
           <LockIcon className="h-3.5 w-3.5" />
-          Planned price after beta: {PREMIUM_PRICE_DISPLAY} USD per child. We'll tell you before any paid plan starts.
+          Planned price after beta: {PREMIUM_PRICE_DISPLAY} USD per child. We'll tell you before any
+          paid plan starts.
           <ChevronRightIcon className="h-3.5 w-3.5" />
         </p>
       </div>
