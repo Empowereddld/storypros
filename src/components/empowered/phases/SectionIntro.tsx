@@ -46,10 +46,16 @@ const BUDDY = {
   },
 } as const;
 
-
 function ChevronIcon({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.6" aria-hidden>
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      aria-hidden
+    >
       <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -125,7 +131,12 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
                 )}
                 aria-hidden
               />
-              <div className={cn("relative rounded-[24px] border-2 px-5 pb-5 pt-7 sm:px-6 sm:pb-6 sm:pt-8", b.bubble)}>
+              <div
+                className={cn(
+                  "relative rounded-[24px] border-2 px-5 pb-5 pt-7 sm:px-6 sm:pb-6 sm:pt-8",
+                  b.bubble,
+                )}
+              >
                 {/* Speaker pinned to the corner so the sentence keeps a clean left edge */}
                 <AudioButton
                   size="md"

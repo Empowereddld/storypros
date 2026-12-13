@@ -1404,7 +1404,7 @@ button:not(:disabled) {
   .sentence-page > div {
     margin: 0;
   }
-  .sentence-page > div:last-child button {
+  .sentence-page > div:last-child [data-tactile] {
     width: 100%;
   }
 }

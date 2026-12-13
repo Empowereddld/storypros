@@ -1,8 +1,7 @@
 /* Story Pros booklet layouts, restored from the supplied private review. */
 @font-face {
   font-family: Lexend;
-  src: url("./showcase/lexend-latin-wght-normal.woff2")
-    format("woff2");
+  src: url("./showcase/lexend-latin-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -20,15 +19,13 @@
   --gutter: clamp(16px, 3.4vw, 48px);
   --stage-wash: #f7f9fc;
   --page-shadow:
-    0 1px 0 #dad3e4, 0 5px 0 -1px #fff, 0 6px 0 -1px #dfdae5,
-    0 16px 36px -18px #34205345;
+    0 1px 0 #dad3e4, 0 5px 0 -1px #fff, 0 6px 0 -1px #dfdae5, 0 16px 36px -18px #34205345;
   --soft-stroke: 1px solid #e3dfed;
   --paper: #fffdfa;
 }
 .story-shell,
 .focus-shell {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0
-    env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 .story-shell .route-entry {
   animation: none;
@@ -177,8 +174,7 @@ html[data-settled] * {
 .section-intro {
   color: var(--ink);
   background:
-    url("./art/flagship/park-53ee77.svg")
-      bottom/100% min(31cqh, 300px) no-repeat,
+    url("./art/flagship/park-53ee77.svg") bottom/100% min(31cqh, 300px) no-repeat,
     linear-gradient(165deg, #eff6ff, #fffbef 68%, #fcf7ed);
 }
 .story-home > header {
@@ -506,10 +502,7 @@ html[data-settled] * {
     background-color 0.14s;
   box-shadow: 0 3px #eae6f2;
 }
-.question-choices
-  [data-answer-option]
-  button:not([data-listen])
-  > span:first-child {
+.question-choices [data-answer-option] button:not([data-listen]) > span:first-child {
   font-size: clamp(1rem, 1.42vw, 1.2rem);
   font-weight: 550;
 }
@@ -1005,8 +998,7 @@ html[data-settled] * {
 }
 .shelf,
 .map-scroll {
-  padding: clamp(12px, 3cqh, 36px) var(--gutter)
-    max(40px, env(safe-area-inset-bottom));
+  padding: clamp(12px, 3cqh, 36px) var(--gutter) max(40px, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
 .shelf h1,
@@ -1097,8 +1089,7 @@ html[data-settled] * {
 }
 .park {
   aspect-ratio: 900/660;
-  background: url("./art/flagship/park-9c06ee.svg")
-    50% / contain no-repeat;
+  background: url("./art/flagship/park-9c06ee.svg") 50% / contain no-repeat;
   border-radius: 23px;
   position: relative;
   container-type: inline-size;
@@ -1335,8 +1326,7 @@ html[data-settled] * {
     border-color 0.14s;
   box-shadow: 0 3px #e0d9ee;
 }
-[data-phase]
-  [data-answer-option]:has(button[aria-pressed="true"]:not([data-listen])) {
+[data-phase] [data-answer-option]:has(button[aria-pressed="true"]:not([data-listen])) {
   background: #f3edff;
   border-color: #60269e;
   box-shadow: 0 3px #521d99;
@@ -2288,9 +2278,7 @@ html[data-settled] * {
 .story-stage .celebration-page {
   isolation: isolate;
   padding: 28px var(--gutter);
-  background:
-    radial-gradient(at 50% 10%, #fff8de, #0000 65%),
-    linear-gradient(#fff, #f0ecff);
+  background: radial-gradient(at 50% 10%, #fff8de, #0000 65%), linear-gradient(#fff, #f0ecff);
   align-content: safe center;
   gap: 22px;
 }
@@ -2435,8 +2423,7 @@ html[data-settled] * {
 }
 .story-landing .landing-hero {
   background:
-    url("./art/flagship/park-53ee77.svg")
-      bottom/100% 26% no-repeat,
+    url("./art/flagship/park-53ee77.svg") bottom/100% 26% no-repeat,
     radial-gradient(at 82% 58%, #ebe0ff, #0000 56%),
     linear-gradient(126deg, #fff8e6, #fff 44%, #e7f6ff);
 }
@@ -2549,8 +2536,7 @@ html[data-settled] * {
 }
 .focus-shell {
   background:
-    url("./art/flagship/park-53ee77.svg")
-      bottom/100% 25% no-repeat,
+    url("./art/flagship/park-53ee77.svg") bottom/100% 25% no-repeat,
     linear-gradient(150deg, #fffcf4, #f0f2ff 75%, #e3dff7);
 }
 .focus-shell .entry-sheet,
@@ -2648,15 +2634,13 @@ html[data-settled] * {
     height: min(72dvh, 570px);
     animation: enter-page 0.4s var(--ease-story);
     background:
-      url("./assets/dan-daria-reading.webp")
-        50%/94% no-repeat,
+      url("./assets/dan-daria-reading.webp") 50%/94% no-repeat,
       radial-gradient(at 49% 81%, #38265f1f, #0000 46%);
     display: block;
   }
   .focus-shell:has(.demo-panel):before {
     background-image:
-      url("./assets/dan-daria-airplane.webp"),
-      radial-gradient(at 49% 81%, #38265f1f, #0000 46%);
+      url("./assets/dan-daria-airplane.webp"), radial-gradient(at 49% 81%, #38265f1f, #0000 46%);
   }
   .entry-sheet .demo-panel > div:last-child {
     width: 100%;
@@ -3194,36 +3178,140 @@ html[data-settled] * {
 }
 
 /* The book owns the row. The older dashboard's side rail can't share this width. */
-.story-home .home-layout {grid-template-columns:minmax(0,1fr);align-items:stretch}
-.home-story.spread {padding:0}
-.story-home .home-aside > div {margin:0;align-self:stretch;max-width:none}
-.home-story .cover-copy {display:flex;flex-direction:column;justify-content:center;align-items:stretch}
-.story-home .home-aside > div:first-child {grid-column:auto}
+.story-home .home-layout {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+.home-story.spread {
+  padding: 0;
+}
+.story-home .home-aside > div {
+  margin: 0;
+  align-self: stretch;
+  max-width: none;
+}
+.home-story .cover-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+}
+.story-home .home-aside > div:first-child {
+  grid-column: auto;
+}
 @container viewport (min-width: 560px) and (max-width: 919px) {
-  .story-home .home-aside > div:first-child {grid-column:1/-1}
+  .story-home .home-aside > div:first-child {
+    grid-column: 1/-1;
+  }
 }
-.story-home > div[aria-hidden],.question-prompt > .absolute{display:none}
-.reader-top .phase-toolbar,.question-stage>.phase-toolbar>div {max-width:none;width:100%;flex:1 1 0%;min-width:0}
-.reader-top>.phase-toolbar>div {max-width:100%;width:100%}
-.reader-top,.question-stage>.phase-toolbar{justify-content:space-between}
-.reader-top .reader-steps{width:100%}
-.activity-sheet[open] {padding:0;max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain}
-.activity-sheet > div{border-radius:24px;margin:auto;max-width:100%}
-.story-stage .activity-sheet button{min-height:48px}
-.story-stage [data-answer-option] [aria-pressed]{min-height:44px}
-.reader-panel .reader-pager button{min-width:52px}
-:is(.story-stage,.story-shell,.story-landing,.focus-shell) :focus-visible{
-  outline:3px solid #471784;outline-offset:3px;box-shadow:0 0 0 3px white
+.story-home > div[aria-hidden],
+.question-prompt > .absolute {
+  display: none;
 }
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.reader-top .phase-toolbar,
+.question-stage > .phase-toolbar > div {
+  max-width: none;
+  width: 100%;
+  flex: 1 1 0%;
+  min-width: 0;
 }
-.story-stage .reward-slip {top:40px;right:calc(105px + var(--gutter));max-width:min(300px,50vw)}
-@media(max-width:640px),(max-height:480px){.reward-slip span{display:none}.story-stage .reward-slip{top:28px;right:112px}}
-.break-board .break-film {object-fit:contain;max-width:100%;height:min(48dvh,400px)}
-.story-shell .route-entry:has(.story-stage) {isolation:isolate}
-[data-phase] .story-shell .route-entry {height:100%}
-.quiz-options .choice-cue[data-group=true] {white-space:nowrap;line-height:1;overflow-wrap:normal}
-@container viewport (width < 680px) or (height < 510px){
- .quiz-options .choice-cue[data-group=true]{font-size:clamp(.9rem,4.3cqw,1.1rem);letter-spacing:-.08em}
+.reader-top > .phase-toolbar > div {
+  max-width: 100%;
+  width: 100%;
+}
+.reader-top,
+.question-stage > .phase-toolbar {
+  justify-content: space-between;
+}
+.reader-top .reader-steps {
+  width: 100%;
+}
+.activity-sheet[open] {
+  padding: 0;
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.activity-sheet > div {
+  border-radius: 24px;
+  margin: auto;
+  max-width: 100%;
+}
+.story-stage .activity-sheet button {
+  min-height: 48px;
+}
+.story-stage [data-answer-option] [aria-pressed] {
+  min-height: 44px;
+}
+.reader-panel .reader-pager button {
+  min-width: 52px;
+}
+:is(.story-stage, .story-shell, .story-landing, .focus-shell) :focus-visible {
+  outline: 3px solid #471784;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.story-stage .reward-slip {
+  top: 40px;
+  right: calc(105px + var(--gutter));
+  max-width: min(300px, 50vw);
+}
+@media (max-width: 640px), (max-height: 480px) {
+  .reward-slip span {
+    display: none;
+  }
+  .story-stage .reward-slip {
+    top: 28px;
+    right: 112px;
+  }
+}
+.break-board .break-film {
+  object-fit: contain;
+  max-width: 100%;
+  height: min(48dvh, 400px);
+}
+.story-shell .route-entry:has(.story-stage) {
+  isolation: isolate;
+}
+[data-phase] .story-shell .route-entry {
+  height: 100%;
+}
+.quiz-options .choice-cue[data-group="true"] {
+  white-space: nowrap;
+  line-height: 1;
+  overflow-wrap: normal;
+}
+@container viewport (width < 680px) or (height < 510px) {
+  .quiz-options .choice-cue[data-group="true"] {
+    font-size: clamp(0.9rem, 4.3cqw, 1.1rem);
+    letter-spacing: -0.08em;
+  }
+}
+@container viewport (width < 420px) {
+  .story-stage .order-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container viewport (height < 500px) and (width >= 555px) {
+  .quiz-options .choice-cue {
+    height: 46px;
+  }
+  .quiz-bank .quiz-options [data-answer-option] {
+    padding: 3px;
+  }
+  .quiz-bank .quiz-options {
+    gap: 6px;
+  }
+  .quiz-bank .quiz-action {
+    margin-top: 8px;
+  }
 }

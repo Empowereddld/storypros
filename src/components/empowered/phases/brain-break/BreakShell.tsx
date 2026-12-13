@@ -75,35 +75,125 @@ export function BreakShell({
     <div className="break-workshop h-full min-h-0 overflow-y-auto bg-secondary/25 p-3 sm:p-6">
       <section className="mx-auto flex min-h-full w-full max-w-5xl flex-col rounded-[28px] border-4 border-secondary/70 bg-secondary/25 p-3 shadow-soft animate-pop-in sm:p-5">
         <header className="flex items-center gap-3 rounded-[22px] bg-card px-4 py-3">
-          <h1 className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight text-primary sm:text-2xl">{title}</h1>
-          <AudioButton ariaLabel={COPY.listen(titleAudioText)} onClick={() => void toggle(titleAudioText)} size="sm" className="min-h-14 min-w-14" />
-          {timer.running && <span className="rounded-full bg-secondary px-4 py-2 font-display text-xl font-extrabold text-primary">{timer.secondsLeft}s</span>}
+          <h1 className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight text-primary sm:text-2xl">
+            {title}
+          </h1>
+          <AudioButton
+            ariaLabel={COPY.listen(titleAudioText)}
+            onClick={() => void toggle(titleAudioText)}
+            size="sm"
+            className="min-h-14 min-w-14"
+          />
+          {timer.running && (
+            <span className="rounded-full bg-secondary px-4 py-2 font-display text-xl font-extrabold text-primary">
+              {timer.secondsLeft}s
+            </span>
+          )}
         </header>
 
-        <div className={cn("mt-3 grid min-h-0 flex-1 gap-3", layout === "side" ? "grid-cols-1 md:grid-cols-[minmax(150px,1fr)_3fr]" : "grid-cols-1")}>
+        <div
+          className={cn(
+            "mt-3 grid min-h-0 flex-1 gap-3",
+            layout === "side" ? "grid-cols-1 md:grid-cols-[minmax(150px,1fr)_3fr]" : "grid-cols-1",
+          )}
+        >
           {layout === "side" && (
             <aside className="flex min-h-[78px] items-center gap-3 rounded-[24px] bg-card p-3 md:flex-col md:justify-center">
-              {buddyImage ? <img src={buddyImage} alt={buddy} className={cn("h-16 w-16 object-contain md:h-36 md:w-full", reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float")} /> : <span className={cn("text-5xl md:text-8xl", reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float")} aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
+              {buddyImage ? (
+                <img
+                  src={buddyImage}
+                  alt={buddy}
+                  className={cn(
+                    "h-16 w-16 object-contain md:h-36 md:w-full",
+                    reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float",
+                  )}
+                />
+              ) : (
+                <span
+                  className={cn(
+                    "text-5xl md:text-8xl",
+                    reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float",
+                  )}
+                  aria-hidden
+                >
+                  {BUDDY_EMOJI[buddy]}
+                </span>
+              )}
               <div className="flex min-w-0 items-center gap-1 rounded-2xl bg-accent/35 px-3 py-2 text-sm font-bold text-ink md:w-full">
                 <span className="flex-1">{bubble}</span>
-                <ListenButton playing={false} ariaLabel={`Listen: ${bubble}`} onClick={() => void toggle(bubble)} size="sm" className="min-h-14 min-w-14" />
+                <ListenButton
+                  playing={false}
+                  ariaLabel={`Listen: ${bubble}`}
+                  onClick={() => void toggle(bubble)}
+                  size="sm"
+                  className="min-h-14 min-w-14"
+                />
               </div>
             </aside>
           )}
 
-          <div className={cn("break-board relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4", layout === "centre" && "min-h-[340px]")}>
+          <div
+            className={cn(
+              "break-board relative flex min-h-[260px] flex-col items-center justify-center overflow-hidden rounded-[24px] bg-card p-4",
+              layout === "centre" && "min-h-[340px]",
+            )}
+          >
             {!timer.running && !timer.finished ? (
               <>
-              {startImage ? <img src={startImage} alt="" className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain motion-safe:animate-float" /> : layout === "centre" && <span className="mb-5 text-[120px] leading-none motion-safe:animate-float" aria-hidden>{BUDDY_EMOJI[buddy]}</span>}
-                <TactileButton fullWidth={false} onClick={timer.start}>{COPY.start}</TactileButton>
+                {startImage ? (
+                  <img
+                    src={startImage}
+                    alt=""
+                    className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain motion-safe:animate-float"
+                  />
+                ) : (
+                  layout === "centre" && (
+                    <span
+                      className="mb-5 text-[120px] leading-none motion-safe:animate-float"
+                      aria-hidden
+                    >
+                      {BUDDY_EMOJI[buddy]}
+                    </span>
+                  )
+                )}
+                <TactileButton fullWidth={false} onClick={timer.start}>
+                  {COPY.start}
+                </TactileButton>
               </>
             ) : timer.finished ? (
-              <p className="font-display text-3xl font-extrabold text-primary">{timesUp ? COPY.timesUp : ""}</p>
-            ) : children({ running: timer.running, finished: timer.finished, secondsLeft: timer.secondsLeft, cheer })}
-            {bursts > 0 && <div key={bursts} className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3 motion-reduce:hidden" aria-hidden>{[0, 1, 2, 3].map((i) => <Star key={i} className="h-5 w-5 motion-safe:animate-sparkle text-secondary" />)}</div>}
+              <p className="font-display text-3xl font-extrabold text-primary">
+                {timesUp ? COPY.timesUp : ""}
+              </p>
+            ) : (
+              children({
+                running: timer.running,
+                finished: timer.finished,
+                secondsLeft: timer.secondsLeft,
+                cheer,
+              })
+            )}
+            {bursts > 0 && (
+              <div
+                key={bursts}
+                className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3 motion-reduce:hidden"
+                aria-hidden
+              >
+                {[0, 1, 2, 3].map((i) => (
+                  <Star key={i} className="h-5 w-5 motion-safe:animate-sparkle text-secondary" />
+                ))}
+              </div>
+            )}
           </div>
         </div>
-        {timer.running && <button type="button" onClick={onDone} className="mx-auto mt-2 min-h-14 px-5 text-sm font-bold text-muted-foreground underline underline-offset-4">{COPY.done}</button>}
+        {timer.running && (
+          <button
+            type="button"
+            onClick={onDone}
+            className="mx-auto mt-2 min-h-14 px-5 text-sm font-bold text-muted-foreground underline underline-offset-4"
+          >
+            {COPY.done}
+          </button>
+        )}
       </section>
     </div>
   );

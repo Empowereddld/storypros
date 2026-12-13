@@ -124,7 +124,6 @@ function shortSentence(text: string) {
   return first.length >= 12 ? first : trimmed;
 }
 
-
 const SFA_ICONS: Record<SFAKey, (props: { className?: string }) => React.ReactElement> = {
   category: CategoryIcon,
   function: FunctionIcon,
@@ -295,7 +294,11 @@ export function VocabularyIntroPhase({
               <div className="word-art relative">
                 <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[42px] bg-accent shadow-inner sm:h-48 sm:w-48">
                   {wordImage ? (
-                    <img src={wordImage} alt={word.word} className="h-full w-full object-contain p-3" />
+                    <img
+                      src={wordImage}
+                      alt={word.word}
+                      className="h-full w-full object-contain p-3"
+                    />
                   ) : (
                     <PaperPlaneIcon className="h-16 w-16 text-primary" />
                   )}
@@ -372,8 +375,6 @@ export function VocabularyIntroPhase({
                 </div>
               </div>
 
-
-
               <div className="example-picture mt-4 flex w-full flex-1 items-center justify-center">
                 <div className="flex h-full max-h-[260px] min-h-[130px] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[32px] border-2 border-primary/10 bg-primary/[0.04] p-4 shadow-inner">
                   {featureImage ? (
@@ -402,8 +403,6 @@ export function VocabularyIntroPhase({
                 </p>
               </div>
             </section>
-
-
           )}
 
           {/* ── Navigation ── */}

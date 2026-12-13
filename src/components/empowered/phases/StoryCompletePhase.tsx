@@ -144,7 +144,13 @@ export function StoryCompletePhase({
 
           <div className="relative -mt-6 flex justify-center">
             <span className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-card bg-secondary text-secondary-foreground shadow-soft animate-star-pop">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" stroke="currentColor" strokeWidth="3" fill="none">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                stroke="currentColor"
+                strokeWidth="3"
+                fill="none"
+              >
                 <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
@@ -157,7 +163,12 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("done")}
-                onClick={() => toggle(`You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`, "done")}
+                onClick={() =>
+                  toggle(
+                    `You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`,
+                    "done",
+                  )
+                }
                 ariaLabel="Hear the message"
               />
             )}
@@ -176,7 +187,12 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("coins")}
-                onClick={() => toggle(`You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`, "coins")}
+                onClick={() =>
+                  toggle(
+                    `You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`,
+                    "coins",
+                  )
+                }
                 ariaLabel="Hear your coins"
               />
             )}
@@ -184,11 +200,15 @@ export function StoryCompletePhase({
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-secondary/15 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Earned</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">+{paperPlanesEarned}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">
+                +{paperPlanesEarned}
+              </span>
             </div>
             <div className="rounded-2xl bg-accent/40 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Total</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">{totalPaperPlanes}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">
+                {totalPaperPlanes}
+              </span>
             </div>
           </div>
         </div>

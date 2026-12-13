@@ -1,4 +1,4 @@
-import {AnswerSheet} from "./AnswerSheet";
+import { AnswerSheet } from "./AnswerSheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
@@ -43,8 +43,7 @@ function correctFeedback(prompt: string, wordText: string): string {
   const p = prompt.toLowerCase();
   if (p.startsWith("what category") || p.startsWith("what group"))
     return `You know what category ${wordText} is in.`;
-  if (p.startsWith("what do you do with"))
-    return `You know what you do with a ${wordText}.`;
+  if (p.startsWith("what do you do with")) return `You know what you do with a ${wordText}.`;
   if (p.startsWith("which word means"))
     return `You know a word that means almost the same as ${wordText}.`;
   if (p.startsWith("when do you feel")) return `You know when you feel ${wordText}.`;
@@ -54,10 +53,8 @@ function correctFeedback(prompt: string, wordText: string): string {
     return `You know what ${wordText} looks like.`;
   if (p.startsWith("what is a part") || p.startsWith("what parts"))
     return `You know what parts a ${wordText} has.`;
-  if (p.startsWith("where or when"))
-    return `You know where you might find a ${wordText}.`;
-  if (p.startsWith("which sentence"))
-    return `You know how to use "${wordText}" in a sentence.`;
+  if (p.startsWith("where or when")) return `You know where you might find a ${wordText}.`;
+  if (p.startsWith("which sentence")) return `You know how to use "${wordText}" in a sentence.`;
   return `You know what "${wordText}" means.`;
 }
 
@@ -134,8 +131,11 @@ export function VocabularyQuizPhase({
   const questions = word.quiz_questions;
   const question = questions[qIdx];
   const sentenceQuestion = question.prompt.toLowerCase().startsWith("which sentence");
-  const wordSlug = word.word.toLowerCase().normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const wordSlug = word.word
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
   const totalQuestions = words.reduce((sum, item) => sum + item.quiz_questions.length, 0);
   const questionsCompleted =
     words.slice(0, wordIdx).reduce((sum, item) => sum + item.quiz_questions.length, 0) + qIdx;
@@ -267,9 +267,7 @@ export function VocabularyQuizPhase({
                   onClick={() => toggle(feedbackText, "feedback")}
                   ariaLabel="Hear the feedback"
                 />
-                <p className="text-sm font-semibold leading-snug text-ink-soft">
-                  {feedbackText}
-                </p>
+                <p className="text-sm font-semibold leading-snug text-ink-soft">{feedbackText}</p>
               </div>
             </div>
             <div className="mt-5">
@@ -307,7 +305,6 @@ export function VocabularyQuizPhase({
             </div>
           </section>
 
-
           {/* Question bar */}
           <section className="quiz-prompt mt-3 flex items-center gap-3 rounded-[26px] bg-card px-4 py-3 shadow-soft sm:mt-4">
             {(() => {
@@ -336,101 +333,106 @@ export function VocabularyQuizPhase({
             )}
           </section>
 
-
           <div className="quiz-bank mt-3 flex-1 pb-1 animate-slide-up sm:mt-4">
             <div className="flex min-h-full flex-col justify-center">
-            <div className="quiz-options grid gap-3 sm:grid-cols-3 sm:gap-5">
-              {question.options.map((option, index) => {
-                const isSelected = selected === option.id;
-                const isDisabled = wrongIds.has(option.id);
-                const label = option.text || option.label || "";
-                // Picture cue sits with the words (never instead of them) so a
-                // child with DLD can hold each choice in mind while comparing.
-                const cue = getOptionPictureCue(label, option.emoji);
-                const optionImage = sentenceQuestion
-                  ? resolveStoryImage(storyData.id, `quiz-${wordSlug}-q${wordIdx + 1}-${option.id}.webp`)
-                  : null;
-                // Category cues are a group of member emojis — render them
-                // smaller so the whole group fits inside the picture tile.
-                const isGroupCue = cue !== null && [...cue].length > 2;
-                return (
-                  <div
-                    key={option.id}
-                    data-answer-option={option.id}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-[28px] bg-card p-3 shadow-soft ring-2 transition-all sm:flex-col sm:items-stretch sm:p-3.5",
-                      isSelected ? "ring-primary" : "ring-transparent hover:ring-primary/30",
-                      isDisabled && "bg-destructive/5 opacity-45 ring-destructive/25",
-                    )}
-                  >
-                    <button
-                      onClick={() => !isDisabled && setSelected(option.id)}
-                      disabled={isDisabled}
-                      aria-pressed={isSelected}
-                      className="flex min-w-0 flex-1 items-center gap-3 text-left sm:flex-col sm:items-stretch sm:gap-3"
-                    >
-                      <span
-                        aria-hidden data-group={isGroupCue}
-                        className={cn(
-                          "choice-cue flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
-                          isGroupCue
-                            ? "text-xl sm:text-3xl lg:text-4xl"
-                            : "text-4xl sm:text-[52px] lg:text-[60px]",
-                          isSelected ? "bg-primary/15" : "bg-accent/40",
-                        )}
-                      >
-                        <OptionPicture src={optionImage} fallback={cue ?? String.fromCharCode(65 + index)} />
-                      </span>
-                      <span
-                        className={cn(
-                          "choice-label min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
-                          isDisabled ? "text-ink-soft line-through" : "text-ink",
-                        )}
-                      >
-                        {label}
-                      </span>
-                    </button>
-
-                    <span
+              <div className="quiz-options grid gap-3 sm:grid-cols-3 sm:gap-5">
+                {question.options.map((option, index) => {
+                  const isSelected = selected === option.id;
+                  const isDisabled = wrongIds.has(option.id);
+                  const label = option.text || option.label || "";
+                  // Picture cue sits with the words (never instead of them) so a
+                  // child with DLD can hold each choice in mind while comparing.
+                  const cue = getOptionPictureCue(label, option.emoji);
+                  const optionImage = sentenceQuestion
+                    ? resolveStoryImage(
+                        storyData.id,
+                        `quiz-${wordSlug}-q${wordIdx + 1}-${option.id}.webp`,
+                      )
+                    : null;
+                  // Category cues are a group of member emojis — render them
+                  // smaller so the whole group fits inside the picture tile.
+                  const isGroupCue = cue !== null && [...cue].length > 2;
+                  return (
+                    <div
+                      key={option.id}
+                      data-answer-option={option.id}
                       className={cn(
-                        "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
-                        isSelected
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-card text-primary",
+                        "relative flex items-center gap-3 rounded-[28px] bg-card p-3 shadow-soft ring-2 transition-all sm:flex-col sm:items-stretch sm:p-3.5",
+                        isSelected ? "ring-primary" : "ring-transparent hover:ring-primary/30",
+                        isDisabled && "bg-destructive/5 opacity-45 ring-destructive/25",
                       )}
                     >
-                      {String.fromCharCode(65 + index)}
-                    </span>
+                      <button
+                        onClick={() => !isDisabled && setSelected(option.id)}
+                        disabled={isDisabled}
+                        aria-pressed={isSelected}
+                        className="flex min-w-0 flex-1 items-center gap-3 text-left sm:flex-col sm:items-stretch sm:gap-3"
+                      >
+                        <span
+                          aria-hidden
+                          data-group={isGroupCue}
+                          className={cn(
+                            "choice-cue flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
+                            isGroupCue
+                              ? "text-xl sm:text-3xl lg:text-4xl"
+                              : "text-4xl sm:text-[52px] lg:text-[60px]",
+                            isSelected ? "bg-primary/15" : "bg-accent/40",
+                          )}
+                        >
+                          <OptionPicture
+                            src={optionImage}
+                            fallback={cue ?? String.fromCharCode(65 + index)}
+                          />
+                        </span>
+                        <span
+                          className={cn(
+                            "choice-label min-w-0 flex-1 text-[17px] font-extrabold leading-snug sm:flex-none sm:pb-1 sm:text-center sm:text-xl",
+                            isDisabled ? "text-ink-soft line-through" : "text-ink",
+                          )}
+                        >
+                          {label}
+                        </span>
+                      </button>
 
-                    {supported && !isDisabled && (
-                      <AudioButton
-                        size="sm"
-                        tone="quiet"
-                        playing={isPlaying(`opt-${option.id}`)}
-                        onClick={() => toggle(label, `opt-${option.id}`)}
-                        text={label}
-                        className="shrink-0 sm:absolute sm:right-2 sm:top-2"
-                      />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                      <span
+                        className={cn(
+                          "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-card text-primary",
+                        )}
+                      >
+                        {String.fromCharCode(65 + index)}
+                      </span>
 
-            <div className="quiz-action mt-4 flex justify-center">
-              <TactileButton
-                fullWidth={false}
-                onClick={handleCheck}
-                disabled={!selected || showingFeedback}
-              >
-                Check Answer
-              </TactileButton>
-            </div>
+                      {supported && !isDisabled && (
+                        <AudioButton
+                          size="sm"
+                          tone="quiet"
+                          playing={isPlaying(`opt-${option.id}`)}
+                          onClick={() => toggle(label, `opt-${option.id}`)}
+                          text={label}
+                          className="shrink-0 sm:absolute sm:right-2 sm:top-2"
+                        />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="quiz-action mt-4 flex justify-center">
+                <TactileButton
+                  fullWidth={false}
+                  onClick={handleCheck}
+                  disabled={!selected || showingFeedback}
+                >
+                  Check Answer
+                </TactileButton>
+              </div>
             </div>
           </div>
         </div>
       </div>
-
     </div>
   );
 }

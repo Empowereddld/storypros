@@ -263,7 +263,10 @@ export function ComprehensionPhase({
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
               <BrainIcon />
             </div>
-            <h3 id="reflection-title" className="font-display text-[26px] font-extrabold text-primary">
+            <h3
+              id="reflection-title"
+              className="font-display text-[26px] font-extrabold text-primary"
+            >
               Brain Check!
             </h3>
             <p className="mt-2 text-lg font-semibold text-ink">{brainPrompt}</p>
@@ -522,7 +525,13 @@ export function ComprehensionPhase({
 function SelectedCheck() {
   return (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-      <svg viewBox="0 0 24 24" className="h-3 w-3" stroke="currentColor" strokeWidth="3" fill="none">
+      <svg
+        viewBox="0 0 24 24"
+        className="h-3 w-3"
+        stroke="currentColor"
+        strokeWidth="3"
+        fill="none"
+      >
         <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>

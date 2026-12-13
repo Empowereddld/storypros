@@ -83,9 +83,10 @@ export function StorySlidesPhase({
   useDevSubSteps(slides.length, page, setPage, "page");
   const current = slides[page];
   const slideImg = resolveStoryImage(storyData.id, current.image);
-  const ahead = slides[page+1]?.image;
+  const ahead = slides[page + 1]?.image;
   useEffect(() => {
-    const saveData = (navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData;
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData;
     const url = ahead && resolveStoryImage(storyData.id, ahead);
     if (!url || saveData) return;
     const timer = window.setTimeout(() => {
@@ -205,7 +206,9 @@ export function StorySlidesPhase({
                 />
               )}
               <p aria-live="polite" aria-atomic="true">
-                <span key={page}>{highlightConnective(current.text, storyData.target_connective)}</span>
+                <span key={page}>
+                  {highlightConnective(current.text, storyData.target_connective)}
+                </span>
               </p>
             </div>
             <div className="reader-pager flex items-center gap-3">

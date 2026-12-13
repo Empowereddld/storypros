@@ -1,4 +1,4 @@
-import {AnswerSheet} from "./AnswerSheet";
+import { AnswerSheet } from "./AnswerSheet";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { cn } from "@/lib/utils";
@@ -260,7 +260,9 @@ export function SequencingPhase({
                       event.dataTransfer.dropEffect = "move";
                       setDropTarget(index);
                     }}
-                    onDragLeave={() => setDropTarget((current) => (current === index ? null : current))}
+                    onDragLeave={() =>
+                      setDropTarget((current) => (current === index ? null : current))
+                    }
                     onDrop={(event) => handleDrop(event, index)}
                     draggable={filled && !showingFeedback}
                     onDragStart={(event) => filled && handleDragStart(event, shuffledIndex)}
@@ -278,7 +280,8 @@ export function SequencingPhase({
                       filled
                         ? "cursor-grab border-primary bg-card active:cursor-grabbing"
                         : "border-dashed border-primary/25 bg-card/60 text-primary/40",
-                      dropTarget === index && "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
+                      dropTarget === index &&
+                        "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
                       wrong && "border-destructive bg-destructive/10",
                     )}
                   >
@@ -286,7 +289,10 @@ export function SequencingPhase({
                       <>
                         {resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ? (
                           <img
-                            src={resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ?? undefined}
+                            src={
+                              resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ??
+                              undefined
+                            }
                             alt=""
                             className="absolute inset-0 h-full w-full object-cover"
                             draggable={false}
