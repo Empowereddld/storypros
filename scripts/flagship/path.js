@@ -67,7 +67,14 @@ async (story) => {
     await press(".break-options [data-tactile]");
   };
   await enter("slides");
-  for (const s of story.slides) await press(/^(Next|Done)$/i);
+  // The reader commits its caption and checkpoint after decode (or fallback).
+  // Repeated taps while a picture is pending are intentionally coalesced.
+  for (const slide of story.slides) {
+    const visible = () => q(".reader-voice p")?.textContent.trim() === slide.text.trim();
+    for (let i = 0; !visible() && i < 170; i++) await pause();
+    if (!visible()) throw Error("Missing slide " + slide.image);
+    await press(/^(Next|Done)$/i);
+  }
   await intro("questions");
   await enter("comprehension");
   const sound = q('.question-choices button[aria-label^="Hear"]');

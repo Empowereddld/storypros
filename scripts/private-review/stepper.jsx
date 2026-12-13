@@ -17,6 +17,7 @@ export function DevPhaseNav({ phases, index, onChange }) {
       }
     }
     parent.review.onPhase(window, phases[index]);
+    return () => parent.review.onPhase(window, "");
   }, [index, phases, onChange]);
   return null;
 }

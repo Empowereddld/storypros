@@ -7,15 +7,6 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 function inventory(file, source) {
   const doc = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
   const values = [];
-  // Additional equivalent names are allowed only on these explicit controls.
-  const equivalents = new Map([
-    ["src/components/empowered/AdventureMapScreen.tsx", "aria-label={stop.title}"],
-    ["src/components/empowered/HomeDashboardScreen.tsx", 'alt=""'],
-    [
-      "src/components/empowered/phases/brain-break/activities/DanceParty.tsx",
-      'alt="Daria dancing"',
-    ],
-  ]);
   const add = (x) => {
     if (x.trim() && !/^(opacity|transform) [0-9]+ms /.test(x))
       values.push(x.replace(/\s+/g, " ").trim());
@@ -43,12 +34,62 @@ function inventory(file, source) {
     ts.forEachChild(n, visit);
   }
   visit(doc);
-  if (equivalents.has(file) && source !== git("show", base + ":" + file)) {
-    const idx = values.indexOf(equivalents.get(file));
-    if (idx >= 0) values.splice(idx, 1);
-  }
   return values.sort();
 }
+// Exact changes reviewed against the redesign. Decorative images now use StoryArt,
+// BreakFilm shares its two names across the poster and video, landing alt text
+// comes from the same row, and the account links reuse approved app strings.
+// The scanner also sees one selector and a changed Tailwind class.
+const expectedChanges = [
+  ["src/components/empowered/AdventureMapScreen.tsx", 'alt=""', -1],
+  ["src/components/empowered/CoinRewards.tsx", "Coins:", 1],
+  ["src/components/empowered/ForgotPasswordScreen.tsx", 'aria-label="Email"', 1],
+  ["src/components/empowered/HomeDashboardScreen.tsx", 'alt=""', 1],
+  ["src/components/empowered/HomeDashboardScreen.tsx", ".scene-picture img", 1],
+  ["src/components/empowered/LandingPage.tsx", "alt={PATHWAY_IMAGES[i]?.alt}", -1],
+  ["src/components/empowered/LandingPage.tsx", "alt={art.alt}", 1],
+  ["src/components/empowered/ParentDashboardScreen.tsx", "Not completed yet", 2],
+  ["src/components/empowered/ProfileSelectionScreen.tsx", 'alt=""', -1],
+  ["src/components/empowered/SettingsScreen.tsx", "Forgot your password?", 1],
+  ["src/components/empowered/SettingsScreen.tsx", "Questions:", 1],
+  ["src/components/empowered/SettingsScreen.tsx", "Who's Reading Today?", 1],
+  ["src/components/empowered/StoryProsBrand.tsx", "aria-label={id ? undefined : placeholder}", 1],
+  [
+    "src/components/empowered/phases/SentenceBuilderPhase.tsx",
+    "border-primary bg-primary/5 -translate-y-0.5",
+    -1,
+  ],
+  ["src/components/empowered/phases/SentenceBuilderPhase.tsx", "border-primary bg-primary/5", 1],
+  ["src/components/empowered/phases/StorySlidesPhase.tsx", 'alt=""', -2],
+  [
+    "src/components/empowered/phases/brain-break/activities/DanceParty.tsx",
+    'aria-label="Daria dancing"',
+    -1,
+  ],
+  [
+    "src/components/empowered/phases/brain-break/activities/MovementBreak.tsx",
+    'alt={`Ming showing ${move.label.replace(" with Ming", "")}`}',
+    -1,
+  ],
+  [
+    "src/components/empowered/phases/brain-break/activities/MovementBreak.tsx",
+    'aria-label={`Ming showing ${move.label.replace(" with Ming", "")}`}',
+    -1,
+  ],
+  ["src/components/empowered/phases/brain-break/activities/MovementBreak.tsx", "with Ming", -1],
+  ["src/routes/reset-password.tsx", 'aria-label="New password"', 1],
+];
+const checkShared = (file, fragments) => {
+  const src = readFileSync("src/components/empowered/" + file + ".tsx", "utf8");
+  for (const fragment of fragments)
+    if (!src.includes(fragment)) throw Error(file + " lost " + fragment);
+};
+checkShared("StoryArt", ['alt=""']);
+checkShared("phases/brain-break/BreakFilm", ["alt={label}", "aria-label={label}"]);
+checkShared("phases/brain-break/activities/DanceParty", ['label="Daria dancing"']);
+checkShared("phases/brain-break/activities/MovementBreak", [
+  'label={`Ming showing ${move.label.replace(" with Ming", "")}`}',
+]);
 let errors = 0,
   total = 0;
 for (const f of git("ls-tree", "-r", "--name-only", base, "src")
@@ -61,13 +102,13 @@ for (const f of git("ls-tree", "-r", "--name-only", base, "src")
   total += a.length;
   if (original === current) continue;
   const b = inventory(f, current);
-  const missing = (a, b) =>
-    a.filter(
-      (v, i) =>
-        a.indexOf(v) === i && b.filter((x) => x === v).length < a.filter((x) => x === v).length,
-    );
-  if (JSON.stringify(a) !== JSON.stringify(b)) {
-    console.error(f, missing(a, b), missing(b, a));
+  // Apply only the reviewed count changes. Missing or extra occurrences still fail.
+  for (const [path, token, delta] of expectedChanges) {
+    if (f !== path) continue;
+    for (let i = 0; i < Math.abs(delta); i++) (delta > 0 ? a : b).push(token);
+  }
+  if (JSON.stringify(a.sort()) !== JSON.stringify(b.sort())) {
+    console.error("Unexpected copy or label difference", f);
     errors++;
   }
 }

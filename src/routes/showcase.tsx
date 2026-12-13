@@ -4,6 +4,7 @@ import { StoryEngine } from "@/components/empowered/phases";
 import { StoryErrorBoundary } from "@/components/empowered/ErrorBoundary";
 import { useAuth } from "@/contexts/AuthContext";
 import { canAccessStory } from "@/services/subscription";
+import { getCheckpoint } from "@/services/checkpoint";
 import { books } from "@/showcase/doorways";
 
 function ReviewVillage() {
@@ -12,11 +13,13 @@ function ReviewVillage() {
   if (!profile?.isDemo || !activeChild) return <Village />;
   return (
     <Village
+      key={activeChild.id}
+      hasLessonSave={(index) => Boolean(getCheckpoint(activeChild.id, books[index].id))}
       lesson={(index, leave) => {
         const story = books[index];
         if (!canAccessStory(activeChild.id, story.id)) throw notFound();
         return (
-          <div className="story-shell h-dvh">
+          <div className="story-shell h-dvh" data-lesson={story.id}>
             <div className="route-entry h-full">
               <StoryErrorBoundary onReset={() => leave()} context="story-engine">
                 <StoryEngine

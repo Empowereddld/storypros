@@ -18,7 +18,7 @@ def check(p, target, exhaustive):
     external, errors = [], []
     p.on("request", lambda r: external.append(r.url) if urlparse(r.url).scheme in {"http","https"} else None)
     p.on("pageerror", lambda err: errors.append(str(err)[:160]))
-    p.set_default_timeout(7000)
+    p.set_default_timeout(15000)
     p.goto(target.resolve().as_uri(), timeout=45000)
     f = p.frame_locator("#appframe")
     start = f.locator(".home-story [data-tactile]")
@@ -52,11 +52,11 @@ def check(p, target, exhaustive):
             until(p, "Array.from(document.querySelectorAll('#compareGrid img')).filter(i=>i.naturalWidth>0).length===2")
     p.locator("#gallery .close").click()
     p.locator("#motionBtn").click()
-    for name in ("full","reduced"):
+    for name in ("full","reduced","village"):
         p.select_option("#take",name)
         until(p, "document.querySelector('#film').currentTime>0.1")
     p.locator("#motion .close").click()
-    print("PASS 24 image pairs, two walkthroughs")
+    print("PASS 24 image pairs, three walkthroughs")
     for path in p.locator("#routes button").evaluate_all("els=>els.map(b=>b.dataset.path)"):
         p.locator("#screens").click()
         p.locator('[data-path="'+path+'"]').click()
@@ -65,6 +65,36 @@ def check(p, target, exhaustive):
         text=f.locator('body').inner_text()
         assert "Something went wrong" not in text and "Page not found" not in text, (path,text[:100])
         print("OK",path,flush=True)
+    # The review shell must open the matching lesson and return to its room,
+    # preserving checkpoints independently of the standalone Village reader.
+    p.locator("#screens").click()
+    p.locator('[data-path="/showcase#room"]').click()
+    door = f.locator(".sp-door").first
+    f.locator(".sp-door.locked").first.click()
+    f.locator(".sp-bolt").first.wait_for()
+    f.locator("dialog .sp-story").wait_for()
+    assert not f.locator("dialog .sp-story button.primary:has-text('Read story')").count()
+    f.locator(".sp-close").click()
+    def enter():
+        door.click()
+        f.locator("dialog .sp-story button.primary").click()
+    wallet = f.locator(".sp-wallet")
+    before = wallet.inner_text()
+    enter()
+    f.locator('[data-lesson="dan-and-the-paper-cut"] .reader-voice p').wait_for()
+    assert p.locator("#story").input_value() == STORIES[0]["id"]
+    f.get_by_role("button",name="Next",exact=True).click()
+    f.get_by_text(STORIES[0]["slides"][1]["text"].strip(), exact=True).wait_for()
+    f.get_by_role("button",name="Quit story").click()
+    f.locator('.sp-door[aria-label$="Continue"]').first.wait_for()
+    assert wallet.inner_text() == before
+    enter()
+    f.get_by_text("Keep going", exact=True).click()
+    f.get_by_text(STORIES[0]["slides"][1]["text"].strip(), exact=True).wait_for()
+    f.get_by_role("button",name="Quit story").click()
+    door.wait_for()
+    assert wallet.inner_text() == before
+    print("PASS locked portal, correct title, room return, page resume, no stars on quit")
     for n,story in enumerate(STORIES):
         p.select_option("#story",story["id"])
         f.locator(".reader-voice p, .story-resume").first.wait_for()

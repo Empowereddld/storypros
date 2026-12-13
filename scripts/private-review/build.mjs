@@ -15,20 +15,27 @@ if (!target || !target.endsWith(".html") || existsSync(target))
   throw Error("Choose a new .html output path.");
 const assets = resolve(".output/public/assets");
 const built = readdirSync(assets);
-const styles = built.find((s) => /^styles-.*\.css$/.test(s));
-if (!styles) throw Error("Run the standard application build first.");
-const css = readFileSync(resolve(assets, styles), "utf8").replace(
-  /url\(\/assets\/([^)]+)\)/g,
-  (_, name) =>
-    'url("data:' +
-    mime(name) +
-    ";base64," +
-    readFileSync(resolve(assets, name)).toString("base64") +
-    '")',
-);
+// The private Village has a route-specific stylesheet in the production build.
+const styles = ["styles-", "showcase-"].map((prefix) => {
+  const name = built.find((s) => s.startsWith(prefix) && s.endsWith(".css"));
+  if (!name) throw Error("Run the standard application build first. Missing " + prefix);
+  return readFileSync(resolve(assets, name), "utf8");
+});
+const css = styles
+  .join("\n")
+  .replace(
+    /url\(\/assets\/([^)]+)\)/g,
+    (_, name) =>
+      'url("data:' +
+      mime(name) +
+      ";base64," +
+      readFileSync(resolve(assets, name)).toString("base64") +
+      '")',
+  );
 const { output } = await build({
   configFile: false,
   envDir: false,
+  define: { "import.meta.env.VITE_PRIVATE_VILLAGE": '"enabled"' },
   publicDir: false,
   logLevel: "warn",
   resolve: {

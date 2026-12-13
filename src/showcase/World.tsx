@@ -37,6 +37,7 @@ const landmarks = [
 ] as const;
 const hues = ["#91edff", "#ffadf4", "#ffda61", "#97ffd5"];
 export type WorldProps = {
+  canResume: (i: number) => boolean;
   p: Profile;
   room: boolean;
   justOpened?: number;
@@ -71,7 +72,9 @@ function Door({
   select,
   walking,
   revealed,
+  reading,
 }: {
+  reading: boolean;
   revealed: boolean;
   p: Profile;
   i: number;
@@ -80,8 +83,7 @@ function Door({
   walking: boolean;
 }) {
   const unlocked = available(p, i),
-    finished = i in p.player.stars,
-    reading = p.bookmarks[i] !== undefined;
+    finished = i in p.player.stars;
   const label = !unlocked ? "Locked" : reading ? "Continue" : finished ? "Read again" : "Read";
   const Status = !unlocked ? LockKeyhole : reading ? Bookmark : finished ? Check : BookOpen;
   return (
@@ -130,6 +132,7 @@ function Door({
   );
 }
 export function World({
+  canResume,
   p,
   room,
   justOpened,
@@ -258,6 +261,7 @@ export function World({
                 p={p}
                 i={i}
                 revealed={justOpened === i}
+                reading={canResume(i)}
                 tint={hues[(k + wall) % hues.length]}
                 walking={target === i}
                 select={() => {

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-src 'self' about: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Story Pros | Private review</title>
+<title>Story Pros | Combined review</title>
 <style>
 @font-face{font-family:Lexend;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ p,li{font-size:1rem;line-height:1.58}
 .close{color:#36214f;min-width:44px;background:#f3effb;padding:4px}
 .inside{padding:20px 26px 25px}
 .intro{color:#524665;max-width:80ch}
-#routes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
+#routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(182px,100%),1fr));gap:22px;margin:24px 0}
 #routes button,.linklist button{display:flex;width:100%;margin-top:6px;text-align:left;justify-content:flex-start;font-size:.95rem}
 #routes button[aria-current=true]{background:#f1e6ff;border-color:#a97ce3;color:#542193}
 #routes .hot{color:white;background:var(--purple)}
@@ -84,7 +84,7 @@ figure img{max-height:60dvh;max-width:100%;border-radius:12px;display:block;box-
 @media(max-width:680px){#tools{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:6px}#tools #story{grid-row:2;grid-column:1/3}#tools #phase{grid-row:2;grid-column:3/5}#tools #helpBtn{display:none}#tools #screens svg{display:none}#tools #screens{padding:7px;font-size:.83rem}#tools button:not(#screens){padding:4px}#tools button,#tools select{min-height:42px}#tools .label{display:inline;font-size:.78rem}#tools #compareBtn svg,#tools #motionBtn svg{display:none}#routes{gap:15px}dialog>header{padding:12px 16px}.inside{padding:14px 16px}#routes button{font-size:.9rem;padding:8px}.filters{gap:6px;justify-content:flex-start}.filters select{font-size:.88rem;flex:1;min-width:120px}#compareGrid{grid-template-columns:1fr;gap:16px}.helpnote{font-size:.88rem}#mode{font-size:.79rem}}
 @media(max-width:385px){#routes{grid-template-columns:1fr}#tools #screens{font-size:.78rem}}
 </style>
-</head>
+<style>#routes button{min-height:44px}</style></head>
 <body>
 <header id="tools" aria-label="Private review controls">
 <span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 20-6-8 20-4-10-8-4Zm8 4L22 2"/></svg>Private review</span>
@@ -107,7 +107,7 @@ figure img{max-height:60dvh;max-width:100%;border-radius:12px;display:block;box-
 <div id="toast" role="status" hidden></div>
 <dialog id="directory" aria-labelledby="dtitle">
 <header><h2 id="dtitle">Explore Story Pros</h2><button class="close" aria-label="Close">✕</button></header>
-<section class="inside"><p class="intro">Play a story from Home or pick any screen below. To skip ahead in a story, use the activity menu in the purple bar.</p>
+<section class="inside"><p class="intro">Select Village to walk to the Story Room. The Star shop has its own sample balance. To skip ahead in a story, use the activity menu in the purple bar.</p>
 <div id="routes"></div>
 <div id="extras"><button id="guide">Review guide</button><button id="gallery2">Before and after</button><button id="film2">Watch a walkthrough</button><button class="reset" id="reset">Reset demo</button></div>
 <p class="helpnote">Private, offline review with a sample family. Use made-up details only. Account services, external links and feedback delivery are off.</p></section></dialog>
@@ -115,9 +115,9 @@ figure img{max-height:60dvh;max-width:100%;border-radius:12px;display:block;box-
 <section class="inside"><ol>
 <li>Choose <b>Start Story</b> on Home. On page two, tap the speaker. Quit, then choose <b>Keep going</b> to check where the story resumes.</li>
 <li>Choose a title in the purple bar to open any of the 11 stories. Use the activity menu for a direct look at a question, a break, retelling or the celebration. Shortcuts use separate sample progress.</li>
-<li>Open <b>Screens</b> to visit the playground, family dashboard, setup and account screens. On Home, you can also hold <b>Grown-ups</b> for two seconds.</li>
+<li>Open <b>Screens</b> to visit Story Village, the avatar studio, the Star shop, the playground, family dashboard, setup and account screens. On Home, you can also hold <b>Grown-ups</b> for two seconds.</li>
 <li>On a large screen, change the preview size and rotate the phone or tablet while playing. The expand button hides the review tools. Choose <b>Review</b> to bring them back.</li>
-<li><b>Compare</b> shows the original and revised builds at three sizes. <b>Motion</b> plays two silent, uninterrupted walkthroughs.</li>
+<li><b>Compare</b> shows the original and revised builds at three sizes. <b>Motion</b> plays silent walkthroughs of the reader and Village.</li>
 </ol><p class="helpnote">Demo progress lasts until you close or refresh this file. Only try the optional microphone with your own voice. Audio stays in memory and disappears when you leave the recorder. Browser support varies. Movement uses still poses in this offline copy.</p></section></dialog>
 <dialog id="gallery" aria-labelledby="galleryTitle"><header><h2 id="galleryTitle">Before and after</h2><button class="close" aria-label="Close">✕</button></header><section class="inside">
 <div class="filters"><select id="pair" aria-label="Compare a screen"></select>
@@ -126,10 +126,10 @@ figure img{max-height:60dvh;max-width:100%;border-radius:12px;display:block;box-
 <div id="compareGrid"></div>
 <p id="caption">Screens from two local builds with the same sample family. Choose a single version to enlarge it.</p>
 </section></dialog>
-<dialog id="motion" aria-labelledby="motionTitle"><header><h2 id="motionTitle">Dan Joins the Game</h2><button class="close" aria-label="Close">✕</button></header><section class="inside">
+<dialog id="motion" aria-labelledby="motionTitle"><header><h2 id="motionTitle">Motion walkthroughs</h2><button class="close" aria-label="Close">✕</button></header><section class="inside">
 <div class="filters"><select id="take" aria-label="Motion setting"><option value="full">Standard motion</option><option value="reduced">Reduced motion</option></select><select id="speed" aria-label="Playback speed"><option value="1">Normal speed</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select></div>
 <video controls playsinline muted id="film"></video>
-<p>Uncut screen recording without sound. Watch the page resume, orientation change, answer retry and return to question two. Try the speakers in the interactive app to hear narration.</p></section></dialog>
+<p>Explore the Village and Story Room, or compare page resume, rotation and answer retry in the two reading modes. Try the speakers in the interactive app to hear narration.</p></section></dialog>
 <dialog id="danger" aria-labelledby="resetTitle"><header><h2 id="resetTitle">Reset the demo?</h2></header><section class="inside"><p>This restores the sample family and clears your practice in this window.</p><footer><button class="close">Cancel</button><button id="resetConfirm">Reset demo</button></footer></section></dialog>
 <!--LICENSE-->
 <script id="css" type="text/plain">/*APP_STYLE*/</script>
@@ -141,6 +141,7 @@ const $=id=>document.getElementById(id);
 const frameSize={phone:[390,844],tablet:[820,1180],desktop:[1440,900]};
 const names=["Read the story","Question intro","Comprehension","Sequencing intro","Put it in order","Brain break 1","Vocabulary intro","Story words","Word quiz","Sentence intro","Build a sentence","Brain break 2","Joke intro","Joke","Sound play","Retell intro","Tell the story","Retell check","Personal connection","Story complete"];
 const routes=[
+ ["Story Village",["/showcase","Village"],["/showcase#room","Story Room"],["/showcase#avatar","My avatar"],["/showcase#shop","Star shop"]],
  ["Explore the app", ["/home","Home"],["/library","Story library"],["/map","Adventure map"],["/playground","Playground"],["/achievements","Rewards"],["/shop","Reward shop"]],
  ["Family",["/dashboard","Family dashboard"],["/settings","Parent settings"],["/select-child","Choose a reader"],["/onboarding/assessment","Placement activity"],["/paywall","Beta membership"],["/review","Design review"]],
  ["Getting started",["/","Landing page"],["/demo","Demo choices"],["/intro","Walk through setup"],["/onboarding/profile","Create a profile"],["/signup","Sign up"],["/login","Log in"],["/forgot-password","Forgot password"],["/reset-password","Reset password"],["/privacy","Privacy"],["/terms","Terms"]]
@@ -175,7 +176,12 @@ function onPath(win,path){
  for(const b of $("routes").querySelectorAll("button"))b.setAttribute("aria-current",String(b.dataset.path===path));
  flag();
 }
-function onPhase(win,phase){if(tab?.contentWindow===win)$("phase").value=phase}
+function onPhase(win,phase){
+ if(tab?.contentWindow!==win)return;
+ const lesson=win.document.querySelector("[data-lesson]")?.dataset.lesson;
+ if(lesson)$("story").value=lesson;
+ $("phase").value=phase;
+}
 function fit(){
  if(!tab)return;
  const sw=$("stage").clientWidth,sh=$("stage").clientHeight;
@@ -196,7 +202,7 @@ function openScreen(path,phase=null){
  tab?.contentWindow.leaveReview?.();
  tab?.remove();
  const session=publicPages.includes(path)?null:["/intro","/onboarding/profile"].includes(path)?"setup":"demo";
- review.options={path,phase,session};
+ review.options={path:path.split("#")[0],phase,session};
  demoData=phase?new Map(mainData):mainData;
  if(phase)for(const key of [...demoData.keys()])if(key.startsWith("storypros_checkpoint_"))demoData.delete(key);
  current=path;flag();$("phase").value=phase||"";
@@ -214,6 +220,7 @@ function openScreen(path,phase=null){
    getItem(k){return data.get(String(k))??null},setItem(k,v){data.set(String(k),String(v))},removeItem(k){data.delete(String(k))},clear(){data.clear()}
  }});
  win.requestedPhase=phase;
+ if(path.includes("#"))win.location.hash=path.split("#")[1];
  const style=doc.createElement("style");style.textContent=$("css").textContent;doc.head.appendChild(style);
  const app=doc.createElement("script");app.text=$("code").textContent;doc.body.appendChild(app);
  $("splash").hidden=true;
@@ -265,9 +272,10 @@ $("compareBtn").onclick=$("gallery2").onclick=()=>{
  $("pair").value=Object.hasOwn(shotLabels,name)?name:"home";$("kind").value=$("size").value==="fit"?"desktop":$("size").value;
  draw();popup("gallery");
 };
+if(meta["motion/village"]!==undefined)$("take").add(new Option("Story Village","village"));
 function playFilm(){const player=$("film");player.src=media(meta["motion/"+$("take").value]);player.playbackRate=Number($("speed").value);player.play().catch(()=>{})}
 $("motion").onclose=()=>$("film").pause();
-$("motionBtn").onclick=$("film2").onclick=()=>{popup("motion");playFilm()};
+$("motionBtn").onclick=$("film2").onclick=()=>{if(current.startsWith("/showcase")&&meta["motion/village"]!==undefined)$("take").value="village";popup("motion");playFilm()};
 $("take").onchange=playFilm;$("speed").onchange=()=>$("film").playbackRate=Number($("speed").value);
 if(!Object.keys(meta).length){for(const id of ["compareBtn","motionBtn","gallery2","film2"])$(id).hidden=true}
 openScreen("/home");

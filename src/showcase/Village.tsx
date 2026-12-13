@@ -84,9 +84,10 @@ function here(key: string) {
   window.location.hash = key;
 }
 interface VillageProps {
+  hasLessonSave?: (index: number) => boolean;
   lesson?: (index: number, leave: (misses?: number) => void) => ReactNode;
 }
-export function Village({ lesson }: VillageProps = {}) {
+export function Village({ lesson, hasLessonSave }: VillageProps = {}) {
   const [route, setRoute] = useState(target);
   const [p, set] = useState(initial);
   const [panel, open] = useState<"settings" | "reset" | number | null>(null);
@@ -189,10 +190,15 @@ export function Village({ lesson }: VillageProps = {}) {
     sound(true);
     play("");
   }
+  // A story with a full lesson uses the real checkpoint and its own resume screen.
+  // Never translate a later activity into a page in the standalone mini reader.
+  function canResume(i: number) {
+    return hasLessonSave ? hasLessonSave(i) : !!p.bookmarks[i];
+  }
   function topic(i: number) {
     const b = books[i],
       allowed = available(p, i),
-      mark = p.bookmarks[i],
+      mark = hasLessonSave ? undefined : p.bookmarks[i],
       finished = i in s.stars;
     const resume = books.findIndex((_, j) => available(p, j) && !(j in s.stars));
     return (
@@ -237,7 +243,7 @@ export function Village({ lesson }: VillageProps = {}) {
               )}
               <button className="primary" onClick={() => start(i)}>
                 <BookOpen />
-                {mark ? "Continue" : finished ? "Read again" : "Read story"}
+                {canResume(i) ? "Continue" : finished ? "Read again" : "Read story"}
               </button>
             </>
           ) : (
@@ -334,6 +340,7 @@ export function Village({ lesson }: VillageProps = {}) {
         {isWorld ? (
           <World
             p={p}
+            canResume={canResume}
             justOpened={notice}
             room={route === "room"}
             calm={calm}
