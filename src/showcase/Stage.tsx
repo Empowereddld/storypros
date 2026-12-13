@@ -268,7 +268,9 @@ export function Stage(propsIn: StageProps) {
       const scale = isStudio
         ? 2.21
         : place === "moves"
-          ? 1.98
+          ? s.build === 0
+            ? 1.98
+            : 1.64
           : place === "pets"
             ? 1.72
             : club

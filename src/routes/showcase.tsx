@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Showcase } from "../showcase/Showcase";
+import { Village } from "../showcase/Village";
 export const Route = createFileRoute("/showcase")({
   ssr: false,
   head: () => ({
@@ -8,5 +8,5 @@ export const Route = createFileRoute("/showcase")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: Showcase,
+  component: Village,
 });

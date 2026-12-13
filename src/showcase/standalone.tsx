@@ -1,3 +1,3 @@
 import { createRoot } from "react-dom/client";
-import { Showcase } from "./Showcase";
-createRoot(document.getElementById("showcase")!).render(<Showcase />);
+import { Village } from "./Village";
+createRoot(document.getElementById("showcase")!).render(<Village />);

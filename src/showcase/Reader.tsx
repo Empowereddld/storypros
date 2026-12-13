@@ -48,6 +48,10 @@ export function Stars({ n }: { n: number }) {
   );
 }
 type ReaderProps = {
+  onRoom?: () => void;
+  onShop?: () => void;
+  newDoor?: string;
+
   s: Save;
   update: (s: Save) => void;
   calm: boolean;
@@ -57,7 +61,19 @@ type ReaderProps = {
   useToy: (i: number) => void;
   sound: (reward?: boolean) => void;
 };
-export function Reader({ s, update, calm, showCollection, cue, play, useToy, sound }: ReaderProps) {
+export function Reader({
+  onRoom,
+  onShop,
+  newDoor,
+  s,
+  update,
+  calm,
+  showCollection,
+  cue,
+  play,
+  useToy,
+  sound,
+}: ReaderProps) {
   const [open, setOpen] = useState(s.reader !== null && !showCollection);
   const [won, setWon] = useState<{ i: number; first: boolean } | null>(null);
   const [answer, setAnswer] = useState<string>();
@@ -110,19 +126,36 @@ export function Reader({ s, update, calm, showCollection, cue, play, useToy, sou
         <div>
           <Stars n={s.stars[won.i]} />
           <h2>{books[won.i].title}</h2>
-          <p>
-            {won.first
-              ? "You earned 50 coins and a new toy!"
-              : "You already collected this toy. Your best stars are saved."}
-          </p>
-          <button className="gold" onClick={() => useToy(won.i)}>
-            <Gift />
-            {"Play · " + prizes[won.i][0]}
-          </button>
-          <button onClick={() => setWon(null)}>
-            <BookOpen />
-            All stories
-          </button>
+          {onRoom ? (
+            <>
+              <p>{won.first ? "You earned 50 stars!" : "Your best score is saved."}</p>
+              {newDoor && <p>New doorway · {newDoor}</p>}
+              <button className="gold" onClick={onRoom}>
+                <BookOpen />
+                Story Room
+              </button>
+              <button onClick={onShop}>
+                <Gift />
+                Star shop
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                {won.first
+                  ? "You earned 50 coins and a new toy!"
+                  : "You already collected this toy. Your best stars are saved."}
+              </p>
+              <button className="gold" onClick={() => useToy(won.i)}>
+                <Gift />
+                {"Play · " + prizes[won.i][0]}
+              </button>
+              <button onClick={() => setWon(null)}>
+                <BookOpen />
+                All stories
+              </button>
+            </>
+          )}
         </div>
       </article>
     );
@@ -220,11 +253,12 @@ export function Reader({ s, update, calm, showCollection, cue, play, useToy, sou
         <button
           onClick={() => {
             stop();
-            setOpen(false);
+            if (onRoom) onRoom();
+            else setOpen(false);
           }}
         >
           <X />
-          All stories
+          {onRoom ? "Story Room" : "All stories"}
         </button>
       </div>
       <div className="sv-track">

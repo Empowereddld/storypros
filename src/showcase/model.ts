@@ -15,7 +15,16 @@ export const places = {
 };
 export type Place = keyof typeof places;
 export const skins = ["#da9059", "#ffdaaf", "#8d4d31", "#faaf77", "#633623", "#bd7146"];
-export const hairColours = ["#342033", "#211b28", "#7e4025", "#d27636", "#ffce63", "#6850ad"];
+export const hairColours = [
+  "#342033",
+  "#211b28",
+  "#7e4025",
+  "#d27636",
+  "#ffce63",
+  "#6850ad",
+  "#391b18",
+  "#69341d",
+];
 export const styles = ["Puffs", "Curls", "Fringe", "Bob", "Bald", "Braids"];
 export const pets = ["Puppy", "Kitten", "Bunny", "Turtle", "Squirrel", "Dragon", "Dinosaur"];
 export const categories = ["Tops", "Shoes", "Hats", "Extras", "Moves", "Trails"] as const;
@@ -100,6 +109,7 @@ export const furniture = ["Lamp", "Plant", "Trophy", "Ball", "Books", "Cushion"]
 export type Point = { x: number; y: number };
 export function starter() {
   return {
+    build: 0,
     skin: 0,
     hair: 0,
     style: 0,

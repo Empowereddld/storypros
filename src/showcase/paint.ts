@@ -1,70 +1,7 @@
 import { byId, hairColours, skins, type Save } from "./model";
-export const { sin, cos, PI: pi } = Math;
-type Paint = string | CanvasGradient | null;
-export function pens(c: CanvasRenderingContext2D) {
-  const transform = (x: number, y: number, r = 0, sx = 1, sy = sx) => {
-    c.save();
-    c.translate(x, y);
-    c.rotate(r);
-    c.scale(sx, sy);
-  };
-  const end = () => c.restore();
-  function finish(f: Paint, s?: Paint, w = 1) {
-    if (f) {
-      c.fillStyle = f;
-      c.fill();
-    }
-    if (s) {
-      c.lineWidth = w;
-      c.strokeStyle = s;
-      c.stroke();
-    }
-  }
-  function oval(x: number, y: number, w: number, h: number, f: Paint, s?: Paint, l?: number) {
-    c.beginPath();
-    c.ellipse(x, y, Math.abs(w), Math.abs(h), 0, 0, 2 * pi);
-    finish(f, s, l);
-  }
-  function box(
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-    f: Paint,
-    s?: Paint,
-    l?: number,
-  ) {
-    c.beginPath();
-    c.roundRect(x, y, w, h, r);
-    finish(f, s, l);
-  }
-  function p(d: string, f: Paint, s?: Paint, l = 1) {
-    const v = new Path2D(d);
-    if (f) {
-      c.fillStyle = f;
-      c.fill(v);
-    }
-    if (s) {
-      c.lineWidth = l;
-      c.strokeStyle = s;
-      c.stroke(v);
-    }
-  }
-  function grad(a: number, b: number, ...colors: string[]) {
-    const g = c.createLinearGradient(0, a, 0, b);
-    colors.forEach((v, i) => g.addColorStop(i / (colors.length - 1), v));
-    return g;
-  }
-  function glint(x: number, y: number, s: number, colour: string) {
-    transform(x, y, 0, s / 10);
-    p("M0 -12 Q1 -2 9 0 Q1 1 0 12 Q-1 1 -9 0 Q-1 -2 0 -12", colour);
-    end();
-  }
-  c.lineJoin = "round";
-  c.lineCap = "round";
-  return { transform, end, oval, box, p, grad, glint };
-}
+import { pens, pi, sin, cos } from "./pens";
+import { iris, clouds, fringe } from "./expressions";
+export { pens, pi, sin, cos };
 export function person(
   c: CanvasRenderingContext2D,
   save: Save,
@@ -76,6 +13,7 @@ export function person(
   clock: number,
   walk = 0,
   face = 0,
+  natural = false,
 ) {
   const { transform, end, oval, box, p, grad, glint } = pens(c);
   const { Tops: top, Shoes: shoe, Hats: hat, Extras: extra } = save.equipped;
@@ -86,6 +24,16 @@ export function person(
     shine = "#ffffff28",
     shirt = byId[top].color,
     seam = "#41184775";
+  const story = save.build === 2,
+    tall = save.build === 1;
+  const hip = save.chair ? 32 : tall ? 71 : story ? 60 : 32;
+  const torso = tall ? 1.45 : story ? 1.32 : 1;
+  const head = tall ? 0.87 : story ? 0.68 : 1;
+  const pivot = hip + torso * 31;
+  const satin = c.createLinearGradient(-21, 0, 21, 0);
+  ["#45163955", "#ffffff2a", "#ffffff07", "#40102730", "#4b11275c"].forEach((v, i) =>
+    satin.addColorStop(i / 4, v),
+  );
   const pulse = sin(t * pi),
     beat = sin(6 * pi * t) * pulse,
     cycle = sin(t * 3 * pi) ** 2;
@@ -117,10 +65,10 @@ export function person(
   const blink = clock > 0 && clock % 4.8 > 4.66;
   if (["March", "Run", "Skip", "Moonwalk"].includes(pose))
     walk = sin(t * pi * (pose === "Run" ? 14 : 8)) * pulse;
-  const swing = walk * 0.56,
+  const swing = save.chair ? 0 : walk * (hip > 32 ? 0.4 : 0.56),
     slump = pose === "Hero" ? Math.max(0, -sin(3 * pi * t - 2 * pi)) * (t > 2 / 3 ? 1 : 0) : 0;
   const bob =
-    4 * Math.abs(walk) +
+    (save.chair ? 0 : 2.5 * Math.abs(walk)) +
     7 * Math.abs(dance) +
     jump * 50 +
     glide * 36 -
@@ -128,13 +76,25 @@ export function person(
     slump * 14 +
     (pose === "Skip" ? Math.abs(walk) * 17 : 0) +
     1.2 * sin(clock * 3);
-  transform(px, py, 0, k * Math.min(1.32, (c.canvas.height * 960) / (540 * c.canvas.width)), k);
-  oval(0, 1, 40 - 10 * jump, 8 - jump * 2, "#68343343");
-  transform(0, -bob - 61, flip, turn * (1 - 0.08 * Math.abs(face)), 1);
-  transform(0, 61);
+  transform(
+    px,
+    py,
+    0,
+    natural ? k : k * Math.min(1.32, (c.canvas.height * 960) / (540 * c.canvas.width)),
+    k,
+  );
+  const shadow = c.createRadialGradient(0, 0, 0, 0, 0, 45);
+  shadow.addColorStop(0, "#3519288c");
+  shadow.addColorStop(1, "#45173800");
+  transform(0, 1, 0, 1, 0.25);
+  oval(0, 0, 45, 45, shadow);
+  end();
+  transform(0, -bob - pivot, flip, turn * (1 - 0.08 * Math.abs(face)), 1);
+  transform(0, pivot);
+  transform(0, 32 - hip);
   if (extra === "wings") {
     for (const i of [-1, 1]) {
-      transform(0, -53, 0, i, 1);
+      transform(0, -32 - 21 * torso, 0, i, torso);
       p(
         "M14 -4 C38 -61 99 -44 53 -1 C86 26 30 47 14 -4Z",
         grad(-35, 37, "#ffe9f4", "#b89aff", "#84e4fc"),
@@ -145,9 +105,14 @@ export function person(
       end();
     }
   }
-  if (extra === "bag") box(-31, -70, 62, 49, 13, "#1fbda9", "#226265", 3);
-  if (top === "star")
+  if (extra === "bag") box(-31, -32 - 38 * torso, 62, 49 * torso, 13, "#1fbda9", "#226265", 3);
+  if (top === "star") {
+    transform(0, -32, 0.05 * sin(clock * 3), 1, torso);
+    transform(0, 32);
     p("M-23 -58 Q-22 -20 -46 -7 Q-4 5 40 -6 Q15 -43 24 -58", "#c5324b", "#ffb437", 3);
+    end();
+    end();
+  }
   if (save.chair) {
     box(-34, -49, 68, 35, 8, "#304877");
     box(-40, -34, 78, 9, 4, "#161f46");
@@ -159,25 +124,41 @@ export function person(
   );
   for (const i of [-1, 1]) {
     const kick = pose === "Kick" && i === 1 ? sin(Math.min(1, t * 3) * pi) : 0;
+    // Lift one shoe while the other is planted. A front-facing walk foreshortens the
+    // raised shin. Only the side view needs significant sideways travel.
+    const stride = save.chair ? 0 : walk * i;
+    const lift = Math.max(0, stride) * (hip > 32 ? 13 : 7);
+    const bend = Math.max(0, stride) * (0.15 + 0.18 * Math.abs(face));
+    const angle = -0.042 * i - 0.45 * bend + face * i * swing * 0.33;
     transform(
       11 * i,
       0,
-      i * swing -
+      angle -
         dance * 0.45 -
         i * (jump * 0.61 + jack * 0.57 + sit * 0.94 + slump * 0.99 + glide * 0.38 + kick * 1.3),
     );
-    box(-7, -5, 14, 21, 5, "#332d59");
-    transform(0, 11, i * walk * 0.32 + 0.2 * jump);
-    box(-6, -2, 12, 16, 4, "#44416d");
+    const leg = (hip - 6 + 2.5 * Math.abs(stride) - lift) / 26;
+    box(-7, -5, 14, 11 * leg + 10, 6, story ? "#263559" : "#332d59");
+    if (story) box(-6, -1, 2.3, 10 * leg, 1, "#667baa66");
+    transform(0, 11 * leg, bend + 0.2 * jump);
+    box(-6, -3, 12, 15 * leg + 2, 4, story ? "#354870" : "#44416d");
+    transform(0, 15 * (leg - 1));
     box(-6, 8, 12, 6, 2, "#fff2cf");
-    transform(0, 15, -i * swing * 0.76, i, 1);
+    transform(0, 15, -angle - bend + stride * 0.09, i * (1 + 0.08 * stride), 1 + 0.08 * stride);
     box(-8, -4, 23, 12, 6, "#863d40");
     box(-8, shoe === "boots" ? -11 : -6, 23, shoe === "boots" ? 17 : 11, 5, byId[shoe].color);
     box(-9, 2, 25, 5, 2, "#fff8dd");
-    box(0, -4, 4, 5, 1, "#fff6de");
+    box(-7, -5, 18, 2, 1, "#fff6de59");
+    for (const u of [-1, 3]) {
+      transform(u, -2, -0.18);
+      box(0, -2, 2, 4, 1, "#fff6de");
+      end();
+    }
+    p("M7 -3 Q14 -3 14 2 H6Z", "#fffbdf9e");
     if (shoe === "skate") {
       for (const xx of [-3, 10]) oval(xx, 6, 4, 4, "#343967", "#ffe168", 1.4);
     }
+    end();
     end();
     end();
     end();
@@ -204,37 +185,60 @@ export function person(
       (flip ? pulse * 2 : 0);
     transform(
       20 * i,
-      -24,
-      -i * (0.28 + jump * 1.1 + h + lift + Math.abs(dance) * 0.95) - swing * 0.65 + dance * 0.45,
+      -24 * torso,
+      -i * (0.28 + jump * 1.1 + h + lift + Math.abs(dance) * 0.95) + swing * 0.48 + dance * 0.45,
     );
+    box(-5, -1, 10, 16 * torso, 4, light);
     box(-7, -3, 14, 22, 6, seam);
     box(-6, -5, 12, 21, 5, coat ? "#f7e5b6" : shirt);
-    transform(0, 14, -i * (0.13 + h * 0.66 + jump * 0.31 + Math.abs(dance) * 0.38));
-    box(-5, -4, 11, 18, 5, coat ? shirt : light);
-    oval(0, 13, 7, 8, light, skin, 1.4);
+    transform(0, 14 * torso, -i * (0.13 + h * 0.66 + jump * 0.31 + Math.abs(dance) * 0.38));
+    box(-5, -4, 11, 14 * torso + 4, 5, coat ? shirt : light);
+    transform(0, 13 * (torso - 1));
+    box(-5, -4, 10, 17, 5, grad(-5, 13, "#4514314a", "#ffffff0d"));
+    oval(0, 13, 7, 8, light, skin, 1.1);
+    oval(-1, 14, 5, 5, grad(9, 19, "#ffe5ca3b", "#5c20262e"));
     oval(-i * 5, 10, 3, 4, light);
     end();
     end();
+    end();
   }
+  transform(0, 0, 0, 1, torso);
   p(
     "M-13 -31 Q0 -37 13 -31 Q24 -29 20 -13 L21 2 Q2 7 -21 2 L-20 -13 Q-24 -30 -13 -31Z",
     shirt,
     seam,
     2.4,
   );
+  p("M-13 -31 Q0 -37 13 -31 Q24 -29 20 -13 L21 2 Q2 7 -21 2 L-20 -13 Q-24 -30 -13 -31Z", satin);
   p("M-19 -1 Q0 3 19 -1", null, coat ? "#f8dea9" : seam, 3);
   if (coat) {
     p("M-6 -31 L0 -20 6 -31 M0 -20 V1", null, "#f7e5b6", 2);
     glint(11, -16, 6, "#ffdb62");
     p("M-16 -12 L-10 -9", null, "#fffcda", 2);
   } else {
-    p("M-12 -26 Q0 -15 12 -26", null, "#fff8c1", 4);
-    glint(1, -13, 6, "#fff7ca");
+    p("M-12 -30 Q0 -20 12 -30", null, "#fff9dfc9", 3);
+    if (top === "sun" || top === "star") {
+      p(
+        "M0 -23 L3 -17 L10 -16 L5 -11 L6 -5 L0 -8 L-6 -5 L-5 -11 L-10 -16 L-3 -17Z",
+        "#fff7ca",
+        "#c7731f96",
+        0.9,
+      );
+    }
   }
   if (top === "teal" || top === "jersey") {
     for (let i of [0, 1, 2]) box(-18, -19 + i * 7, 36, 3, 1, "#ffffffba");
   }
-  if (top === "space") box(-15, -16, 30, 12, 3, "#83bbda");
+  if (top === "leaf") {
+    box(-15, -18, 12, 11, 2, "#4a782c");
+    box(-16, -19, 14, 4, 2, "#b6dd85");
+    oval(-9, -16, 1.5, 1.5, "#ffe594");
+  }
+  if (top === "space") {
+    box(-15, -16, 30, 12, 3, "#83bbda");
+    box(-12, -13, 12, 3, 1, "#325c92");
+    oval(8, -10, 3, 3, "#ff6d43");
+  }
   if (extra === "scarf") {
     box(-21, -34, 42, 12, 5, "#d6364d");
     box(8, -30, 10, 24, 3, "#f55a4b");
@@ -243,7 +247,20 @@ export function person(
     p("M-14 -23 L-10 -9 M14 -23 L10 -9", null, "#fff8ee", 2);
     box(-13, -9, 26, 9, 4, "#ae3053");
   }
-  transform(2 * face, -57, dance * 0.13 + wave * 0.11);
+  end();
+  if (story || tall) {
+    box(-8, -39 * torso, 16, 12 * torso, 7, light);
+    oval(0, -35 * torso, 8, 3, skin);
+  }
+  transform(
+    2 * face,
+    story || tall ? -35 * torso - 29 * head : -57,
+    dance * 0.13 + wave * 0.11 + (story ? 0.027 * sin(clock * 2) : 0),
+    head,
+    story ? head * 1.08 : head,
+  );
+  if (save.style === 6) clouds(c, hair, clock);
+
   if (save.style === 0) {
     for (let i of [-1, 1]) {
       transform(i * 34, -33, 0, 1.03);
@@ -275,6 +292,13 @@ export function person(
   shade.addColorStop(0.78, "#ffe5b100");
   shade.addColorStop(1, "#782b2752");
   box(-32, -28, 64, 59, 26, shade);
+  if (story) {
+    p(
+      "M-31 -2 Q-31 -32 0 -32 Q32 -32 32 -2 Q20 -20 0 -17 Q-25 -20 -31 -2",
+      grad(-25, -3, "#501a2770", "#501a2700"),
+    );
+    oval(-9, -1, 20, 18, grad(-21, 15, "#fff2ba15", "#ffe29300"));
+  }
   transform(6 * face, 0);
   for (let i of [-1, 1]) {
     oval(i * 21, 13, 7, 3.5, "#da544a70");
@@ -282,15 +306,23 @@ export function person(
       transform(i * 13, 4);
       p("M-5 1 Q0 -5 5 1", null, "#352139", 3);
       end();
-    } else {
+    } else if (story) iris(c, i, save.eyes, face);
+    else {
       oval(i * 13, 4, 4.4, save.eyes === 1 ? 5 : 6.6, save.eyes === 2 ? "#264d63" : "#2d1a2d");
       oval(i * 13 + 1.4, 1.6, 1.6, 2, "#fff");
     }
-    transform(i * 14, -6, -0.09 * i);
-    p("M-5 0 Q-1 -3 4 0", null, hair, 2.5);
+    transform(i * 14, story ? -10 : -6, -0.09 * i);
+    p("M-5 0 Q-1 -3 4 0", null, hair, story ? 3.5 : 2.5);
     end();
   }
-  if (save.glasses) {
+  if (story) {
+    p("M-3 10 Q-1 13 3 10", null, skin, 1.6);
+    oval(-1, 9, 2, 0.9, "#ffffff55");
+    if (save.glasses) {
+      for (const i of [-1, 1]) box(14 * i - 12, -6, 24, 20, 7, "#ffffff16", "#221e2b", 3);
+      p("M-3 1 H3 M-26 1L-33 -1 M26 1L33 -1", null, "#221e2b", 3);
+    }
+  } else if (save.glasses) {
     for (let i of [-1, 1]) oval(i * 14, 5, 11.8, 10, "#ffffff21", "#241f4c", 2.8);
     p("M-3 4 H3", null, "#241f4c", 3);
   }
@@ -301,16 +333,29 @@ export function person(
     oval(0, 21, 3.8, 1.7, "#ff8490");
   }
   end();
-  if (save.style === 0 || save.style === 1) {
+  if (save.style === 7) fringe(c, hair);
+  else if (save.style === 0 || save.style === 1 || save.style === 6) {
     for (let i = 0; i < 6; i++) {
       let X = -30 + i * 12,
-        Y = -20 - 8 * sin(i * 0.628);
+        Y = -20 - 8 * sin(i * 0.628) - (save.style === 6 ? 4 : 0);
       oval(X, Y, 10.7, 11.6, hair);
       oval(X - 2, Y - 4, 4, 2.5, shine);
     }
   } else if (save.style !== 4) {
     p("M-34 0 Q-46 -43 0 -45 Q40 -41 34 -4 Q22 -12 15 -23 Q-1 -10 -34 0Z", hair);
     p("M-25 -16 Q-22 -29 0 -34", null, shine, 5);
+  }
+  if (save.style === 6) {
+    for (let j = 0; j < 18; j++) {
+      const x = -32 + j * 3.8,
+        y = -15 - 11 * sin(j * 0.185) + 2 * sin(10 * j);
+      oval(x, y, 5, 5, hair);
+      c.beginPath();
+      c.arc(x, y - 2, 2.5, -1.9, 2.4);
+      c.strokeStyle = "#ffb98130";
+      c.lineWidth = 1.25;
+      c.stroke();
+    }
   }
   const hue = byId[hat].color;
   if (hat === "cap" || hat === "beanie") {
@@ -356,6 +401,7 @@ export function person(
       oval(xx, yy, 8, 8, light, skin, 1);
     }
   }
+  end();
   end();
   end();
   end();
