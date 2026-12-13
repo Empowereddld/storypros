@@ -134,7 +134,7 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
             </div>
           </div>
 
-          <p className="mt-6 text-center text-[12px] font-medium leading-snug text-ink-soft/80">
+          <p className="mt-6 text-center text-[12px] font-medium leading-snug text-ink-soft">
             A grown-up can change the level any time.
           </p>
 
@@ -239,6 +239,7 @@ export function OnboardingAssessment({ childName, onComplete }: OnboardingAssess
                 <button
                   key={level}
                   type="button"
+                  aria-pressed={placedLevel === level}
                   onClick={() => handleOverride(level)}
                   className={cn(
                     "press-pop rounded-2xl border-2 px-3 py-3 text-sm font-extrabold transition-colors",

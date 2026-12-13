@@ -12,7 +12,7 @@ export function RefocusStage({
   onGo: () => void;
   ttsSpeed?: "slow" | "normal" | "fast";
 }) {
-  const { supported, toggle } = useListen(ttsSpeed);
+  const { supported, toggle, audible } = useListen(ttsSpeed);
   const playRef = useRef(toggle);
   playRef.current = toggle;
   const [pledgeVisible, setPledgeVisible] = useState(false);
@@ -44,7 +44,7 @@ export function RefocusStage({
         <div className="mt-3 flex items-center justify-center gap-2 rounded-[22px] bg-accent/30 p-4 text-lg font-bold text-ink">
           <p>{COPY.refocusLine}</p>
           <ListenButton
-            playing={false}
+            playing={audible === "brain-break-refocus"}
             ariaLabel={COPY.listen(COPY.refocusLine)}
             onClick={() => void toggle(COPY.refocusLine, "brain-break-refocus")}
             size="sm"
@@ -57,7 +57,7 @@ export function RefocusStage({
             <div className="mt-2 flex items-center justify-center gap-2">
               <p className="font-display text-2xl font-extrabold text-primary">{COPY.pledgeLine}</p>
               <ListenButton
-                playing={false}
+                playing={audible === "brain-break-pledge"}
                 ariaLabel={COPY.listen(COPY.pledgeLine)}
                 onClick={() => void toggle(COPY.pledgeLine, "brain-break-pledge")}
                 size="sm"

@@ -32,6 +32,7 @@ export function useBreakTimer(totalSeconds: number) {
     };
     const pause = () => {
       if (document.hidden) {
+        if (deadline.current === null) return;
         remaining.current = Math.max(0, (deadline.current ?? Date.now()) - Date.now());
         deadline.current = null;
       } else if (running && deadline.current === null) {

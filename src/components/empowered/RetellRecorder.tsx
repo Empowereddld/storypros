@@ -1,12 +1,4 @@
-/* ─────────────────────────────────────────────
- * Retell Recorder
- * Optional mic control shown during the retell phases.
- * Never required — a child can always finish the retell
- * without recording. Recording only saves for signed-in
- * (non-demo) accounts; uploadRetellRecording() no-ops
- * otherwise, so this control is hidden for demo/local kids.
- * ───────────────────────────────────────────── */
-
+import { claimChannel, ownsChannel, stop as stopVoice } from "@/services/tts";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { uploadRetellRecording, type RetellPhase } from "@/services/retell";
@@ -39,71 +31,110 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
   const [url, setUrl] = useState<string | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const alive = useRef(false);
-  const pending = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
 
+  const epoch = useRef(0);
+  const requesting = useRef(false);
+  const channel = useRef<number | undefined>(undefined);
+
+  function stopTimer() {
+    if (timerRef.current) clearInterval(timerRef.current);
+    timerRef.current = null;
+  }
+  function releaseVoice() {
+    if (channel.current !== undefined && ownsChannel(channel.current)) stopVoice();
+    channel.current = undefined;
+  }
   useEffect(() => {
-    alive.current = true;
+    function cancelRequest() {
+      epoch.current++;
+      requesting.current = false;
+    }
+    const hide = () => {
+      if (!document.hidden) return;
+      cancelRequest();
+      if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+    };
+    document.addEventListener("visibilitychange", hide);
     return () => {
-      alive.current = false;
+      document.removeEventListener("visibilitychange", hide);
+      cancelRequest();
+      stopTimer();
       const recorder = recorderRef.current;
       if (recorder) {
-        recorder.onstop = null;
-        recorder.ondataavailable = null;
+        recorder.onstop = recorder.ondataavailable = recorder.onerror = null;
+        if (recorder.state !== "inactive") recorder.stop();
+        recorder.stream.getTracks().forEach((t) => t.stop());
       }
+      recorderRef.current = null;
       chunksRef.current = [];
-
-      if (timerRef.current) clearInterval(timerRef.current);
-      recorderRef.current?.stream.getTracks().forEach((t) => t.stop());
       audioRef.current?.pause();
+      audioRef.current = null;
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+      releaseVoice();
     };
   }, []);
-
-  if (typeof MediaRecorder === "undefined") return null;
 
   function clearRecording() {
     audioRef.current?.pause();
     audioRef.current = null;
+    releaseVoice();
     if (urlRef.current) URL.revokeObjectURL(urlRef.current);
     urlRef.current = null;
     setUrl(null);
   }
 
   async function start() {
-    if (pending.current || recorderRef.current?.state === "recording") return;
-    pending.current = true;
-    clearRecording();
-    let activeStream: MediaStream | undefined;
+    if (requesting.current || recorderRef.current) return;
+    requesting.current = true;
+    const mine = ++epoch.current;
+    stopVoice();
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      activeStream = stream;
-      if (!alive.current) {
-        stream.getTracks().forEach((t) => t.stop());
+      const input = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = input;
+      if (epoch.current !== mine || document.hidden) {
+        input.getTracks().forEach((t) => t.stop());
         return;
       }
-      const recorder = new MediaRecorder(stream, pickRecorderOptions());
+      const recorder = new MediaRecorder(input, pickRecorderOptions());
+      recorderRef.current = recorder;
       chunksRef.current = [];
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
+        if (e.data.size > 0 && recorderRef.current === recorder) chunksRef.current.push(e.data);
+      };
+      recorder.onerror = () => {
+        stopTimer();
+        input.getTracks().forEach((t) => t.stop());
+        recorderRef.current = null;
+        releaseVoice();
+        setStatus("denied");
       };
       recorder.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop());
-        if (!alive.current || recorderRef.current !== recorder) return;
+        if (recorderRef.current !== recorder) return;
+        recorderRef.current = null;
+        input.getTracks().forEach((t) => t.stop());
+        stopTimer();
+        releaseVoice();
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
         chunksRef.current = [];
-        recorderRef.current = null;
+        if (!blob.size) {
+          setStatus("denied");
+          return;
+        }
         const u = URL.createObjectURL(blob);
         urlRef.current = u;
         setUrl(u);
         setStatus("ready");
       };
-      recorderRef.current = recorder;
       const startedAt = Date.now();
       recorder.start();
+      clearRecording();
+      channel.current = claimChannel(() => {
+        if (recorder.state === "recording") recorder.stop();
+      });
       setSeconds(0);
       setStatus("recording");
       timerRef.current = setInterval(
@@ -111,42 +142,59 @@ function LocalRecorder({ compact = false }: { compact?: boolean }) {
         250,
       );
     } catch {
-      activeStream?.getTracks().forEach((t) => t.stop());
-      if (alive.current) setStatus("denied");
+      stream?.getTracks().forEach((t) => t.stop());
+      if (epoch.current === mine) {
+        recorderRef.current = null;
+        setStatus(urlRef.current ? "ready" : "denied");
+      }
     } finally {
-      pending.current = false;
+      if (epoch.current === mine) requesting.current = false;
     }
   }
-
   function stop() {
-    if (timerRef.current) clearInterval(timerRef.current);
+    stopTimer();
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
   }
 
   function togglePlay() {
     if (!url) return;
-    if (status === "playing") {
-      audioRef.current?.pause();
-      setStatus("ready");
+    if (audioRef.current) {
+      releaseVoice();
       return;
     }
     const audio = new Audio(url);
     audioRef.current = audio;
-    audio.onended = () => setStatus("ready");
+    const end = () => {
+      audio.pause();
+      audio.onplaying = audio.onended = audio.onerror = null;
+      if (audioRef.current !== audio) return;
+      audioRef.current = null;
+      setStatus("ready");
+    };
+    channel.current = claimChannel(end);
+    audio.onplaying = () => {
+      if (audioRef.current === audio) setStatus("playing");
+    };
+    audio.onended = audio.onerror = releaseVoice;
     void audio.play().catch(() => {
-      if (alive.current && audioRef.current === audio) setStatus("ready");
+      if (audioRef.current === audio) releaseVoice();
     });
-    setStatus("playing");
   }
-
   function remove() {
     clearRecording();
     setStatus("idle");
   }
 
-  if (status === "denied") {
+  if (
+    status === "denied" ||
+    typeof MediaRecorder === "undefined" ||
+    !navigator.mediaDevices?.getUserMedia
+  ) {
     return (
-      <p className="rounded-2xl bg-accent/50 px-4 py-3 text-sm font-semibold text-ink-soft">
+      <p
+        role="status"
+        className="rounded-2xl bg-accent/50 px-4 py-3 text-sm font-semibold text-ink-soft"
+      >
         We couldn't hear the mic. You can still tell the story out loud.
       </p>
     );

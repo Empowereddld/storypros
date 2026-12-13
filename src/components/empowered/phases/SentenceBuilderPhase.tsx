@@ -1,4 +1,5 @@
-import { AnswerSheet } from "./AnswerSheet";
+import { useStepScroll } from "@/hooks/useStepScroll";
+import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { highlightConnective } from "@/lib/highlightConnective";
@@ -27,6 +28,7 @@ export function SentenceBuilderPhase({
 }: StoryPhaseProps) {
   const frames = storyData.sentence_frames;
   const [frameIdx, setFrameIdx] = useState(0);
+  const stepPanel = useStepScroll(frameIdx);
   useDevSubSteps(frames.length, frameIdx, setFrameIdx, "frame");
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>({ type: "none" });
@@ -108,7 +110,8 @@ export function SentenceBuilderPhase({
   }
 
   function handleCheck() {
-    if (!selected) return;
+    if (!selected || showingFeedback) return;
+    stop();
 
     const elapsed = Date.now() - startTime.current;
     const choice = frame.choices.find((item) => item.id === selected);
@@ -193,7 +196,7 @@ export function SentenceBuilderPhase({
       </div>
 
       {showingFeedback && feedback.stage === "brain" && (
-        <AnswerSheet>
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-ink/40 p-5 backdrop-blur-sm">
           <div className="w-full max-w-[440px] rounded-[28px] bg-card p-6 text-center shadow-soft animate-slide-up">
             <h3 className="font-display text-[26px] font-extrabold text-primary">Brain Check!</h3>
             <p className="mt-2 text-lg font-semibold text-ink">{feedback.brainCheck}</p>
@@ -219,11 +222,11 @@ export function SentenceBuilderPhase({
               </TactileButton>
             </div>
           </div>
-        </AnswerSheet>
+        </div>
       )}
 
       {showingFeedback && feedback.stage === "result" && (
-        <AnswerSheet>
+        <ActivitySheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -252,11 +255,23 @@ export function SentenceBuilderPhase({
               </TactileButton>
             </div>
           </div>
-        </AnswerSheet>
+        </ActivitySheet>
       )}
 
-      <div className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4">
-        <section className="sentence-prompt rounded-[30px] bg-card p-5 shadow-soft animate-slide-up">
+      <div
+        ref={stepPanel}
+        className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4"
+      >
+        <section
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            const id = event.dataTransfer.getData("application/x-storypros-choice");
+            if (!showingFeedback && !wrongIds.has(id) && frame.choices.some((c) => c.id === id))
+              setSelected(id);
+          }}
+          className="sentence-prompt rounded-[30px] bg-card p-5 shadow-soft animate-slide-up"
+        >
           <div className="flex items-center gap-3">
             <span className="flex h-14 w-14 items-center justify-center rounded-[22px] bg-accent text-primary">
               <BookCheckIcon className="h-8 w-8" />
@@ -302,11 +317,11 @@ export function SentenceBuilderPhase({
                 const isDisabled = wrongIds.has(choice.id);
                 return (
                   <div
-                    data-answer-option={choice.id}
                     key={choice.id}
+                    data-answer-option={choice.id}
                     className={cn(
                       "flex items-center gap-2 rounded-[26px] border-2 bg-card pr-3 shadow-card transition-all",
-                      isSelected && "border-primary bg-primary/5 -translate-y-0.5",
+                      isSelected && "border-primary bg-primary/5",
                       !isSelected && !isDisabled && "border-accent/60 hover:border-primary/50",
                       isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
                     )}
@@ -314,6 +329,10 @@ export function SentenceBuilderPhase({
                     <button
                       data-choice-id={choice.id}
                       aria-pressed={isSelected}
+                      draggable={!isDisabled}
+                      onDragStart={(event) =>
+                        event.dataTransfer.setData("application/x-storypros-choice", choice.id)
+                      }
                       onClick={() => !isDisabled && setSelected(choice.id)}
                       disabled={isDisabled}
                       className="flex min-w-0 flex-1 items-center gap-3 rounded-[24px] p-4 text-left"

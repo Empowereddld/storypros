@@ -1,3 +1,4 @@
+import { StoryArt } from "../StoryArt";
 /* ─────────────────────────────────────────────
  * Delayed Retell Phase
  * Child retells story using tappable element icons.
@@ -102,7 +103,7 @@ export function DelayedRetellPhase({
                 >
                   <div className="relative aspect-video w-full overflow-hidden bg-accent/40">
                     {image ? (
-                      <img src={image} alt="" className="h-full w-full object-cover" />
+                      <StoryArt src={image} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-primary">
                         <PaperPlaneIcon className="h-8 w-8" />

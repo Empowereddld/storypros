@@ -57,9 +57,10 @@ export function ProfileSelectionScreen({ onSelected, onAddChild }: ProfileSelect
               return (
                 <button
                   key={child.id}
+                  aria-pressed={selected}
                   onClick={() => setSelectedId(child.id)}
                   className={cn(
-                    "group relative min-h-[270px] overflow-hidden rounded-[32px] border-[5px] bg-card text-left shadow-soft transition-all hover-lift",
+                    "group relative flex flex-col justify-center overflow-hidden rounded-[32px] border-[5px] bg-card text-left shadow-soft transition-all hover-lift",
                     selected
                       ? "border-primary -translate-y-0.5"
                       : "border-card hover:border-accent",
@@ -76,29 +77,11 @@ export function ProfileSelectionScreen({ onSelected, onAddChild }: ProfileSelect
                     </span>
                   )}
 
-                  <span className="relative block h-[150px] w-full overflow-hidden rounded-t-[24px]">
-                    <img
-                      src={art}
-                      alt=""
-                      className={cn(
-                        "absolute bottom-[-16px] left-1/2 h-[185px] w-auto -translate-x-1/2 object-contain transition-transform duration-300 group-hover:scale-105",
-                        i % 2 === 0 ? "scale-[1.12]" : "scale-[1.02]",
-                      )}
-                    />
-                    <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-card to-transparent" />
-                    <span className="absolute -bottom-10 -left-6 h-24 w-24 rounded-full bg-card" />
-                    <span className="absolute -bottom-10 -right-6 h-24 w-24 rounded-full bg-card" />
+                  <span className="profile-portrait relative block w-full overflow-hidden">
+                    <img src={art} alt="" className="mx-auto h-full w-full object-contain" />
                   </span>
-
-                  <span className="relative flex min-h-[112px] flex-col items-center justify-end px-3 pb-5 text-center">
-                    <span className="mb-1 flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-accent shadow-card">
-                      <img
-                        src={art}
-                        alt=""
-                        className="h-full w-full object-cover object-top scale-[1.55]"
-                      />
-                    </span>
-                    <span className="line-clamp-2 profile-name text-[27px] font-display font-extrabold leading-none text-primary">
+                  <span className="relative flex flex-col items-center justify-center px-2 pb-4 pt-3 text-center">
+                    <span className="profile-name text-[27px] font-display font-extrabold leading-none text-primary">
                       {child.name}
                     </span>
                     {child.age ? (
@@ -111,12 +94,14 @@ export function ProfileSelectionScreen({ onSelected, onAddChild }: ProfileSelect
 
             <button
               onClick={onAddChild}
-              className="col-span-2 mt-1 flex min-h-[86px] items-center justify-center gap-4 rounded-[28px] border-2 border-dashed border-primary/35 bg-card/60 px-5 text-primary shadow-card transition-colors hover:bg-card"
+              className="col-span-2 flex min-h-[86px] flex-col items-center justify-center gap-3 sm:flex-row rounded-[28px] border-2 border-dashed border-primary/35 bg-card/60 px-5 text-primary shadow-card transition-colors hover:bg-card"
             >
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-4 border-card bg-accent text-[36px] font-semibold shadow-card">
                 +
               </span>
-              <span className="font-display text-[25px] font-extrabold">Add Profile</span>
+              <span className="font-display text-xl font-extrabold sm:text-[25px]">
+                Add Profile
+              </span>
             </button>
           </div>
         </div>

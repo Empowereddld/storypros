@@ -12,20 +12,18 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user, profile, loading, activeChild } = useAuth();
-  // AuthProvider scopes the local store in its effect. Don't mount a reader,
-  // start a coin session or show a previous profile's cached data before then.
-  const [scoped, setScoped] = useState<string>();
-  const scope = activeChild?.id ?? "";
-  useEffect(() => {
-    setScoped(scope);
-  }, [scope]);
   const location = useLocation();
 
   useEffect(() => {
     processExpiredSubscriptions();
   }, []);
 
-  if (loading || scope !== scoped) {
+  // AuthProvider switches its child-scoped store in a passive effect. Mount
+  // consumers after that commit, including on direct links and child switches.
+  const child = activeChild?.id ?? null;
+  const [readyChild, setReadyChild] = useState<string | null>(null);
+  useEffect(() => setReadyChild(child), [child]);
+  if (loading || readyChild !== child) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
         <div

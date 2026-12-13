@@ -8,6 +8,7 @@
 import type { StoryStep } from "@/services/checkpoint";
 import { useState, useRef, useEffect, type ComponentType } from "react";
 import { CheckCircle2, Hand, Heart, MapPin, TriangleAlert, User } from "lucide-react";
+import { StoryArt } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { ProgressHeader } from "./ProgressHeader";
 import type { StoryPhaseProps, ActivityAttempt, StoryElement } from "@/types/story";
@@ -224,6 +225,7 @@ export function ComprehensionPhase({
     const node = dialog.current;
     if (!node) return;
     node.showModal();
+    node.querySelector<HTMLButtonElement>("[data-tactile]")?.focus({ preventScroll: true });
     return () => node.close();
   }, [reflecting, showingBrainCheck]);
   useEffect(() => {
@@ -243,6 +245,7 @@ export function ComprehensionPhase({
       <MiniPlane className="pointer-events-none absolute left-7 top-28 z-0 h-6 w-6 -rotate-12 text-secondary/40 animate-float" />
       <ProgressHeader
         progress={progress}
+        segments={questions.length}
         label={`Question ${qi + 1} of ${questions.length}`}
         onClose={onClose}
       />
@@ -399,7 +402,7 @@ export function ComprehensionPhase({
           {hintImage && (
             <figure className="relative min-w-0">
               <div className="scene-picture">
-                <img src={hintImage} alt="" draggable={false} />
+                <StoryArt src={hintImage} alt="" draggable={false} />
               </div>
               <span
                 className={cn(
@@ -417,7 +420,7 @@ export function ComprehensionPhase({
           {/* Question + answers */}
           <div className="question-choices">
             <div className="question-prompt relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
-              <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-secondary/12" />
+              <div className="hidden" />
               <div className="relative flex items-center gap-3">
                 {supported && (
                   <AudioButton

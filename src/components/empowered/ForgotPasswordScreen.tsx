@@ -110,6 +110,7 @@ export function ForgotPasswordScreen({ onBack }: ForgotPasswordScreenProps) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-label="Email"
                 placeholder="Email"
                 autoComplete="email"
                 className="w-full rounded-2xl border-2 border-accent/70 bg-card py-3.5 pl-12 pr-4 text-base font-semibold text-ink placeholder:font-medium placeholder:text-ink-soft/50 transition-colors focus:border-primary focus:outline-none"

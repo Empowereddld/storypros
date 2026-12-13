@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Star } from "../../StoryProsBrand";
+
 import { AudioButton } from "../../AudioButton";
 import { ListenButton, useListen } from "../ListenButton";
 import { TactileButton } from "../../TactileButton";
@@ -42,10 +42,11 @@ export function BreakShell({
   children,
 }: BreakShellProps) {
   const timer = useBreakTimer(seconds);
-  const { toggle } = useListen(ttsSpeed);
+  const { toggle, audible } = useListen(ttsSpeed);
   const [bubble, setBubble] = useState<string>(COPY.idleBubble);
   const [reacting, setReacting] = useState(false);
-  const [bursts, setBursts] = useState(0);
+  const resetCheer = useRef<number | undefined>(undefined);
+  useEffect(() => () => clearTimeout(resetCheer.current), []);
   const cheerIndex = useRef(0);
   const lastLine = useRef("");
   const [timesUp, setTimesUp] = useState(false);
@@ -60,8 +61,8 @@ export function BreakShell({
     lastLine.current = next;
     setBubble(next);
     setReacting(true);
-    setBursts((n) => n + 1);
-    window.setTimeout(() => setReacting(false), 500);
+    clearTimeout(resetCheer.current);
+    resetCheer.current = window.setTimeout(() => setReacting(false), 500);
   }, []);
 
   useEffect(() => {
@@ -79,13 +80,17 @@ export function BreakShell({
             {title}
           </h1>
           <AudioButton
+            playing={audible === titleAudioText}
             ariaLabel={COPY.listen(titleAudioText)}
             onClick={() => void toggle(titleAudioText)}
             size="sm"
             className="min-h-14 min-w-14"
           />
           {timer.running && (
-            <span className="rounded-full bg-secondary px-4 py-2 font-display text-xl font-extrabold text-primary">
+            <span
+              role="timer"
+              className="rounded-full bg-secondary px-4 py-2 font-display text-xl font-extrabold text-primary"
+            >
               {timer.secondsLeft}s
             </span>
           )}
@@ -105,15 +110,12 @@ export function BreakShell({
                   alt={buddy}
                   className={cn(
                     "h-16 w-16 object-contain md:h-36 md:w-full",
-                    reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float",
+                    reacting ? "animate-slide-up" : "",
                   )}
                 />
               ) : (
                 <span
-                  className={cn(
-                    "text-5xl md:text-8xl",
-                    reacting ? "motion-safe:animate-bounce-in" : "motion-safe:animate-float",
-                  )}
+                  className={cn("text-5xl md:text-8xl", reacting ? "animate-slide-up" : "")}
                   aria-hidden
                 >
                   {BUDDY_EMOJI[buddy]}
@@ -122,7 +124,7 @@ export function BreakShell({
               <div className="flex min-w-0 items-center gap-1 rounded-2xl bg-accent/35 px-3 py-2 text-sm font-bold text-ink md:w-full">
                 <span className="flex-1">{bubble}</span>
                 <ListenButton
-                  playing={false}
+                  playing={audible === bubble}
                   ariaLabel={`Listen: ${bubble}`}
                   onClick={() => void toggle(bubble)}
                   size="sm"
@@ -144,14 +146,11 @@ export function BreakShell({
                   <img
                     src={startImage}
                     alt=""
-                    className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain motion-safe:animate-float"
+                    className="mb-5 h-[min(34vh,240px)] w-auto max-w-full object-contain "
                   />
                 ) : (
                   layout === "centre" && (
-                    <span
-                      className="mb-5 text-[120px] leading-none motion-safe:animate-float"
-                      aria-hidden
-                    >
+                    <span className="mb-5 text-[120px] leading-none " aria-hidden>
                       {BUDDY_EMOJI[buddy]}
                     </span>
                   )
@@ -171,17 +170,6 @@ export function BreakShell({
                 secondsLeft: timer.secondsLeft,
                 cheer,
               })
-            )}
-            {bursts > 0 && (
-              <div
-                key={bursts}
-                className="pointer-events-none absolute inset-0 flex items-center justify-center gap-3 motion-reduce:hidden"
-                aria-hidden
-              >
-                {[0, 1, 2, 3].map((i) => (
-                  <Star key={i} className="h-5 w-5 motion-safe:animate-sparkle text-secondary" />
-                ))}
-              </div>
             )}
           </div>
         </div>

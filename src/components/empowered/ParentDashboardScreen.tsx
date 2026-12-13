@@ -1,9 +1,10 @@
-import { useProgressVersion } from "./useProgressVersion";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllCompletions } from "@/services/progress";
 import { getAllStories, getStory } from "@/services/stories";
+import { StoryArt } from "./StoryArt";
 import { resolveStoryImage } from "@/services/storyImages";
 import { getRetellRecordings } from "@/services/retell";
 import { SAVE_RETELL_RECORDINGS } from "@/config/features";
@@ -77,7 +78,6 @@ const TIPS = [
 
 export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardScreenProps) {
   const { activeChild, children } = useAuth();
-  const progressVersion = useProgressVersion();
   const child = activeChild ?? children[0];
   const childFirstName = child?.name?.trim().split(/\s+/)[0] || "your child";
   const [period, setPeriod] = useState<Period>("week");
@@ -101,20 +101,20 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
     };
   }, [child?.id]);
 
-  const view = useMemo(() => {
+  useFamilyRefresh();
+  const view = (() => {
     const cutoff =
       period === "all" ? 0 : Date.now() - (period === "week" ? 7 : 30) * 24 * 60 * 60 * 1000;
     const all = [...getAllCompletions()].sort(
       (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     );
     const inPeriod = all.filter((c) => new Date(c.completedAt).getTime() >= cutoff);
-    const scoped = inPeriod.length > 0 ? inPeriod : all.slice(0, 1);
-    const latest = scoped[0];
+    const latest = all[0];
     const story = latest ? getStory(latest.storyId) : (getAllStories()[0] ?? null);
 
     // Practised domains: any domain with recorded activity in the scoped completions.
     const totals = new Map<SkillDomain, { sum: number; count: number }>();
-    for (const c of scoped) {
+    for (const c of inPeriod) {
       for (const [key, value] of Object.entries(c.domainScores ?? {})) {
         const domain = key as SkillDomain;
         if (domain === "retell") continue;
@@ -129,11 +129,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       .map(([domain, { sum, count }]) => ({ domain, avg: sum / count }))
       .sort((a, b) => b.avg - a.avg);
 
-    const fallback: SkillDomain[] = ["vocabulary", "listening", "story_structure"];
-    const observationDomains = (ranked.length > 0 ? ranked.map((r) => r.domain) : fallback).slice(
-      0,
-      3,
-    );
+    const observationDomains = ranked.map((r) => r.domain).slice(0, 3);
 
     // Current focus = the practised area where the most support was used.
     const focusDomain = ranked.length > 0 ? ranked[ranked.length - 1].domain : "vocabulary";
@@ -142,13 +138,11 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
       story,
       completedAt: latest?.completedAt ?? null,
       storiesCompleted: inPeriod.length,
-      skillAreas: totals.size > 0 ? totals.size : fallback.length,
+      skillAreas: totals.size,
       focusDomain,
       observationDomains,
     };
-    // The cache is external to React. A hydration notification invalidates this snapshot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [period, progressVersion, child?.id]);
+  })();
 
   const storyTitle = view.story?.title ?? "Dan and the Paper Cut";
   const cover = view.story
@@ -212,6 +206,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                 {PERIODS.map((p) => (
                   <button
                     key={p.id}
+                    aria-pressed={period === p.id}
                     onClick={() => setPeriod(p.id)}
                     className={cn(
                       "rounded-full px-3 py-1.5 text-[13px] font-semibold transition-colors",
@@ -233,7 +228,11 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
             <div className="family-stats grid grid-cols-2 gap-5 lg:grid-cols-4">
               <StatCard label="Stories completed" value={String(view.storiesCompleted)} />
               <StatCard label="Skill areas practised" value={String(view.skillAreas)} />
-              <StatCard label="Current focus" value={DOMAIN_FOCUS[view.focusDomain]} small />
+              <StatCard
+                label="Current focus"
+                value={view.skillAreas ? DOMAIN_FOCUS[view.focusDomain] : "Not completed yet"}
+                small
+              />
               <StatCard label="Saved retells" value={String(retellCount)} />
             </div>
           </Zone>
@@ -248,6 +247,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                   What we noticed this week
                 </h3>
                 <ul className="mt-5 space-y-5">
+                  {!view.skillAreas && <li>Not completed yet</li>}
                   {view.observationDomains.map((domain) => (
                     <li key={domain} className="flex gap-3">
                       <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary/70" />
@@ -341,7 +341,7 @@ export function ParentDashboardScreen({ onClose, onNavigate }: ParentDashboardSc
                 <div className="sm:flex">
                   <div className="h-36 w-full shrink-0 bg-accent/40 sm:h-auto sm:w-44">
                     {cover ? (
-                      <img
+                      <StoryArt
                         src={cover}
                         alt={storyTitle}
                         loading="lazy"

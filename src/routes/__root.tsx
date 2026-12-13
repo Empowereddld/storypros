@@ -1,3 +1,5 @@
+import { stop } from "@/services/tts";
+import { useEffect } from "react";
 import { Outlet, createRootRoute, HeadContent, Scripts, useNavigate } from "@tanstack/react-router";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { seedDemoAccount } from "@/services/demoSeed";
@@ -65,12 +67,6 @@ export const Route = createRootRoute({
       { rel: "stylesheet", href: appCss },
       { rel: "icon", type: "image/png", href: appIcon },
       { rel: "apple-touch-icon", href: appIcon },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap",
-      },
     ],
   }),
   shellComponent: RootShell,
@@ -93,6 +89,18 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    const settle = () => {
+      document.documentElement.toggleAttribute("data-settled", document.hidden);
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", settle);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", settle);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, []);
   return (
     <AuthProvider>
       <Outlet />

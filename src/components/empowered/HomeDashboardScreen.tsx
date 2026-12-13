@@ -1,6 +1,6 @@
-import { useProgressVersion } from "./useProgressVersion";
-import buddies from "@/assets/dan-daria-reading.webp";
-import { useMemo, type ReactNode } from "react";
+import { liftCover } from "@/hooks/useCover";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useRef, type ReactNode } from "react";
 import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -13,7 +13,9 @@ import { getBadgeProgress } from "@/services/badges";
 import { RewardBadgeArt } from "./RewardBadgeArt";
 import type { VocabularyWord } from "@/types/story";
 import { TactileButton } from "@/components/empowered/TactileButton";
-import { MiniPlane, Star, StoryProsLogo } from "@/components/empowered/StoryProsBrand";
+import buddies from "@/assets/dan-daria-reading.webp";
+import { StoryArt } from "./StoryArt";
+import { StoryProsLogo } from "@/components/empowered/StoryProsBrand";
 import { SpeakButton } from "@/components/empowered/SpeakButton";
 import treasureChest from "@/assets/treasure-chest.png";
 
@@ -54,18 +56,12 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
   const navigate = useNavigate();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
 
-  const progressVersion = useProgressVersion();
-
+  useFamilyRefresh();
   const completedCount = getCompletedStoryIds().length;
   const coins = getPaperPlanes();
   const playedDates = getPlayedDates();
-  const cont = useMemo<ContinueInfo | null>(
-    () => getContinueStory(childId),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [childId, progressVersion],
-  );
-
-  const week = useMemo(currentWeekDates, [progressVersion]);
+  const cont: ContinueInfo | null = getContinueStory(childId);
+  const week = currentWeekDates();
   const today = week[(new Date().getDay() + 6) % 7];
   const doneToday = playedDates.includes(today);
   const daysThisWeek = week.filter((d) => playedDates.includes(d)).length;
@@ -91,22 +87,16 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
         ? "Read Again"
         : "Start Story";
 
+  const book = useRef<HTMLElement>(null);
   function openContinue() {
     if (!cont) return;
+    if (!cont.locked && cont.status !== "in-progress")
+      liftCover(book.current?.querySelector(".scene-picture img") ?? null);
     onNavigate("story", cont.story.id);
   }
 
   return (
     <div className="story-home relative flex h-full flex-col overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-accent/15 to-accent/35" />
-        <div className="absolute -left-12 top-32 h-28 w-40 rounded-full bg-accent/50 blur-2xl" />
-        <div className="absolute -right-12 top-24 h-32 w-44 rounded-full bg-sky/50 blur-2xl" />
-        <Star className="absolute left-12 top-28 h-4 w-4 text-secondary animate-sparkle" />
-        <Star className="absolute right-8 top-36 h-5 w-5 text-secondary animate-sparkle" />
-        <MiniPlane className="absolute right-16 top-9 h-8 w-8 rotate-[18deg] text-secondary drop-shadow-md animate-float" />
-      </div>
-
       {/* App-style header for phones/tablets — laptop uses the top DesktopNav.
           No settings/account controls here: those live behind Grown-ups. */}
       <header className="relative z-30 flex shrink-0 items-center justify-between gap-2 px-5 pb-1 pt-3 lg:hidden">
@@ -119,7 +109,7 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
       </header>
 
       <div className="home-scroll relative z-10 min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-[1280px]">
+        <div className="mx-auto w-full max-w-[1180px]">
           {/* ── Greeting ── */}
           <div className="welcome-line">
             <img src={buddies} className="welcome-buddies" alt="" />
@@ -140,10 +130,10 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
           <div className="home-layout">
             <div className="min-w-0">
               {cont && (
-                <article className="home-story spread">
+                <article ref={book} className="home-story spread">
                   <div className="scene-picture">
                     {cover ? (
-                      <img
+                      <StoryArt
                         fetchPriority="high"
                         src={cover}
                         alt=""
@@ -234,10 +224,6 @@ export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScre
               onViewAll={() => onNavigate("library")}
             />
           )}
-
-          <div className="hidden">
-            <GrownUpsButton onEnter={() => navigate({ to: "/settings" })} />
-          </div>
         </div>
       </div>
 
@@ -462,7 +448,7 @@ function CardHeading({ icon, title }: { icon: ReactNode; title: string }) {
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent/60">
         {icon}
       </span>
-      <span className="truncate text-[14.5px] font-extrabold text-ink">{title}</span>
+      <span className="text-[14.5px] font-extrabold text-ink">{title}</span>
     </span>
   );
 }

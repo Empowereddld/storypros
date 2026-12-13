@@ -1,4 +1,5 @@
-import { AnswerSheet } from "./AnswerSheet";
+import { useStepScroll } from "@/hooks/useStepScroll";
+import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
@@ -102,6 +103,7 @@ export function VocabularyQuizPhase({
   const words = storyData.vocabulary_words;
   const [wordIdx, setWordIdx] = useState(0);
   const [qIdx, setQIdx] = useState(0);
+  const stepPanel = useStepScroll(`${wordIdx}-${qIdx}`);
   const devFlatQuestions = words.flatMap((w, wi) =>
     w.quiz_questions.map((_, qi2) => ({ wi, qi2 })),
   );
@@ -240,7 +242,7 @@ export function VocabularyQuizPhase({
       </div>
 
       {showingFeedback && (
-        <AnswerSheet>
+        <ActivitySheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -279,10 +281,13 @@ export function VocabularyQuizPhase({
               </TactileButton>
             </div>
           </div>
-        </AnswerSheet>
+        </ActivitySheet>
       )}
 
-      <div className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6">
+      <div
+        ref={stepPanel}
+        className="quiz-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-6"
+      >
         <div className="quiz-layout mx-auto flex w-full max-w-[980px] flex-col">
           {/* Hero: picture beside the target word */}
           <section className="quiz-word flex items-center gap-4 rounded-[30px] bg-card p-4 shadow-soft animate-slide-up sm:gap-8 sm:p-4">
@@ -370,7 +375,6 @@ export function VocabularyQuizPhase({
                       >
                         <span
                           aria-hidden
-                          data-group={isGroupCue}
                           className={cn(
                             "choice-cue flex h-[78px] w-[88px] shrink-0 items-center justify-center rounded-[20px] leading-none sm:h-[104px] sm:w-full sm:rounded-[22px]",
                             isGroupCue
@@ -392,18 +396,18 @@ export function VocabularyQuizPhase({
                         >
                           {label}
                         </span>
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
+                            isSelected
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-card text-primary",
+                          )}
+                        >
+                          {String.fromCharCode(65 + index)}
+                        </span>
                       </button>
-
-                      <span
-                        className={cn(
-                          "choice-letter absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold shadow-card sm:left-4 sm:top-4",
-                          isSelected
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-card text-primary",
-                        )}
-                      >
-                        {String.fromCharCode(65 + index)}
-                      </span>
 
                       {supported && !isDisabled && (
                         <AudioButton

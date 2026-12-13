@@ -33,7 +33,10 @@ export function Painting({ onDone }: { onDone: () => void }) {
 
   const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return {
+      x: ((e.clientX - r.left) * PAINT_W) / r.width,
+      y: ((e.clientY - r.top) * PAINT_H) / r.height,
+    };
   };
 
   const start = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -124,9 +127,10 @@ export function Painting({ onDone }: { onDone: () => void }) {
         <TactileButton fullWidth={false} variant="secondary" onClick={clear}>
           {COPY.colouring.clearPaper}
         </TactileButton>
-        <TactileButton fullWidth={false} onClick={onDone}>{COPY.done}</TactileButton>
+        <TactileButton fullWidth={false} onClick={onDone}>
+          {COPY.done}
+        </TactileButton>
       </div>
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import {
@@ -87,6 +87,7 @@ export function AchievementGalleryScreen({
   const { children, activeChild } = useAuth();
   const childId = activeChild?.id ?? children[0]?.id ?? "demo";
 
+  useFamilyRefresh();
   const coins = getPaperPlanes();
   const level = getCurrentLevel();
   const levelTitle = LEVEL_TITLES[level] ?? `Level ${level}`;
@@ -95,17 +96,15 @@ export function AchievementGalleryScreen({
   const streak = getStreak();
   const firstName = (childName || "Story Pro").trim().split(/\s+/)[0];
 
-  const rewards = useMemo<RewardItem[]>(() => {
-    return getBadgeProgress(childId).map((item) => {
-        const copy = BADGE_COPY[item.id];
-        return {
-          ...item,
-          label: copy?.name ?? item.name,
-          requirement: copy?.requirement ?? item.unlockCondition ?? item.description,
-          blurb: copy?.blurb ?? item.description,
-        };
-      });
-  }, [childId, completedCount, streak, mastery.storiesMastered, mastery.storiesRequired]);
+  const rewards: RewardItem[] = getBadgeProgress(childId).map((item) => {
+    const copy = BADGE_COPY[item.id];
+    return {
+      ...item,
+      label: copy?.name ?? item.name,
+      requirement: copy?.requirement ?? item.unlockCondition ?? item.description,
+      blurb: copy?.blurb ?? item.description,
+    };
+  });
 
   const earned = rewards.filter((r) => r.unlocked);
   const pending = rewards.filter((r) => !r.unlocked);
@@ -242,7 +241,12 @@ export function AchievementGalleryScreen({
               <RewardGroup title="Unlocked" count={earned.length} items={earned} state="earned" />
             )}
             {comingUp.length > 0 && (
-              <RewardGroup title="Coming up" count={comingUp.length} items={comingUp} state="next" />
+              <RewardGroup
+                title="Coming up"
+                count={comingUp.length}
+                items={comingUp}
+                state="next"
+              />
             )}
             {laterLocked.length > 0 && (
               <RewardGroup
@@ -427,7 +431,9 @@ function RewardTile({ item, state }: { item: RewardItem; state: BadgeState }) {
       >
         {item.label}
       </p>
-      <p className="mt-1 text-[11px] font-semibold leading-snug text-ink-soft">{item.requirement}</p>
+      <p className="mt-1 text-[11px] font-semibold leading-snug text-ink-soft">
+        {item.requirement}
+      </p>
       {state === "next" && item.progress && (
         <div className="mt-2 w-full">
           <div className="h-2 overflow-hidden rounded-full bg-accent">

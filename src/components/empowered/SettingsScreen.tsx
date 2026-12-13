@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import childAvatar from "@/assets/child-avatar.png";
 import { useAuth, type Child } from "@/contexts/AuthContext";
@@ -40,6 +41,11 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
     setDemoRole,
   } = useAuth();
 
+  const [detail, setDetail] = useState<string | null>(null);
+  const disclosure = (key: string) => ({
+    expanded: detail === key,
+    onClick: () => setDetail((previous) => (previous === key ? null : key)),
+  });
   const [section, setSection] = useState<Section>("main");
   const [editingChild, setEditingChild] = useState<Child | null>(null);
   const [newName, setNewName] = useState("");
@@ -172,7 +178,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
   const hasMembership = membershipChild ? isPremium(membershipChild.id) : false;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-background">
+    <div className="family-space flex h-full flex-col overflow-hidden bg-background">
       <header className="flex items-center justify-between gap-2 border-b border-border/70 bg-card px-5 py-3">
         <button
           onClick={onClose}
@@ -204,10 +210,19 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
 
           <SettingsSection title="Account">
             <RowButton
-              onClick={() => onNavigate?.("account")}
+              {...disclosure("account")}
               title={parentName}
               subtitle={parentEmail && parentEmail !== parentName ? parentEmail : undefined}
             />
+            {detail === "account" && (
+              <div className="family-detail">
+                <strong>{parentName}</strong>
+                {parentEmail && <p>{parentEmail}</p>}
+                {!!children.length && (profile?.role === "parent" || profile?.isDemo) && (
+                  <Link to="/select-child">Who's Reading Today?</Link>
+                )}
+              </div>
+            )}
           </SettingsSection>
 
           <SettingsSection title="Child profiles">
@@ -278,10 +293,18 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
           )}
 
           <SettingsSection title="Account & help">
-            <RowButton onClick={() => onNavigate?.("security")} title="Password & security" />
+            <RowButton {...disclosure("security")} title="Password & security" />
+            {detail === "security" && (
+              <div className="family-detail">
+                <Link to="/forgot-password">Forgot your password?</Link>
+              </div>
+            )}
             <RowButton onClick={() => onNavigate?.("privacy")} title="Privacy & data" />
             <RowButton onClick={() => setSection("delete-account")} title="Delete my account" />
-            <RowButton onClick={() => onNavigate?.("support")} title="Help & support" />
+            <RowButton {...disclosure("support")} title="Help & support" />
+            {detail === "support" && (
+              <div className="family-detail">Questions: {LEGAL.contactEmail}</div>
+            )}
             {!profile?.isDemo && (
               <RowButton onClick={() => setFeedbackOpen(true)} title="Send beta feedback" />
             )}
@@ -320,6 +343,7 @@ function SettingsSection({ title, children }: { title: string; children: ReactNo
 }
 
 function RowButton({
+  expanded,
   onClick,
   title,
   subtitle,
@@ -331,10 +355,12 @@ function RowButton({
   subtitle?: string;
   meta?: string;
   accent?: boolean;
+  expanded?: boolean;
 }) {
   return (
     <button
       onClick={onClick}
+      aria-expanded={expanded}
       className="flex w-full items-center justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-accent/20"
     >
       <span className="min-w-0">
@@ -495,6 +521,7 @@ function EditChildSection({
             {(["slow", "normal", "fast"] as const).map((speed) => (
               <button
                 key={speed}
+                aria-pressed={ttsSpeed === speed}
                 onClick={() => setTtsSpeed(speed)}
                 className={cn(
                   "flex-1 rounded-2xl py-3 text-sm font-bold capitalize transition-all",

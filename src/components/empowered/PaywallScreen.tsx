@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import danDariaThumbsUp from "@/assets/dan-daria-thumbsup.webp";
 import { PREMIUM_PRICE_DISPLAY, startPremiumSubscription } from "@/services/subscription";
 import { TactileButton } from "./TactileButton";
@@ -55,6 +55,15 @@ export function PaywallScreen({
   onClose,
   onSubscribed,
 }: PaywallScreenProps) {
+  const mounted = useRef(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [error, setError] = useState("");
@@ -65,9 +74,10 @@ export function PaywallScreen({
     setError("");
     try {
       const result = await startPremiumSubscription(childId);
+      if (!mounted.current) return;
       if (result.success) {
         setShowSuccess(true);
-        setTimeout(() => onSubscribed(), 1500);
+        timer.current = window.setTimeout(() => onSubscribed(), 1500);
       } else {
         setError("We couldn't unlock Premium. Please try again.");
       }
@@ -98,7 +108,7 @@ export function PaywallScreen({
   }
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-cream">
+    <div className="membership relative flex h-full flex-col overflow-hidden bg-cream">
       <div className="absolute inset-0 bg-gradient-to-b from-white via-accent/15 to-accent/45" />
       <MiniPlane className="absolute right-8 top-32 h-8 w-8 rotate-12 text-secondary/75" />
       <Star className="absolute left-8 top-28 h-4 w-4 text-secondary/80" />
@@ -174,7 +184,7 @@ export function PaywallScreen({
         </section>
 
         <section className="mt-5 rounded-[1.75rem] border-2 border-primary/35 bg-card p-4 shadow-card">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-[380px]:flex-wrap max-[380px]:gap-2">
             <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-secondary/25 text-secondary-foreground">
               <PaperPlaneIcon className="h-9 w-9" />
             </span>
@@ -189,7 +199,7 @@ export function PaywallScreen({
                 All stories, progress tools, and full reward access.
               </p>
             </div>
-            <div className="text-right">
+            <div className="text-right max-[380px]:flex max-[380px]:w-full max-[380px]:items-baseline max-[380px]:justify-center max-[380px]:gap-2">
               <p className="font-display text-2xl font-extrabold text-primary">Free</p>
               <p className="text-[11px] font-bold text-ink-soft">during beta</p>
             </div>

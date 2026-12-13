@@ -65,6 +65,7 @@ function NavLink({
   return (
     <Link
       to={to}
+      aria-current={active ? "page" : undefined}
       {...press.handlers}
       onClick={(event) => {
         if (press.didSpeak()) event.preventDefault();
@@ -103,7 +104,7 @@ export function DesktopNav() {
   return (
     <header className="story-nav sticky top-0 z-40 hidden border-b border-accent/50 bg-card/90 backdrop-blur lg:block">
       <div className="mx-auto flex h-20 w-full max-w-6xl items-center justify-between gap-6 px-6">
-        <Link to="/home" aria-label="Story Pros home">
+        <Link to="/home" aria-label="Story Pros home" className="inline-flex min-h-11 items-center">
           <StoryProsLogo layout="row" size="sm" />
         </Link>
 
@@ -127,15 +128,14 @@ export function DesktopNav() {
           className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-secondary/60 bg-secondary/25 px-4 py-2 text-sm font-extrabold text-secondary-foreground transition-transform active:scale-95"
         >
           <CoinIcon className="h-5 w-5" />
-          {planes}
-          <span className="text-xs font-bold opacity-80">coins</span>
-
+          <span>
+            {planes} <span className="text-xs font-bold opacity-80">coins</span>
+          </span>
         </Link>
       </div>
     </header>
   );
 }
-
 
 /** Slim always-visible bar while a demo session is active */
 export function DemoBanner() {

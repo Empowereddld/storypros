@@ -1,3 +1,4 @@
+import { StoryArt } from "../StoryArt";
 /* ─────────────────────────────────────────────
  * Retell Check (metacognitive check)
  * Shown right after "Tell it again". A buddy explains what makes a
@@ -22,7 +23,7 @@ export function RetellCheckPhase({
   onClose,
   ttsSpeed = "normal",
 }: StoryPhaseProps) {
-  const { isPlaying, toggle, cancel } = useListen(ttsSpeed);
+  const { isPlaying, isRequested, toggle, cancel } = useListen(ttsSpeed);
   const playing = isPlaying("check") || isPlaying("check-replay");
   const [replay, setReplay] = useState(0);
   // Show the same three moments in two orders to illustrate the spoken prompt.
@@ -45,8 +46,9 @@ export function RetellCheckPhase({
 
   function handleReplay() {
     // Always restart from the beginning (alternate keys so toggle never just stops).
+    startedRef.current = true;
     setReplay((n) => n + 1);
-    const key = isPlaying("check") ? "check-replay" : "check";
+    const key = isRequested("check") ? "check-replay" : "check";
     void toggle(RETELL_CHECK_SCRIPT, key);
   }
 
@@ -77,7 +79,7 @@ export function RetellCheckPhase({
                 <div key={i} className="sequence-row" aria-hidden="true">
                   {sequence.map((index) => (
                     <figure key={index}>
-                      <img src={scenes[index]!} alt="" />
+                      <StoryArt src={scenes[index]!} alt="" />
                       <span>{index + 1}</span>
                     </figure>
                   ))}
@@ -94,7 +96,10 @@ export function RetellCheckPhase({
               className="relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft press-pop"
             >
               {playing && (
-                <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" aria-hidden />
+                <span
+                  className="absolute inset-0 rounded-full bg-primary/30 animate-ping"
+                  aria-hidden
+                />
               )}
               <svg
                 viewBox="0 0 24 24"

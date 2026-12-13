@@ -63,6 +63,8 @@ export function StoryProsLogo({
   return (
     <img
       src={logoLockup}
+      width={440}
+      height={159}
       alt="Story Pros"
       className={cn(lockupHeight, "w-auto object-contain", className)}
     />
@@ -187,6 +189,8 @@ export function IconInput({
       </span>
       <input
         id={id}
+        aria-label={id ? undefined : placeholder}
+        name={autoComplete}
         type={effectiveType}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -205,12 +209,11 @@ export function IconInput({
           onClick={() => setShow((s) => !s)}
           disabled={disabled}
           aria-label={show ? "Hide password" : "Show password"}
-          className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-primary/60 hover:bg-accent/50 transition-colors disabled:opacity-50"
+          className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-primary/60 hover:bg-accent/50 transition-colors disabled:opacity-50"
         >
           {show ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       )}
-
     </div>
   );
 }

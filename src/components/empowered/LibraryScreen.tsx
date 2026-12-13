@@ -1,5 +1,7 @@
-import { useProgressVersion } from "./useProgressVersion";
-import { useMemo, useState, type ReactNode } from "react";
+import { liftCover } from "@/hooks/useCover";
+import { useFamilyRefresh } from "@/hooks/useFamilyRefresh";
+import { useState, useRef, useLayoutEffect, type ReactNode } from "react";
+import { StoryArt } from "./StoryArt";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllStories } from "@/services/stories";
@@ -44,40 +46,60 @@ interface CardStory {
   locked: boolean;
 }
 
+// Session-only, scoped to the current child. No new persistent profile data.
+let shelf: { child: string; filter: FilterTab; offset: number; focus?: string } | undefined;
 export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const { activeChild, children } = useAuth();
-  const progressVersion = useProgressVersion();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
-  const [filter, setFilter] = useState<FilterTab>("all");
+  const [filter, setFilter] = useState<FilterTab>(() =>
+    shelf?.child === childId ? shelf.filter : "all",
+  );
+  const list = useRef<HTMLDivElement>(null);
+  useFamilyRefresh();
+  useLayoutEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    if (shelf?.child === childId && filter === shelf.filter) {
+      el.scrollTop = shelf.offset;
+      if (shelf.focus)
+        el.querySelector<HTMLElement>(`[data-cover="${shelf.focus}"]`)?.focus({
+          preventScroll: true,
+        });
+    }
+    return () => {
+      shelf = {
+        child: childId,
+        filter,
+        offset: el.scrollTop,
+        focus: (document.activeElement as HTMLElement)?.dataset.cover,
+      };
+    };
+  }, [childId, filter]);
   const planes = getPaperPlanes();
 
-  const stories = useMemo<CardStory[]>(() => {
-    const completed = new Set(getCompletedStoryIds());
-    return getAllStories().map((story, index) => {
-      const isCompleted = completed.has(story.id);
-      const checkpoint = !isCompleted && childId ? getCheckpoint(childId, story.id) : null;
-      const percent = checkpoint
-        ? storyPercent(checkpoint.phaseIndex, checkpoint.step?.index, story.slides.length)
-        : isCompleted
-          ? 100
-          : 0;
+  const completed = new Set(getCompletedStoryIds());
+  const stories: CardStory[] = getAllStories().map((story, index) => {
+    const isCompleted = completed.has(story.id);
+    const checkpoint = !isCompleted && childId ? getCheckpoint(childId, story.id) : null;
+    const percent = checkpoint
+      ? storyPercent(checkpoint.phaseIndex, checkpoint.step?.index, story.slides.length)
+      : isCompleted
+        ? 100
+        : 0;
 
-      return {
-        id: story.id,
-        title: story.title,
-        theme: story.theme,
-        level: story.level,
-        image: resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp"),
-        num: index + 1,
-        isCompleted,
-        inProgress: !!checkpoint,
-        percent,
-        locked: childId ? !canAccessStory(childId, story.id) : false,
-      };
-    });
-    // The cache is external to React. A hydration notification invalidates this snapshot.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [childId, progressVersion]);
+    return {
+      id: story.id,
+      title: story.title,
+      theme: story.theme,
+      level: story.level,
+      image: resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp"),
+      num: index + 1,
+      isCompleted,
+      inProgress: !!checkpoint,
+      percent,
+      locked: childId ? !canAccessStory(childId, story.id) : false,
+    };
+  });
 
   const startedStory = stories.find(
     (story) => story.inProgress && !story.isCompleted && !story.locked,
@@ -85,7 +107,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
   const featured = startedStory;
   const paid = childId ? isPremium(childId) : false;
 
-  const filtered = useMemo(() => {
+  const filtered = (() => {
     switch (filter) {
       case "available":
         return stories.filter((story) => !story.locked && !story.isCompleted && !story.inProgress);
@@ -96,7 +118,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
       default:
         return stories;
     }
-  }, [stories, filter]);
+  })();
 
   const completedCount = stories.filter((story) => story.isCompleted).length;
 
@@ -131,7 +153,7 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         </div>
       </header>
 
-      <div className="shelf relative z-10 flex-1 overflow-y-auto">
+      <div ref={list} className="shelf relative z-10 flex-1 overflow-y-auto">
         <section>
           <h1 className="text-[40px] font-extrabold leading-none text-primary">Story Library</h1>
         </section>
@@ -139,12 +161,13 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
         {featured && (
           <section className="mt-5">
             <button
+              data-cover="featured"
               onClick={() => onNavigate("story", featured.id)}
               className="library-feature hover-lift mt-3 block w-full overflow-hidden rounded-[30px] border-[5px] border-card bg-card text-left shadow-soft active:scale-[0.99]"
             >
               <div className="relative h-[230px] overflow-hidden rounded-[23px] bg-accent lg:h-[300px]">
                 {featured.image ? (
-                  <img
+                  <StoryArt
                     src={featured.image}
                     alt=""
                     className="h-full w-full object-cover object-[center_30%]"
@@ -252,16 +275,18 @@ export function LibraryScreen({ onNavigate }: LibraryScreenProps) {
 function StoryCard({ story, onOpen }: { story: CardStory; onOpen: () => void }) {
   return (
     <button
-      data-locked={story.locked}
       data-cover={story.id}
-      onClick={onOpen}
+      data-locked={story.locked}
+      onClick={(event) => {
+        if (!story.locked && !story.inProgress) liftCover(event.currentTarget.querySelector("img"));
+        onOpen();
+      }}
       className="hover-lift flex min-h-[215px] flex-col overflow-hidden rounded-[26px] border border-accent/50 bg-card text-left shadow-card active:scale-[0.98]"
     >
       <div className="shelf-cover relative aspect-video w-full overflow-hidden bg-accent">
         {story.image ? (
-          <img
+          <StoryArt
             loading={story.num > 4 ? "lazy" : "eager"}
-            decoding="async"
             src={story.image}
             alt=""
             className="h-full w-full object-cover object-[center_30%]"

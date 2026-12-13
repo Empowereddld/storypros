@@ -18,6 +18,7 @@ type Speed = "slow" | "normal" | "fast";
 
 export function useListen(ttsSpeed: Speed = "normal") {
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  const [audible, setAudible] = useState<string | null>(null);
   // Bumped on every new play or cancel so an older multi-line run stops.
   const runRef = useRef(0);
 
@@ -37,6 +38,7 @@ export function useListen(ttsSpeed: Speed = "normal") {
     runRef.current += 1;
     stop();
     setActiveKey(null);
+    setAudible(null);
   }, []);
 
   const toggle = useCallback(
@@ -53,12 +55,25 @@ export function useListen(ttsSpeed: Speed = "normal") {
       for (const part of parts) {
         if (runRef.current !== run) break;
         try {
-          await speak(part, { rate: speedToRate(ttsSpeed) });
+          await speak(part, {
+            rate: speedToRate(ttsSpeed),
+            onPlaying: () => {
+              if (runRef.current === run) setAudible(clipKey);
+            },
+            onInterrupt: () => {
+              if (runRef.current === run) {
+                runRef.current++;
+                setActiveKey(null);
+                setAudible(null);
+              }
+            },
+          });
         } catch {
           // Ignore TTS errors; move on and still clear the playing state below.
         }
       }
       if (runRef.current === run) {
+        setAudible(null);
         setActiveKey((current) => (current === clipKey ? null : current));
       }
     },
@@ -67,7 +82,9 @@ export function useListen(ttsSpeed: Speed = "normal") {
 
   return {
     supported: isSupported(),
-    isPlaying: (key: string) => activeKey === key,
+    audible,
+    isRequested: (key: string) => activeKey === key,
+    isPlaying: (key: string) => audible === key,
     toggle,
     cancel,
   };
@@ -109,4 +126,3 @@ export function ListenButton({
     />
   );
 }
-

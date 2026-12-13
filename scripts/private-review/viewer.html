@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-src 'self' about: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Story Pros | Private review</title>
+<style>
+@font-face{font-family:Lexend;src:url(data:font/woff2;base64,/*FONT*/) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{font-family:Lexend,system-ui,sans-serif;color:#27173d;background:#faf9ff;--plum:#392159;--line:#ded8ea;--purple:#56209d;--gold:#ffcf3f}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,select{cursor:pointer;font:inherit;color:inherit;font-weight:560;border-radius:12px;border:1px solid var(--line);background:white;min-height:44px;padding:9px 14px}
+button{display:inline-flex;gap:9px;align-items:center;justify-content:center;line-height:1.25}
+button:hover,select:hover{background-color:#f3eefe}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1887bf;outline-offset:2px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+select{max-width:100%;appearance:none;text-overflow:ellipsis;padding-right:33px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 51%,calc(100% - 11px) 51%;background-size:5px 5px;background-repeat:no-repeat}
+select:hover{background-color:#f3eefe}
+option{color:#27173d;background:white}
+#tools{display:flex;min-height:62px;gap:9px;align-items:center;padding:9px clamp(10px,1.5vw,27px);background:#301a50;color:white;flex:none;font-size:.92rem}
+#tools button,#tools select{background-color:#483566;border-color:#695889}
+#tools select:hover,#tools button:hover{background-color:#614785}
+#tools button:focus-visible,#tools select:focus-visible{outline:3px solid #ffda4e}
+#tools #screens{background:var(--gold);color:#331752;border-color:transparent;font-weight:670}
+#tools #screens:hover{background:#ffe078}
+#tools .small{padding:0;min-width:44px}
+#tools>.brand{display:flex;flex-shrink:0;align-items:center;gap:10px;font-weight:660;margin-right:9px}
+.brand svg{color:var(--gold);width:28px;height:28px}
+#tools>#story{flex:0 1 292px;min-width:110px}
+#tools>#phase{flex:0 1 222px;min-width:105px}
+#tools>#size{flex:0 1 162px;min-width:93px}
+#tools .space{flex:1}
+#tools button{white-space:nowrap}
+#stage{position:relative;flex:1;background:#ece9f3;background-image:radial-gradient(#cec5df 0.85px,transparent 1px);background-size:16px 16px;min-height:0;overflow:hidden}
+#appframe{position:absolute;background:white;border:0;transform-origin:0 0;inset:0 auto auto 0;box-shadow:0 3px 22px #28153d25;display:block}
+#splash{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:#faf9ff;font-size:1.05rem;color:var(--purple);padding:24px}
+#splash strong{display:block;font-size:clamp(2rem,4vw,3.3rem);font-weight:820;letter-spacing:-.05em;color:var(--purple);margin:0 0 10px}
+#splash b{color:#905500}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3;width:max-content;max-width:95%;box-shadow:0 6px 16px #1a10263d;padding:14px 18px;border-radius:15px;color:white;background:var(--plum);font-size:.96rem;pointer-events:none}
+#backtools{position:fixed;right:6px;top:6px;z-index:5;font-size:.92rem;background:#301a50;color:white;box-shadow:0 2px 6px #1f122a22}
+dialog{background:#fff;border:1px solid #e7dff4;padding:0;border-radius:24px;max-height:calc(100dvh - 32px);max-width:calc(100% - 26px);width:970px;color:inherit;box-shadow:0 18px 95px #18102145;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(25,13,43,.62)}
+dialog>header{display:flex;align-items:center;gap:12px;padding:18px 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}
+h2,h3,p{margin:0}
+h2{font-size:clamp(1.36rem,2.35vw,1.9rem);color:var(--purple);letter-spacing:-.035em;flex:1}
+h3{font-size:1.08rem;letter-spacing:-.02em;margin-bottom:10px}
+p,li{font-size:1rem;line-height:1.58}
+.close{color:#36214f;min-width:44px;background:#f3effb;padding:4px}
+.inside{padding:20px 26px 25px}
+.intro{color:#524665;max-width:80ch}
+#routes{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:24px 0}
+#routes button,.linklist button{display:flex;width:100%;margin-top:6px;text-align:left;justify-content:flex-start;font-size:.95rem}
+#routes button[aria-current=true]{background:#f1e6ff;border-color:#a97ce3;color:#542193}
+#routes .hot{color:white;background:var(--purple)}
+#routes .hot:hover{background:#42137f}
+#extras{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+#extras button{font-size:.95rem}
+#extras .reset{margin-left:auto}
+.helpnote{font-size:.91rem;line-height:1.52;background:#fff6d7;padding:12px 16px;border-radius:12px;color:#513b15}
+#help{width:640px}
+#help ol{padding-left:22px;margin-top:0}
+#help li{margin-bottom:14px;padding-left:6px}
+#gallery{width:min(96vw,1650px)}
+#gallery .inside,#motion .inside{background:#f7f6fb}
+.filters{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+#compareGrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-block:17px}
+#compareGrid.one{grid-template-columns:1fr}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:10px}
+figcaption{color:var(--plum);font-weight:670}
+figure img{max-height:60dvh;max-width:100%;border-radius:12px;display:block;box-shadow:0 2px 8px #25183c21}
+#compareGrid.one img{max-height:none}
+#motion{width:820px}
+#film{display:block;max-width:100%;max-height:59dvh;margin:14px auto;background:#eee;border-radius:12px}
+#gallery p,#motion p{font-size:.94rem;text-align:center;color:#504469}
+#danger{width:490px}
+#danger footer{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+#resetConfirm{background:#56209d;color:#fff}
+#mode{font-size:.85rem;line-height:1.3;text-align:center;background:#ffecac;color:#332117;padding:4px 12px}
+@media(max-width:1300px){#tools>.brand{display:none}#tools button:not(#screens){min-width:44px;padding-inline:9px}#tools{gap:7px}}
+@media(min-width:901px) and (max-width:1080px){#tools .label{display:none}}
+@media(max-width:900px){#tools>#size,#tools>#rotate,#tools>.space{display:none}#tools{font-size:.88rem}#tools button{padding-inline:10px}#tools #phase,#tools #story{flex:1 1 0}#routes{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){#tools{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;padding:6px}#tools #story{grid-row:2;grid-column:1/3}#tools #phase{grid-row:2;grid-column:3/5}#tools #helpBtn{display:none}#tools #screens svg{display:none}#tools #screens{padding:7px;font-size:.83rem}#tools button:not(#screens){padding:4px}#tools button,#tools select{min-height:42px}#tools .label{display:inline;font-size:.78rem}#tools #compareBtn svg,#tools #motionBtn svg{display:none}#routes{gap:15px}dialog>header{padding:12px 16px}.inside{padding:14px 16px}#routes button{font-size:.9rem;padding:8px}.filters{gap:6px;justify-content:flex-start}.filters select{font-size:.88rem;flex:1;min-width:120px}#compareGrid{grid-template-columns:1fr;gap:16px}.helpnote{font-size:.88rem}#mode{font-size:.79rem}}
+@media(max-width:385px){#routes{grid-template-columns:1fr}#tools #screens{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header id="tools" aria-label="Private review controls">
+<span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 8 20-6-8 20-4-10-8-4Zm8 4L22 2"/></svg>Private review</span>
+<button id="screens"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Screens</button>
+<select id="story" title="Choose a story" aria-label="Choose a story"></select>
+<select id="phase" title="Jump to an activity" aria-label="Jump to an activity"></select>
+<span class="space"></span>
+<select id="size" aria-label="Screen size" title="Screen size"><option value="fit">Fit window</option><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="desktop">Desktop</option></select>
+<button id="rotate" title="Rotate the preview" aria-label="Rotate the preview" class="small" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5a9 9 0 0 1 15 6m0-6v6h-6M18 19a9 9 0 0 1-15-6m0 6v-6h6"/></svg></button>
+<button id="compareBtn" title="Compare before and after" aria-label="Compare before and after"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4 5h4v14H4zM16 5h4v14h-4z"/></svg><span class="label">Compare</span></button>
+<button id="motionBtn" title="Watch motion samples" aria-label="Watch motion samples"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor" stroke="none"/></svg><span class="label">Motion</span></button>
+<button id="helpBtn" class="small" title="Review guide" aria-label="Review guide"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1.5.8-1.5 1.1-1.5 2.4M12 17h.01"/></svg></button>
+<button id="focusBtn" class="small" title="Hide review controls" aria-label="Hide review controls"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+</header>
+<div id="mode" hidden></div>
+<main id="stage">
+<div id="splash"><div><strong>Story <b>Pros</b></strong>Opening the private review…<noscript>Open the downloaded file in a browser with JavaScript enabled.</noscript></div></div>
+</main>
+<button id="backtools" hidden>Review</button>
+<div id="toast" role="status" hidden></div>
+<dialog id="directory" aria-labelledby="dtitle">
+<header><h2 id="dtitle">Explore Story Pros</h2><button class="close" aria-label="Close">✕</button></header>
+<section class="inside"><p class="intro">Play a story from Home or pick any screen below. To skip ahead in a story, use the activity menu in the purple bar.</p>
+<div id="routes"></div>
+<div id="extras"><button id="guide">Review guide</button><button id="gallery2">Before and after</button><button id="film2">Watch a walkthrough</button><button class="reset" id="reset">Reset demo</button></div>
+<p class="helpnote">Private, offline review with a sample family. Use made-up details only. Account services, external links and feedback delivery are off.</p></section></dialog>
+<dialog id="help" aria-labelledby="helpTitle"><header><h2 id="helpTitle">Review guide</h2><button class="close" aria-label="Close">✕</button></header>
+<section class="inside"><ol>
+<li>Choose <b>Start Story</b> on Home. On page two, tap the speaker. Quit, then choose <b>Keep going</b> to check where the story resumes.</li>
+<li>Choose a title in the purple bar to open any of the 11 stories. Use the activity menu for a direct look at a question, a break, retelling or the celebration. Shortcuts use separate sample progress.</li>
+<li>Open <b>Screens</b> to visit the playground, family dashboard, setup and account screens. On Home, you can also hold <b>Grown-ups</b> for two seconds.</li>
+<li>On a large screen, change the preview size and rotate the phone or tablet while playing. The expand button hides the review tools. Choose <b>Review</b> to bring them back.</li>
+<li><b>Compare</b> shows the original and revised builds at three sizes. <b>Motion</b> plays two silent, uninterrupted walkthroughs.</li>
+</ol><p class="helpnote">Demo progress lasts until you close or refresh this file. Only try the optional microphone with your own voice. Audio stays in memory and disappears when you leave the recorder. Browser support varies. Movement uses still poses in this offline copy.</p></section></dialog>
+<dialog id="gallery" aria-labelledby="galleryTitle"><header><h2 id="galleryTitle">Before and after</h2><button class="close" aria-label="Close">✕</button></header><section class="inside">
+<div class="filters"><select id="pair" aria-label="Compare a screen"></select>
+<select id="kind" aria-label="Compare a device"><option value="desktop">Desktop</option><option value="tablet">Tablet</option><option value="phone">Phone</option></select>
+<select id="versions" aria-label="Versions"><option value="both">Both versions</option><option value="before">Before only</option><option value="after">After only</option></select></div>
+<div id="compareGrid"></div>
+<p id="caption">Screens from two local builds with the same sample family. Choose a single version to enlarge it.</p>
+</section></dialog>
+<dialog id="motion" aria-labelledby="motionTitle"><header><h2 id="motionTitle">Dan Joins the Game</h2><button class="close" aria-label="Close">✕</button></header><section class="inside">
+<div class="filters"><select id="take" aria-label="Motion setting"><option value="full">Standard motion</option><option value="reduced">Reduced motion</option></select><select id="speed" aria-label="Playback speed"><option value="1">Normal speed</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select></div>
+<video controls playsinline muted id="film"></video>
+<p>Uncut screen recording without sound. Watch the page resume, orientation change, answer retry and return to question two. Try the speakers in the interactive app to hear narration.</p></section></dialog>
+<dialog id="danger" aria-labelledby="resetTitle"><header><h2 id="resetTitle">Reset the demo?</h2></header><section class="inside"><p>This restores the sample family and clears your practice in this window.</p><footer><button class="close">Cancel</button><button id="resetConfirm">Reset demo</button></footer></section></dialog>
+<!--LICENSE-->
+<script id="css" type="text/plain">/*APP_STYLE*/</script>
+<script id="code" type="text/plain">/*APP_CODE*/</script>
+<!--ASSETS-->
+<script>
+const {stories,phases,meta}=/*APP_DATA*/;
+const $=id=>document.getElementById(id);
+const frameSize={phone:[390,844],tablet:[820,1180],desktop:[1440,900]};
+const names=["Read the story","Question intro","Comprehension","Sequencing intro","Put it in order","Brain break 1","Vocabulary intro","Story words","Word quiz","Sentence intro","Build a sentence","Brain break 2","Joke intro","Joke","Sound play","Retell intro","Tell the story","Retell check","Personal connection","Story complete"];
+const routes=[
+ ["Explore the app", ["/home","Home"],["/library","Story library"],["/map","Adventure map"],["/playground","Playground"],["/achievements","Rewards"],["/shop","Reward shop"]],
+ ["Family",["/dashboard","Family dashboard"],["/settings","Parent settings"],["/select-child","Choose a reader"],["/onboarding/assessment","Placement activity"],["/paywall","Beta membership"],["/review","Design review"]],
+ ["Getting started",["/","Landing page"],["/demo","Demo choices"],["/intro","Walk through setup"],["/onboarding/profile","Create a profile"],["/signup","Sign up"],["/login","Log in"],["/forgot-password","Forgot password"],["/reset-password","Reset password"],["/privacy","Privacy"],["/terms","Terms"]]
+];
+const publicPages=["/","/landingpage","/demo","/login","/signup","/forgot-password","/reset-password","/privacy","/terms","/playground"];
+const simulated=["/login","/signup","/forgot-password","/reset-password","/review","/onboarding/profile","/paywall","/settings"];
+const shotLabels={"home":"Home","library":"Library","map":"Adventure map","page2":"Reader","comprehension":"Comprehension","delayed-retell":"Retelling","story-complete":"Completion","dashboard":"Family dashboard"};
+let current="/home",tab,spin=false,timeoutId,mainData=new Map(),demoData,blobUrls=new Map();
+function media(i){
+ if(!blobUrls.has(i)){
+  const tag=$("media"+i);
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(tag.textContent):Uint8Array.from(atob(tag.textContent),c=>c.charCodeAt(0));
+  blobUrls.set(i,URL.createObjectURL(new Blob([bytes],{type:tag.dataset.type})));
+  tag.remove();
+ }
+ return blobUrls.get(i);
+}
+function notice(msg){
+ $("toast").textContent=msg;$("toast").hidden=false;clearTimeout(timeoutId);
+ timeoutId=setTimeout(()=>$("toast").hidden=true,3950);
+}
+function flag(){
+ const shortcut=!!review.options.phase;
+ $("mode").hidden=!shortcut&&!simulated.includes(current);
+ $("mode").textContent=shortcut?"Activity preview · Sample progress only. Choose Home in Screens to return to your demo.":"Private review · Use sample details only. Nothing is sent or purchased.";
+}
+function onPath(win,path){
+ if(tab?.contentWindow!==win)return;
+ current=path;
+ const story=stories.find(s=>path==="/story/"+s.id);
+ if(story)$("story").value=story.id;else $("phase").value="";
+ for(const b of $("routes").querySelectorAll("button"))b.setAttribute("aria-current",String(b.dataset.path===path));
+ flag();
+}
+function onPhase(win,phase){if(tab?.contentWindow===win)$("phase").value=phase}
+function fit(){
+ if(!tab)return;
+ const sw=$("stage").clientWidth,sh=$("stage").clientHeight;
+ const kind=innerWidth<=900?"fit":$("size").value;
+ const preset=frameSize[kind];
+ let [w,h]=preset||[sw,sh];
+ if(preset&&spin&&kind!=="desktop")[w,h]=[h,w];
+ const ratio=preset?Math.min(1,(sw-24)/w,(sh-24)/h):1;
+ Object.assign(tab.style,{width:w+"px",height:h+"px",left:Math.round((sw-w*ratio)/2)+"px",top:Math.round((sh-h*ratio)/2)+"px",transform:"scale("+ratio+")",borderRadius:preset?"14px":"0px"});
+ $("rotate").hidden=!(kind==="phone"||kind==="tablet");
+}
+function closeDialogs(){for(const d of document.querySelectorAll("dialog[open]"))d.close()}
+function openScreen(path,phase=null){
+ if(!routes.some(([, ...items])=>items.some(([p])=>p===path))&&!stories.some(s=>path==="/story/"+s.id)){
+  notice("This screen isn’t active in the beta.");return;
+ }
+ closeDialogs();
+ tab?.contentWindow.leaveReview?.();
+ tab?.remove();
+ const session=publicPages.includes(path)?null:["/intro","/onboarding/profile"].includes(path)?"setup":"demo";
+ review.options={path,phase,session};
+ demoData=phase?new Map(mainData):mainData;
+ if(phase)for(const key of [...demoData.keys()])if(key.startsWith("storypros_checkpoint_"))demoData.delete(key);
+ current=path;flag();$("phase").value=phase||"";
+ tab=document.createElement("iframe");
+ tab.id="appframe";tab.title="Story Pros interactive demo";
+ tab.allow="microphone";
+ $("stage").appendChild(tab);fit();
+ const win=tab.contentWindow,doc=tab.contentDocument;
+ doc.open();
+ doc.write('<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><div id="app"></div></body></html>');
+ doc.close();
+ const data=demoData;
+ Object.defineProperty(win,"localStorage",{configurable:true,value:{
+   get length(){return data.size},key(i){return [...data.keys()][i]??null},
+   getItem(k){return data.get(String(k))??null},setItem(k,v){data.set(String(k),String(v))},removeItem(k){data.delete(String(k))},clear(){data.clear()}
+ }});
+ win.requestedPhase=phase;
+ const style=doc.createElement("style");style.textContent=$("css").textContent;doc.head.appendChild(style);
+ const app=doc.createElement("script");app.text=$("code").textContent;doc.body.appendChild(app);
+ $("splash").hidden=true;
+}
+window.review={media,openScreen,onPath,onPhase,notice,options:{}};
+for(const s of stories)$("story").add(new Option(s.title,s.id));
+$("story").value=stories[2].id;
+$("phase").add(new Option("Jump to activity",""));
+phases.forEach((id,i)=>$("phase").add(new Option(names[i],id)));
+$("story").onchange=()=>openScreen("/story/"+$("story").value);
+$("phase").onchange=()=>openScreen("/story/"+$("story").value,$("phase").value||null);
+$("size").onchange=()=>{spin=false;fit()};
+$("rotate").onclick=()=>{spin=!spin;fit()};
+new ResizeObserver(fit).observe($("stage"));
+for(const [title,...items] of routes){
+ const col=document.createElement("section"),h=document.createElement("h3");h.textContent=title;col.appendChild(h);
+ for(const [path,name] of items){const b=document.createElement("button");b.textContent=name;b.dataset.path=path;b.onclick=()=>openScreen(path);col.appendChild(b)}
+ $("routes").appendChild(col);
+}
+function popup(id){
+ closeDialogs();
+ $(id).showModal();$(id).scrollTop=0;
+}
+$("screens").onclick=()=>popup("directory");
+$("helpBtn").onclick=$("guide").onclick=()=>popup("help");
+$("reset").onclick=()=>popup("danger");
+$("resetConfirm").onclick=()=>{mainData=new Map();$("story").value=stories[2].id;openScreen("/home")};
+$("focusBtn").onclick=()=>{$("tools").style.display="none";$("backtools").hidden=false;fit()};
+$("backtools").onclick=()=>{$("backtools").hidden=true;$("tools").style.display="";fit()};
+for(const d of document.querySelectorAll("dialog")){
+ d.querySelector(".close").onclick=()=>d.close();
+ d.addEventListener("click",e=>{if(e.target===d&&(e.clientX<d.getBoundingClientRect().left||e.clientX>d.getBoundingClientRect().right||e.clientY<d.getBoundingClientRect().top||e.clientY>d.getBoundingClientRect().bottom))d.close()});
+}
+function draw(){
+ const both=$("versions").value==="both",grid=$("compareGrid");
+ grid.replaceChildren();grid.classList.toggle("one",!both);
+ for(const version of both?["before","after"]:[$("versions").value]){
+  const k=$("kind").value,label=$("pair").value,field=version+"/"+k+"-"+label;
+  const box=document.createElement("figure"),cap=document.createElement("figcaption"),img=document.createElement("img");
+  cap.textContent=version==="before"?"Before":"After";
+  img.src=media(meta[field]);img.alt=cap.textContent+" · "+shotLabels[label]+" on "+k;
+  box.append(cap,img);grid.appendChild(box);
+ }
+}
+for(const [key,name] of Object.entries(shotLabels))$("pair").add(new Option(name,key));
+for(const field of ["pair","kind","versions"])$(field).onchange=draw;
+$("compareBtn").onclick=$("gallery2").onclick=()=>{
+ const name=current.startsWith("/story/")?({"slides":"page2","comprehension":"comprehension","delayed-retell":"delayed-retell","story-complete":"story-complete"}[$("phase").value]||"page2"):current.slice(1);
+ $("pair").value=Object.hasOwn(shotLabels,name)?name:"home";$("kind").value=$("size").value==="fit"?"desktop":$("size").value;
+ draw();popup("gallery");
+};
+function playFilm(){const player=$("film");player.src=media(meta["motion/"+$("take").value]);player.playbackRate=Number($("speed").value);player.play().catch(()=>{})}
+$("motion").onclose=()=>$("film").pause();
+$("motionBtn").onclick=$("film2").onclick=()=>{popup("motion");playFilm()};
+$("take").onchange=playFilm;$("speed").onchange=()=>$("film").playbackRate=Number($("speed").value);
+if(!Object.keys(meta).length){for(const id of ["compareBtn","motionBtn","gallery2","film2"])$(id).hidden=true}
+openScreen("/home");
+</script>
+</body>
+</html>

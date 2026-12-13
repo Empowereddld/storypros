@@ -4,11 +4,15 @@
  * given line; otherwise falls back to the Web Speech API (SpeechSynthesis).
  * Provides speak/stop/isSpeaking functions.
  * ───────────────────────────────────────────── */
-let playback = 0;
+// Keep the clip manifest off entry routes. Warm it at the first listening
+// control, without fetching any audio bytes or starting playback.
+const loadClips = () => import("./storyAudio");
 
 export interface TTSOptions {
   rate: number; // 0.6 = slow, 0.85 = normal, 1.1 = fast
-  pitch?: number; // 1.0 default
+  pitch?: number;
+  onPlaying?: () => void;
+  onInterrupt?: () => void; // 1.0 default
 }
 
 const SPEED_MAP: Record<string, number> = {
@@ -17,9 +21,18 @@ const SPEED_MAP: Record<string, number> = {
   fast: 1.1,
 };
 
-let currentUtterance: SpeechSynthesisUtterance | null = null;
-let currentAudio: HTMLAudioElement | null = null;
-let currentAudioFinish: (() => void) | null = null;
+let request = 0;
+let release: (() => void) | undefined;
+let interrupt: (() => void) | undefined;
+let active = false;
+export function ownsChannel(id: number) {
+  return request === id;
+}
+export function claimChannel(cancel: () => void) {
+  stop();
+  release = cancel;
+  return request;
+}
 
 /** Check if browser supports speech synthesis */
 export function isSupported(): boolean {
@@ -60,99 +73,76 @@ function getPreferredVoice(): SpeechSynthesisVoice | null {
 /** Speak text aloud: plays the generated narrator clip if one exists, else Web Speech */
 export async function speak(text: string, options: TTSOptions): Promise<void> {
   stop();
-
-  const token = playback;
-  const clipUrl = await import("./storyAudio")
-    .then(({ getClipUrl }) => getClipUrl(text))
-    .catch(() => null);
-  if (token !== playback) return;
-  if (clipUrl) {
-    try {
-      await playClip(clipUrl, options);
-      return;
-    } catch {
-      // Clip failed to load/play — fall back to browser TTS below.
+  const mine = request;
+  if (document.hidden) return;
+  interrupt = options.onInterrupt;
+  const playing = () => {
+    if (mine !== request) return;
+    active = true;
+    options.onPlaying?.();
+  };
+  try {
+    const clip = await loadClips()
+      .then(({ getClipUrl }) => (mine === request ? getClipUrl(text) : null))
+      .catch(() => null);
+    if (mine !== request) return;
+    if (clip) {
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const audio = new Audio(clip);
+          audio.playbackRate = options.rate;
+          const done = (failed = false) => {
+            if (release !== cancel) return;
+            release = undefined;
+            audio.onended = audio.onerror = audio.onplaying = null;
+            if (failed) reject(new Error("Audio clip playback failed"));
+            else resolve();
+          };
+          const cancel = () => {
+            audio.pause();
+            done();
+            audio.removeAttribute("src");
+            audio.load();
+          };
+          release = cancel;
+          audio.onplaying = playing;
+          audio.onended = () => done();
+          audio.onerror = () => done(true);
+          audio.play().catch(() => done(true));
+        });
+        return;
+      } catch {
+        if (mine !== request) return;
+      }
+    }
+    if (!isSupported()) return;
+    await new Promise<void>((resolve, reject) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = options.rate;
+      utterance.pitch = options.pitch ?? 1;
+      const voice = getPreferredVoice();
+      if (voice) utterance.voice = voice;
+      const finish = (error?: string) => {
+        if (release !== cancel) return;
+        release = undefined;
+        utterance.onstart = utterance.onend = utterance.onerror = null;
+        if (error && error !== "interrupted" && error !== "canceled")
+          reject(new Error(`TTS error: ${error}`));
+        else resolve();
+      };
+      const cancel = () => finish();
+      release = cancel;
+      utterance.onstart = playing;
+      utterance.onend = cancel;
+      utterance.onerror = (event) => finish(event.error);
+      window.speechSynthesis.speak(utterance);
+    });
+  } finally {
+    if (request === mine) {
+      release = interrupt = undefined;
+      active = false;
     }
   }
-
-  if (token === playback) await speakWithBrowserTts(text, options);
-}
-
-/** Play a pre-generated narrator clip */
-function playClip(url: string, options: TTSOptions): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const audio = new Audio(url);
-    audio.playbackRate = options.rate;
-
-    const finish = () => {
-      if (currentAudio !== audio) {
-        resolve();
-        return;
-      }
-      currentAudio = null;
-      currentAudioFinish = null;
-      resolve();
-    };
-
-    audio.onended = finish;
-    currentAudioFinish = finish;
-
-    audio.onerror = () => {
-      if (currentAudio !== audio) {
-        resolve();
-        return;
-      }
-      currentAudio = null;
-      currentAudioFinish = null;
-      reject(new Error("Audio clip playback failed"));
-    };
-
-    currentAudio = audio;
-    audio.play().catch((err) => {
-      if (currentAudio !== audio) {
-        resolve();
-        return;
-      }
-      currentAudio = null;
-      currentAudioFinish = null;
-      reject(err);
-    });
-  });
-}
-
-/** Speak text aloud via the Web Speech API */
-function speakWithBrowserTts(text: string, options: TTSOptions): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (!isSupported()) {
-      resolve();
-      return;
-    }
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = options.rate;
-    utterance.pitch = options.pitch ?? 1.0;
-
-    const voice = getPreferredVoice();
-    if (voice) utterance.voice = voice;
-
-    utterance.onend = () => {
-      if (currentUtterance === utterance) currentUtterance = null;
-      resolve();
-    };
-
-    utterance.onerror = (event) => {
-      if (currentUtterance === utterance) currentUtterance = null;
-      // "interrupted" is expected when we call stop()
-      if (event.error === "interrupted" || event.error === "canceled") {
-        resolve();
-      } else {
-        reject(new Error(`TTS error: ${event.error}`));
-      }
-    };
-
-    currentUtterance = utterance;
-    window.speechSynthesis.speak(utterance);
-  });
 }
 
 /** Convert speed label to rate number */
@@ -162,36 +152,20 @@ export function speedToRate(speed: "slow" | "normal" | "fast"): number {
 
 /** Stop any current speech */
 export function stop(): void {
-  playback++;
-  if (currentAudio) {
-    currentAudio.pause();
-    currentAudio.currentTime = 0;
-    currentAudio = null;
-  }
-  if (currentAudioFinish) {
-    const finish = currentAudioFinish;
-    currentAudioFinish = null;
-    finish();
-  }
-  if (isSupported()) {
-    window.speechSynthesis.cancel();
-  }
-  currentUtterance = null;
+  request++;
+  active = false;
+  const cancel = release;
+  const notify = interrupt;
+  interrupt = undefined;
+  cancel?.();
+  release = undefined;
+  if (isSupported()) window.speechSynthesis.cancel();
+  notify?.();
 }
-
-/** Check if currently speaking */
 export function isSpeaking(): boolean {
-  if (currentAudio && !currentAudio.paused) return true;
-  if (!isSupported()) return false;
-  return window.speechSynthesis.speaking;
+  return active || !!release || !!interrupt || (isSupported() && window.speechSynthesis.speaking);
 }
-
-/** Preload voices (some browsers need this) */
 export function preloadVoices(): void {
-  if (!isSupported()) return;
-  window.speechSynthesis.getVoices();
-  // Chrome loads voices asynchronously
-  window.speechSynthesis.onvoiceschanged = () => {
-    window.speechSynthesis.getVoices();
-  };
+  void loadClips().catch(() => undefined);
+  if (isSupported()) window.speechSynthesis.getVoices();
 }

@@ -29,6 +29,7 @@ import {
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 import { CoinRewardLayer } from "../CoinRewards";
 import { useAuth } from "@/contexts/AuthContext";
+import { StoryArt } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { AuthBackdrop, MiniPlane, Star, StoryProsLogo } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
@@ -117,7 +118,7 @@ const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
 
 interface StoryEngineProps {
   storyData: StoryData;
-  // A result is only supplied after Continue on the completion screen.
+  // Only a completed lesson supplies results. An early exit must not award a Village star.
   onFinish: (completed?: PhaseResult[]) => void;
 }
 
@@ -130,8 +131,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const [checkpoint, setCheckpoint] = useState(() => getCheckpoint(childId, storyData.id));
   const [showResumePrompt, setShowResumePrompt] = useState(!!checkpoint);
 
+  const [readingPage, setReadingPage] = useState(0);
   const [phaseIndex, setPhaseIndex] = useState(0);
-  const [pageIndex, setPageIndex] = useState(0);
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [paperPlanesEarned, setPaperPlanesEarned] = useState(0);
   const [totalPaperPlanes, setTotalPaperPlanes] = useState(getPaperPlanes());
@@ -147,7 +148,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const handleResume = useCallback(() => {
     if (checkpoint) {
       setPhaseResults(checkpoint.phaseResults);
-      setPageIndex(checkpoint.step?.index ?? 0);
+      setReadingPage(checkpoint.step?.index ?? 0);
       setPhaseIndex(Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1));
     }
     setShowResumePrompt(false);
@@ -247,9 +248,9 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           <StorySlidesPhase
             {...phaseProps}
             initialPage={resume?.index}
-            onPage={(index) => {
-              setPageIndex(index);
-              saveStep(index);
+            onPage={(page) => {
+              setReadingPage(page);
+              saveStep(page);
             }}
           />
         );
@@ -320,7 +321,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           <div className="overflow-hidden rounded-[28px] border-[6px] border-card bg-card shadow-soft animate-pop-in">
             {cover ? (
               <div className="aspect-video w-full overflow-hidden rounded-[20px] bg-accent/40">
-                <img
+                <StoryArt
                   src={cover}
                   alt=""
                   className="h-full w-full object-cover object-[center_30%]"
@@ -380,7 +381,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     );
   }
 
-  const overallProgress = storyPercent(phaseIndex, pageIndex, storyData.slides.length);
+  const overallProgress = storyPercent(phaseIndex, readingPage, storyData.slides.length);
 
   return (
     <div

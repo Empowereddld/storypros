@@ -104,7 +104,7 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
 
         {/* One panel holds the buddy, the instruction and the action */}
         <section
-          className="animate-slide-up intro-spread mt-6 rounded-[28px] border border-primary/10 bg-card px-4 pb-5 pt-5 shadow-card sm:mt-7 sm:px-7 sm:pb-6 sm:pt-6"
+          className="intro-spread mt-6 rounded-[28px] border border-primary/10 bg-card px-4 pb-5 pt-5 shadow-card sm:mt-7 sm:px-7 sm:pb-6 sm:pt-6"
           style={{ animationDelay: "120ms" }}
         >
           <div className="intro-script flex flex-col items-center gap-4 sm:flex-row sm:items-end sm:gap-7">

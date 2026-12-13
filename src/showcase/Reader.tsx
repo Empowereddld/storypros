@@ -13,7 +13,7 @@ import {
   Coins,
 } from "lucide-react";
 import { getStoriesByLevel } from "../services/stories";
-import { resolveStoryImage, resolveBundledStoryImage } from "../services/storyImages";
+import { resolveStoryImage, bundledFallback } from "../services/storyImages";
 import { Stage, type Cue } from "./Stage";
 import { breaks, finish, prizes, type Save } from "./model";
 import celebration from "../assets/dan-daria-celebrate.webp";
@@ -21,8 +21,8 @@ const books = getStoriesByLevel(1);
 export function Picture({ book, index = 0 }: { book: number; index?: number }) {
   const story = books[book],
     file = story.slides[index].image;
-  const bundled = resolveBundledStoryImage(story.id, file);
   const primary = resolveStoryImage(story.id, file);
+  const bundled = primary ? (bundledFallback(primary) ?? primary) : undefined;
   return (
     <img
       src={(import.meta.env.MODE === "village" ? bundled : primary) || bundled || undefined}

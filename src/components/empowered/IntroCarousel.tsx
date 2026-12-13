@@ -184,7 +184,7 @@ function SlidePurpose() {
 
 function SlideRewards() {
   return (
-    <div>
+    <div className="welcome-rewards">
       <Heading>Earn Coins &amp; Rewards</Heading>
       <Support>Complete stories, collect coins, and unlock rewards.</Support>
 
@@ -195,7 +195,7 @@ function SlideRewards() {
         className="mx-auto mt-5 h-[110px] w-auto object-contain"
       />
 
-      <div className="welcome-rewards">
+      <div className="mt-5 rounded-3xl border border-accent/60 bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-2 font-bold text-primary">
             <CoinIcon className="h-5 w-5 text-secondary" /> Coins

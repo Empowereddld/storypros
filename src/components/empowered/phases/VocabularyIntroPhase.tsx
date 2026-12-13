@@ -1,3 +1,4 @@
+import { useStepScroll } from "@/hooks/useStepScroll";
 /* ─────────────────────────────────────────────
  * Level 1 vocabulary teaching flow
  *
@@ -155,6 +156,7 @@ export function VocabularyIntroPhase({
   const [wordIdx, setWordIdx] = useState(0);
   // -1 = word intro screen, 0..4 = one semantic feature per screen
   const [featureIdx, setFeatureIdx] = useState(-1);
+  const stepPanel = useStepScroll(`${wordIdx}-${featureIdx}`);
 
   const stepsPerWord = SFA_KEYS.length + 1;
   // Each word has its own number of screens (intro + its feature screens).
@@ -177,7 +179,7 @@ export function VocabularyIntroPhase({
   );
 
   // Vocab narration is clamped to at most "normal" speed for clarity.
-  const { supported, isPlaying, toggle, cancel } = useListen(
+  const { supported, isPlaying, isRequested, toggle, cancel } = useListen(
     ttsSpeed === "fast" ? "normal" : ttsSpeed,
   );
 
@@ -194,8 +196,8 @@ export function VocabularyIntroPhase({
   const introText = word.sfa_teaching?.intro_text ?? "Let's learn what this word means.";
   const introNarration = word.sfa_teaching?.intro_narration ?? introText;
 
-  const totalSteps = words.length * stepsPerWord;
-  const currentStep = wordIdx * stepsPerWord + (featureIdx + 1);
+  const totalSteps = screensPerWord.reduce((total, count) => total + count, 0);
+  const currentStep = wordOffset + (featureIdx + 1);
   const progress = ((currentStep + 1) / totalSteps) * 100;
   const isIntro = featureIdx === -1;
   const isVeryFirstScreen = wordIdx === 0 && isIntro;
@@ -207,7 +209,7 @@ export function VocabularyIntroPhase({
   );
 
   function playWithTrack(text: string, audioKey: string) {
-    if (!isPlaying(audioKey)) {
+    if (!isRequested(audioKey)) {
       setHeard((prev) => {
         if (prev.has(heardKey)) return prev;
         const next = new Set(prev);
@@ -286,7 +288,10 @@ export function VocabularyIntroPhase({
         />
       </div>
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4">
+      <div
+        ref={stepPanel}
+        className="relative z-10 flex min-h-0 flex-1 flex-col items-center overflow-y-auto no-scrollbar px-5 pb-5 pt-4"
+      >
         <div className="word-page flex w-full max-w-[620px] flex-col justify-center gap-4">
           {isIntro ? (
             /* ── Screen 1: word introduction ── */
@@ -390,7 +395,7 @@ export function VocabularyIntroPhase({
               </div>
 
               {/* Purple sentence bar with speaker control */}
-              <div className="mt-4 flex w-full shrink-0 items-center gap-4 rounded-[32px] bg-primary p-3 text-left shadow-soft">
+              <div className="word-line mt-4 flex w-full shrink-0 items-center gap-4 rounded-[32px] bg-primary p-3 text-left shadow-soft">
                 {supported && (
                   <ListenButton
                     playing={isPlaying(`feat-${featureIdx}`)}

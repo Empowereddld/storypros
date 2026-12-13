@@ -1,0 +1,94 @@
+/* Public pages use the same illustrated edges and type as the reading spread. */
+.story-landing{background:#f8f7fc}
+.story-landing>header{background:#fffffff5;box-shadow:0 2px 10px #26104708}
+.story-landing>header a,.story-landing>header button,.story-landing footer a{min-height:44px;align-content:center}
+.story-landing>header a:focus-visible,.story-landing button:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+.story-landing .landing-hero{background:url(./horizon.svg) bottom center/100% 26% no-repeat,radial-gradient(ellipse at 82% 58%,#ebe0ff,transparent 56%),linear-gradient(126deg,#fff8e6,#fff 44%,#e7f6ff)}
+.landing-hero>div{padding-block:clamp(92px,9vw,138px) clamp(104px,10vw,144px);min-height:clamp(580px,84svh,830px)}
+.landing-scene .landing-tablet{aspect-ratio:4/3;width:96%;height:auto;border:clamp(6px,.85vw,13px) solid #292339;outline:2px solid #847597;outline-offset:0;border-radius:clamp(16px,2.2vw,34px);box-shadow:inset 0 0 0 1px white;transform:rotate(2deg);animation-duration:.44s}
+.landing-scene .reading-buddies{width:36%;bottom:-17%;left:-7%;animation-duration:.42s;animation-delay:.08s}
+.landing-scene .flight-route{top:-22%;left:-7%}
+.flight-route :is(.paper-flight,.flight-ink){animation-duration:.58s}
+.story-landing img[data-fallback]{object-fit:contain;background:#faf8ff}
+.story-landing img[data-fallback]:not(article img){padding:18px;background:linear-gradient(155deg,#fffcf3,#eae5fb)}
+.story-preview >div:last-child>div button{width:44px}
+.story-preview>div:first-child>div{filter:drop-shadow(0 12px 20px #34225c10)}
+.story-preview>div:first-child>div>div{border-radius:28px;border-color:#31263f}
+.story-preview p>span{font-size:1.22rem}
+.story-landing footer a{display:inline-flex;align-items:center;line-height:1.35}
+.story-landing article,.story-landing #faq button{text-wrap:pretty}
+@media(width<1024px){
+ .landing-hero>div{padding-block:38px 95px;gap:74px;min-height:0}
+ .landing-scene{margin-top:0;width:min(92%,570px)}
+ .landing-hero h1{font-size:clamp(2.12rem,6.35vw,3.2rem)}
+ .landing-hero h1+p{font-size:1.1rem}
+ .landing-hero h1+p+div{gap:12px}
+ .landing-scene .reading-buddies{left:-6%;width:34%}
+}
+@media(width<600px){
+ .landing-hero>div{padding-block:28px 72px;gap:54px}
+ .landing-hero h1{font-size:clamp(1.96rem,8.8vw,2.55rem);line-height:1.09}
+ .landing-hero h1+p{font-size:1rem}
+ .landing-hero h1+p+div{margin-top:18px;gap:14px}
+ .story-preview>div:last-child{gap:4px}
+ .story-preview >div:last-child>div button{width:44px}
+}
+.focus-shell{background:url(./horizon.svg) bottom center/100% 25% no-repeat,linear-gradient(150deg,#fffcf4,#f0f2ff 75%,#e3dff7)}
+.focus-shell .entry-sheet,.focus-shell .intro-sheet{background:transparent;box-shadow:none;height:calc(100dvh - env(safe-area-inset-top))}
+.focus-shell :is(.entry-sheet,.intro-sheet)>div{overscroll-behavior:contain}
+.entry-sheet>div>div>div:first-child,.entry-sheet .demo-panel{background:transparent}
+.entry-sheet :is(input,button){scroll-margin-block:72px}
+.entry-sheet form input,.profile-form input{font-size:1rem}
+.entry-sheet form input:focus{outline:3px solid #7d56ba;outline-offset:2px}
+.entry-sheet :is(form,article) button,.entry-sheet button.w-full{min-height:44px}
+.entry-sheet .demo-panel>div:last-child{padding-block:clamp(30px,6dvh,92px);justify-content:safe center}
+.demo-panel>div:last-child>.flex-1:empty{flex:none}
+.demo-panel button,.demo-panel a{overflow-wrap:anywhere}
+.demo-panel button p.text-xs,.demo-panel .text-xs{font-size:.9rem;line-height:1.45}
+.demo-panel h1{letter-spacing:-.034em;font-size:clamp(1.9rem,4vw,2.7rem)}
+.focus-shell .intro-sheet{max-width:1120px}
+.welcome-book>div:last-child{max-width:950px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.welcome-page{padding-inline:12px;justify-content:safe center}
+.welcome-page>div{flex-shrink:0}
+.welcome-page h1{font-size:clamp(1.75rem,3.8vw,2.8rem);letter-spacing:-.035em}
+.welcome-purpose>img{height:clamp(154px,26dvh,300px);width:auto;max-width:92%}
+.welcome-rewards{max-width:600px;width:100%;margin-inline:auto}
+.welcome-book button[data-tactile]{width:min(100%,360px)}
+@media(width>=960px){
+ .focus-shell:has(.entry-sheet){display:grid;grid-template-columns:minmax(0,510px) minmax(0,570px);justify-content:center;align-items:center;padding-inline:32px;gap:20px}
+ .focus-shell:has(.entry-sheet):before{content:"";display:block;width:100%;height:min(72dvh,570px);background:url(../assets/dan-daria-reading.webp) center/94% auto no-repeat,radial-gradient(ellipse at 49% 81%,#38265f1f,transparent 46%);filter:drop-shadow(0 14px 12px #34185812);animation:enter-page .4s var(--ease-story)}
+ .focus-shell:has(.demo-panel):before{background-image:url(../assets/dan-daria-airplane.webp),radial-gradient(ellipse at 49% 81%,#38265f1f,transparent 46%)}
+ .entry-sheet .demo-panel>div:last-child{max-width:540px;width:100%;margin:auto}
+ .welcome-purpose{display:grid;grid-template-columns:1fr 1.35fr;gap:18px 32px;align-items:center}
+ .welcome-purpose>img{height:100%;max-height:355px;width:100%;grid-row:1/3}
+ .welcome-purpose>div:last-child{margin-top:10px;gap:12px}
+ .welcome-purpose>div:last-child>div{min-height:145px;padding:12px}
+}
+@media(width<510px){
+ .entry-sheet>div>div>div>div:last-child{padding-inline:16px}
+ .entry-sheet div:has(>form){padding:22px 18px;margin-top:18px}
+ .welcome-page{padding:14px 4px}
+ .welcome-purpose>img{height:clamp(108px,20dvh,172px)}
+ .welcome-purpose>div:last-child{margin-top:16px;gap:8px;width:100%}
+ .welcome-purpose>div:last-child>div{height:auto;min-height:62px;padding:8px}
+ .welcome-page .grid-cols-2{gap:8px}
+}
+.legal-sheet,.review-sheet{background:#f6f5fb}
+.legal-sheet main,.review-sheet main{background:white;line-height:1.68;overflow-wrap:anywhere;padding-inline:clamp(18px,4vw,60px)}
+.legal-sheet main section p,.legal-sheet main section li{font-size:1rem;line-height:1.72}
+.legal-sheet button,.review-sheet button{min-height:44px}
+.legal-sheet main a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.review-sheet :is(textarea,input){font-size:1rem}
+.review-sheet :is(textarea,input):focus{outline:3px solid #8658c9}
+.review-sheet h1,.legal-sheet h1{letter-spacing:-.035em}
+.entry-sheet .demo-panel img[alt="Story Pros"]{height:42px;padding-top:0}
+.entry-sheet .demo-panel>div:last-child>*{flex-shrink:0}
+.story-landing img[alt^="The Story Pros Family Dashboard"]{height:auto;border:6px solid #2d2640}
+.story-landing :is(header,footer) a[href="#faq"]{min-width:44px;justify-content:center;text-align:center}
+.legal-sheet :is(header,footer) a{min-height:44px;display:inline-flex;align-items:center}
+@media(width<410px){
+ .story-preview>div:last-child{display:grid;grid-template-columns:1fr 1fr;justify-items:center}
+ .story-preview>div:last-child>div{grid-column:1/-1;grid-row:1}
+ .story-preview>div:last-child>button:first-child{justify-self:end}
+ .story-preview>div:last-child>button:last-child{justify-self:start}
+}

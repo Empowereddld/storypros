@@ -111,7 +111,7 @@ export function SlpDashboardScreen({ onClose }: SlpDashboardScreenProps) {
   const isDetail = view === "child-detail";
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-background">
+    <div className="team-view relative flex h-full flex-col overflow-hidden bg-background">
       <DashboardBackdrop />
 
       <header className="relative z-30 flex items-center justify-between gap-2 px-5 pb-2 pt-4">
@@ -426,7 +426,9 @@ function RetellRecordingsTab({ childId }: { childId: string }) {
       {recordings.map((recording) => (
         <div key={recording.id} className="rounded-[22px] bg-card p-4 shadow-card">
           <div className="flex items-center justify-between gap-2">
-            <p className="break-words text-sm font-extrabold text-primary">{recording.storyTitle}</p>
+            <p className="break-words text-sm font-extrabold text-primary">
+              {recording.storyTitle}
+            </p>
             <span className="shrink-0 rounded-full bg-accent/50 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-soft">
               {recording.phase}
             </span>
@@ -495,7 +497,9 @@ function ProgressTab({ childId: _childId }: { childId: string }) {
                     >
                       {meta.icon}
                     </span>
-                    <span className="break-words text-sm font-extrabold text-ink">{meta.label}</span>
+                    <span className="break-words text-sm font-extrabold text-ink">
+                      {meta.label}
+                    </span>
                   </div>
                   <ScoreLabel score={score} />
                 </div>
@@ -574,7 +578,9 @@ function AssignmentsTab({
           <div className="flex items-center gap-3">
             <AssignmentStatusIcon status={assignment.status} />
             <div className="min-w-0 flex-1">
-              <p className="break-words text-base font-extrabold text-ink">{assignment.storyTitle}</p>
+              <p className="break-words text-base font-extrabold text-ink">
+                {assignment.storyTitle}
+              </p>
               <p className="text-xs font-semibold text-ink-soft">
                 Assigned {new Date(assignment.assignedAt).toLocaleDateString()}
                 {assignment.completedAt &&

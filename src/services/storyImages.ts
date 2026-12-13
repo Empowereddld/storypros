@@ -30,17 +30,15 @@ for (const [path, url] of Object.entries(modules)) {
   byKey[path.slice(i + MARKER.length)] = url;
 }
 
-// Retain the local art for offline previews when a replacement CDN is unavailable.
-const bundledByKey = { ...byKey };
-
-export function resolveBundledStoryImage(storyId: string, filename: string): string | null {
-  return bundledByKey[`${storyId}/${filename}`] ?? null;
-}
-
+// Only fall back after the higher-priority hosted file has failed.
+const fallback = new Map<string, string>();
+export const bundledFallback = (url: string) => fallback.get(url);
 for (const [path, asset] of Object.entries(assetPointers)) {
   const i = path.indexOf(MARKER);
   if (i === -1) continue;
-  byKey[path.slice(i + MARKER.length).replace(/\.asset\.json$/, "")] = asset.url;
+  const key = path.slice(i + MARKER.length).replace(/\.asset\.json$/, "");
+  if (byKey[key]) fallback.set(asset.url, byKey[key]);
+  byKey[key] = asset.url;
 }
 
 /** Resolve a story image URL, or null if it hasn't been added yet. */

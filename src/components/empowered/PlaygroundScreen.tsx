@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,8 @@ const activities: PlaygroundActivity[] = [
 ];
 
 export function PlaygroundScreen() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [selected, setSelected] = useState<PlaygroundActivity | null>(null);
   const [round, setRound] = useState(0);
   const returnToGames = useCallback(() => setSelected(null), []);
@@ -48,7 +50,7 @@ export function PlaygroundScreen() {
           <Link
             to="/playground"
             onClick={returnToGames}
-            className="font-display text-xl font-extrabold text-primary"
+            className="inline-flex min-h-11 items-center font-display text-xl font-extrabold text-primary"
           >
             Story Pros · Playground
           </Link>
@@ -75,7 +77,7 @@ export function PlaygroundScreen() {
               <RotateCcw /> Restart
             </Button>
           </div>
-          <div key={`${selected.id}-${round}`} className="game-well min-h-[640px]">
+          <div key={`${selected.id}-${round}`} className="game-well">
             {selected.move ? (
               <MovementBreak move={selected.move} onDone={returnToGames} />
             ) : selected.id !== "jumping-jacks" && selected.id !== "frog-hop" ? (
@@ -92,8 +94,10 @@ export function PlaygroundScreen() {
               return (
                 <Button
                   key={activity.id}
+                  disabled={!ready}
                   variant="outline"
                   aria-label={`Play ${activity.label}`}
+                  aria-describedby={`duration-${activity.id}`}
                   onClick={() => setSelected(activity)}
                   className="group h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden whitespace-normal rounded-lg border-2 bg-card p-0 text-left shadow-card hover:border-primary hover:bg-card"
                 >
@@ -111,7 +115,11 @@ export function PlaygroundScreen() {
                       <span className="block text-lg font-bold leading-snug text-primary">
                         {activity.label}
                       </span>
-                      <span className="mt-2 block text-sm text-muted-foreground">
+                      <span
+                        id={`duration-${activity.id}`}
+                        aria-hidden="true"
+                        className="mt-2 block text-sm text-muted-foreground"
+                      >
                         {activity.seconds} seconds
                       </span>
                     </span>

@@ -86,11 +86,16 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
         <div className="relative z-10 flex min-h-full flex-col items-center px-5 py-8 sm:px-6">
           <StoryProsLogo layout="row" size="lg" />
           <div className="mt-8 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card p-8 text-center shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] sm:p-10">
-            <h1 className="font-display text-3xl font-extrabold leading-tight text-primary">Check your email</h1>
+            <h1 className="font-display text-3xl font-extrabold leading-tight text-primary">
+              Check your email
+            </h1>
             <p className="mt-3 text-base font-medium text-ink-soft">
-              We sent a link to <span className="font-bold text-ink">{sentTo}</span>. Tap it to finish creating your account, then come back and log in.
+              We sent a link to <span className="font-bold text-ink">{sentTo}</span>. Tap it to
+              finish creating your account, then come back and log in.
             </p>
-            <p className="mt-3 text-sm text-ink-soft">Can't find it? Check your spam or junk folder.</p>
+            <p className="mt-3 text-sm text-ink-soft">
+              Can't find it? Check your spam or junk folder.
+            </p>
             <button
               type="button"
               onClick={onSignIn}
@@ -129,6 +134,7 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
                 <button
                   key={r.role}
                   type="button"
+                  aria-pressed={accountRole === r.role}
                   onClick={() => setAccountRole(r.role)}
                   className={cn(
                     "flex-1 rounded-xl py-2 text-sm font-bold transition-all",
@@ -190,24 +196,34 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
 
           <p className="mt-4 text-center text-[11px] font-semibold leading-relaxed text-ink-soft">
             By creating an account you agree to our{" "}
-            <a href="/terms" target="_blank" rel="noopener" className="font-bold text-primary hover:underline">
+            <a
+              href="/terms"
+              target="_blank"
+              rel="noopener"
+              className="font-bold text-primary hover:underline"
+            >
               Terms
             </a>{" "}
             and{" "}
-            <a href="/privacy" target="_blank" rel="noopener" className="font-bold text-primary hover:underline">
+            <a
+              href="/privacy"
+              target="_blank"
+              rel="noopener"
+              className="font-bold text-primary hover:underline"
+            >
               Privacy Policy
             </a>
             .
           </p>
           <p className="mt-2 text-center text-[11px] font-semibold leading-relaxed text-ink-soft">
-            Your child can record themselves retelling a story and play it back. Recordings stay
-            on this device and are not saved.
+            Your child can record themselves retelling a story and play it back. Recordings stay on
+            this device and are not saved.
           </p>
 
           {/* Divider */}
           <div className="my-6 flex items-center gap-3">
             <div className="h-px flex-1 bg-primary/15" />
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">or</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-ink-soft">or</span>
             <div className="h-px flex-1 bg-primary/15" />
           </div>
 
@@ -256,4 +272,3 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
     </div>
   );
 }
-

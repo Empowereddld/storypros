@@ -10,6 +10,7 @@
  * prefers pre-generated narrator clips.
  * ───────────────────────────────────────────── */
 
+import { claimChannel, ownsChannel, stop } from "@/services/tts";
 export const LABEL_SPEECH_RATE = 0.85;
 
 export function isSpeechSupported(): boolean {
@@ -41,20 +42,21 @@ export function speakLabel(text: string, onEnd?: () => void): void {
     return;
   }
 
-  window.speechSynthesis.cancel();
-
+  const id = claimChannel(() => onEnd?.());
   const utterance = new SpeechSynthesisUtterance(clean);
   utterance.rate = LABEL_SPEECH_RATE;
   utterance.lang = "en-US";
   const voice = pickVoice();
   if (voice) utterance.voice = voice;
-  utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
+  const finish = () => {
+    if (ownsChannel(id)) stop();
+  };
+  utterance.onend = finish;
+  utterance.onerror = finish;
   window.speechSynthesis.speak(utterance);
 }
 
 /** Stop any label speech in flight. */
 export function stopLabelSpeech(): void {
-  if (!isSpeechSupported()) return;
-  window.speechSynthesis.cancel();
+  stop();
 }
