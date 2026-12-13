@@ -5,7 +5,7 @@ import json,sys,re
 from pathlib import Path
 root,kind,dest,*names=sys.argv[1:]
 url=serve(root)
-flow=Path(__file__).with_name('path.js').read_text()
+flow=Path(__file__).with_name('path.js').read_text().strip().rstrip(";")
 stories=[json.loads(f.read_text()) for f in sorted(Path('content').glob('story-*.json'))]
 def stable(x):
  if isinstance(x,list):return list(map(stable,x))
