@@ -4,7 +4,7 @@
   font-weight: 100 900;
   font-display: swap;
 }
-:root {
+:root:not(.dark) {
   --primary: #521d99;
   --primary-deep: #381069;
   --secondary: #fdc003;

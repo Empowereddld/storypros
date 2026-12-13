@@ -4,6 +4,7 @@
 @import "tw-animate-css";
 @import "./experience.css";
 @import "./edition/shell.css";
+@import "./edition/book.css";
 
 
 @custom-variant dark (&:is(.dark *));

@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { highlightConnective } from "@/lib/highlightConnective";
 import type { StoryElement, StoryPhaseProps } from "@/types/story";
 import { resolveStoryImage } from "@/services/storyImages";
+import { useCover } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { StoryProsLogo } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
@@ -83,6 +84,7 @@ export function StorySlidesPhase({
   useDevSubSteps(slides.length, page, setPage, "page");
   const current = slides[page];
   const slideImg = resolveStoryImage(storyData.id, current.image);
+  const scene = useCover(slideImg);
   const ElementIcon = ELEMENT_ICONS[current.story_element] ?? User;
   const elementLabel = ELEMENT_LABELS[current.story_element];
   const isLast = page === slides.length - 1;
@@ -145,8 +147,9 @@ export function StorySlidesPhase({
         />
       </div>
       <div className="reader-scroll" ref={scroll}>
-        <article className="reader-book" data-element={current.story_element}>
+        <article className="reader-book spread" data-element={current.story_element}>
           <div
+            ref={scene}
             className="scene-picture"
             onTouchStart={(e) => {
               const t = e.touches[0];
@@ -173,7 +176,7 @@ export function StorySlidesPhase({
             )}
           </div>
           <div className="reader-panel">
-            <div className="flex items-center gap-2">
+            <div className="reader-cue flex items-center gap-2">
               <span className="element-tag">
                 <ElementIcon className="h-5 w-5" />
                 {elementLabel}
@@ -199,7 +202,9 @@ export function StorySlidesPhase({
                 />
               )}
               <p aria-live="polite" aria-atomic="true">
-                <span key={page}>{highlightConnective(current.text, storyData.target_connective)}</span>
+                <span key={page}>
+                  {highlightConnective(current.text, storyData.target_connective)}
+                </span>
               </p>
             </div>
             <div className="reader-pager flex items-center gap-3">
