@@ -29,6 +29,7 @@ import {
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 import { CoinRewardLayer } from "../CoinRewards";
 import { useAuth } from "@/contexts/AuthContext";
+import { StoryArt } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { AuthBackdrop, MiniPlane, Star, StoryProsLogo } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
@@ -319,7 +320,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           <div className="overflow-hidden rounded-[28px] border-[6px] border-card bg-card shadow-soft animate-pop-in">
             {cover ? (
               <div className="aspect-video w-full overflow-hidden rounded-[20px] bg-accent/40">
-                <img
+                <StoryArt
                   src={cover}
                   alt=""
                   className="h-full w-full object-cover object-[center_30%]"

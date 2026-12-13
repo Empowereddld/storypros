@@ -45,6 +45,7 @@ export function RetellCheckPhase({
 
   function handleReplay() {
     // Always restart from the beginning (alternate keys so toggle never just stops).
+    startedRef.current = true;
     setReplay((n) => n + 1);
     const key = isPlaying("check") ? "check-replay" : "check";
     void toggle(RETELL_CHECK_SCRIPT, key);
@@ -94,7 +95,10 @@ export function RetellCheckPhase({
               className="relative flex h-20 w-20 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft press-pop"
             >
               {playing && (
-                <span className="absolute inset-0 rounded-full bg-primary/30 animate-ping" aria-hidden />
+                <span
+                  className="absolute inset-0 rounded-full bg-primary/30 animate-ping"
+                  aria-hidden
+                />
               )}
               <svg
                 viewBox="0 0 24 24"

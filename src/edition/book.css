@@ -674,32 +674,158 @@
   }
 }
 @container viewport (width<560px) and (height<=520px) {
- .story-home .welcome-line{margin:0;gap:0}
- .home-story>.scene-picture{width:min(calc(100% - 16px),39cqh)}
- .home-story .cover-progress{gap:3px}
- .reader-panel .reader-voice p{font-size:1.25rem}
- .reader-stage .reader-scroll{padding-block:4px 24px}
- .question-stage .question-book figure{display:flex;align-items:center;gap:8px;width:calc(100% - 16px)}
- .question-book figure>.scene-picture{max-width:48%}
- .question-book figure>span{margin:0}
- .question-prompt h2{font-size:1.1rem}
- .question-choices .question-prompt [data-listen] span{width:40px;height:40px}
+  .story-home .welcome-line {
+    margin: 0;
+    gap: 0;
+  }
+  .home-story > .scene-picture {
+    width: min(calc(100% - 16px), 39cqh);
+  }
+  .home-story .cover-progress {
+    gap: 3px;
+  }
+  .reader-panel .reader-voice p {
+    font-size: 1.25rem;
+  }
+  .reader-stage .reader-scroll {
+    padding-block: 4px 24px;
+  }
+  .question-stage .question-book figure {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: calc(100% - 16px);
+  }
+  .question-book figure > .scene-picture {
+    max-width: 48%;
+  }
+  .question-book figure > span {
+    margin: 0;
+  }
+  .question-prompt h2 {
+    font-size: 1.1rem;
+  }
+  .question-choices .question-prompt [data-listen] span {
+    width: 40px;
+    height: 40px;
+  }
 }
 @container viewport (height<=510px) and (width>=560px) {
- .question-book{--fold:47%}
- .question-scroll{padding-block:4px 22px}
- .question-choices{padding-block:8px;gap:6px}
- .question-choices [data-answer-option]{min-height:44px;padding-block:0}
- .question-choices [data-answer-option] button{min-height:44px}
- .question-choices .question-prompt [data-listen] span{height:40px;width:40px}
- .question-choices .question-prompt h2{font-size:1.125rem}
- .question-choices .question-prompt{display:flex}
- .question-choices .question-prompt+div{gap:5px}
- .welcome-buddies{display:none}
- .story-home .welcome-line{padding-right:215px}
- .story-home>header img{height:34px}
+  .question-book {
+    --fold: 47%;
+  }
+  .question-scroll {
+    padding-block: 4px 22px;
+  }
+  .question-choices {
+    padding-block: 8px;
+    gap: 6px;
+  }
+  .question-choices [data-answer-option] {
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .question-choices [data-answer-option] button {
+    min-height: 44px;
+  }
+  .question-choices .question-prompt [data-listen] span {
+    height: 40px;
+    width: 40px;
+  }
+  .question-choices .question-prompt h2 {
+    font-size: 1.125rem;
+  }
+  .question-choices .question-prompt {
+    display: flex;
+  }
+  .question-choices .question-prompt + div {
+    gap: 5px;
+  }
+  .welcome-buddies {
+    display: none;
+  }
+  .story-home .welcome-line {
+    padding-right: 215px;
+  }
+  .story-home > header img {
+    height: 34px;
+  }
 }
 @container viewport (width>=920px) {
- .reader-voice{display:grid;grid-template-rows:1fr auto;align-items:center;justify-items:start}
- .reader-voice p{grid-row:1}
+  .reader-voice {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: start;
+  }
+  .reader-voice p {
+    grid-row: 1;
+  }
+}
+.reader-voice p > span {
+  border-radius: 0.24em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background 0.12s;
+}
+.reader-voice[data-speaking="true"] p > span {
+  background: #fff1ad;
+  box-shadow: 0 0 0 0.1em #fff1ad;
+}
+.scene-picture[aria-busy="true"] {
+  outline: 3px solid #fdc003;
+  outline-offset: 3px;
+}
+.section-intro .intro-page {
+  max-width: 860px;
+}
+.intro-buddy {
+  animation: arrive 0.42s var(--ease-story);
+}
+.intro-page h1 {
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  letter-spacing: -0.035em;
+}
+.section-intro .intro-spread {
+  box-shadow: var(--page-shadow);
+  padding: clamp(16px, 4vw, 48px);
+  border-radius: 32px;
+}
+.intro-script p {
+  font-weight: 500;
+  font-size: clamp(1.125rem, 2.1vw, 1.58rem);
+}
+.intro-buddy img {
+  height: clamp(180px, 33cqh, 320px);
+}
+.intro-actions button {
+  min-height: 52px;
+  box-shadow: 0 4px var(--primary-deep);
+  border-radius: 18px;
+}
+@container viewport (height<520px) {
+  .section-intro {
+    padding-block: 8px;
+  }
+  .intro-script {
+    flex-direction: row;
+    align-items: center;
+  }
+  .intro-buddy img {
+    height: 118px;
+  }
+  .section-intro .intro-spread {
+    margin-top: 10px;
+    padding: 12px 20px;
+  }
+  .intro-page h1 {
+    font-size: 1.5rem;
+  }
+  .intro-script p {
+    font-size: 1rem;
+  }
+  .intro-actions {
+    margin-top: 5px;
+    padding-top: 8px;
+  }
 }

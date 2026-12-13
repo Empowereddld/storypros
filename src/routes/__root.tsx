@@ -1,3 +1,4 @@
+import { stop } from "@/services/tts";
 import { useEffect } from "react";
 import { Outlet, createRootRoute, HeadContent, Scripts, useNavigate } from "@tanstack/react-router";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -91,9 +92,14 @@ function RootComponent() {
   useEffect(() => {
     const settle = () => {
       document.documentElement.toggleAttribute("data-settled", document.hidden);
+      if (document.hidden) stop();
     };
     document.addEventListener("visibilitychange", settle);
-    return () => document.removeEventListener("visibilitychange", settle);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", settle);
+      window.removeEventListener("pagehide", stop);
+    };
   }, []);
   return (
     <AuthProvider>

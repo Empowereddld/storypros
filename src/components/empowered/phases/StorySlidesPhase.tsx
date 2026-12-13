@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { highlightConnective } from "@/lib/highlightConnective";
 import type { StoryElement, StoryPhaseProps } from "@/types/story";
 import { resolveStoryImage } from "@/services/storyImages";
-import { useCover } from "../StoryArt";
+import { saveData } from "@/lib/motion";
+import { StoryArt, useCover } from "../StoryArt";
 import { TactileButton } from "../TactileButton";
 import { StoryProsLogo } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
@@ -33,35 +34,12 @@ const ELEMENT_ICONS: Record<StoryElement, ComponentType<{ className?: string }>>
   result: CheckCircle2,
 };
 
-/** Keep the previously loaded illustration visible until the new one is ready.
- * An out-of-order load cannot replace the current page. */
-function PageArt({ src }: { src: string }) {
-  const [lastLoaded, setLastLoaded] = useState<string>();
-  const [failed, setFailed] = useState<string>();
-  return (
-    <>
-      {lastLoaded && lastLoaded !== src && failed !== src && (
-        <img src={lastLoaded} alt="" draggable={false} className="previous-art" />
-      )}
-      {failed === src ? (
-        <PaperPlaneIcon className="h-16 w-16 text-primary" />
-      ) : (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          draggable={false}
-          fetchPriority="high"
-          className="page-art"
-          onLoad={(event) => {
-            event.currentTarget.dataset.ready = "true";
-          }}
-          onAnimationEnd={() => setLastLoaded(src)}
-          onError={() => setFailed(src)}
-        />
-      )}
-    </>
-  );
+// Decode the next scene before committing the caption, cue and checkpoint.
+// A stalled network must never hold page controls or a save hostage.
+function prepare(url: string) {
+  const img = new Image();
+  img.src = url;
+  return img.decode().catch(() => undefined);
 }
 
 interface ReaderProps extends StoryPhaseProps {
@@ -81,7 +59,16 @@ export function StorySlidesPhase({
   const [page, setPage] = useState(initialPage < slides.length ? initialPage : 0);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const scroll = useRef<HTMLDivElement>(null);
-  useDevSubSteps(slides.length, page, setPage, "page");
+  useDevSubSteps(
+    slides.length,
+    page,
+    (i) => {
+      abort();
+      cancel();
+      setPage(i);
+    },
+    "page",
+  );
   const current = slides[page];
   const slideImg = resolveStoryImage(storyData.id, current.image);
   const scene = useCover(slideImg);
@@ -89,26 +76,65 @@ export function StorySlidesPhase({
   const elementLabel = ELEMENT_LABELS[current.story_element];
   const isLast = page === slides.length - 1;
   const progress = ((page + 1) / slides.length) * 100;
-  const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
+  const { supported, isPlaying, toggle, cancel, audible } = useListen(ttsSpeed);
 
-  function goto(next: number) {
+  const intent = useRef(0);
+  const pending = useRef<number | null>(null);
+  const timeout = useRef<number | undefined>(undefined);
+  const preload = useRef<{ src: string; ready: Promise<unknown> } | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  function abort() {
+    intent.current++;
+    pending.current = null;
+    clearTimeout(timeout.current);
+  }
+  useEffect(() => () => abort(), []);
+  async function goto(next: number) {
+    if (pending.current === next) return;
+    abort();
     cancel();
+    const id = intent.current;
+    const url = resolveStoryImage(storyData.id, slides[next].image);
+    if (url) {
+      pending.current = next;
+      setWaiting(true);
+      const ready = preload.current?.src === url ? preload.current.ready : prepare(url);
+      await Promise.race([
+        ready,
+        new Promise<void>((resolve) => {
+          timeout.current = window.setTimeout(resolve, 1400);
+        }),
+      ]);
+      if (id !== intent.current) return;
+      clearTimeout(timeout.current);
+    }
+    cancel();
+    pending.current = null;
+    setWaiting(false);
     setPage(next);
     onPage?.(next);
     if (scroll.current) scroll.current.scrollTop = 0;
   }
-
   useEffect(() => {
-    const file = slides[page + 1]?.image;
-    const url = file && resolveStoryImage(storyData.id, file);
-    if (url) new Image().src = url;
+    const next = resolveStoryImage(storyData.id, slides[page + 1]?.image);
+    if (!next || saveData()) return;
+    const timer = window.setTimeout(() => {
+      preload.current = { src: next, ready: prepare(next) };
+    }, 100);
+    return () => clearTimeout(timer);
   }, [page, slides, storyData.id]);
 
   function handleBack() {
-    if (page > 0) goto(page - 1);
+    if (pending.current !== null) {
+      abort();
+      setWaiting(false);
+      return;
+    }
+    if (page > 0) void goto(page - 1);
   }
 
   function handleNext() {
+    if (pending.current !== null) return;
     if (isLast) {
       cancel();
       earnCoins({
@@ -143,13 +169,18 @@ export function StorySlidesPhase({
           progress={progress}
           segments={slides.length}
           label={`${page + 1}/${slides.length}`}
-          onClose={onClose}
+          onClose={() => {
+            abort();
+            cancel();
+            onClose();
+          }}
         />
       </div>
       <div className="reader-scroll" ref={scroll}>
         <article className="reader-book spread" data-element={current.story_element}>
           <div
             ref={scene}
+            aria-busy={waiting}
             className="scene-picture"
             onTouchStart={(e) => {
               const t = e.touches[0];
@@ -170,7 +201,16 @@ export function StorySlidesPhase({
             }}
           >
             {slideImg ? (
-              <PageArt src={slideImg} />
+              <StoryArt
+                key={slideImg}
+                src={slideImg}
+                className="page-art"
+                draggable={false}
+                fetchPriority="high"
+                onLoad={(e) => {
+                  e.currentTarget.dataset.ready = "true";
+                }}
+              />
             ) : (
               <PaperPlaneIcon className="h-16 w-16 text-primary" />
             )}
@@ -191,7 +231,7 @@ export function StorySlidesPhase({
                 />
               )}
             </div>
-            <div className="reader-voice">
+            <div data-speaking={audible === "sentence"} className="reader-voice">
               {supported && (
                 <AudioButton
                   size="lg"
@@ -211,7 +251,7 @@ export function StorySlidesPhase({
               <button
                 type="button"
                 onClick={handleBack}
-                disabled={page === 0}
+                disabled={page === 0 && !waiting}
                 aria-label="Previous page"
                 className={cn(
                   "press-pop grid size-14 shrink-0 place-items-center rounded-full bg-accent text-primary",
