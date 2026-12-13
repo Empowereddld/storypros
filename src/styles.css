@@ -6,6 +6,7 @@
 @import "./edition/shell.css";
 @import "./edition/book.css";
 @import "./edition/discovery.css";
+@import "./edition/activities.css";
 
 
 @custom-variant dark (&:is(.dark *));

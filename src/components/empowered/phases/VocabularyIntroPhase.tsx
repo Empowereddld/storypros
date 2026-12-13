@@ -124,7 +124,6 @@ function shortSentence(text: string) {
   return first.length >= 12 ? first : trimmed;
 }
 
-
 const SFA_ICONS: Record<SFAKey, (props: { className?: string }) => React.ReactElement> = {
   category: CategoryIcon,
   function: FunctionIcon,
@@ -195,8 +194,8 @@ export function VocabularyIntroPhase({
   const introText = word.sfa_teaching?.intro_text ?? "Let's learn what this word means.";
   const introNarration = word.sfa_teaching?.intro_narration ?? introText;
 
-  const totalSteps = words.length * stepsPerWord;
-  const currentStep = wordIdx * stepsPerWord + (featureIdx + 1);
+  const totalSteps = screensPerWord.reduce((total, count) => total + count, 0);
+  const currentStep = wordOffset + (featureIdx + 1);
   const progress = ((currentStep + 1) / totalSteps) * 100;
   const isIntro = featureIdx === -1;
   const isVeryFirstScreen = wordIdx === 0 && isIntro;
@@ -292,10 +291,14 @@ export function VocabularyIntroPhase({
           {isIntro ? (
             /* ── Screen 1: word introduction ── */
             <section className="word-card flex flex-col items-center rounded-[40px] border border-accent/50 bg-card px-6 py-7 text-center shadow-soft animate-pop-in sm:px-10">
-              <div className="relative">
+              <div className="word-art relative">
                 <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-[42px] bg-accent shadow-inner sm:h-48 sm:w-48">
                   {wordImage ? (
-                    <img src={wordImage} alt={word.word} className="h-full w-full object-contain p-3" />
+                    <img
+                      src={wordImage}
+                      alt={word.word}
+                      className="h-full w-full object-contain p-3"
+                    />
                   ) : (
                     <PaperPlaneIcon className="h-16 w-16 text-primary" />
                   )}
@@ -326,7 +329,7 @@ export function VocabularyIntroPhase({
                 {word.word}
               </h1>
 
-              <div className="mt-5 w-full max-w-[420px] rounded-[30px] border border-accent/60 bg-accent/20 p-4">
+              <div className="word-line mt-5 w-full max-w-[420px] rounded-[30px] border border-accent/60 bg-accent/20 p-4">
                 <div className="flex items-center gap-3 text-left">
                   {supported && (
                     <ListenButton
@@ -353,7 +356,7 @@ export function VocabularyIntroPhase({
               </h2>
 
               {/* Feature icon + label: one unit, identical across all five screens */}
-              <div className="mt-4 flex shrink-0 flex-col items-center gap-2.5">
+              <div className="word-concept mt-4 flex shrink-0 flex-col items-center gap-2.5">
                 <div className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-[24px] bg-secondary p-[15px] text-primary shadow-[0_6px_14px_-6px_color-mix(in_oklab,var(--secondary)_70%,black)] sm:h-[84px] sm:w-[84px] sm:p-[17px]">
                   {(() => {
                     const Icon = SFA_ICONS[featureKey as SFAKey];
@@ -372,8 +375,6 @@ export function VocabularyIntroPhase({
                 </div>
               </div>
 
-
-
               <div className="example-picture mt-4 flex w-full flex-1 items-center justify-center">
                 <div className="flex h-full max-h-[260px] min-h-[130px] w-full max-w-[380px] items-center justify-center overflow-hidden rounded-[32px] border-2 border-primary/10 bg-primary/[0.04] p-4 shadow-inner">
                   {featureImage ? (
@@ -389,7 +390,7 @@ export function VocabularyIntroPhase({
               </div>
 
               {/* Purple sentence bar with speaker control */}
-              <div className="mt-4 flex w-full shrink-0 items-center gap-4 rounded-[32px] bg-primary p-3 text-left shadow-soft">
+              <div className="word-line mt-4 flex w-full shrink-0 items-center gap-4 rounded-[32px] bg-primary p-3 text-left shadow-soft">
                 {supported && (
                   <ListenButton
                     playing={isPlaying(`feat-${featureIdx}`)}
@@ -402,12 +403,10 @@ export function VocabularyIntroPhase({
                 </p>
               </div>
             </section>
-
-
           )}
 
           {/* ── Navigation ── */}
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="word-actions flex shrink-0 items-center gap-3">
             {!isVeryFirstScreen && (
               <button
                 type="button"

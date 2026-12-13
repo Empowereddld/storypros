@@ -1,4 +1,7 @@
-import { useRef, useState } from "react";
+import { travel } from "@/lib/motion";
+import { StoryArt } from "../StoryArt";
+import { ActivitySheet } from "../ActivitySheet";
+import { useRef, useState, useLayoutEffect } from "react";
 import type { DragEvent } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, SequencingFrame, StoryPhaseProps } from "@/types/story";
@@ -56,12 +59,22 @@ export function SequencingPhase({
   const progress = feedback.type === "correct" ? 100 : (order.length / frames.length) * 80;
   const showingFeedback = feedback.type !== "none";
 
+  const animation = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => () => animation.current?.(), []);
+  function animatePlacement(index: number, destination: number) {
+    animation.current?.();
+    const image = document.querySelector<HTMLImageElement>(`[data-piece="${index}"] img`);
+    const slot = document.querySelector<HTMLElement>(`[data-slot="${destination}"]`);
+    if (image && slot)
+      animation.current = travel(image.src, image.getBoundingClientRect(), slot, 190);
+  }
   function handleSelectFrame(index: number) {
     if (showingFeedback) return;
     if (order.includes(index)) {
       const position = order.indexOf(index);
       setOrder(order.slice(0, position));
     } else {
+      animatePlacement(index, order.length);
       setOrder([...order, index]);
     }
   }
@@ -188,7 +201,7 @@ export function SequencingPhase({
       </div>
 
       {showingFeedback && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <ActivitySheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -217,7 +230,7 @@ export function SequencingPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </ActivitySheet>
       )}
 
       <div className="order-page relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -239,7 +252,7 @@ export function SequencingPhase({
 
           <div className="relative">
             {/* Dotted timeline rail */}
-            <div className="relative flex w-full items-center gap-1.5 py-2 sm:gap-2 lg:gap-3">
+            <div className="order-slots relative flex w-full items-center gap-1.5 py-2 sm:gap-2 lg:gap-3">
               <span
                 className="pointer-events-none absolute left-1/2 top-1/2 w-[calc(100%-240px)] -translate-x-1/2 -translate-y-1/2 border-t-2 border-dotted border-primary/20 sm:w-[calc(100%-260px)] md:w-[calc(100%-280px)] lg:w-[calc(100%-300px)]"
                 aria-hidden
@@ -253,13 +266,16 @@ export function SequencingPhase({
                   <button
                     type="button"
                     key={index}
+                    data-slot={index}
                     onClick={() => filled && handleSelectFrame(shuffledIndex)}
                     onDragOver={(event) => {
                       event.preventDefault();
                       event.dataTransfer.dropEffect = "move";
                       setDropTarget(index);
                     }}
-                    onDragLeave={() => setDropTarget((current) => (current === index ? null : current))}
+                    onDragLeave={() =>
+                      setDropTarget((current) => (current === index ? null : current))
+                    }
                     onDrop={(event) => handleDrop(event, index)}
                     draggable={filled && !showingFeedback}
                     onDragStart={(event) => filled && handleDragStart(event, shuffledIndex)}
@@ -277,15 +293,16 @@ export function SequencingPhase({
                       filled
                         ? "cursor-grab border-primary bg-card active:cursor-grabbing"
                         : "border-dashed border-primary/25 bg-card/60 text-primary/40",
-                      dropTarget === index && "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
+                      dropTarget === index &&
+                        "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
                       wrong && "border-destructive bg-destructive/10",
                     )}
                   >
                     {filled ? (
                       <>
                         {resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ? (
-                          <img
-                            src={resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ?? undefined}
+                          <StoryArt
+                            src={resolveStoryImage(storyData.id, shuffled[shuffledIndex].image)!}
                             alt=""
                             className="absolute inset-0 h-full w-full object-cover"
                             draggable={false}
@@ -326,6 +343,8 @@ export function SequencingPhase({
                 <button
                   type="button"
                   key={`${frame.correct_position}-${frame.caption}`}
+                  data-piece={index}
+                  aria-pressed={placed}
                   onClick={() => handleSelectFrame(index)}
                   draggable={!showingFeedback}
                   onDragStart={(event) => handleDragStart(event, index)}
@@ -342,7 +361,7 @@ export function SequencingPhase({
                 >
                   <div className="relative aspect-video overflow-hidden bg-accent">
                     {image ? (
-                      <img src={image} alt="" className="h-full w-full object-cover" />
+                      <StoryArt src={image} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-primary">
                         <PaperPlaneIcon className="h-8 w-8" />
@@ -360,7 +379,7 @@ export function SequencingPhase({
           </section>
         </div>
 
-        <div className="relative z-10 mx-4 mb-4">
+        <div className="order-check relative z-10 mx-4 mb-4">
           <TactileButton
             onClick={handleCheck}
             disabled={order.length !== frames.length || showingFeedback}

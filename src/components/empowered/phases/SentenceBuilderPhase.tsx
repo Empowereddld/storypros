@@ -1,3 +1,4 @@
+import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { highlightConnective } from "@/lib/highlightConnective";
@@ -107,7 +108,8 @@ export function SentenceBuilderPhase({
   }
 
   function handleCheck() {
-    if (!selected) return;
+    if (!selected || showingFeedback) return;
+    stop();
 
     const elapsed = Date.now() - startTime.current;
     const choice = frame.choices.find((item) => item.id === selected);
@@ -222,7 +224,7 @@ export function SentenceBuilderPhase({
       )}
 
       {showingFeedback && feedback.stage === "result" && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <ActivitySheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -251,12 +253,20 @@ export function SentenceBuilderPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </ActivitySheet>
       )}
 
-
       <div className="sentence-page relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-5 pb-5 pt-4">
-        <section className="rounded-[30px] bg-card p-5 shadow-soft animate-slide-up">
+        <section
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            const id = event.dataTransfer.getData("application/x-storypros-choice");
+            if (!showingFeedback && !wrongIds.has(id) && frame.choices.some((c) => c.id === id))
+              setSelected(id);
+          }}
+          className="sentence-prompt rounded-[30px] bg-card p-5 shadow-soft animate-slide-up"
+        >
           <div className="flex items-center gap-3">
             <span className="flex h-14 w-14 items-center justify-center rounded-[22px] bg-accent text-primary">
               <BookCheckIcon className="h-8 w-8" />
@@ -271,7 +281,7 @@ export function SentenceBuilderPhase({
               {highlightConnective(beforeBlank, storyData.target_connective)}
               <span
                 className={cn(
-                  "mx-1 inline-block min-w-[112px] rounded-2xl border-2 px-2 py-1 text-center transition-all",
+                  "sentence-blank mx-1 inline-block min-w-[112px] rounded-2xl border-2 px-2 py-1 text-center transition-all",
                   selected
                     ? "border-primary bg-card text-primary"
                     : "border-primary/20 bg-card/70 text-ink-soft/60",
@@ -292,74 +302,80 @@ export function SentenceBuilderPhase({
               />
             )}
           </div>
-
         </section>
 
         <div className="sentence-bank mt-4 flex-1 pb-2">
-        <div className="flex min-h-full flex-col justify-center">
-        <div className="space-y-3">
-          {frame.choices.map((choice, index) => {
-            const isSelected = selected === choice.id;
-            const isDisabled = wrongIds.has(choice.id);
-            return (
-              <div
-                key={choice.id}
-                className={cn(
-                  "flex items-center gap-2 rounded-[26px] border-2 bg-card pr-3 shadow-card transition-all",
-                  isSelected && "border-primary bg-primary/5 -translate-y-0.5",
-                  !isSelected && !isDisabled && "border-accent/60 hover:border-primary/50",
-                  isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
-                )}
+          <div className="flex min-h-full flex-col justify-center">
+            <div className="space-y-3">
+              {frame.choices.map((choice, index) => {
+                const isSelected = selected === choice.id;
+                const isDisabled = wrongIds.has(choice.id);
+                return (
+                  <div
+                    key={choice.id}
+                    data-answer-option={choice.id}
+                    className={cn(
+                      "flex items-center gap-2 rounded-[26px] border-2 bg-card pr-3 shadow-card transition-all",
+                      isSelected && "border-primary bg-primary/5",
+                      !isSelected && !isDisabled && "border-accent/60 hover:border-primary/50",
+                      isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
+                    )}
+                  >
+                    <button
+                      data-choice-id={choice.id}
+                      aria-pressed={isSelected}
+                      draggable={!isDisabled}
+                      onDragStart={(event) =>
+                        event.dataTransfer.setData("application/x-storypros-choice", choice.id)
+                      }
+                      onClick={() => !isDisabled && setSelected(choice.id)}
+                      disabled={isDisabled}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-[24px] p-4 text-left"
+                    >
+                      <span
+                        className={cn(
+                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-accent text-primary",
+                        )}
+                      >
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <span
+                        className={cn(
+                          "flex-1 text-base font-extrabold leading-snug",
+                          isDisabled ? "text-ink-soft line-through" : "text-ink",
+                        )}
+                      >
+                        {choice.text}
+                      </span>
+                    </button>
+                    {isSupported() && (
+                      <AudioButton
+                        size="md"
+                        tone="quiet"
+                        playing={choiceSpeaking === choice.id}
+                        onClick={() => handleListenChoice(choice.id, choice.text ?? "")}
+                        ariaLabel={`Hear choice ${String.fromCharCode(65 + index)}`}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex justify-center">
+              <TactileButton
+                fullWidth={false}
+                onClick={handleCheck}
+                disabled={!selected || showingFeedback}
               >
-              <button
-                data-choice-id={choice.id}
-                onClick={() => !isDisabled && setSelected(choice.id)}
-                disabled={isDisabled}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-[24px] p-4 text-left"
-              >
-                <span
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
-                    isSelected ? "bg-primary text-primary-foreground" : "bg-accent text-primary",
-                  )}
-                >
-                  {String.fromCharCode(65 + index)}
-                </span>
-                <span
-                  className={cn(
-                    "flex-1 text-base font-extrabold leading-snug",
-                    isDisabled ? "text-ink-soft line-through" : "text-ink",
-                  )}
-                >
-                  {choice.text}
-                </span>
-              </button>
-              {isSupported() && (
-                <AudioButton
-                  size="md"
-                  tone="quiet"
-                  playing={choiceSpeaking === choice.id}
-                  onClick={() => handleListenChoice(choice.id, choice.text ?? "")}
-                  ariaLabel={`Hear choice ${String.fromCharCode(65 + index)}`}
-                />
-              )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex justify-center">
-          <TactileButton
-            fullWidth={false}
-            onClick={handleCheck}
-            disabled={!selected || showingFeedback}
-          >
-            Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
-          </TactileButton>
-        </div>
-        </div>
+                Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
+              </TactileButton>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

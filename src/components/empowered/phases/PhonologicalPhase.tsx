@@ -1,3 +1,4 @@
+import { ActivitySheet } from "../ActivitySheet";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
@@ -118,7 +119,7 @@ export function PhonologicalPhase({
       </div>
 
       {showingFeedback && (
-        <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
+        <ActivitySheet>
           <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
             <div
@@ -156,7 +157,7 @@ export function PhonologicalPhase({
               </TactileButton>
             </div>
           </div>
-        </div>
+        </ActivitySheet>
       )}
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden px-4 pb-4 pt-2 sm:px-6">
@@ -189,7 +190,6 @@ export function PhonologicalPhase({
 
           {/* Answer Options */}
           <div className="sound-bank px-4 pb-3 sm:px-7 sm:pb-4">
-
             <div className="space-y-2">
               {item.options.map((option, index) => {
                 const label = option.text ?? option.label ?? "";
@@ -199,15 +199,23 @@ export function PhonologicalPhase({
                 return (
                   <div
                     key={option.id}
+                    data-answer-option={option.id}
                     className={cn(
                       "group flex w-full items-center justify-between rounded-3xl border-3 bg-card p-2 text-left transition-all duration-200 sm:p-2.5",
                       isSelected && "border-primary bg-primary/5 shadow-md",
-                      !isSelected && !isDisabled && "border-accent/50 hover:border-primary/50 hover:bg-accent/35 shadow-sm hover:shadow-md",
+                      !isSelected &&
+                        !isDisabled &&
+                        "border-accent/50 hover:border-primary/50 hover:bg-accent/35 shadow-sm hover:shadow-md",
                       isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
                     )}
                   >
-                    <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left sm:gap-5"
-                      onClick={() => setSelected(option.id)} disabled={isDisabled} aria-pressed={isSelected}>
+                    <button
+                      type="button"
+                      className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left sm:gap-5"
+                      onClick={() => setSelected(option.id)}
+                      disabled={isDisabled}
+                      aria-pressed={isSelected}
+                    >
                       <span
                         className={cn(
                           "flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl text-sm font-bold sm:h-10 sm:w-10 sm:text-base",
@@ -245,7 +253,7 @@ export function PhonologicalPhase({
           </div>
 
           {/* Action Area */}
-          <div className="shrink-0 bg-accent/30 p-3 sm:p-4">
+          <div className="sound-action shrink-0 bg-accent/30 p-3 sm:p-4">
             <TactileButton
               onClick={handleCheck}
               disabled={!selected || showingFeedback}
@@ -254,7 +262,6 @@ export function PhonologicalPhase({
               Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
             </TactileButton>
           </div>
-
         </div>
       </div>
     </div>
