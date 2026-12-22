@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Remove public Demo mode, redirect old demo links to Playground, and preserve the editor-only workspace shortcut.
+
 - [x] Polish beta wording, clarify the free upgrade and deletion request, and verify the updated screens.
 - [x] Verify the completion transition and coin persistence using a signed-in test child: final reflection step -> completion -> home -> reload all showed 5 coins (earlier activities skipped with the testing selector).
 

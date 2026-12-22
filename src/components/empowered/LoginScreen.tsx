@@ -23,10 +23,9 @@ interface LoginScreenProps {
   onSignUp: () => void;
   onForgotPassword: () => void;
   onSuccess: (role?: Profile["role"]) => void;
-  onDemo?: () => void;
 }
 
-export function LoginScreen({ onSignUp, onForgotPassword, onSuccess, onDemo }: LoginScreenProps) {
+export function LoginScreen({ onSignUp, onForgotPassword, onSuccess }: LoginScreenProps) {
   const { signIn, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -186,15 +185,6 @@ export function LoginScreen({ onSignUp, onForgotPassword, onSuccess, onDemo }: L
               Create an account
             </TactileButton>
 
-            {onDemo && (
-              <button
-                type="button"
-                onClick={onDemo}
-                className="mt-4 w-full text-center text-xs font-semibold text-ink-soft underline underline-offset-4 transition-colors hover:text-primary"
-              >
-                Just exploring? Try the demo
-              </button>
-            )}
           </div>
         </div>
       </div>

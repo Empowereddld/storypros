@@ -2,8 +2,8 @@
  * Screen catalog — every screen in Story Pros,
  * grouped for the /review feedback page.
  *
- * `route` — where "Open this screen" jumps (demo
- *   session starts first for signed-in screens).
+ * `route` — where "Open this screen" jumps (the preview
+ *   workspace session starts first for signed-in screens).
  * `howToReach` — extra steps when a screen can't be
  *   deep-linked (e.g. story phases).
  * ───────────────────────────────────────────── */
@@ -13,7 +13,7 @@ export interface CatalogScreen {
   label: string;
   description: string;
   route?: string;
-  /** Route requires a session — the review page starts demo mode first */
+  /** Route requires a session — the review page uses the preview workspace when available */
   needsAuth?: boolean;
   howToReach?: string;
 }
@@ -25,7 +25,7 @@ export interface CatalogCategory {
   screens: CatalogScreen[];
 }
 
-const DEMO_STORY_ROUTE = "/story/dan-and-the-paper-cut";
+const REVIEW_STORY_ROUTE = "/story/dan-and-the-paper-cut";
 
 export const SCREEN_CATALOG: CatalogCategory[] = [
   {
@@ -37,15 +37,14 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "landing",
         label: "Landing page",
         description:
-          "The public front door at the main link: hero, five skills, how it works, pricing, demo button.",
+          "The public front door at the main link: hero, five skills, how it works, pricing, Playground button.",
         route: "/",
       },
       {
-        key: "demo-picker",
-        label: "Demo picker",
-        description:
-          "Choice between exploring the app with sample data or walking through onboarding.",
-        route: "/demo",
+        key: "playground",
+        label: "Playground",
+        description: "Standalone brain-break games that visitors can play without signing in.",
+        route: "/playground",
       },
       {
         key: "privacy",
@@ -109,7 +108,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         description: "Parent adds the child's name and age.",
         route: "/onboarding/profile",
         needsAuth: true,
-        howToReach: "Opens inside the demo onboarding walkthrough.",
+        howToReach: "Opens inside the workspace onboarding walkthrough.",
       },
       {
         key: "onboarding-success",
@@ -123,7 +122,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         description: "The short starting assessment that places the child at Level 1 or 2.",
         route: "/onboarding/assessment",
         needsAuth: true,
-        howToReach: "Opens inside the demo onboarding walkthrough.",
+        howToReach: "Opens inside the workspace onboarding walkthrough.",
       },
       {
         key: "select-child",
@@ -178,14 +177,14 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-slides",
         label: "1 · Story slides",
         description: "Six illustrated slides with narration and highlighted connective words.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
       },
       {
         key: "phase-overview",
         label: "2 · Story map overview",
         description: "The story's six beats laid out as a grid before questions begin.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Play through the slides first.",
       },
@@ -193,7 +192,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-comprehension",
         label: "3 · Comprehension questions",
         description: "Six listen-then-choose questions with brain-check feedback.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past the story slides.",
       },
@@ -201,7 +200,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-sequencing",
         label: "4 · Put the story in order",
         description: "Tap the story frames into the right order; partial credit on first try.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past comprehension.",
       },
@@ -209,7 +208,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-retell-1",
         label: "5 · First retell",
         description: "The child retells the story with element prompts; can record their voice.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past sequencing.",
       },
@@ -217,7 +216,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-vocab-intro",
         label: "6 · New words",
         description: "Three target words taught with the five-question word map (SFA).",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past the first retell.",
       },
@@ -225,7 +224,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-vocab-quiz",
         label: "7 · Word quiz",
         description: "Multiple-choice check on the three new words.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past new words.",
       },
@@ -233,7 +232,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-sentence-builder",
         label: "8 · Sentence builder",
         description: "Finish sentences using the story's connective word (because, so, and then).",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past the word quiz.",
       },
@@ -241,7 +240,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-retell-2",
         label: "9 · Second retell",
         description: "A second retell attempt after the word work.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past sentence builder.",
       },
@@ -249,7 +248,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-phonological",
         label: "10 · Sound games",
         description: "Rhyming and first-sound matching.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past the second retell.",
       },
@@ -257,7 +256,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-joke",
         label: "11 · Joke break",
         description: "A wordplay joke tied to the story's vocabulary.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past sound games.",
       },
@@ -265,7 +264,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-personal",
         label: "12 · Your story",
         description: "An open question connecting the story to the child's own life.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Continue past the joke.",
       },
@@ -273,7 +272,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "phase-complete",
         label: "13 · Story complete",
         description: "Score summary, stars, and Paper Planes earned.",
-        route: DEMO_STORY_ROUTE,
+        route: REVIEW_STORY_ROUTE,
         needsAuth: true,
         howToReach: "Finish the whole story.",
       },

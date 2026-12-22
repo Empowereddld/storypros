@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { useEffect } from "react";
-import { DesktopNav, DemoBanner } from "@/components/empowered/AppChrome";
+import { DesktopNav } from "@/components/empowered/AppChrome";
 import { useAuth } from "@/contexts/AuthContext";
 import { processExpiredSubscriptions } from "@/services/subscription";
 import { hasSeenIntro } from "@/lib/introSeen";
@@ -33,11 +33,11 @@ function AuthenticatedLayout() {
   const path = location.pathname;
   const role = profile?.role;
   const isSlpRole = role === "slp" || role === "teacher";
-  // Demo accounts bypass gating the same way admins do, regardless of which
-  // role they're currently previewing (see AuthContext's setDemoRole).
-  const isAdmin = role === "admin" || profile?.isDemo === true;
+  // The editor-only local workspace can inspect every screen, regardless of
+  // which role is currently selected. Real accounts keep their normal gates.
+  const isAdmin = role === "admin" || profile?.isWorkspace === true;
 
-  // Admins (and demo accounts) bypass all role / onboarding gating — free to browse any page
+  // Admins and the local workspace bypass role / onboarding gating.
   if (!isAdmin) {
     // SLPs/teachers go to /slp; redirect them off parent-only paths
     if (
@@ -65,7 +65,6 @@ function AuthenticatedLayout() {
   // tablets/phones keep the screens' own bottom tabs + top-left menu.
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-white via-accent/20 to-accent/45">
-      <DemoBanner />
       {!hideDesktopNav && <DesktopNav />}
 
 

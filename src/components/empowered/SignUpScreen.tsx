@@ -27,7 +27,6 @@ import { FEATURES } from "@/config/features";
 interface SignUpScreenProps {
   onContinue: (role?: "parent" | "slp" | "teacher") => void;
   onSignIn: () => void;
-  onDemo?: () => void;
 }
 
 type AccountRole = "parent" | "slp" | "teacher";
@@ -38,7 +37,7 @@ const ROLES: { role: AccountRole; label: string }[] = [
   { role: "teacher", label: "Teacher" },
 ];
 
-export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps) {
+export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
   const { signUp, signInWithGoogle, signInWithApple } = useAuth();
   const [accountRole, setAccountRole] = useState<AccountRole>("parent");
   const [displayName, setDisplayName] = useState("");
@@ -241,15 +240,6 @@ export function SignUpScreen({ onContinue, onSignIn, onDemo }: SignUpScreenProps
               Already have an account? <span className="font-bold text-primary">Log in</span>
             </button>
 
-            {onDemo && (
-              <button
-                type="button"
-                onClick={onDemo}
-                className="mt-4 w-full text-center text-xs font-semibold text-ink-soft underline underline-offset-4 transition-colors hover:text-primary"
-              >
-                Just exploring? Try a demo account
-              </button>
-            )}
           </div>
         </div>
       </div>

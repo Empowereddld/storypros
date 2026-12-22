@@ -3,7 +3,6 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { isWorkspacePreview } from "@/lib/workspacePreview";
-import { WORKSPACE_PERSONA_ID } from "@/services/demoAccounts";
 
 const SHOW_ON_PATHS = ["/", "/login", "/landingpage"];
 
@@ -14,13 +13,13 @@ const SHOW_ON_PATHS = ["/", "/login", "/landingpage"];
 export function AdminQuickNav() {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState(false);
-  const { user, startDemoSession } = useAuth();
+  const { user, startWorkspaceSession } = useAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => { setPreview(isWorkspacePreview()); }, []);
 
   function openWorkspace(to: "/dashboard" | "/library" | "/home") {
-    if (!user) startDemoSession(WORKSPACE_PERSONA_ID, { workspace: true });
+    if (!user) startWorkspaceSession();
     void navigate({ to });
   }
 

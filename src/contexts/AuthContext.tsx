@@ -15,7 +15,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { setActiveProgressChild } from "@/services/progress";
 import { hydrateOwnedFromCloud } from "@/services/shop";
 import { hydrateSubscriptionsFromCloud } from "@/services/subscription";
-import { getDemoPersona, seedDemoPersonaData, type DemoRole } from "@/services/demoAccounts";
+import {
+  WORKSPACE_PERSONA,
+  seedWorkspacePersonaData,
+  type WorkspaceRole,
+} from "@/services/workspaceAccounts";
 import { isWorkspacePreview } from "@/lib/workspacePreview";
 
 // ── Types ──
@@ -26,9 +30,7 @@ export interface Profile {
   displayName: string;
   role: "parent" | "slp" | "teacher" | "admin";
   onboarded: boolean;
-  /** True for canned demo personas — grants full navigation regardless of `role` (see _authenticated.tsx). */
-  isDemo?: boolean;
-  /** Editor-only local workspace, using the same offline stores as demo sessions. */
+  /** Editor-only local workspace; never a cloud account or session. */
   isWorkspace?: boolean;
 }
 
@@ -65,10 +67,10 @@ interface AuthContextType {
   updateChild: (childId: string, updates: Partial<Child>) => Promise<void>;
   addChild: (name: string, age: number | null) => Promise<Child>;
   markOnboarded: () => Promise<void>;
-  /** Start a canned demo persona's session (no Supabase auth involved). */
-  startDemoSession: (personaId: string, options?: { onboarding?: boolean; workspace?: boolean }) => void;
-  /** Switch which role a demo session previews (parent/child, SLP, teacher). No-op outside demo mode. */
-  setDemoRole: (role: DemoRole) => void;
+  /** Start the editor-only local workspace (no cloud auth involved). */
+  startWorkspaceSession: (options?: { onboarding?: boolean }) => void;
+  /** Switch the role shown in the local workspace. No-op for real accounts. */
+  setWorkspaceRole: (role: WorkspaceRole) => void;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -124,42 +126,44 @@ function mapChild(row: ChildRow): Child {
 }
 
 const ACTIVE_CHILD_KEY = "storypros_active_child";
-const DEMO_SESSION_KEY = "storypros_demo_session";
+const WORKSPACE_SESSION_KEY = "storypros_workspace_session";
+const LEGACY_DEMO_SESSION_KEY = "storypros_demo_session";
 
-interface DemoSession {
-  personaId: string;
-  role: DemoRole;
+interface WorkspaceSession {
+  role: WorkspaceRole;
   /** True = walk through onboarding from scratch (no child yet, onboarded=false) */
   onboarding?: boolean;
-  workspace?: boolean;
 }
 
-function loadDemoSession(): DemoSession | null {
-  if (typeof window === "undefined") return null;
+function loadWorkspaceSession(): WorkspaceSession | null {
+  if (!isWorkspacePreview()) return null;
   try {
-    const raw = localStorage.getItem(DEMO_SESSION_KEY);
-    const session = raw ? (JSON.parse(raw) as DemoSession) : null;
-    if (session?.workspace && !isWorkspacePreview()) return null;
+    const raw = localStorage.getItem(WORKSPACE_SESSION_KEY);
+    const session = raw ? (JSON.parse(raw) as WorkspaceSession) : null;
+    if (
+      session?.role !== "parent" &&
+      session?.role !== "slp" &&
+      session?.role !== "teacher"
+    ) {
+      return null;
+    }
     return session;
   } catch {
     return null;
   }
 }
 
-function buildDemoAuthState(session: DemoSession) {
-  const persona = getDemoPersona(session.personaId);
-  if (!persona) return null;
+function buildWorkspaceAuthState(session: WorkspaceSession) {
+  const persona = WORKSPACE_PERSONA;
   const user = { id: persona.id, email: persona.email };
   const profile: Profile = {
     id: persona.id,
     email: persona.email,
     displayName: persona.displayName,
     role: session.role,
-    // Onboarding walkthrough starts un-onboarded with no children,
-    // so admins experience the flow exactly as a new family does
+    // Onboarding starts un-onboarded with no children, just like a new family.
     onboarded: !session.onboarding,
-    isDemo: true,
-    isWorkspace: session.workspace === true,
+    isWorkspace: true,
   };
   if (session.onboarding) {
     return { user, profile, child: null as Child | null };
@@ -254,20 +258,20 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
   useEffect(() => {
     let mounted = true;
 
-    // Restore a persisted demo session before touching Supabase at all.
-    const demoSession = loadDemoSession();
-    if (demoSession) {
-      const restored = buildDemoAuthState(demoSession);
-      if (restored) {
-        setUser(restored.user);
-        setProfile(restored.profile);
-        setChildProfiles(restored.child ? [restored.child] : []);
-        setActiveChildState(restored.child);
-        setLoading(false);
-        return () => {
-          mounted = false;
-        };
-      }
+    // Old demo sessions are no longer valid. The preview workspace is the
+    // only local session that can be restored, and only on a preview host.
+    if (typeof window !== "undefined") localStorage.removeItem(LEGACY_DEMO_SESSION_KEY);
+    const workspaceSession = loadWorkspaceSession();
+    if (workspaceSession) {
+      const restored = buildWorkspaceAuthState(workspaceSession);
+      setUser(restored.user);
+      setProfile(restored.profile);
+      setChildProfiles(restored.child ? [restored.child] : []);
+      setActiveChildState(restored.child);
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
     }
 
     const {
@@ -378,7 +382,8 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
     await supabase.auth.signOut();
     if (typeof window !== "undefined") {
       localStorage.removeItem(ACTIVE_CHILD_KEY);
-      localStorage.removeItem(DEMO_SESSION_KEY);
+      localStorage.removeItem(WORKSPACE_SESSION_KEY);
+      localStorage.removeItem(LEGACY_DEMO_SESSION_KEY);
     }
     setUser(null);
     setProfile(null);
@@ -386,32 +391,25 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
     setActiveChildState(null);
   }, []);
 
-  const startDemoSession = useCallback((personaId: string, options?: { onboarding?: boolean; workspace?: boolean }) => {
-    if (options?.workspace && !isWorkspacePreview()) return;
-    const persona = getDemoPersona(personaId);
-    if (!persona) return;
+  const startWorkspaceSession = useCallback((options?: { onboarding?: boolean }) => {
+    if (!isWorkspacePreview()) return;
     const onboarding = options?.onboarding === true;
-    if (!onboarding) {
-      seedDemoPersonaData(persona);
-    }
-    const session: DemoSession = { personaId, role: "parent", onboarding, workspace: options?.workspace === true };
-    const built = buildDemoAuthState(session);
-    if (!built) return;
-    if (typeof window !== "undefined") {
-      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(session));
-    }
+    if (!onboarding) seedWorkspacePersonaData(WORKSPACE_PERSONA);
+    const session: WorkspaceSession = { role: "parent", onboarding };
+    const built = buildWorkspaceAuthState(session);
+    localStorage.setItem(WORKSPACE_SESSION_KEY, JSON.stringify(session));
     setUser(built.user);
     setProfile(built.profile);
     setChildProfiles(built.child ? [built.child] : []);
     setActiveChildState(built.child);
   }, []);
 
-  const setDemoRole = useCallback((role: DemoRole) => {
+  const setWorkspaceRole = useCallback((role: WorkspaceRole) => {
     setProfile((prev) => {
-      if (!prev?.isDemo) return prev;
-      const session = loadDemoSession();
-      if (session && typeof window !== "undefined") {
-        localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ ...session, role }));
+      if (!prev?.isWorkspace) return prev;
+      const session = loadWorkspaceSession();
+      if (session) {
+        localStorage.setItem(WORKSPACE_SESSION_KEY, JSON.stringify({ ...session, role }));
       }
       return { ...prev, role };
     });
@@ -428,8 +426,8 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
   const updateProfile = useCallback(
     async (updates: Partial<Profile>) => {
       if (!user) return;
-      // Demo sessions live entirely in memory/localStorage — no Supabase writes
-      if (profile?.isDemo) {
+      // Workspace sessions live entirely in memory/localStorage — no Supabase writes
+      if (profile?.isWorkspace) {
         setProfile((prev) => (prev ? { ...prev, ...updates } : prev));
         return;
       }
@@ -450,13 +448,13 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
         .maybeSingle();
       if (data) setProfile(mapProfile(data as ProfileRow));
     },
-    [user, profile?.isDemo],
+    [user, profile?.isWorkspace],
   );
 
   const updateChild = useCallback(
     async (childId: string, updates: Partial<Child>) => {
-      // Demo sessions live entirely in memory/localStorage — no Supabase writes
-      if (profile?.isDemo) {
+      // Workspace sessions live entirely in memory/localStorage — no Supabase writes
+      if (profile?.isWorkspace) {
         setChildProfiles((prev) => prev.map((c) => (c.id === childId ? { ...c, ...updates } : c)));
         setActiveChildState((prev) =>
           prev && prev.id === childId ? { ...prev, ...updates } : prev,
@@ -490,16 +488,16 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
         setActiveChildState((prev) => (prev && prev.id === childId ? mapped : prev));
       }
     },
-    [profile?.isDemo],
+    [profile?.isWorkspace],
   );
 
   const addChild = useCallback(
     async (name: string, age: number | null): Promise<Child> => {
       if (!user) throw new Error("Not signed in");
-      // Demo sessions create children locally — no Supabase writes
-      if (profile?.isDemo) {
+      // Workspace sessions create children locally — no Supabase writes
+      if (profile?.isWorkspace) {
         const child: Child = {
-          id: `demo-child-${Date.now().toString(36)}`,
+          id: `workspace-child-${Date.now().toString(36)}`,
           profileId: user.id,
           name,
           age,
@@ -525,7 +523,7 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
       if (typeof window !== "undefined") localStorage.setItem(ACTIVE_CHILD_KEY, mapped.id);
       return mapped;
     },
-    [user, profile?.isDemo],
+    [user, profile?.isWorkspace],
   );
 
   const setActiveChild = useCallback((child: Child) => {
@@ -535,12 +533,12 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
 
   const markOnboarded = useCallback(async () => {
     if (!user) return;
-    // Demo sessions flip the flag locally and persist it on the session
-    if (profile?.isDemo) {
+    // Workspace sessions flip the flag locally and persist it on the session
+    if (profile?.isWorkspace) {
       setProfile((prev) => (prev ? { ...prev, onboarded: true } : prev));
-      const session = loadDemoSession();
-      if (session && typeof window !== "undefined") {
-        localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify({ ...session, onboarding: false }));
+      const session = loadWorkspaceSession();
+      if (session) {
+        localStorage.setItem(WORKSPACE_SESSION_KEY, JSON.stringify({ ...session, onboarding: false }));
       }
       return;
     }
@@ -551,7 +549,7 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
       .select()
       .maybeSingle();
     if (data) setProfile(mapProfile(data as ProfileRow));
-  }, [user, profile?.isDemo]);
+  }, [user, profile?.isWorkspace]);
 
   return (
     <AuthContext.Provider
@@ -572,8 +570,8 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
         updateChild,
         addChild,
         markOnboarded,
-        startDemoSession,
-        setDemoRole,
+        startWorkspaceSession,
+        setWorkspaceRole,
       }}
     >
       {childrenNodes}

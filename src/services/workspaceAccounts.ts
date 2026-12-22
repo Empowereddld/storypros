@@ -1,16 +1,14 @@
-/* ─────────────────────────────────────────────
- * Demo Accounts
- * Canned, no-signup personas for showing off the app. Each one
- * gets a synthetic (non-Supabase) session with full navigation
- * access — see AuthContext's `isDemo` bypass in _authenticated.tsx —
- * plus a bit of seeded progress/shop/subscription data so the
- * parent, SLP, and teacher views don't look empty.
- * ───────────────────────────────────────────── */
+/**
+ * Editor workspace data
+ *
+ * The preview-only workspace uses local sample data so the team can inspect
+ * the app without signing in. It never creates a cloud account or session.
+ */
 import { startPremiumSubscription } from "./subscription";
 
-export type DemoRole = "parent" | "slp" | "teacher";
+export type WorkspaceRole = "parent" | "slp" | "teacher";
 
-export interface DemoPersona {
+export interface WorkspacePersona {
   id: string;
   displayName: string;
   email: string;
@@ -18,35 +16,20 @@ export interface DemoPersona {
   childName: string;
 }
 
-/** The one demo account — one click in, full access to every screen. */
-export const DEMO_PERSONA_ID = "demo-explorer";
 export const WORKSPACE_PERSONA_ID = "preview-workspace";
 
-export const DEMO_PERSONAS: DemoPersona[] = [
-  {
-    id: WORKSPACE_PERSONA_ID,
-    displayName: "App Workspace",
-    email: "workspace@storypros.app",
-    childId: "preview-workspace-child",
-    childName: "Ava",
-  },
-  {
-    id: DEMO_PERSONA_ID,
-    displayName: "Story Pros Demo",
-    email: "demo@storypros.app",
-    childId: "demo-explorer-child",
-    childName: "Ava",
-  },
-];
+export const WORKSPACE_PERSONA: WorkspacePersona = {
+  id: WORKSPACE_PERSONA_ID,
+  displayName: "App Workspace",
+  email: "workspace@storypros.app",
+  childId: "preview-workspace-child",
+  childName: "Ava",
+};
 
-export function getDemoPersona(id: string): DemoPersona | undefined {
-  return DEMO_PERSONAS.find((p) => p.id === id);
-}
+const SEEDED_KEY_PREFIX = "storypros_workspace_seeded_";
 
-const SEEDED_KEY_PREFIX = "storypros_demo_seeded_";
-
-/** Populate a demo persona's child with a bit of realistic-looking progress. Idempotent. */
-export function seedDemoPersonaData(persona: DemoPersona): void {
+/** Populate the local workspace child with realistic-looking sample progress. */
+export function seedWorkspacePersonaData(persona: WorkspacePersona): void {
   if (typeof window === "undefined") return;
   const seededKey = SEEDED_KEY_PREFIX + persona.id;
   if (localStorage.getItem(seededKey) === "true") return;
@@ -104,6 +87,5 @@ export function seedDemoPersonaData(persona: DemoPersona): void {
   localStorage.setItem("storypros_shop", JSON.stringify(shop));
 
   void startPremiumSubscription(persona.childId);
-
   localStorage.setItem(seededKey, "true");
 }

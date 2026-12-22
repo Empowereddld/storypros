@@ -30,7 +30,7 @@ export function PhoneFrame({ children, className, variant = "focus" }: PhoneFram
     );
   }
 
-  // Focused column (login, signup, intro, demo picker)
+  // Focused column (login, signup, intro)
   return (
     <div className="min-h-dvh w-full bg-gradient-to-br from-cream-deep via-cream to-sky/40">
       <div

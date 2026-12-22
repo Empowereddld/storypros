@@ -3,8 +3,8 @@
  *
  * Share this link with anyone reviewing the app.
  * Every screen is listed under collapsible categories;
- * each one has an "Open this screen" jump (via demo
- * mode when sign-in is needed), a suggestion box, and
+ * each one has an "Open this screen" jump (via the preview
+ * workspace when sign-in is needed), a suggestion box, and
  * the list of changes already requested with an
  * open/done toggle. Requests save to the cloud.
  * ───────────────────────────────────────────── */
@@ -13,7 +13,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { db, logSyncError } from "@/services/cloud";
-import { DEMO_PERSONA_ID } from "@/services/demoAccounts";
 import { SCREEN_CATALOG, TOTAL_SCREENS, type CatalogScreen } from "@/data/screenCatalog";
 import { StoryProsLogo } from "@/components/empowered/StoryProsBrand";
 import { ChevronRightIcon } from "@/components/empowered/StoryProsUi";
@@ -227,16 +226,15 @@ function ScreenRow({
   onSubmitted: () => Promise<void> | void;
   onToggleStatus: (row: FeedbackRow) => void;
 }) {
-  const { startDemoSession } = useAuth();
+  const { startWorkspaceSession } = useAuth();
   const openRows = rows.filter((r) => r.status === "open");
 
   function openLive() {
     if (!screen.route) return;
-    // Start the demo session first — it persists in localStorage,
-    // so the new tab picks it up automatically
+    // The editor preview can open protected screens in its local workspace.
+    // On the published site, protected screens still require a real account.
     if (screen.needsAuth) {
-      startDemoSession(
-        DEMO_PERSONA_ID,
+      startWorkspaceSession(
         screen.route.startsWith("/onboarding") ? { onboarding: true } : undefined,
       );
     }

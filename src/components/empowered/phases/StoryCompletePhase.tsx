@@ -81,7 +81,7 @@ export function StoryCompletePhase({
   const [celebrationDone, setCelebrationDone] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { profile } = useAuth();
-  const showFeedbackLink = !!profile && !profile.isDemo;
+  const showFeedbackLink = !!profile && !profile.isWorkspace;
 
   const data = phaseData as StoryCompleteData | undefined;
   const phaseResults = data?.phaseResults ?? [];

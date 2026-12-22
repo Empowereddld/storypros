@@ -32,7 +32,6 @@ function LoginPage() {
               navigate({ to: "/home" });
             }
           }}
-          onDemo={() => navigate({ to: "/demo" })}
         />
         <div className="bg-background pb-6 text-center">
           <Button asChild variant="link" className="min-h-12"><Link to="/playground">Playground · Play without signing in</Link></Button>

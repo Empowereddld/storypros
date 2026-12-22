@@ -6,14 +6,10 @@
  * screens keep their app-style bottom tabs + top-left
  * menu instead.
  *
- * DemoBanner — slim bar shown whenever a demo session
- * is active: restart the onboarding walkthrough or
- * exit the demo from anywhere.
  * ───────────────────────────────────────────── */
 
-import { Link, useNavigate, useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { useAuth } from "@/contexts/AuthContext";
 import { StoryProsLogo } from "./StoryProsBrand";
 import { HomeIcon, BookIcon, MapIcon, MedalIcon, CoinIcon } from "./StoryProsUi";
 import { useLongPressSpeak } from "./SpeakButton";
@@ -133,49 +129,5 @@ export function DesktopNav() {
         </Link>
       </div>
     </header>
-  );
-}
-
-
-/** Slim always-visible bar while a demo session is active */
-export function DemoBanner() {
-  const { profile, startDemoSession, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  if (!profile?.isDemo || profile.isWorkspace) return null;
-
-  async function exitDemo() {
-    await signOut();
-    navigate({ to: "/" });
-  }
-
-  function restartOnboarding() {
-    if (!profile) return;
-    startDemoSession(profile.id, { onboarding: true });
-    navigate({ to: "/intro" });
-  }
-
-  return (
-    <div className="relative z-40 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-secondary px-3 py-1.5 text-secondary-foreground">
-      <span className="text-xs font-extrabold uppercase tracking-wide">Demo mode</span>
-      <button
-        onClick={restartOnboarding}
-        className="rounded-full bg-secondary-foreground/10 px-3 py-1 text-xs font-bold transition-colors hover:bg-secondary-foreground/20"
-      >
-        Replay onboarding
-      </button>
-      <button
-        onClick={() => navigate({ to: "/review" })}
-        className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-card transition-colors hover:bg-primary/90"
-      >
-        Give feedback
-      </button>
-      <button
-        onClick={exitDemo}
-        className="rounded-full bg-secondary-foreground/10 px-3 py-1 text-xs font-bold transition-colors hover:bg-secondary-foreground/20"
-      >
-        Exit demo
-      </button>
-    </div>
   );
 }

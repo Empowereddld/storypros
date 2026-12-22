@@ -1,7 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LandingPage } from "@/components/empowered/LandingPage";
-import { useAuth } from "@/contexts/AuthContext";
-import { DEMO_PERSONA_ID } from "@/services/demoAccounts";
 
 export const Route = createFileRoute("/landingpage")({
   head: () => ({
@@ -26,16 +24,12 @@ export const Route = createFileRoute("/landingpage")({
 });
 
 function LandingPageRoute() {
-  const { startDemoSession } = useAuth();
   const navigate = useNavigate();
 
   return (
     <LandingPage
       onLogin={() => navigate({ to: "/login" })}
-      onDemo={() => {
-        startDemoSession(DEMO_PERSONA_ID);
-        navigate({ to: "/home" });
-      }}
+      onPlayground={() => navigate({ to: "/playground" })}
     />
   );
 }

@@ -1,14 +1,8 @@
 import { Outlet, createRootRoute, HeadContent, Scripts, useNavigate } from "@tanstack/react-router";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { seedDemoAccount } from "@/services/demoSeed";
 import { PhoneFrame } from "@/components/empowered/PhoneFrame";
 import { NotFoundState } from "@/components/empowered/StateScreens";
 import { AdminQuickNav } from "@/components/empowered/AdminQuickNav";
-
-// Seed demo data before React renders (browser only — uses localStorage)
-if (typeof window !== "undefined") {
-  seedDemoAccount();
-}
 
 import appCss from "../styles.css?url";
 import appIcon from "@/assets/story-pros-icon.png";

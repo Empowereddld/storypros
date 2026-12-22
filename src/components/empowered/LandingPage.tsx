@@ -93,8 +93,8 @@ import communityCircleZoomAsset from "@/assets/community-circle-zoom.png.asset.j
 
 interface LandingPageProps {
   onLogin: () => void;
-  /** One click, straight into the live demo */
-  onDemo: () => void;
+  /** Open the standalone games without an account */
+  onPlayground: () => void;
 }
 
 const NAV_LINKS = [
@@ -124,7 +124,7 @@ const SKILL_ICONS: Record<string, React.ComponentType<{ className?: string }>> =
 };
 
 
-export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
+export function LandingPage({ onLogin, onPlayground }: LandingPageProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -143,12 +143,12 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
           </nav>
           <div className="flex items-center gap-2 sm:gap-2.5 lg:gap-3">
             <button
-              onClick={onDemo}
+              onClick={onPlayground}
               className="press-pop inline-flex items-center gap-1.5 whitespace-nowrap rounded-2xl bg-secondary px-3 py-2 text-[13px] font-extrabold text-secondary-foreground shadow-[0_3px_0_0_var(--secondary-deep)] transition-all hover:brightness-105 lg:px-4 lg:text-sm"
             >
               <PaperPlaneIcon className="h-4 w-4 shrink-0" />
-              <span className="lg:hidden">Free Story</span>
-              <span className="hidden lg:inline">Try the Free Story</span>
+              <span className="lg:hidden">Playground</span>
+              <span className="hidden lg:inline">Try the Playground</span>
             </button>
             <button
               onClick={onLogin}
@@ -245,10 +245,10 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
 
               <button
-                onClick={onDemo}
+                onClick={onPlayground}
                 className="press-pop inline-flex h-[52px] w-full max-w-[264px] items-center justify-center gap-2 whitespace-nowrap rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground shadow-[0_4px_0_0_var(--primary-deep)] transition-all hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 sm:h-[56px] sm:w-auto sm:max-w-none sm:px-7 lg:px-7"
               >
-                Try the Free Story
+                Try the Playground
                 <ChevronRightIcon className="h-5 w-5 shrink-0 text-secondary" />
               </button>
               <a
@@ -439,10 +439,10 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
 
           <div className="mt-8 text-center">
             <button
-              onClick={onDemo}
+              onClick={onPlayground}
               className="press-pop inline-flex h-14 items-center justify-center gap-2 rounded-3xl bg-primary px-8 text-base font-extrabold text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              Try the Free Story
+              Try the Playground
               <ChevronRightIcon className="h-5 w-5" />
             </button>
           </div>
@@ -751,7 +751,7 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                 </ul>
                 <div className="flex-1" />
                 <button
-                  onClick={onDemo}
+                  onClick={onPlayground}
                   className="press-pop mt-6 inline-flex h-12 w-full items-center justify-center rounded-3xl border-2 border-primary/60 bg-card text-sm font-extrabold text-primary transition-colors hover:bg-primary/5"
                 >
                   {FREE_TIER.cta}
@@ -858,14 +858,14 @@ export function LandingPage({ onLogin, onDemo }: LandingPageProps) {
                     See if Story Pros feels right for your child.
                   </h2>
                   <p className="mt-3.5 max-w-[38ch] text-base font-medium leading-relaxed text-ink">
-                    Try one complete story free, or join the waitlist for launch updates.
+                    Try the Playground free, or join the waitlist for launch updates.
                   </p>
                   <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
                     <button
-                      onClick={onDemo}
+                      onClick={onPlayground}
                       className="press-pop inline-flex h-[54px] items-center justify-center whitespace-nowrap rounded-3xl bg-primary px-7 text-base font-extrabold text-primary-foreground transition-all hover:brightness-105 sm:min-w-[204px]"
                     >
-                      Try the Free Story
+                      Try the Playground
                     </button>
                     <a
                       href={WAITLIST_URL}

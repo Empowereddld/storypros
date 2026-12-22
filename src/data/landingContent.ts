@@ -296,16 +296,16 @@ export const IN_ACTION = {
 
 export const PRICING_HEADLINE = "Start free. Join when you're ready.";
 export const PRICING_SUBHEAD =
-  "Try one complete story free, then unlock the full Story Pros experience with membership.";
+  "Play in the Playground for free, then create an account to enjoy a complete story and unlock more with membership.";
 
 export const FREE_TIER = {
   title: "Free",
   price: "$0",
-  note: "Free story",
-  body: "Try one complete Story Pros story from beginning to end.",
-  features: ["One complete story", "Every activity in that story", "Family Dashboard preview"],
-  cta: "Try the Free Story",
-  reassurance: "No card needed",
+  note: "Free play",
+  body: "Try our standalone brain-break games, then create an account to enjoy a complete story.",
+  features: ["Six standalone games", "No account needed", "One complete story with a free account"],
+  cta: "Try the Playground",
+  reassurance: "No account needed",
 };
 
 export const MEMBERSHIP_TIER = {

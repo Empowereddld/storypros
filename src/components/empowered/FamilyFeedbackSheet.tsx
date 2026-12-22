@@ -4,7 +4,7 @@
  * Rows go to screen_feedback under the
  * "beta-family-feedback" screen key so the team
  * sees them on /review under "Beta families".
- * Callers hide the entry points in demo mode.
+ * Callers hide the entry points in the local editor workspace.
  * ───────────────────────────────────────────── */
 
 import { useState } from "react";

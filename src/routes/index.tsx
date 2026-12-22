@@ -3,7 +3,6 @@ import { useEffect, useRef } from "react";
 import { PhoneFrame } from "@/components/empowered/PhoneFrame";
 import { LandingPage } from "@/components/empowered/LandingPage";
 import { useAuth } from "@/contexts/AuthContext";
-import { DEMO_PERSONA_ID } from "@/services/demoAccounts";
 import { hasSeenIntro } from "@/lib/introSeen";
 
 export const Route = createFileRoute("/")({
@@ -19,7 +18,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { user, profile, children, loading, startDemoSession } = useAuth();
+  const { user, profile, children, loading } = useAuth();
   const navigate = useNavigate();
   // Redirect exactly once: object identities from the auth context can change
   // on every render, and re-firing navigate() loops the router.
@@ -52,18 +51,11 @@ function Index() {
     );
   }
 
-  // One click, straight into the live demo (the in-app demo bar
-  // offers "Replay onboarding" and "Exit demo" from anywhere)
-  function startDemo() {
-    startDemoSession(DEMO_PERSONA_ID);
-    navigate({ to: "/home" });
-  }
-
   // Signed out — the public front door
   return (
     <LandingPage
       onLogin={() => navigate({ to: "/login" })}
-      onDemo={startDemo}
+      onPlayground={() => navigate({ to: "/playground" })}
     />
   );
 }

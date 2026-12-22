@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import childAvatar from "@/assets/child-avatar.png";
 import { useAuth, type Child } from "@/contexts/AuthContext";
-import type { DemoRole } from "@/services/demoAccounts";
+import type { WorkspaceRole } from "@/services/workspaceAccounts";
 import { cn } from "@/lib/utils";
 import { isPremium } from "@/services/subscription";
 import { createInviteCode } from "@/services/slp";
@@ -21,7 +21,7 @@ interface SettingsScreenProps {
 
 type Section = "main" | "add-child" | "edit-child" | "delete-account";
 
-const DEMO_ROLE_OPTIONS: { role: DemoRole; label: string }[] = [
+const WORKSPACE_ROLE_OPTIONS: { role: WorkspaceRole; label: string }[] = [
   { role: "parent", label: "Parent/Child" },
   { role: "slp", label: "SLP" },
   { role: "teacher", label: "Teacher" },
@@ -37,7 +37,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
     updateChild,
     addChild,
     signOut,
-    setDemoRole,
+    setWorkspaceRole,
   } = useAuth();
 
   const [section, setSection] = useState<Section>("main");
@@ -64,8 +64,8 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
     onClose();
   }
 
-  function handleDemoRoleSwitch(role: DemoRole) {
-    setDemoRole(role);
+  function handleWorkspaceRoleSwitch(role: WorkspaceRole) {
+    setWorkspaceRole(role);
     onNavigate?.(role === "parent" ? "home" : "slp");
   }
 
@@ -146,7 +146,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
     return (
       <DeleteAccountSection
         email={user?.email || profile?.email || ""}
-        isDemo={!!profile?.isDemo}
+        isWorkspace={!!profile?.isWorkspace}
         childIds={children.map((child) => child.id)}
         onBack={() => setSection("main")}
       />
@@ -246,14 +246,14 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
             </div>
           </SettingsSection>
 
-          {FEATURES.slp && profile?.isDemo && (
-            <SettingsSection title="Demo mode">
+          {FEATURES.slp && profile?.isWorkspace && (
+            <SettingsSection title="Workspace preview">
               <div className="px-4 py-4">
                 <div className="flex gap-2">
-                  {DEMO_ROLE_OPTIONS.map((option) => (
+                  {WORKSPACE_ROLE_OPTIONS.map((option) => (
                     <button
                       key={option.role}
-                      onClick={() => handleDemoRoleSwitch(option.role)}
+                      onClick={() => handleWorkspaceRoleSwitch(option.role)}
                       className={cn(
                         "flex-1 rounded-lg border px-3 py-2 text-[13px] font-semibold transition-colors",
                         profile.role === option.role
@@ -282,7 +282,7 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
             <RowButton onClick={() => onNavigate?.("privacy")} title="Privacy & data" />
             <RowButton onClick={() => setSection("delete-account")} title="Delete my account" />
             <RowButton onClick={() => onNavigate?.("support")} title="Help & support" />
-            {!profile?.isDemo && (
+            {!profile?.isWorkspace && (
               <RowButton onClick={() => setFeedbackOpen(true)} title="Send beta feedback" />
             )}
             <RowButton onClick={() => onNavigate?.("terms")} title="Terms of Use" />
@@ -367,7 +367,7 @@ function EditChildSection({
   onSave: (updates: Partial<Child>) => void;
 }) {
   const { setActiveChild, activeChild, profile } = useAuth();
-  const isDemo = !!profile?.isDemo;
+  const isWorkspace = !!profile?.isWorkspace;
   const [name, setName] = useState(child.name);
   const [age, setAge] = useState<number | null>(child.age);
   const [ttsSpeed, setTtsSpeed] = useState(child.ttsSpeed);
@@ -384,7 +384,7 @@ function EditChildSection({
 
   function handleSave() {
     const updates: Partial<Child> = { ttsSpeed };
-    if (!isDemo) {
+    if (!isWorkspace) {
       if (trimmedName && trimmedName !== child.name) updates.name = trimmedName;
       if (age !== child.age) updates.age = age;
     }
@@ -432,12 +432,12 @@ function EditChildSection({
         )}
 
         <SettingsGroup title="Profile">
-          {isDemo ? (
+          {isWorkspace ? (
             <>
               <SettingsRow label="Name" value={child.name} />
               <SettingsRow label="Age" value={child.age ? String(child.age) : "-"} />
               <p className="px-4 py-3 text-xs font-semibold text-ink-soft">
-                Editing name and age is not available in demo mode
+                Editing name and age is not available in the editor workspace
               </p>
             </>
           ) : (
@@ -542,7 +542,7 @@ function EditChildSection({
       </div>
 
       <div className="relative z-10 px-5 pb-5">
-        <TactileButton onClick={handleSave} disabled={!isDemo && !trimmedName}>
+        <TactileButton onClick={handleSave} disabled={!isWorkspace && !trimmedName}>
           Save Changes
         </TactileButton>
       </div>
@@ -552,12 +552,12 @@ function EditChildSection({
 
 function DeleteAccountSection({
   email,
-  isDemo,
+  isWorkspace,
   childIds,
   onBack,
 }: {
   email: string;
-  isDemo: boolean;
+  isWorkspace: boolean;
   childIds: string[];
   onBack: () => void;
 }) {
@@ -606,9 +606,9 @@ function DeleteAccountSection({
           </p>
         </section>
 
-        {isDemo ? (
+        {isWorkspace ? (
           <p className="mt-5 rounded-2xl bg-accent/50 px-4 py-3 text-center text-sm font-semibold text-ink-soft">
-            Not available in demo mode
+            Not available in the editor workspace
           </p>
         ) : (
           <div className="mt-5 space-y-4">

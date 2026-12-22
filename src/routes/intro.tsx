@@ -20,8 +20,7 @@ function IntroPage() {
   const navigate = useNavigate();
   const { user, profile } = useAuth();
 
-  // Signed-in users (incl. demo onboarding walkthroughs) continue into
-  // onboarding; brand-new visitors continue to signup.
+  // Signed-in users continue into onboarding; brand-new visitors continue to signup.
   const next = () => {
     markIntroSeen();
     if (user && profile && !profile.onboarded) {
