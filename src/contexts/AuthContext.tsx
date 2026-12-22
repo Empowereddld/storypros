@@ -16,6 +16,7 @@ import { setActiveProgressChild } from "@/services/progress";
 import { hydrateOwnedFromCloud } from "@/services/shop";
 import { hydrateSubscriptionsFromCloud } from "@/services/subscription";
 import { getDemoPersona, seedDemoPersonaData, type DemoRole } from "@/services/demoAccounts";
+import { isWorkspacePreview } from "@/lib/workspacePreview";
 
 // ── Types ──
 
@@ -27,6 +28,8 @@ export interface Profile {
   onboarded: boolean;
   /** True for canned demo personas — grants full navigation regardless of `role` (see _authenticated.tsx). */
   isDemo?: boolean;
+  /** Editor-only local workspace, using the same offline stores as demo sessions. */
+  isWorkspace?: boolean;
 }
 
 export interface Child {
@@ -63,7 +66,7 @@ interface AuthContextType {
   addChild: (name: string, age: number | null) => Promise<Child>;
   markOnboarded: () => Promise<void>;
   /** Start a canned demo persona's session (no Supabase auth involved). */
-  startDemoSession: (personaId: string, options?: { onboarding?: boolean }) => void;
+  startDemoSession: (personaId: string, options?: { onboarding?: boolean; workspace?: boolean }) => void;
   /** Switch which role a demo session previews (parent/child, SLP, teacher). No-op outside demo mode. */
   setDemoRole: (role: DemoRole) => void;
 }
@@ -128,13 +131,16 @@ interface DemoSession {
   role: DemoRole;
   /** True = walk through onboarding from scratch (no child yet, onboarded=false) */
   onboarding?: boolean;
+  workspace?: boolean;
 }
 
 function loadDemoSession(): DemoSession | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(DEMO_SESSION_KEY);
-    return raw ? (JSON.parse(raw) as DemoSession) : null;
+    const session = raw ? (JSON.parse(raw) as DemoSession) : null;
+    if (session?.workspace && !isWorkspacePreview()) return null;
+    return session;
   } catch {
     return null;
   }
@@ -153,6 +159,7 @@ function buildDemoAuthState(session: DemoSession) {
     // so admins experience the flow exactly as a new family does
     onboarded: !session.onboarding,
     isDemo: true,
+    isWorkspace: session.workspace === true,
   };
   if (session.onboarding) {
     return { user, profile, child: null as Child | null };
@@ -379,14 +386,15 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
     setActiveChildState(null);
   }, []);
 
-  const startDemoSession = useCallback((personaId: string, options?: { onboarding?: boolean }) => {
+  const startDemoSession = useCallback((personaId: string, options?: { onboarding?: boolean; workspace?: boolean }) => {
+    if (options?.workspace && !isWorkspacePreview()) return;
     const persona = getDemoPersona(personaId);
     if (!persona) return;
     const onboarding = options?.onboarding === true;
     if (!onboarding) {
       seedDemoPersonaData(persona);
     }
-    const session: DemoSession = { personaId, role: "parent", onboarding };
+    const session: DemoSession = { personaId, role: "parent", onboarding, workspace: options?.workspace === true };
     const built = buildDemoAuthState(session);
     if (!built) return;
     if (typeof window !== "undefined") {

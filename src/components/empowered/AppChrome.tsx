@@ -142,7 +142,7 @@ export function DemoBanner() {
   const { profile, startDemoSession, signOut } = useAuth();
   const navigate = useNavigate();
 
-  if (!profile?.isDemo) return null;
+  if (!profile?.isDemo || profile.isWorkspace) return null;
 
   async function exitDemo() {
     await signOut();
@@ -150,7 +150,8 @@ export function DemoBanner() {
   }
 
   function restartOnboarding() {
-    startDemoSession(profile!.id, { onboarding: true });
+    if (!profile) return;
+    startDemoSession(profile.id, { onboarding: true });
     navigate({ to: "/intro" });
   }
 

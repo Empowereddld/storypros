@@ -20,8 +20,16 @@ export interface DemoPersona {
 
 /** The one demo account — one click in, full access to every screen. */
 export const DEMO_PERSONA_ID = "demo-explorer";
+export const WORKSPACE_PERSONA_ID = "preview-workspace";
 
 export const DEMO_PERSONAS: DemoPersona[] = [
+  {
+    id: WORKSPACE_PERSONA_ID,
+    displayName: "App Workspace",
+    email: "workspace@storypros.app",
+    childId: "preview-workspace-child",
+    childName: "Ava",
+  },
   {
     id: DEMO_PERSONA_ID,
     displayName: "Story Pros Demo",
