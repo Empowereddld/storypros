@@ -42,7 +42,7 @@ for (const host of ["storypros.lovable.app", "example.com", "id-preview--abc.evi
             await expect(page.get_by_role("heading", name="Playground", exact=True)).to_be_visible()
             print("PASS: old /demo links redirect to Playground")
 
-            for path, heading in [("/login", "Welcome back"), ("/signup", "Create your account")]:
+            for path, heading in [("/login", "Welcome back"), ("/signup", "Create your free account")]:
                 await page.goto(f"{BASE}{path}", wait_until="domcontentloaded")
                 await expect(page.get_by_role("heading", name=heading, exact=True)).to_be_visible()
                 await expect(page.get_by_text(re.compile("demo", re.I))).to_have_count(0)
