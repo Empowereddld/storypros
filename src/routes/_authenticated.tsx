@@ -21,7 +21,10 @@ function AuthenticatedLayout() {
   if (loading) {
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary" aria-label="Loading" />
+        <div
+          className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
+          aria-label="Loading"
+        />
       </div>
     );
   }
@@ -50,7 +53,7 @@ function AuthenticatedLayout() {
     }
 
     // Parents who haven't onboarded must finish onboarding first —
-    // starting with the four child-friendly intro screens at /intro.
+    // starting with the welcome at /intro.
     if (!isSlpRole && profile && !profile.onboarded && !path.startsWith("/onboarding")) {
       return <RedirectOnce to={hasSeenIntro() ? "/onboarding/profile" : "/intro"} />;
     }
@@ -66,7 +69,6 @@ function AuthenticatedLayout() {
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-gradient-to-b from-white via-accent/20 to-accent/45">
       {!hideDesktopNav && <DesktopNav />}
-
 
       <div className="relative flex-1 overflow-y-auto no-scrollbar">
         <div className="relative mx-auto h-full w-full lg:max-w-5xl">

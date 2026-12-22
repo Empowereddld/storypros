@@ -1,0 +1,189 @@
+.scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 20rem;
+  background: radial-gradient(ellipse at center, #fff, #ede6ff);
+  isolation: isolate;
+  overflow: hidden;
+  color: #29203e;
+}
+
+@media (max-aspect-ratio: 111/100) {
+  .scene {
+    min-height: min(37rem, 175vw);
+  }
+}
+
+.scene canvas,
+.skip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene[data-phase="loading"] canvas,
+.scene[data-phase="loading"] .copy,
+.scene[data-phase="fallback"] canvas {
+  visibility: hidden;
+}
+
+.skip {
+  cursor: pointer;
+  z-index: 1;
+  touch-action: manipulation;
+}
+
+.scene button:focus-visible {
+  outline: 3px solid #6026ad;
+  outline-offset: 5px;
+}
+.scene .skip:focus-visible {
+  outline-offset: -6px;
+}
+
+/* The illustration sets the column and type scale as the viewport changes. */
+.copy {
+  position: absolute;
+  top: var(--top);
+  left: var(--column);
+  transform: translateX(-50%);
+  width: min(95%, max(17rem, calc(352 * var(--u))));
+  text-align: center;
+}
+.scene[data-layout="wide"] .copy {
+  width: min(47%, calc(417 * var(--u)));
+}
+.scene[data-phase="fallback"] .copy {
+  --u: min(1px, 0.26vw);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.copy h1 {
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.042em;
+  color: #371860;
+  font-size: calc(34 * var(--u));
+}
+.copy h1 span {
+  display: table;
+  margin: 0.018em auto 0;
+  position: relative;
+  color: #6b2bb8;
+  font-weight: 800;
+  font-size: calc(46 * var(--u));
+  letter-spacing: -0.044em;
+}
+.copy h1 svg {
+  height: 0.29em;
+  position: absolute;
+  width: 98%;
+  top: 99%;
+  left: 2%;
+  overflow: visible;
+  stroke: #ffbd08;
+  stroke-linecap: round;
+  stroke-width: 6;
+}
+.copy p {
+  margin-top: calc(31 * var(--u));
+  text-wrap: balance;
+  font-size: max(1rem, calc(18.5 * var(--u)));
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.copy strong {
+  font-weight: 700;
+  color: #5c229f;
+}
+
+.start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, calc(305 * var(--u)));
+  height: max(48px, calc(56 * var(--u)));
+  margin: calc(35 * var(--u)) auto 0;
+  border-radius: 99rem;
+  color: white;
+  background: linear-gradient(180deg, #6e2eb9, #5b1c9d);
+  box-shadow:
+    0 calc(5 * var(--u)) 0 #36115f,
+    0 calc(11 * var(--u)) calc(22 * var(--u)) -9px #5f279859;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-size: max(1rem, calc(18.6 * var(--u)));
+  gap: calc(17 * var(--u));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.start svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.start:hover {
+  filter: brightness(1.06);
+}
+.start:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #36115f;
+}
+.start:disabled {
+  cursor: default;
+}
+
+.scene[data-layout="wide"] h1 {
+  font-size: calc(46 * var(--u));
+}
+.scene[data-layout="wide"] h1 span {
+  font-size: calc(62 * var(--u));
+}
+.scene[data-layout="wide"] p {
+  margin-top: calc(40 * var(--u));
+  font-size: max(1rem, calc(22.5 * var(--u)));
+}
+.scene[data-layout="wide"] .start {
+  height: max(48px, calc(60 * var(--u)));
+  width: min(100%, max(210px, calc(300 * var(--u))));
+  font-size: max(1rem, calc(20 * var(--u)));
+  margin-top: calc(43 * var(--u));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-phase="playing"] h1 {
+    animation: arrive 0.55s 3.07s ease-out backwards;
+  }
+  .scene[data-phase="playing"] p {
+    animation: arrive 0.5s 3.24s ease-out backwards;
+  }
+  .scene[data-phase="playing"] .start {
+    animation: arrive 0.52s 3.42s ease-out backwards;
+  }
+  .scene[data-phase="playing"] path {
+    stroke-dasharray: 1;
+    animation: underline 0.59s 3.47s ease-in-out backwards;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(22 * var(--u)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes underline {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

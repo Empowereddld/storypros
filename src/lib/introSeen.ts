@@ -1,9 +1,4 @@
-/**
- * Tracks whether the signed-in user has already moved past the four
- * child-friendly intro screens in this browser session. Kept in
- * sessionStorage so an un-onboarded user isn't trapped in the intro loop
- * (and so a fresh sign-up always sees it once).
- */
+/** Remember this session’s welcome so profile setup can resume directly. */
 const KEY = "storypros:intro-seen";
 
 export function hasSeenIntro(): boolean {

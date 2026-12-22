@@ -98,8 +98,8 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
     screens: [
       {
         key: "intro-carousel",
-        label: "Intro carousel",
-        description: "The welcome slides that introduce Story Pros before account setup.",
+        label: "Welcome to Story Pros",
+        description: "The paper airplane animation and welcome with Dan and Daria.",
         route: "/intro",
       },
       {
