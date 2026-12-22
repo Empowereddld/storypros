@@ -15,6 +15,13 @@
       "when": 1796552340000,
       "tag": "0001_fix_feedback_status_check",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797905550940,
+      "tag": "0002_restrict_stories_read",
+      "breakpoints": true
     }
   ]
 }
