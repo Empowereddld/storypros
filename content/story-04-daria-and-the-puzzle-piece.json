@@ -8,7 +8,7 @@
   "slides": [
     {
       "position": 1,
-      "text": "After lunch, Daria built a puzzle with her friend.",
+      "text": "After lunch, Daria built a puzzle with her friend Dan.",
       "story_element": "character",
       "image": "slide-01.webp"
     },
@@ -743,7 +743,7 @@
   "sequencing_frames": [
     {
       "correct_position": 1,
-      "caption": "After lunch, Daria built a puzzle with her friend.",
+      "caption": "After lunch, Daria built a puzzle with her friend Dan.",
       "image": "slide-01.webp"
     },
     {
