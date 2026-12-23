@@ -50,6 +50,13 @@
       "when": 1798056016233,
       "tag": "0006_activate_storypros_family_report_age",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798057690762,
+      "tag": "0007_storypros_village_shop",
+      "breakpoints": true
     }
   ]
 }
