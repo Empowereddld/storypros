@@ -110,7 +110,8 @@ def main():
         print("PASS  Multi-select, conflicting choices, keyboard and private response")
 
         submit.click()
-        expect(page).to_have_url(BASE + "/map")
+        expect(page).to_have_url(BASE + "/home")
+        expect(page.get_by_role("heading", name="Hi, Test!")).to_be_visible()
         assert page.evaluate("""() => {
             const session = JSON.parse(localStorage.getItem("storypros_workspace_session"));
             return session.onboarding === false && !!localStorage.getItem("storypros_active_child");

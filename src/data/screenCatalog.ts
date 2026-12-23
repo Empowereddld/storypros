@@ -141,7 +141,7 @@ export const SCREEN_CATALOG: CatalogCategory[] = [
         key: "home-dashboard",
         label: "Home",
         description:
-          "The child's home: greeting, next story card, adventure map link, quick stats, bottom tabs (tablet) or top nav (laptop).",
+          "Story Village with five labelled places and a Dashboard for reading progress, coins and new words.",
         route: "/home",
         needsAuth: true,
       },

@@ -1,510 +1,426 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
-
-import { cn } from "@/lib/utils";
-import { useAuth } from "@/contexts/AuthContext";
-import { getCompletedStoryIds, getPaperPlanes, getPlayedDates } from "@/services/progress";
-import { getContinueStory, type ContinueInfo } from "@/services/continueStory";
-import { resolveStoryImage } from "@/services/storyImages";
-import { getCatalogByCategory, getOwnedItems } from "@/services/shop";
-import type { VocabularyWord } from "@/types/story";
-import { TactileButton } from "@/components/empowered/TactileButton";
-import { MiniPlane, LockIcon, Star, StoryProsLogo } from "@/components/empowered/StoryProsBrand";
-import { SpeakButton } from "@/components/empowered/SpeakButton";
-import treasureChest from "@/assets/treasure-chest.png";
-
-
-
-import { GrownUpsButton } from "@/components/empowered/GrownUpsButton";
+import { useEffect, useRef, useState } from "react";
 import {
-  AppBottomNav,
-  BookIcon,
-  ChevronRightIcon,
-  CoinIcon,
-  CurrencyBadge,
-  MedalIcon,
-  StarIcon,
-} from "@/components/empowered/StoryProsUi";
+  ArrowLeft,
+  Armchair,
+  BookOpen,
+  Coins,
+  Gift,
+  House,
+  LayoutDashboard,
+  Map,
+  Menu,
+  MessageCircle,
+  Send,
+  SlidersHorizontal,
+  Sparkles,
+  Store,
+  UserRound,
+  Volume2,
+  VolumeX,
+  Wind,
+} from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import { getPaperPlanes } from "@/services/progress";
+import logo from "@/assets/story-pros-logo.png";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { GrownUpsButton } from "./GrownUpsButton";
+import { useLongPressSpeak } from "./SpeakButton";
+import { useMedia } from "./village/useMedia";
+import { StoryVillage, type Place } from "./village/StoryVillage";
+import { ReadingDashboard } from "./village/ReadingDashboard";
+import { drawAvatar } from "./village/avatar";
+import { stopSound } from "./village/sound";
+import "./village/Village.css";
+
+const links = {
+  Village: [House, "#8056d4"],
+  "Story Portal": [BookOpen, "#227cbe"],
+  "Take Flight": [Send, "#008670"],
+  "My Avatar": [UserRound, "#824bc9"],
+  "My Room": [Armchair, "#d85148"],
+  Shop: [Store, "#dd6939"],
+  Rewards: [Gift, "#bd791d"],
+  Dashboard: [LayoutDashboard, "#6b43be"],
+} as const;
+type LinkName = keyof typeof links;
+type Panel = "Menu" | "Settings" | "My Avatar" | "Community" | "Take Flight" | "My Room";
+const dock: LinkName[] = ["My Avatar", "Rewards", "Dashboard"];
+const villageLinks: LinkName[] = ["Village", "Story Portal", ...dock];
+const dashboardLinks = Object.keys(links) as LinkName[];
+
+function NavButton({
+  name,
+  active,
+  onOpen,
+}: {
+  name: LinkName;
+  active: boolean;
+  onOpen: () => void;
+}) {
+  const [Icon, color] = links[name];
+  const { handlers, didSpeak } = useLongPressSpeak(name);
+  return (
+    <button
+      {...handlers}
+      aria-current={active ? "page" : undefined}
+      onClick={(e) => {
+        if (!e.detail || !didSpeak()) onOpen();
+      }}
+    >
+      <Icon aria-hidden style={{ color: active ? "white" : color }} />
+      {name}
+    </button>
+  );
+}
+
+function usePreference(key: string, fallback: boolean) {
+  const [enabled, set] = useState(() => {
+    try {
+      return (window.localStorage.getItem(key) ?? String(fallback)) === "true";
+    } catch {
+      return fallback;
+    }
+  });
+  function update(value: boolean) {
+    set(value);
+    try {
+      window.localStorage.setItem(key, String(value));
+    } catch {
+      /* Keep the in-memory setting. */
+    }
+  }
+  return [enabled, update] as const;
+}
+
+function AvatarPortrait() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(1, 0, 0, 1, 160, 404);
+    ctx.clearRect(-160, -404, 320, 440);
+    drawAvatar(ctx, 2, 0, 0, 0);
+  }, []);
+  return (
+    <canvas
+      aria-label="Your Village avatar"
+      role="img"
+      className="mx-auto w-40"
+      ref={canvas}
+      width={320}
+      height={440}
+    />
+  );
+}
 
 interface HomeDashboardScreenProps {
   childName: string;
-  onReset: () => void;
-  onNavigate: (destination: string, storyId?: string) => void;
+  dashboard: boolean;
+  onNavigate: (
+    destination:
+      | "home"
+      | "dashboard"
+      | "library"
+      | "map"
+      | "achievements"
+      | "shop"
+      | "feedback"
+      | "story"
+      | "settings",
+    storyId?: string,
+  ) => void;
 }
-
-const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-/** Monday-first list of the current week's dates as YYYY-MM-DD */
-function currentWeekDates(): string[] {
-  const now = new Date();
-  const dayOfWeek = (now.getDay() + 6) % 7; // 0 = Monday
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - dayOfWeek);
-  return DAY_LABELS.map((_, i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  });
-}
-
-export function HomeDashboardScreen({ childName, onNavigate }: HomeDashboardScreenProps) {
+export function HomeDashboardScreen({
+  childName,
+  dashboard,
+  onNavigate,
+}: HomeDashboardScreenProps) {
   const { activeChild, children } = useAuth();
-  const navigate = useNavigate();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
+  const firstName = childName.trim().split(/\s+/)[0] || "Story Pro";
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const [sound, setSound] = usePreference("storypros_village_sound", true);
+  const [quietMotion, setQuietMotion] = usePreference("storypros_village_reduce_motion", false);
+  const systemReduce = useMedia("(prefers-reduced-motion: reduce)");
+  const reduce = systemReduce || quietMotion;
+  const title = useRef<HTMLHeadingElement>(null);
 
-  const [progressVersion, setProgressVersion] = useState(0);
+  const [, refresh] = useState(0);
   useEffect(() => {
-    const onUpdate = () => setProgressVersion((v) => v + 1);
-    window.addEventListener("storypros:progress-updated", onUpdate);
-    // Cloud hydration can finish before this listener attaches — re-read once on mount
-    // so the coin total here always matches the counter in the top nav.
-    onUpdate();
-    return () => window.removeEventListener("storypros:progress-updated", onUpdate);
+    const update = () => refresh((prior) => prior + 1);
+    const events = [
+      "progress-updated",
+      "subscriptions-updated",
+      "collectibles-updated",
+      "coin-earned",
+    ];
+    for (const event of events) window.addEventListener("storypros:" + event, update);
+    update();
+    return () => {
+      for (const event of events) window.removeEventListener("storypros:" + event, update);
+    };
   }, []);
-
-  const completedCount = getCompletedStoryIds().length;
   const coins = getPaperPlanes();
-  const playedDates = getPlayedDates();
-  const cont = useMemo<ContinueInfo | null>(
-    () => getContinueStory(childId),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [childId, progressVersion],
-  );
 
-  const week = useMemo(currentWeekDates, [progressVersion]);
-  const today = week[(new Date().getDay() + 6) % 7];
-  const doneToday = playedDates.includes(today);
-  const daysThisWeek = week.filter((d) => playedDates.includes(d)).length;
-
-  const firstName = (childName || "Story Pro").trim().split(/\s+/)[0];
-  const cover = cont
-    ? resolveStoryImage(cont.story.id, cont.story.slides[0]?.image || "slide-01.webp")
-    : null;
-
-  const greeting = `Hi, ${firstName}!`;
-  const subtitle = doneToday
-    ? "You did your story today. Great work!"
-    : cont?.status === "in-progress"
-      ? "Let's finish your story and keep your streak going!"
-      : cont?.status === "replay"
-        ? "You finished every story. Read a favourite again!"
-        : "Let's start your story and build your streak!";
-
-  const ctaLabel =
-    cont?.status === "in-progress"
-      ? "Continue Reading"
-      : cont?.status === "replay"
-        ? "Read Again"
-        : "Start Story";
-
-  function openContinue() {
-    if (!cont) return;
-    onNavigate("story", cont.story.id);
+  useEffect(() => {
+    setPanel(null);
+    title.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [dashboard, childId]);
+  function toggleSound(enabled: boolean) {
+    if (!enabled) stopSound();
+    setSound(enabled);
   }
-
-  return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden bg-background lg:h-[calc(100dvh-5rem-1px)]">
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        <div className="absolute inset-0 bg-gradient-to-b from-white via-accent/15 to-accent/35" />
-        <div className="absolute -left-12 top-32 h-28 w-40 rounded-full bg-accent/50 blur-2xl" />
-        <div className="absolute -right-12 top-24 h-32 w-44 rounded-full bg-sky/50 blur-2xl" />
-        <Star className="absolute left-12 top-28 h-4 w-4 text-secondary animate-sparkle" />
-        <Star className="absolute right-8 top-36 h-5 w-5 text-secondary animate-sparkle" />
-        <MiniPlane className="absolute right-16 top-9 h-8 w-8 rotate-[18deg] text-secondary drop-shadow-md animate-float" />
-      </div>
-
-      {/* App-style header for phones/tablets — laptop uses the top DesktopNav.
-          No settings/account controls here: those live behind Grown-ups. */}
-      <header className="relative z-30 flex shrink-0 items-center justify-between gap-2 px-5 pb-1 pt-3 lg:hidden">
-        <StoryProsLogo layout="row" size="md" className="scale-90" />
-        <CurrencyBadge
-          count={coins}
-          onClick={() => onNavigate("shop")}
-          className="min-h-11 px-4 py-2.5 text-base"
-        />
-      </header>
-
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto no-scrollbar px-4 pb-28 pt-1 sm:overflow-hidden sm:pb-24 lg:px-8 lg:pb-7 lg:pt-4">
-        <div className="mx-auto flex w-full max-w-[1180px] flex-col sm:min-h-0 sm:flex-1">
-          {/* ── Greeting ── */}
-          <div className="flex shrink-0 items-end justify-between gap-3">
-            <div className="min-w-0">
-              <h1 className="text-[26px] font-extrabold leading-tight text-primary lg:text-[34px]">
-                {greeting}
-              </h1>
-              <p className="mt-0.5 truncate text-[14px] font-medium text-ink-soft lg:text-[16px]">
-                {subtitle}
-              </p>
-            </div>
-            <div className="hidden shrink-0 sm:block">
-              <GrownUpsButton onEnter={() => navigate({ to: "/settings" })} />
-            </div>
-          </div>
-
-          {/* ── Hero story + right rail ── */}
-          <div className="mt-3 sm:grid sm:min-h-0 sm:flex-1 sm:grid-cols-[minmax(0,1fr)_300px] sm:items-stretch sm:gap-4 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
-            <div className="flex min-h-0 min-w-0">
-              {cont && (
-                <article className="flex min-h-0 w-full flex-col overflow-hidden rounded-[28px] bg-card p-2.5 shadow-soft animate-slide-up lg:rounded-[32px] lg:p-3">
-                  <div className="relative h-[190px] w-full shrink-0 overflow-hidden rounded-[22px] bg-accent/40 sm:h-auto sm:min-h-0 sm:flex-1">
-                    {cover ? (
-                      <img
-                        src={cover}
-                        alt=""
-                        className="h-full w-full object-cover object-[50%_35%]"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-accent text-primary">
-                        <BookOpen className="h-16 w-16" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="shrink-0 px-2 pb-1 pt-3 lg:px-3">
-                    <div className="flex items-center gap-3">
-                      <span
-                        aria-hidden
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary lg:h-12 lg:w-12"
-                      >
-                        <BookIcon className="h-6 w-6" />
-                      </span>
-                      <h2 className="min-w-0 flex-1 truncate text-[20px] font-extrabold leading-[1.15] text-primary lg:text-[26px]">
-                        {cont.story.title}
-                      </h2>
-                      <SpeakButton
-                        text={cont.story.title}
-                        label="Hear the story title"
-                        tone="primary"
-                        size="sm"
-                      />
-                    </div>
-
-                    <div className="mt-3 rounded-[18px] bg-accent/25 px-4 py-2.5">
-                      {cont.percent >= 100 ? (
-                        <p className="text-center text-[14px] font-extrabold text-primary">
-                          Story complete!
-                        </p>
-                      ) : (
-                        <>
-                          <div className="flex items-center justify-between text-[13px] font-extrabold">
-                            <span className="text-ink-soft">
-                              {cont.status === "in-progress"
-                                ? `Part ${cont.phaseIndex} of ${cont.totalPhases}`
-                                : `Part 1 of ${cont.totalPhases}`}
-                            </span>
-                            <span className="text-primary">
-                              {cont.percent === 0 ? "Not started yet" : `${cont.percent}% complete`}
-                            </span>
-                          </div>
-                          {/* Inset ring keeps the empty (0%) track readable instead of
-                              looking like a rendering glitch. */}
-                          <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full border border-primary/15 bg-card">
-                            <div
-                              className="h-full rounded-full bg-primary transition-all duration-500"
-                              style={{
-                                width: `${Math.max(cont.percent, cont.status === "in-progress" ? 6 : 0)}%`,
-                              }}
-                            />
-                          </div>
-
-                        </>
-                      )}
-                    </div>
-
-                      <TactileButton className="mt-3 w-full" onClick={openContinue} noShadow>
-                        {ctaLabel} <ChevronRightIcon className="h-5 w-5 text-secondary" />
-                      </TactileButton>
-                  </div>
-                </article>
-              )}
-            </div>
-
-            {/* Right rail — compact stack that shares the same viewport height */}
-            <aside className="mt-3 grid min-h-0 grid-cols-1 gap-3 sm:mt-0 sm:grid-rows-[auto_auto_minmax(0,1fr)] sm:overflow-hidden lg:gap-4">
-              <WeekStrip week={week} playedDates={playedDates} days={daysThisWeek} today={today} />
-              <CoinsCard coins={coins} onOpenShop={() => onNavigate("shop")} />
-              <BadgesCard
-                childId={childId}
-                completedCount={completedCount}
-                onSeeAll={() => onNavigate("achievements")}
-              />
-            </aside>
-          </div>
-
-          {cont && cont.story.vocabulary_words.length > 0 && (
-            <WordsStrip
-              storyId={cont.story.id}
-              words={cont.story.vocabulary_words}
-              onViewAll={() => onNavigate("library")}
-            />
-          )}
-
-          <div className="mt-5 flex shrink-0 justify-center sm:hidden">
-            <GrownUpsButton onEnter={() => navigate({ to: "/settings" })} />
-          </div>
-        </div>
-      </div>
-
-      <AppBottomNav active="home" onNavigate={(dest) => onNavigate(dest)} />
-    </div>
+  function show(which: Panel) {
+    if (!panel) opener.current = document.activeElement as HTMLElement | null;
+    setPanel(which);
+  }
+  function open(name: LinkName | Place) {
+    switch (name) {
+      case "Village":
+        setPanel(null);
+        onNavigate("home");
+        break;
+      case "Dashboard":
+        setPanel(null);
+        onNavigate("dashboard");
+        break;
+      case "Story Portal":
+        onNavigate("library");
+        break;
+      case "Shop":
+        onNavigate("shop");
+        break;
+      case "Rewards":
+        onNavigate("achievements");
+        break;
+      default:
+        show(name);
+    }
+  }
+  const current = dashboard ? "Dashboard" : "Village";
+  const grown = <GrownUpsButton village onEnter={() => onNavigate("settings")} />;
+  const item = (name: LinkName) => (
+    <NavButton key={name} name={name} active={name === current} onOpen={() => open(name)} />
   );
-}
-
-
-/* ───────── Week streak strip (real per-day data) ───────── */
-
-function WeekStrip({
-  week,
-  playedDates,
-  days,
-  today,
-}: {
-  week: string[];
-  playedDates: string[];
-  days: number;
-  today: string;
-}) {
-  const milestone =
-    days >= 7
-      ? "Seven days. Amazing!"
-      : days === 5
-        ? "Five days. You're on a roll!"
-        : days === 3
-          ? "Three days in a row!"
-          : days === 1
-            ? "First day done!"
-            : "Read a story every day to keep your streak!";
+  const nav = (
+    <nav aria-label="Places">{(dashboard ? dashboardLinks : villageLinks).map(item)}</nav>
+  );
 
   return (
-    <Card>
-      <CardHeading icon={<CalendarDays className="h-5 w-5 text-primary" />} title="This week" />
-
-      <div className="mt-2 flex items-start justify-between gap-1">
-        {week.map((date, i) => {
-          const filled = playedDates.includes(date);
-          const isToday = date === today;
-          return (
-            <span key={date} className="flex flex-col items-center gap-0.5">
-              <span
-                className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-full border-2",
-                  filled
-                    ? "border-secondary bg-secondary text-secondary-foreground"
-                    : "border-accent bg-card",
-                  isToday && "border-primary border-[3px]",
-                )}
+    <div
+      className={
+        "story-village " + (dashboard ? "onDashboard" : "onHome") + (reduce ? " reduced" : "")
+      }
+    >
+      <div className="frame">
+        <div className={dashboard ? "app" : "app home"}>
+          <aside>
+            <button className="logo" onClick={() => open("Village")} aria-label="Story Pros home">
+              <img src={logo} alt="Story Pros" />
+            </button>
+            {nav}
+            {!dashboard && (
+              <div className="skyline">
+                <FlightPath />
+              </div>
+            )}
+            {grown}
+          </aside>
+          <main>
+            <header className="header">
+              <button className="openmenu icon" aria-label="Menu" onClick={() => show("Menu")}>
+                <Menu />
+              </button>
+              <h1
+                ref={title}
+                tabIndex={-1}
+                aria-label={dashboard ? "Dashboard" : "Hi, " + firstName + "!"}
               >
-                {filled && <StarIcon filled className="h-3.5 w-3.5" />}
-                {!filled && isToday && <StarIcon filled className="h-3.5 w-3.5 text-secondary" />}
-              </span>
-              <span
-                className={cn(
-                  "text-[10px] font-bold",
-                  isToday ? "text-primary" : "text-ink-soft",
-                )}
-              >
-                {DAY_LABELS[i]}
-              </span>
-            </span>
-          );
-        })}
-      </div>
-      <p className="mt-1.5 text-[11.5px] font-medium leading-snug text-ink-soft">{milestone}</p>
-
-
-    </Card>
-  );
-}
-
-/* ───────── Coins (goal framing instead of a bare zero) ───────── */
-
-function CoinsCard({ coins, onOpenShop }: { coins: number; onOpenShop: () => void }) {
-  const goal = "Finish today's story to earn your first coins.";
-  return (
-    <Card>
-      <div className="relative flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <CardHeading
-            icon={<CoinIcon className="h-6 w-6 text-secondary" />}
-            title={coins > 0 ? `${coins} Coins` : "Coins"}
-          />
-
-          <p className="mt-1 hidden text-[12.5px] font-medium leading-snug text-ink-soft sm:block lg:hidden">
-            {coins > 0 ? "Spend them in the Rewards shop!" : goal}
-          </p>
-          <button
-            onClick={onOpenShop}
-            className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full border-2 border-secondary/70 px-4 text-[12.5px] font-extrabold text-secondary-foreground transition-transform active:scale-95"
-          >
-            Shop Rewards <ChevronRightIcon />
-          </button>
-        </div>
-
-        <img
-          src={treasureChest}
-          alt=""
-          loading="lazy"
-          width={816}
-          height={816}
-          className="pointer-events-none -mr-1 h-16 w-16 shrink-0 self-end object-contain drop-shadow-sm lg:h-20 lg:w-20"
-        />
-
-
-      </div>
-    </Card>
-  );
-}
-
-
-/* ───────── Badges: earned in colour, next ones locked ───────── */
-
-function BadgesCard({
-  childId,
-  completedCount,
-  onSeeAll,
-}: {
-  childId: string;
-  completedCount: number;
-  onSeeAll: () => void;
-}) {
-  const badges = getCatalogByCategory("badge");
-  const owned = new Set(childId ? getOwnedItems(childId) : []);
-  const earned = badges.filter((b) => owned.has(b.id));
-  const locked = badges.filter((b) => !owned.has(b.id)).slice(0, earned.length > 0 ? 2 : 3);
-  const shown = [...earned.slice(0, 3), ...locked];
-
-  const footnote =
-    earned.length > 0
-      ? "More badges are waiting."
-      : completedCount > 0
-        ? "Your first badge is coming soon."
-        : "Your first badge is waiting. Keep reading!";
-
-  return (
-    <Card className="flex flex-col overflow-hidden">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <CardHeading icon={<ShieldCheck className="h-5 w-5 text-primary" />} title="My Badges" />
-        <button
-          onClick={onSeeAll}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary"
-        >
-          See all <ChevronRightIcon />
-        </button>
-      </div>
-
-      {/* Tiles step down at short viewport heights so the card can always
-          fit the height its column offers instead of spilling below it. */}
-      <div className="mt-2 flex min-h-0 shrink items-center gap-2">
-        {shown.map((badge) => {
-          const isEarned = owned.has(badge.id);
-          return (
-            <span
-              key={badge.id}
-              title={isEarned ? badge.name : "Coming soon"}
-              className={cn(
-                "relative flex h-9 w-9 items-center justify-center rounded-2xl text-lg [@media(min-height:760px)]:h-11 [@media(min-height:760px)]:w-11 [@media(min-height:760px)]:text-xl",
-                isEarned ? "bg-secondary/25" : "bg-accent/60",
-              )}
-            >
-              <span className={cn(!isEarned && "opacity-25 blur-[1px] grayscale")}>
-                {badge.icon}
-              </span>
-              {!isEarned && (
-                <LockIcon className="absolute h-5 w-5 text-primary/70" aria-hidden={false} />
-              )}
-            </span>
-          );
-        })}
-        {shown.length === 0 && <MedalIcon className="h-6 w-6 text-primary/40" />}
-      </div>
-      <p className="mt-1.5 line-clamp-2 shrink-0 text-[11.5px] font-medium leading-snug text-ink-soft sm:hidden sm:[@media(min-height:720px)]:block">
-        {footnote}
-      </p>
-    </Card>
-  );
-}
-
-/* ───────── Words you're learning ───────── */
-
-function WordsStrip({
-  storyId,
-  words,
-  onViewAll,
-}: {
-  storyId: string;
-  words: VocabularyWord[];
-  onViewAll: () => void;
-}) {
-  return (
-    <section className="mt-3 shrink-0 rounded-[22px] bg-card p-3 shadow-soft lg:mt-4 lg:flex lg:items-center lg:gap-3 lg:p-3.5">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <CardHeading
-          icon={<BookIcon className="h-5 w-5 text-primary" />}
-          title="New Words"
-        />
-        <button
-          onClick={onViewAll}
-          className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:hidden"
-        >
-          View all <ChevronRightIcon />
-        </button>
-      </div>
-
-      {/* Chips keep their natural width (no truncated words) and the row itself
-          clips/scrolls, so a long word can never bleed outside the white card. */}
-      <div className="mt-2.5 flex min-w-0 flex-1 flex-col gap-2.5 sm:flex-row sm:flex-wrap lg:mt-0 lg:flex-nowrap lg:overflow-x-auto lg:no-scrollbar">
-        {words.slice(0, 3).map((word) => {
-          const image = resolveStoryImage(storyId, word.image);
-          return (
-            <div
-              key={word.word}
-              className="flex items-center gap-2 rounded-full border border-accent/60 bg-card px-2 py-1.5 shadow-card sm:flex-auto lg:flex-none"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent/50">
-                {image ? (
-                  <img src={image} alt="" className="h-full w-full object-contain p-1.5" />
+                {dashboard ? (
+                  <>
+                    <button
+                      className="back icon"
+                      aria-label="Back to Village"
+                      onClick={() => open("Village")}
+                    >
+                      <ArrowLeft />
+                    </button>
+                    Dashboard
+                  </>
                 ) : (
-                  <BookOpen className="h-4 w-4 text-primary" />
+                  <>
+                    <span>Hi, {firstName}!</span>
+                    <Sparkles aria-hidden />
+                  </>
                 )}
-              </span>
-              <span className="whitespace-nowrap pr-0.5 text-[14.5px] font-extrabold text-ink">
-                {word.word}
-              </span>
-              <SpeakButton text={word.word} tone="soft" size="sm" />
-            </div>
-          );
-        })}
+              </h1>
+              <div className="tools">
+                <button
+                  className="money"
+                  aria-label={coins + " coins, open shop"}
+                  onClick={() => open("Shop")}
+                >
+                  <Coins />
+                  {coins}
+                </button>
+                <button
+                  className="icon"
+                  aria-label="Sound effects"
+                  title="Sound effects"
+                  aria-pressed={sound}
+                  onClick={() => toggleSound(!sound)}
+                >
+                  {sound ? <Volume2 /> : <VolumeX />}
+                </button>
+                <button
+                  className="icon"
+                  aria-label="Settings"
+                  title="Settings"
+                  onClick={() => show("Settings")}
+                >
+                  <SlidersHorizontal />
+                </button>
+              </div>
+            </header>
+            {dashboard ? (
+              <ReadingDashboard
+                key={childId}
+                childId={childId}
+                coins={coins}
+                onNavigate={onNavigate}
+              />
+            ) : (
+              <>
+                <StoryVillage
+                  key={childId}
+                  onVisit={open}
+                  sound={sound}
+                  reduce={reduce}
+                  paused={!!panel}
+                />
+                <div role="navigation" aria-label="Shortcuts" className="mobileDock">
+                  {dock.map(item)}
+                  {grown}
+                </div>
+              </>
+            )}
+          </main>
+        </div>
       </div>
-
-
-      <button
-        onClick={onViewAll}
-        className="hidden shrink-0 items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-primary lg:inline-flex"
+      <Dialog
+        open={!!panel}
+        onOpenChange={(value) => {
+          if (!value) setPanel(null);
+        }}
       >
-        View all <ChevronRightIcon />
-      </button>
-    </section>
-  );
-}
-
-
-function CardHeading({ icon, title }: { icon: ReactNode; title: string }) {
-  return (
-    <span className="flex min-w-0 items-center gap-2">
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent/60">
-        {icon}
-      </span>
-      <span className="truncate text-[14.5px] font-extrabold text-ink">{title}</span>
-    </span>
-  );
-}
-
-function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn("min-h-0 rounded-[22px] bg-card p-3.5 shadow-soft lg:p-4", className)}>
-      {children}
+        {panel && (
+          <DialogContent
+            className="max-h-[86dvh] w-[92vw] max-w-sm overflow-auto rounded-[26px] border-0 bg-white p-6 text-[#372059] sm:rounded-[26px] [&>button:last-child]:grid [&>button:last-child]:size-11 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-[#f1e9ff]"
+            onCloseAutoFocus={(e) => {
+              if (opener.current?.isConnected) {
+                e.preventDefault();
+                opener.current.focus({ preventScroll: true });
+              }
+            }}
+          >
+            <DialogTitle className="pr-10 text-2xl font-extrabold">{panel}</DialogTitle>
+            {panel === "Settings" ? (
+              <>
+                <label className="flex min-h-12 items-center gap-3 font-bold">
+                  <Volume2 /> Sound effects
+                  <Switch className="ml-auto" checked={sound} onCheckedChange={toggleSound} />
+                </label>
+                <label className="flex min-h-12 items-center gap-3 font-bold">
+                  <Wind /> Reduce motion
+                  <Switch
+                    className="ml-auto"
+                    checked={reduce}
+                    disabled={systemReduce}
+                    onCheckedChange={setQuietMotion}
+                  />
+                </label>
+                <DialogDescription>
+                  {systemReduce && "Your device has reduced motion on. "}You can still tap a speaker
+                  to hear the words.
+                </DialogDescription>
+                <div className="flex flex-wrap gap-2 border-t pt-3">
+                  <button
+                    className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#f2ebff] font-bold"
+                    onClick={() => onNavigate("map")}
+                  >
+                    <Map size={19} />
+                    Map
+                  </button>
+                  <button
+                    className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#f2ebff] font-bold"
+                    onClick={() => onNavigate("feedback")}
+                  >
+                    <MessageCircle size={19} />
+                    Feedback
+                  </button>
+                </div>
+              </>
+            ) : panel === "Menu" ? (
+              <>
+                <DialogDescription className="sr-only">Story Village shortcuts</DialogDescription>
+                <div className="story-village village-menu">
+                  {nav}
+                  {grown}
+                </div>
+              </>
+            ) : (
+              <>
+                {panel === "My Avatar" ? (
+                  <>
+                    <AvatarPortrait />
+                    <DialogDescription className="text-center text-lg font-bold">
+                      {firstName}
+                    </DialogDescription>
+                  </>
+                ) : (
+                  <DialogDescription className="py-2 text-base text-[#52366b]">
+                    Coming soon to Story Village.
+                  </DialogDescription>
+                )}
+                <DialogClose className="min-h-12 rounded-full bg-[#6735c8] px-6 font-bold text-white">
+                  {dashboard ? "Back to Dashboard" : "Back to Village"}
+                </DialogClose>
+              </>
+            )}
+          </DialogContent>
+        )}
+      </Dialog>
     </div>
   );
 }
-
+function FlightPath() {
+  return (
+    <svg className="paperpath" viewBox="0 0 180 100" fill="none" aria-hidden="true">
+      <path
+        d="M-14 75 Q23 92 61 71 C103 47 63 27 52 49 C39 76 90 84 130 38"
+        stroke="#c2a6ed"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeDasharray="4 6"
+      />
+      <path d="M116 25 L164 6 L145 51 L135 33Z" fill="#ffca22" />
+      <path d="M135 33 L164 6 L128 31 L130 42Z" fill="#fa9703" />
+      <path d="M164 6 L135 33 L145 51Z" fill="#ffba0e" />
+      <path d="M128 31 L130 42 L135 33 L164 6Z" fill="#ffc036" />
+      <path d="M130 42 L135 33 L138 37Z" fill="#de8800" />
+      <path
+        d="M109 7L111 13L117 15L111 17L109 23L107 17L101 15L107 13Z M160 44L162 49L167 51L162 53L160 58L158 53L153 51L158 49Z"
+        fill="#f9bc00"
+      />
+    </svg>
+  );
+}

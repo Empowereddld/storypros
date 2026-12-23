@@ -56,7 +56,7 @@ function OnboardingProfilePage() {
             );
             return;
           }
-          await navigate({ to: "/map", replace: true });
+          await navigate({ to: "/home", replace: true });
         } catch {
           setError("We couldn’t finish setup. Check your connection and try again.");
         } finally {

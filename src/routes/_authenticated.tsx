@@ -34,6 +34,7 @@ function AuthenticatedLayout() {
   }
 
   const path = location.pathname;
+  const isHome = path === "/home" || path === "/home/";
   const isProfileSetup = path === "/onboarding/profile" || path === "/onboarding/profile/";
   const role = profile?.role;
   const isSlpRole = role === "slp" || role === "teacher";
@@ -60,8 +61,8 @@ function AuthenticatedLayout() {
     }
   }
 
-  // The profile has its own full-width header and scrolls with the document.
-  if (isProfileSetup) return <Outlet />;
+  // Profile setup and Story Village own their full-width layouts and navigation.
+  if (isProfileSetup || isHome) return <Outlet />;
 
   // Onboarding and story reading are focused flows — hide the full app navigation there.
   const isOnboarding = path.startsWith("/onboarding");

@@ -1,0 +1,123 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Armchair, BookOpen, Heart, Send, Store } from "lucide-react";
+import { useLongPressSpeak } from "../SpeakButton";
+import { useMedia } from "./useMedia";
+import { mountVillage } from "./scene";
+import wide from "./village.webp";
+import portrait from "./village-portrait.webp";
+
+// Indexes match the paths and doorways on each map in scene.ts.
+const buildings = [
+  { label: "Shop", icon: Store },
+  { label: "Story Portal", icon: BookOpen },
+  { label: "Take Flight", icon: Send },
+  { label: "My Room", icon: Armchair },
+  { label: "Community", icon: Heart },
+] as const;
+export type Place = (typeof buildings)[number]["label"];
+
+function Sign({ index, go }: { index: number; go: () => void }) {
+  const { label, icon: Icon } = buildings[index];
+  const { handlers, didSpeak } = useLongPressSpeak(label);
+  return (
+    <button
+      {...handlers}
+      type="button"
+      className={"destination d" + index}
+      onClick={(e) => {
+        if (!e.detail || !didSpeak()) go();
+      }}
+    >
+      <span className="sign">
+        <Icon aria-hidden="true" />
+        {label}
+      </span>
+    </button>
+  );
+}
+
+interface VillageProps {
+  onVisit: (place: Place) => void;
+  reduce: boolean;
+  sound: boolean;
+  paused: boolean;
+}
+
+const moves: Record<string, [number, number]> = {
+  ArrowUp: [0, -0.05],
+  ArrowDown: [0, 0.05],
+  ArrowLeft: [-0.083, 0],
+  ArrowRight: [0.083, 0],
+};
+
+export function StoryVillage({ onVisit, reduce, sound, paused }: VillageProps) {
+  const tall = useMedia("(max-aspect-ratio:9/10)");
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const api = useRef<ReturnType<typeof mountVillage> | null>(null);
+  const [walking, setWalking] = useState(false);
+  const live = useRef({ sound, onVisit });
+  useLayoutEffect(() => {
+    live.current = { sound, onVisit };
+  }, [sound, onVisit]);
+
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    const ctx = el?.getContext("2d");
+    if (!el || !ctx) return;
+    const controls = mountVillage(el, ctx, {
+      tall,
+      reduce,
+      sound: () => live.current.sound,
+      onTravel: setWalking,
+      onEnter: (index) => live.current.onVisit(buildings[index].label),
+    });
+    api.current = controls;
+    setWalking(false);
+    return () => {
+      controls.destroy();
+      api.current = null;
+    };
+  }, [tall, reduce]);
+  useEffect(() => {
+    if (paused) api.current?.cancel();
+  }, [paused]);
+
+  return (
+    <section className={"village-map " + (tall ? "tall" : "wide")} aria-label="Story Village">
+      <div className={"scene mapscene" + (walking ? " travelling" : "")} aria-busy={walking}>
+        <img
+          className="painting"
+          draggable={false}
+          alt=""
+          src={tall ? portrait : wide}
+          fetchPriority="high"
+        />
+        <button
+          type="button"
+          className="actor"
+          aria-label="Walk in the clearing. Arrow keys to move, Enter to wave."
+          onClick={(e) => (e.detail ? api.current?.tap(e.clientX, e.clientY) : api.current?.wave())}
+          onKeyDown={(e) => {
+            const d = moves[e.key];
+            if (d) {
+              e.preventDefault();
+              api.current?.step(...d);
+            }
+          }}
+        >
+          <canvas ref={canvas} />
+        </button>
+        {[1, 0, 2, 3, 4].map((index) => (
+          <Sign
+            key={index}
+            index={index}
+            go={() => {
+              if (api.current) api.current.enter(index);
+              else onVisit(buildings[index].label);
+            }}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}

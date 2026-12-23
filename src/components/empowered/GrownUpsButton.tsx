@@ -15,9 +15,11 @@ const HOLD_MS = 2000;
 export function GrownUpsButton({
   onEnter,
   className,
+  village = false,
 }: {
   onEnter: () => void;
   className?: string;
+  village?: boolean;
 }) {
   const [holding, setHolding] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -50,6 +52,7 @@ export function GrownUpsButton({
   }
 
   function begin() {
+    if (raf.current !== null) return;
     done.current = false;
     start.current = Date.now();
     setHolding(true);
@@ -59,7 +62,17 @@ export function GrownUpsButton({
   return (
     <button
       type="button"
-      onPointerDown={begin}
+      onPointerDown={(e) => {
+        if (e.button === 0) begin();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === " " || event.key === "Enter") {
+          event.preventDefault();
+          if (!event.repeat) begin();
+        }
+      }}
+      onKeyUp={stop}
+      onBlur={stop}
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
@@ -68,6 +81,8 @@ export function GrownUpsButton({
       className={cn(
         "relative inline-flex min-h-11 items-center gap-2 overflow-hidden rounded-full border border-accent/70 bg-card/80 px-4 py-2.5 text-xs font-extrabold text-ink-soft shadow-card transition-colors",
         holding && "text-primary",
+        village && "grown",
+        holding && village && "holding",
         className,
       )}
     >
@@ -76,8 +91,41 @@ export function GrownUpsButton({
         className="absolute inset-y-0 left-0 bg-accent/70 transition-[width] duration-75"
         style={{ width: `${progress * 100}%` }}
       />
-      <LockIcon className="relative h-4 w-4" />
-      <span className="relative">{holding ? "Keep holding…" : "Grown-ups"}</span>
+      {village ? (
+        <>
+          <FamilyIcon />
+          <span className="relative">
+            Grown-ups<small>{holding ? "Keep holding…" : "Hold for 2 seconds"}</small>
+          </span>
+        </>
+      ) : (
+        <>
+          <LockIcon className="relative h-4 w-4" />
+          <span className="relative">{holding ? "Keep holding…" : "Grown-ups"}</span>
+        </>
+      )}
     </button>
+  );
+}
+
+function FamilyIcon() {
+  return (
+    <svg
+      className="family-icon relative"
+      viewBox="0 0 28 25"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="9.9" cy="6.7" r="4.5" />
+      <path d="M1.9 21.9v-1.4a8 7 0 0 1 13.5-5.1" />
+      <g stroke="#945009">
+        <circle cx="20.9" cy="11.8" r="3.25" fill="#ffd35f" />
+        <path fill="#ffd35f" d="M15.3 22.2a5.6 5.15 0 0 1 11.2 0" />
+      </g>
+    </svg>
   );
 }

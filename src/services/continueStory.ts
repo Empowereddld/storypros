@@ -1,14 +1,14 @@
 /* ─────────────────────────────────────────────
  * Continue-story resolver
  *
- * Powers the Home "Continue your adventure" card.
+ * Powers the child Dashboard.
  * Resolves, for the active child:
  *   1. an in-progress story (has a saved checkpoint), or
  *   2. the next not-yet-completed story at the current level, or
  *   3. (everything done) the first story, to replay.
  *
  * Returns enough to render the card: title, theme/genre,
- * how far along, and whether it's locked behind premium.
+ * and how far along the child is.
  * ───────────────────────────────────────────── */
 
 import type { StoryData } from "@/types/story";
@@ -17,13 +17,8 @@ import { getStoriesByLevel } from "./stories";
 import { getCompletedStoryIds, getCurrentLevel } from "./progress";
 import { canAccessStory } from "./subscription";
 
-/**
- * Playable phases before the (non-interactive) "story-complete" step.
- * Mirrors PHASE_ORDER in phases/StoryEngine.tsx (13 phases, last is
- * story-complete → 12 playable). Kept here to avoid importing the
- * phase UI module into the service layer.
- */
-export const TOTAL_PLAYABLE_PHASES = 12;
+import { TOTAL_PLAYABLE_PHASES } from "./storyPhases";
+export { TOTAL_PLAYABLE_PHASES };
 
 export interface ContinueInfo {
   story: StoryData;
@@ -33,12 +28,13 @@ export interface ContinueInfo {
   totalPhases: number;
   /** 0–100 */
   percent: number;
-  locked: boolean;
 }
 
 export function getContinueStory(childId: string): ContinueInfo | null {
   const level = getCurrentLevel();
-  const stories = getStoriesByLevel(level);
+  // Home offers stories the child can open, including free replays after the first story.
+  // The story route still checks access independently on every visit.
+  const stories = getStoriesByLevel(level).filter((story) => canAccessStory(childId, story.id));
   if (stories.length === 0) return null;
 
   const completed = new Set(getCompletedStoryIds());
@@ -46,7 +42,6 @@ export function getContinueStory(childId: string): ContinueInfo | null {
   // 1) In-progress (earliest story with a live checkpoint)
   if (childId) {
     for (const story of stories) {
-      if (completed.has(story.id)) continue;
       const cp = getCheckpoint(childId, story.id);
       if (cp) {
         const phaseIndex = Math.min(cp.phaseIndex, TOTAL_PLAYABLE_PHASES);
@@ -56,7 +51,6 @@ export function getContinueStory(childId: string): ContinueInfo | null {
           phaseIndex,
           totalPhases: TOTAL_PLAYABLE_PHASES,
           percent: Math.round((phaseIndex / TOTAL_PLAYABLE_PHASES) * 100),
-          locked: !canAccessStory(childId, story.id),
         };
       }
     }
@@ -71,7 +65,6 @@ export function getContinueStory(childId: string): ContinueInfo | null {
         phaseIndex: 0,
         totalPhases: TOTAL_PLAYABLE_PHASES,
         percent: 0,
-        locked: childId ? !canAccessStory(childId, story.id) : false,
       };
     }
   }
@@ -84,7 +77,6 @@ export function getContinueStory(childId: string): ContinueInfo | null {
     phaseIndex: 0,
     totalPhases: TOTAL_PLAYABLE_PHASES,
     percent: 0,
-    locked: childId ? !canAccessStory(childId, first.id) : false,
   };
 }
 

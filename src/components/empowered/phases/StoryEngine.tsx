@@ -16,6 +16,7 @@
  * --------------------------------------------- */
 
 import { useState, useCallback, useEffect } from "react";
+import { PHASE_ORDER } from "@/services/storyPhases";
 import type { StoryData, StoryPhase, PhaseResult } from "@/types/story";
 import { recordPhaseAttempts, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
 import { saveCheckpoint, getCheckpoint, clearCheckpoint } from "@/services/checkpoint";
@@ -93,30 +94,6 @@ const SECTION_INTROS: Partial<Record<StoryPhase, { title: string; buddy: Buddy; 
   },
 };
 
-
-/** The ordered list of phases a child goes through */
-const PHASE_ORDER: StoryPhase[] = [
-  "slides",
-  "intro-questions",
-  "comprehension",
-  "intro-sequencing",
-  "sequencing",
-  "brain-break",
-  "intro-vocabulary",
-  "vocab-intro",
-  "vocab-quiz",
-  "intro-sentences",
-  "sentence-builder",
-  "brain-break-2",
-  "intro-jokes",
-  "joke",
-  "phonological",
-  "intro-retell",
-  "delayed-retell",
-  "retell-check",
-  "personal-connection",
-  "story-complete",
-];
 
 /** Human-readable labels for resume prompts. */
 const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {

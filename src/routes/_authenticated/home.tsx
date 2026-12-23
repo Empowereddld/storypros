@@ -3,29 +3,37 @@ import { HomeDashboardScreen } from "@/components/empowered/HomeDashboardScreen"
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  head: () => ({ meta: [
-    {"title": "Your Story Adventure | Story Pros"},
-    {"name": "description", "content": "Choose your next Story Pros story and explore your new words."},
-    {"property": "og:title", "content": "Your Story Adventure | Story Pros"},
-    {"property": "og:description", "content": "Choose your next Story Pros story and explore your new words."},
-    {"property": "og:type", "content": "website"},
-    {"name": "twitter:card", "content": "summary_large_image"},
-  ] }),
+  validateSearch: (search: Record<string, unknown>): { view?: "dashboard" } =>
+    search.view === "dashboard" ? { view: "dashboard" } : {},
+  head: () => ({
+    meta: [
+      { title: "Story Village | Story Pros" },
+      {
+        name: "description",
+        content: "Visit Story Village, choose your next story and explore your new words.",
+      },
+      { property: "og:title", content: "Story Village | Story Pros" },
+      {
+        property: "og:description",
+        content: "Visit Story Village, choose your next story and explore your new words.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: HomePage,
 });
 
 function HomePage() {
   const navigate = useNavigate();
-  const { activeChild, children, signOut } = useAuth();
+  const { view } = Route.useSearch();
+  const { activeChild, children } = useAuth();
   const childName = activeChild?.name ?? children[0]?.name ?? "";
 
   return (
     <HomeDashboardScreen
       childName={childName}
-      onReset={async () => {
-        await signOut();
-        navigate({ to: "/" });
-      }}
+      dashboard={view === "dashboard"}
       onNavigate={(dest, storyId) => {
         switch (dest) {
           case "story":
@@ -44,13 +52,16 @@ function HomePage() {
             navigate({ to: "/shop" });
             break;
           case "dashboard":
-            navigate({ to: "/dashboard" });
+            navigate({ to: "/home", search: { view: "dashboard" } });
+            break;
+          case "feedback":
+            navigate({ to: "/review" });
             break;
           case "library":
             navigate({ to: "/library" });
             break;
           case "home":
-            navigate({ to: "/home" });
+            navigate({ to: "/home", search: {} });
             break;
         }
       }}
