@@ -1,7 +1,7 @@
 /* ─────────────────────────────────────────────
  * Story checkpoints — pause/resume mid-story
  *
- * A story has 13 phases (~45+ minutes for some kids).
+ * A story spans several reading and activity phases.
  * After every completed phase we save a checkpoint so
  * a closed tab, dead battery, or interrupted session
  * resumes at the start of the next phase instead of
@@ -23,6 +23,8 @@ export interface StoryCheckpoint {
   childId: string;
   /** Index into the engine's PHASE_ORDER — the next phase to play */
   phaseIndex: number;
+  /** Current illustrated page, when still reading the opening slides. */
+  slideIndex?: number;
   /** Results from the phases completed so far */
   phaseResults: PhaseResult[];
   savedAt: string; // ISO
@@ -38,6 +40,7 @@ export function saveCheckpoint(
   storyId: string,
   phaseIndex: number,
   phaseResults: PhaseResult[],
+  slideIndex?: number,
 ): void {
   try {
     const checkpoint: StoryCheckpoint = {
@@ -45,6 +48,7 @@ export function saveCheckpoint(
       childId,
       phaseIndex,
       phaseResults,
+      slideIndex,
       savedAt: new Date().toISOString(),
     };
     localStorage.setItem(key(childId, storyId), JSON.stringify(checkpoint));
@@ -67,8 +71,13 @@ export function getCheckpoint(childId: string, storyId: string): StoryCheckpoint
       return null;
     }
 
-    // Only meaningful if at least one phase was completed
-    if (!checkpoint.phaseIndex || checkpoint.phaseIndex < 1) return null;
+    if (checkpoint.childId !== childId || checkpoint.storyId !== storyId) return null;
+    if (!Number.isInteger(checkpoint.phaseIndex) || checkpoint.phaseIndex < 0) return null;
+    if (
+      checkpoint.phaseIndex === 0 &&
+      !(Number.isInteger(checkpoint.slideIndex) && (checkpoint.slideIndex ?? 0) > 0)
+    )
+      return null;
 
     return checkpoint;
   } catch {

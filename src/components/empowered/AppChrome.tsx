@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { to: "/home", label: "Home", icon: <HomeIcon className="h-7 w-7" /> },
-  { to: "/library", label: "Stories", icon: <BookIcon className="h-7 w-7" /> },
+  { to: "/library", label: "Story Portal", icon: <BookIcon className="h-7 w-7" /> },
   { to: "/map", label: "Map", icon: <MapIcon className="h-7 w-7" /> },
   { to: "/achievements", label: "Rewards", icon: <MedalIcon className="h-7 w-7" /> },
   // Review-period tab — remove before public launch
@@ -125,7 +125,6 @@ export function DesktopNav() {
           <CoinIcon className="h-5 w-5" />
           {planes}
           <span className="text-xs font-bold opacity-80">coins</span>
-
         </Link>
       </div>
     </header>

@@ -1,53 +1,14 @@
 import { useState } from "react";
-import {
-  BookOpen,
-  CalendarDays,
-  ChevronRight,
-  CircleHelp,
-  Coins,
-  MessagesSquare,
-  RotateCcw,
-  Star,
-} from "lucide-react";
+import { BookOpen, ChevronRight, CircleHelp, Coins, MessagesSquare, RotateCcw } from "lucide-react";
 import treasureChest from "@/assets/treasure-chest.png";
 import { getContinueStory } from "@/services/continueStory";
-import { getPlayedDates } from "@/services/progress";
+import { getProgress } from "@/services/progress";
+import { getStory } from "@/services/stories";
+import { PracticeWeek } from "./PracticeWeek";
+import { StoryAction } from "../StoryAction";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { StoryData } from "@/types/story";
 import { SpeakButton } from "../SpeakButton";
-
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
-function ThisWeek() {
-  // Use the same UTC day boundaries as the saved playedDates keys.
-  const today = new Date();
-  const day = (today.getUTCDay() + 6) % 7;
-  const played = new Set(getPlayedDates());
-  return (
-    <section className="whitebox week">
-      <h3>
-        <CalendarDays />
-        This week
-      </h3>
-      <div className="weekdays">
-        {days.map((name, i) => {
-          const date = new Date(today);
-          date.setUTCDate(today.getUTCDate() - day + i);
-          const read = played.has(date.toISOString().slice(0, 10));
-          return (
-            <div key={name} aria-current={i === day ? "date" : undefined}>
-              <i className={read ? "starred" : undefined} aria-hidden="true">
-                {read && <Star />}
-              </i>
-              {name}
-              <span className="sr-only">{read ? ", story day" : ""}</span>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
 
 function conversation(story?: StoryData) {
   if (story?.id === "dan-and-the-paper-cut") {
@@ -96,14 +57,10 @@ export function ReadingDashboard({ childId, coins, onNavigate }: Props) {
   const cont = getContinueStory(childId);
   const story = cont?.story;
   const cover = story && resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp");
-  const label =
-    cont?.status === "in-progress"
-      ? "Continue Reading"
-      : cont?.status === "replay"
-        ? "Read Again"
-        : "Start Story";
+  const last = getProgress().completions.at(-1);
+  const finished = last && getStory(last.storyId);
   return (
-    <div className="dash">
+    <div className={finished ? "dash" : "dash waiting"}>
       <article className="whitebox book">
         {cover && <img className="cover" src={cover} alt="" />}
         <div className="bookline">
@@ -122,22 +79,25 @@ export function ReadingDashboard({ childId, coins, onNavigate }: Props) {
         {cont?.status === "in-progress" && (
           <div className="progress">
             <div>
-              <span>
-                {cont.phaseIndex} of {cont.totalPhases} parts
-              </span>
-              <b>{cont.percent}% complete</b>
+              {cont.slideIndex != null
+                ? `Page ${cont.slideIndex + 1} of ${cont.story.slides.length}`
+                : `${cont.phaseIndex} of ${cont.totalPhases} parts`}
             </div>
-            <progress aria-label="Story progress" value={cont.phaseIndex} max={cont.totalPhases} />
+            <progress
+              aria-label="Story progress"
+              value={cont.slideIndex != null ? cont.slideIndex + 1 : cont.phaseIndex}
+              max={cont.slideIndex != null ? cont.story.slides.length : cont.totalPhases}
+            />
           </div>
         )}
         <button
-          className="solid"
+          className="goldbtn playChoice"
           onClick={() => (story ? onNavigate("story", story.id) : onNavigate("library"))}
         >
-          {story ? label : "Choose a story"} <ChevronRight />
+          {cont ? <StoryAction status={cont.status} /> : "Choose a story"}
         </button>
       </article>
-      <ThisWeek />
+      <PracticeWeek key={childId} childId={childId} />
       <section className="whitebox cash">
         <h3>
           <Coins />
@@ -148,7 +108,7 @@ export function ReadingDashboard({ childId, coins, onNavigate }: Props) {
         </button>
         <img src={treasureChest} alt="" />
       </section>
-      <TalkTogether story={story} key={story?.id} />
+      {finished && <TalkTogether story={finished} key={finished.id} />}
       {story && story.vocabulary_words.length > 0 && (
         <section className="whitebox words">
           <h3>

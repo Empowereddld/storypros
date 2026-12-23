@@ -1,83 +1,84 @@
-/* ─────────────────────────────────────────────
- * Continue-story resolver
- *
- * Powers the child Dashboard.
- * Resolves, for the active child:
- *   1. an in-progress story (has a saved checkpoint), or
- *   2. the next not-yet-completed story at the current level, or
- *   3. (everything done) the first story, to replay.
- *
- * Returns enough to render the card: title, theme/genre,
- * and how far along the child is.
- * ───────────────────────────────────────────── */
-
 import type { StoryData } from "@/types/story";
 import { getCheckpoint } from "./checkpoint";
-import { getStoriesByLevel } from "./stories";
-import { getCompletedStoryIds, getCurrentLevel } from "./progress";
+import { getAllStories } from "./stories";
+import { getProgress } from "./progress";
 import { canAccessStory } from "./subscription";
-
 import { TOTAL_PLAYABLE_PHASES } from "./storyPhases";
 export { TOTAL_PLAYABLE_PHASES };
 
 export interface ContinueInfo {
   story: StoryData;
   status: "in-progress" | "not-started" | "replay";
-  /** Checkpoint phase index (next phase to play); 0 if not started */
   phaseIndex: number;
   totalPhases: number;
-  /** 0–100 */
-  percent: number;
+  slideIndex?: number;
+  updatedAt?: string;
 }
 
-export function getContinueStory(childId: string): ContinueInfo | null {
-  const level = getCurrentLevel();
-  // Home offers stories the child can open, including free replays after the first story.
-  // The story route still checks access independently on every visit.
-  const stories = getStoriesByLevel(level).filter((story) => canAccessStory(childId, story.id));
-  if (stories.length === 0) return null;
+export function storyAction(status: ContinueInfo["status"]) {
+  if (status === "in-progress") return "Continue Story";
+  if (status === "replay") return "Read Again";
+  return "Start Story";
+}
 
-  const completed = new Set(getCompletedStoryIds());
-
-  // 1) In-progress (earliest story with a live checkpoint)
-  if (childId) {
-    for (const story of stories) {
-      const cp = getCheckpoint(childId, story.id);
-      if (cp) {
-        const phaseIndex = Math.min(cp.phaseIndex, TOTAL_PLAYABLE_PHASES);
-        return {
-          story,
-          status: "in-progress",
-          phaseIndex,
-          totalPhases: TOTAL_PLAYABLE_PHASES,
-          percent: Math.round((phaseIndex / TOTAL_PLAYABLE_PHASES) * 100),
-        };
-      }
-    }
+/**
+ * The portal and My Progress share one selection. Only eligible titles enter
+ * the carousel. Keep three unfinished choices where possible, and insert each
+ * newly available title beside the story that opened it. Rereads never open
+ * another title. Keep older readers' existing checkpoints and finished books.
+ */
+export function getStoryChoices(childId: string) {
+  const eligible = getAllStories().filter((story) => canAccessStory(childId, story.id));
+  const finished = new Map<string, string>();
+  for (const entry of getProgress().completions) {
+    finished.set(entry.storyId, entry.completedAt);
   }
 
-  // 2) Next not-started story
-  for (const story of stories) {
-    if (!completed.has(story.id)) {
-      return {
-        story,
-        status: "not-started",
-        phaseIndex: 0,
-        totalPhases: TOTAL_PLAYABLE_PHASES,
-        percent: 0,
-      };
+  const order = eligible.slice(0, 3);
+  let newest: string | undefined;
+  for (const id of finished.keys()) {
+    const index = order.findIndex((story) => story.id === id);
+    if (index === -1) {
+      // An older reader may have played out of order in the previous library.
+      // Keep that title without using up one of the three unfinished choices.
+      const previous = eligible.find((story) => story.id === id);
+      if (previous) order.push(previous);
+      continue;
     }
+    const added = eligible.find((story) => !order.includes(story));
+    if (!added) break;
+    order.splice(index + 1, 0, added);
+    newest = added.id;
   }
 
-  // 3) All complete → offer the first story to replay
-  const first = stories[0];
-  return {
-    story: first,
-    status: "replay",
-    phaseIndex: 0,
-    totalPhases: TOTAL_PLAYABLE_PHASES,
-    percent: 0,
-  };
+  const choices: ContinueInfo[] = [];
+  const remaining = eligible.filter((story) => !order.includes(story));
+  for (const story of [...order, ...remaining]) {
+    const checkpoint = getCheckpoint(childId, story.id);
+    const completedAt = finished.get(story.id);
+    if (!order.includes(story) && !completedAt && !checkpoint) continue;
+    choices.push({
+      story,
+      status: checkpoint ? "in-progress" : completedAt ? "replay" : "not-started",
+      phaseIndex: Math.min(checkpoint?.phaseIndex ?? 0, TOTAL_PLAYABLE_PHASES),
+      totalPhases: TOTAL_PLAYABLE_PHASES,
+      slideIndex: checkpoint?.slideIndex,
+      updatedAt: checkpoint?.savedAt ?? completedAt,
+    });
+  }
+
+  const current = choices.reduce<ContinueInfo | undefined>((best, choice) => {
+    if (!best) return choice;
+    if (choice.status === "in-progress" && best.status !== "in-progress") return choice;
+    if (best.status === "in-progress" && choice.status !== "in-progress") return best;
+    return (choice.updatedAt ?? "") > (best.updatedAt ?? "") ? choice : best;
+  }, undefined);
+  const fresh = choices.find((c) => c.story.id === newest && c.status === "not-started");
+  return { choices, current, fresh };
+}
+
+export function getContinueStory(childId: string) {
+  return getStoryChoices(childId).current;
 }
 
 /** "with-friends" → "With Friends" for the genre chip */

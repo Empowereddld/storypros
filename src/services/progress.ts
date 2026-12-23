@@ -9,6 +9,7 @@
  * ───────────────────────────────────────────── */
 
 import type { ActivityAttempt, PhaseResult } from "@/types/story";
+import { countPracticeActivity, type PracticeCounts } from "./practiceWeek";
 import { calculateDomainScores, calculateOverallScore, type SkillDomain } from "./scoring";
 import { awardBadge } from "./shop";
 import { db, isCloudId, logSyncError, emitDataUpdated } from "./cloud";
@@ -35,6 +36,7 @@ interface ChildProgress {
   lastPlayedDate?: string;
   /** Every YYYY-MM-DD the child completed a story on (drives the week strip) */
   playedDates?: string[];
+  practice?: PracticeCounts;
 }
 
 // ── localStorage persistence (scoped per child) ──
@@ -185,6 +187,7 @@ export async function hydrateProgressFromCloud(childId: string): Promise<void> {
 
     // Only apply if the user hasn't switched children mid-flight
     if (activeChildId === childId) {
+      hydrated.practice = currentProgress.practice;
       currentProgress = hydrated;
       saveProgress();
       emitDataUpdated("progress");
@@ -243,8 +246,10 @@ export function resetProgress(): void {
 
 // ── Recording ──
 
-/** Record all attempts from a completed phase */
-export function recordPhaseAttempts(attempts: ActivityAttempt[]): void {
+/** Each finished phase counts once, independently of accuracy and coins. */
+export function recordCompletedPhase({ phase, attempts, completed }: PhaseResult): void {
+  if (!completed) return;
+  countPracticeActivity((currentProgress.practice ??= {}), phase, new Date());
   currentProgress.attempts.push(...attempts);
   saveProgress();
 
@@ -280,13 +285,13 @@ export function recordStoryCompletion(
   const overallScore = calculateOverallScore(domainScores);
 
   // Check for existing completion (replay)
-  const existing = currentProgress.completions.find((c) => c.storyId === storyId);
+  const previousFinishes = getStoryCompletions(storyId).length;
 
   const completion: StoryCompletion = {
     storyId,
     completedAt: new Date().toISOString(),
     firstAttemptAccuracy: overallScore / 100,
-    replayCount: existing ? existing.replayCount + 1 : 0,
+    replayCount: previousFinishes,
     domainScores,
     overallScore,
   };
@@ -298,9 +303,8 @@ export function recordStoryCompletion(
   // so completing a story no longer pays a separate performance bonus.
   const planesEarned = 0;
 
-
   // Update streak (tracks consecutive days, not consecutive stories)
-  const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  const today = completion.completedAt.slice(0, 10); // YYYY-MM-DD
   if (currentProgress.lastPlayedDate !== today) {
     const lastDate = currentProgress.lastPlayedDate;
     if (lastDate) {
@@ -479,7 +483,6 @@ export function addCoins(amount: number, reason: string, storyId?: string): numb
   return currentProgress.paperPlanes;
 }
 
-
 // ── Getters (synchronous, read the cache) ──
 
 /** Get list of completed story IDs */
@@ -520,8 +523,6 @@ export function hasPlayedToday(): boolean {
 export function getStreak(): number {
   return currentProgress.streak;
 }
-
-
 
 /** Spend Coins (shop purchases) */
 export function spendPaperPlanes(amount: number, reason = "shop_purchase"): boolean {

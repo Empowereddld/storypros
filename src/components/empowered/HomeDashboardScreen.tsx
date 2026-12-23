@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
-  Armchair,
   BookOpen,
   Coins,
   Gift,
   House,
-  LayoutDashboard,
+  ChartNoAxesColumn,
   Map,
   Menu,
   MessageCircle,
-  Send,
   SlidersHorizontal,
   Sparkles,
-  Store,
   UserRound,
   Volume2,
   VolumeX,
-  Wind,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { getPaperPlanes } from "@/services/progress";
@@ -29,31 +25,26 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Switch } from "@/components/ui/switch";
 import { GrownUpsButton } from "./GrownUpsButton";
 import { useLongPressSpeak } from "./SpeakButton";
-import { useMedia } from "./village/useMedia";
 import { StoryVillage, type Place } from "./village/StoryVillage";
 import { ReadingDashboard } from "./village/ReadingDashboard";
 import { drawAvatar } from "./village/avatar";
-import { stopSound } from "./village/sound";
+import { useChildProgressUpdates, useVillageSettings } from "./village/useVillageSettings";
+import { VillageOptions } from "./village/VillageOptions";
 import "./village/Village.css";
 
 const links = {
   Village: [House, "#8056d4"],
   "Story Portal": [BookOpen, "#227cbe"],
-  "Take Flight": [Send, "#008670"],
   "My Avatar": [UserRound, "#824bc9"],
-  "My Room": [Armchair, "#d85148"],
-  Shop: [Store, "#dd6939"],
   Rewards: [Gift, "#bd791d"],
-  Dashboard: [LayoutDashboard, "#6b43be"],
+  "My Progress": [ChartNoAxesColumn, "#6b43be"],
 } as const;
 type LinkName = keyof typeof links;
 type Panel = "Menu" | "Settings" | "My Avatar" | "Community" | "Take Flight" | "My Room";
-const dock: LinkName[] = ["My Avatar", "Rewards", "Dashboard"];
+const dock: LinkName[] = ["My Avatar", "Rewards", "My Progress"];
 const villageLinks: LinkName[] = ["Village", "Story Portal", ...dock];
-const dashboardLinks = Object.keys(links) as LinkName[];
 
 function NavButton({
   name,
@@ -78,25 +69,6 @@ function NavButton({
       {name}
     </button>
   );
-}
-
-function usePreference(key: string, fallback: boolean) {
-  const [enabled, set] = useState(() => {
-    try {
-      return (window.localStorage.getItem(key) ?? String(fallback)) === "true";
-    } catch {
-      return fallback;
-    }
-  });
-  function update(value: boolean) {
-    set(value);
-    try {
-      window.localStorage.setItem(key, String(value));
-    } catch {
-      /* Keep the in-memory setting. */
-    }
-  }
-  return [enabled, update] as const;
 }
 
 function AvatarPortrait() {
@@ -147,27 +119,11 @@ export function HomeDashboardScreen({
   const firstName = childName.trim().split(/\s+/)[0] || "Story Pro";
   const [panel, setPanel] = useState<Panel | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const [sound, setSound] = usePreference("storypros_village_sound", true);
-  const [quietMotion, setQuietMotion] = usePreference("storypros_village_reduce_motion", false);
-  const systemReduce = useMedia("(prefers-reduced-motion: reduce)");
-  const reduce = systemReduce || quietMotion;
+  const settings = useVillageSettings();
+  const { sound, reduce, toggleSound } = settings;
   const title = useRef<HTMLHeadingElement>(null);
 
-  const [, refresh] = useState(0);
-  useEffect(() => {
-    const update = () => refresh((prior) => prior + 1);
-    const events = [
-      "progress-updated",
-      "subscriptions-updated",
-      "collectibles-updated",
-      "coin-earned",
-    ];
-    for (const event of events) window.addEventListener("storypros:" + event, update);
-    update();
-    return () => {
-      for (const event of events) window.removeEventListener("storypros:" + event, update);
-    };
-  }, []);
+  useChildProgressUpdates();
   const coins = getPaperPlanes();
 
   useEffect(() => {
@@ -175,10 +131,6 @@ export function HomeDashboardScreen({
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [dashboard, childId]);
-  function toggleSound(enabled: boolean) {
-    if (!enabled) stopSound();
-    setSound(enabled);
-  }
   function show(which: Panel) {
     if (!panel) opener.current = document.activeElement as HTMLElement | null;
     setPanel(which);
@@ -189,7 +141,7 @@ export function HomeDashboardScreen({
         setPanel(null);
         onNavigate("home");
         break;
-      case "Dashboard":
+      case "My Progress":
         setPanel(null);
         onNavigate("dashboard");
         break;
@@ -206,14 +158,12 @@ export function HomeDashboardScreen({
         show(name);
     }
   }
-  const current = dashboard ? "Dashboard" : "Village";
+  const current = dashboard ? "My Progress" : "Village";
   const grown = <GrownUpsButton village onEnter={() => onNavigate("settings")} />;
   const item = (name: LinkName) => (
     <NavButton key={name} name={name} active={name === current} onOpen={() => open(name)} />
   );
-  const nav = (
-    <nav aria-label="Places">{(dashboard ? dashboardLinks : villageLinks).map(item)}</nav>
-  );
+  const nav = <nav aria-label="Places">{villageLinks.map(item)}</nav>;
 
   return (
     <div
@@ -222,17 +172,15 @@ export function HomeDashboardScreen({
       }
     >
       <div className="frame">
-        <div className={dashboard ? "app" : "app home"}>
+        <div className={dashboard ? "app tracker" : "app home"}>
           <aside>
             <button className="logo" onClick={() => open("Village")} aria-label="Story Pros home">
               <img src={logo} alt="Story Pros" />
             </button>
             {nav}
-            {!dashboard && (
-              <div className="skyline">
-                <FlightPath />
-              </div>
-            )}
+            <div className="skyline">
+              <FlightPath />
+            </div>
             {grown}
           </aside>
           <main>
@@ -243,7 +191,7 @@ export function HomeDashboardScreen({
               <h1
                 ref={title}
                 tabIndex={-1}
-                aria-label={dashboard ? "Dashboard" : "Hi, " + firstName + "!"}
+                aria-label={dashboard ? "My Progress" : "Hi, " + firstName + "!"}
               >
                 {dashboard ? (
                   <>
@@ -254,7 +202,7 @@ export function HomeDashboardScreen({
                     >
                       <ArrowLeft />
                     </button>
-                    Dashboard
+                    My Progress
                   </>
                 ) : (
                   <>
@@ -335,23 +283,7 @@ export function HomeDashboardScreen({
             <DialogTitle className="pr-10 text-2xl font-extrabold">{panel}</DialogTitle>
             {panel === "Settings" ? (
               <>
-                <label className="flex min-h-12 items-center gap-3 font-bold">
-                  <Volume2 /> Sound effects
-                  <Switch className="ml-auto" checked={sound} onCheckedChange={toggleSound} />
-                </label>
-                <label className="flex min-h-12 items-center gap-3 font-bold">
-                  <Wind /> Reduce motion
-                  <Switch
-                    className="ml-auto"
-                    checked={reduce}
-                    disabled={systemReduce}
-                    onCheckedChange={setQuietMotion}
-                  />
-                </label>
-                <DialogDescription>
-                  {systemReduce && "Your device has reduced motion on. "}You can still tap a speaker
-                  to hear the words.
-                </DialogDescription>
+                <VillageOptions {...settings} />
                 <div className="flex flex-wrap gap-2 border-t pt-3">
                   <button
                     className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-[#f2ebff] font-bold"
@@ -392,7 +324,7 @@ export function HomeDashboardScreen({
                   </DialogDescription>
                 )}
                 <DialogClose className="min-h-12 rounded-full bg-[#6735c8] px-6 font-bold text-white">
-                  {dashboard ? "Back to Dashboard" : "Back to Village"}
+                  {dashboard ? "Back to My Progress" : "Back to Village"}
                 </DialogClose>
               </>
             )}

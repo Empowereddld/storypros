@@ -10,15 +10,18 @@ export const Route = createFileRoute("/_authenticated/story/$storyId")({
   head: ({ params }) => {
     const story = getStory(params.storyId);
     const title = `${story?.title ?? "Story"} | Story Pros`;
-    const description = story?.recap ?? "Read, explore new words, and retell a story with Story Pros.";
-    return { meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ] };
+    const description =
+      story?.recap ?? "Read, explore new words, and retell a story with Story Pros.";
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
   },
   component: StoryPage,
 });
@@ -37,7 +40,7 @@ function StoryPage() {
     return <RedirectOnce to="/paywall" search={{ storyId }} />;
   }
 
-  const finish = () => navigate({ to: "/home" });
+  const finish = () => navigate({ to: "/library", replace: true });
 
   return (
     <StoryErrorBoundary onReset={finish} context="story-engine">

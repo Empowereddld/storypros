@@ -116,7 +116,12 @@ export function AppBottomNav({
   const navigate = useNavigate();
   const items: { key: NavKey; label: string; dest: string; icon: ReactNode }[] = [
     { key: "home", label: "Home", dest: "home", icon: <HomeIcon className="h-7 w-7" /> },
-    { key: "library", label: "Stories", dest: "library", icon: <BookIcon className="h-7 w-7" /> },
+    {
+      key: "library",
+      label: "Story Portal",
+      dest: "library",
+      icon: <BookIcon className="h-7 w-7" />,
+    },
     { key: "map", label: "Map", dest: "map", icon: <MapIcon className="h-7 w-7" /> },
     {
       key: "achievements",
@@ -182,7 +187,6 @@ function NavTab({
   );
 }
 
-
 function FeedbackTabIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
@@ -233,7 +237,6 @@ export function CoinIcon({ className = "h-4 w-4" }: { className?: string }) {
     </svg>
   );
 }
-
 
 export function BookCheckIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (

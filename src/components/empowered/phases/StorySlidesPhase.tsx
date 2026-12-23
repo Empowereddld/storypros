@@ -12,6 +12,7 @@ import { useListen } from "./ListenButton";
 import { AudioButton } from "../AudioButton";
 import { useDevSubSteps } from "./DevPhaseNav";
 import { earnCoins } from "@/services/coins";
+import { saveCheckpoint, clearCheckpoint } from "@/services/checkpoint";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 
 const ELEMENT_LABELS: Record<StoryElement, string> = {
@@ -79,8 +80,12 @@ export function StorySlidesPhase({
   onComplete,
   onClose,
   ttsSpeed = "normal",
-}: StoryPhaseProps) {
-  const [page, setPage] = useState(0);
+  childId,
+  phaseData,
+}: StoryPhaseProps<{ slideIndex?: number }>) {
+  const [page, setPage] = useState(
+    Math.min(phaseData?.slideIndex ?? 0, storyData.slides.length - 1),
+  );
   const slides = storyData.slides;
   useDevSubSteps(slides.length, page, setPage, "page");
   const current = slides[page];
@@ -95,6 +100,10 @@ export function StorySlidesPhase({
   function goto(next: number) {
     cancel();
     setPage(next);
+    if (childId) {
+      if (next > 0) saveCheckpoint(childId, storyData.id, 0, [], next);
+      else clearCheckpoint(childId, storyData.id);
+    }
   }
 
   function handleBack() {
@@ -166,9 +175,7 @@ export function StorySlidesPhase({
               >
                 <ElementIcon className="h-5 w-5" />
               </span>
-              <span className="text-sm font-extrabold uppercase tracking-wide">
-                {elementLabel}
-              </span>
+              <span className="text-sm font-extrabold uppercase tracking-wide">{elementLabel}</span>
             </span>
           </div>
 

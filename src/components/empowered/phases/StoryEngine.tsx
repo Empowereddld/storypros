@@ -15,12 +15,17 @@
  * checkpoint offers "Keep going" or "Start over".
  * --------------------------------------------- */
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { PHASE_ORDER } from "@/services/storyPhases";
 import type { StoryData, StoryPhase, PhaseResult } from "@/types/story";
-import { recordPhaseAttempts, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
+import { recordCompletedPhase, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
 import { saveCheckpoint, getCheckpoint, clearCheckpoint } from "@/services/checkpoint";
-import { startCoinSession, getSessionCoins, getSessionStartBalance, earnCoins } from "@/services/coins";
+import {
+  startCoinSession,
+  getSessionCoins,
+  getSessionStartBalance,
+  earnCoins,
+} from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 import { CoinRewardLayer } from "../CoinRewards";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,53 +52,50 @@ import { StoryCompletePhase } from "./StoryCompletePhase";
 import { SectionIntro, type Buddy } from "./SectionIntro";
 import { DevNavProvider, DevPhaseNav } from "./DevPhaseNav";
 
-
 /* Section intro copy — one screen before each activity.
  * Buddies alternate so the same voice never runs the whole session. */
-const SECTION_INTROS: Partial<Record<StoryPhase, { title: string; buddy: Buddy; script: string }>> = {
-  "intro-questions": {
-    title: "Question Time",
-    buddy: "dan",
-    script: "Read or listen to the question. Then choose the best answer.",
-  },
-  "intro-sequencing": {
-    title: "Put It In Order",
-    buddy: "daria",
-    script:
-      "Put the story pictures in order, from what happened first to what happened last.",
-  },
-  "intro-vocabulary": {
-    title: "Story Words",
-    buddy: "dan",
-    script:
-      "Let's practise some words from the story. Tap each picture to hear the word and learn more about it.",
-  },
-  "intro-sentences": {
-    title: "Build a Sentence",
-    buddy: "daria",
-    script:
-      "Choose the word that makes the sentence make sense. Tap or drag it into place.",
-  },
-  "intro-jokes": {
-    title: "Joke",
-    buddy: "dan",
-    script:
-      "Some words can mean more than one thing. Learn the meanings, then listen to the joke and see what makes it funny.",
-  },
-  "intro-phonological": {
-    title: "Sound Play",
-    buddy: "daria",
-    script:
-      "Listen to the word. Then choose the answer that rhymes or starts with the same sound.",
-  },
-  "intro-retell": {
-    title: "Tell the Story",
-    buddy: "dan",
-    script:
-      "Now tell the story in your own words. Use the pictures and hints to help you remember.",
-  },
-};
-
+const SECTION_INTROS: Partial<Record<StoryPhase, { title: string; buddy: Buddy; script: string }>> =
+  {
+    "intro-questions": {
+      title: "Question Time",
+      buddy: "dan",
+      script: "Read or listen to the question. Then choose the best answer.",
+    },
+    "intro-sequencing": {
+      title: "Put It In Order",
+      buddy: "daria",
+      script: "Put the story pictures in order, from what happened first to what happened last.",
+    },
+    "intro-vocabulary": {
+      title: "Story Words",
+      buddy: "dan",
+      script:
+        "Let's practise some words from the story. Tap each picture to hear the word and learn more about it.",
+    },
+    "intro-sentences": {
+      title: "Build a Sentence",
+      buddy: "daria",
+      script: "Choose the word that makes the sentence make sense. Tap or drag it into place.",
+    },
+    "intro-jokes": {
+      title: "Joke",
+      buddy: "dan",
+      script:
+        "Some words can mean more than one thing. Learn the meanings, then listen to the joke and see what makes it funny.",
+    },
+    "intro-phonological": {
+      title: "Sound Play",
+      buddy: "daria",
+      script:
+        "Listen to the word. Then choose the answer that rhymes or starts with the same sound.",
+    },
+    "intro-retell": {
+      title: "Tell the Story",
+      buddy: "dan",
+      script:
+        "Now tell the story in your own words. Use the pictures and hints to help you remember.",
+    },
+  };
 
 /** Human-readable labels for resume prompts. */
 const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
@@ -125,7 +127,13 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   // A checkpoint exists when a previous session ended mid-story
   const [checkpoint] = useState(() => getCheckpoint(childId, storyData.id));
-  const [showResumePrompt, setShowResumePrompt] = useState(!!checkpoint);
+  const [showResumePrompt, setShowResumePrompt] = useState(
+    !!checkpoint && checkpoint.phaseIndex > 0,
+  );
+  const [initialPage, setInitialPage] = useState(
+    checkpoint?.phaseIndex === 0 ? checkpoint.slideIndex : undefined,
+  );
+  const handled = useRef<PhaseResult[] | null>(null);
 
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
@@ -150,18 +158,19 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   const handleStartOver = useCallback(() => {
     clearCheckpoint(childId, storyData.id);
+    setInitialPage(undefined);
     setShowResumePrompt(false);
   }, [childId, storyData.id]);
 
   const handlePhaseComplete = useCallback(
     (result: PhaseResult) => {
+      // The same Continue button can be tapped twice before React redraws.
+      if (handled.current === phaseResults) return;
+      handled.current = phaseResults;
       const updated = [...phaseResults, result];
       setPhaseResults(updated);
 
-      // Record attempts to progress service
-      if (result.attempts.length > 0) {
-        recordPhaseAttempts(result.attempts);
-      }
+      recordCompletedPhase(result);
 
       // If story complete phase just finished, we're done
       if (result.phase === "story-complete") {
@@ -192,7 +201,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
       setPhaseIndex(nextIdx);
     },
-    [phaseResults, phaseIndex, storyData.id, totalPaperPlanes, onFinish, childId],
+    [phaseResults, phaseIndex, storyData.id, onFinish, childId],
   );
 
   const handleClose = useCallback(() => {
@@ -227,12 +236,11 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
             })
           }
         />
-
       );
     }
     switch (currentPhase) {
       case "slides":
-        return <StorySlidesPhase {...phaseProps} />;
+        return <StorySlidesPhase {...phaseProps} phaseData={{ slideIndex: initialPage }} />;
       case "comprehension":
         return <ComprehensionPhase {...phaseProps} />;
       case "sequencing":
@@ -296,7 +304,6 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           <StoryProsLogo layout="row" size="sm" />
         </div>
 
-
         <div className="relative z-10 mx-auto flex w-full max-w-[600px] flex-1 flex-col justify-center py-6">
           <div className="overflow-hidden rounded-[28px] border-[6px] border-card bg-card shadow-soft animate-pop-in">
             {cover ? (
@@ -358,7 +365,6 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           </div>
         </div>
       </div>
-
     );
   }
 
@@ -390,9 +396,6 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         />
       </DevNavProvider>
       <CoinRewardLayer />
-
-
-
     </div>
   );
 }
