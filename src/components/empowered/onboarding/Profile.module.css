@@ -1235,3 +1235,26 @@
   font-size: 13px;
   line-height: 1.4;
 }
+
+.notice {
+  margin-top: 0.8rem;
+  color: var(--secondary);
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.skip {
+  display: block;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 6px 12px;
+  font-size: 16px;
+  color: var(--purple);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.card fieldset + .assurance {
+  margin-top: 6px;
+}

@@ -38,10 +38,12 @@ export function SourceQuestion({
   value,
   onChange,
   invalid,
+  invalidOther,
 }: {
   value: Discovery;
   onChange: (next: Discovery) => void;
   invalid: boolean;
+  invalidOther: boolean;
 }) {
   const { sources, detail } = value;
 
@@ -104,12 +106,19 @@ export function SourceQuestion({
               spellCheck={false}
               maxLength={80}
               placeholder="For example, a workshop"
-              aria-describedby="other-hint"
+              aria-invalid={invalidOther || undefined}
+              aria-describedby={invalidOther ? "other-error" : "other-hint"}
               value={detail}
               onChange={(event) => onChange({ sources, detail: event.target.value })}
             />
           </div>
-          <p id="other-hint">Please leave out names and contact details.</p>
+          {invalidOther ? (
+            <p id="other-error" className={styles.error} role="alert">
+              Just name the source. Leave out names, contact details and links, or leave this blank.
+            </p>
+          ) : (
+            <p id="other-hint">Please leave out names and contact details.</p>
+          )}
         </div>
       )}
     </>

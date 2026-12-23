@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { ArrowRight, ChevronDown, Globe, UserRound } from "lucide-react";
+import type { FamilyAnswers } from "@/services/familyReport";
 import { cn } from "@/lib/utils";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 import { CommunityTitle, ProfileLayout } from "./onboarding/ProfileLayout";
@@ -16,7 +17,9 @@ export interface OnboardingFormValues {
 }
 
 interface DataFormScreenProps {
-  onSubmit: (values: OnboardingFormValues) => Promise<void>;
+  onSubmit: (values: OnboardingFormValues, answers: FamilyAnswers | null) => Promise<void>;
+  reportUnconfirmed: boolean;
+  profileSaved: boolean;
   onBack: () => void;
   step: number;
   totalSteps: number;
@@ -30,6 +33,8 @@ function errorAttributes(show: boolean, id: string) {
 
 export function DataFormScreen({
   onSubmit,
+  reportUnconfirmed,
+  profileSaved,
   onBack,
   step,
   totalSteps,
@@ -44,19 +49,26 @@ export function DataFormScreen({
   const [storyClues, setStoryClues] = useState(false);
   const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
   const [attempted, setAttempted] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const other = discovery.detail.trim();
+  const namePart = name.trim().toLowerCase().split(/\s+/)[0];
+  const invalidOther =
+    /[@\p{Cc}\uFFFF\uFFFE]|https?:\/\/|www\.|^[=+~-]|(?:[0-9][^0-9]*){7}/iu.test(other) ||
+    (namePart.length > 1 &&
+      other
+        .toLowerCase()
+        .split(/[^\p{L}\p{M}]+/u)
+        .includes(namePart));
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function advance(form: HTMLFormElement, share: boolean) {
     if (submitting) return;
+    setSharing(share);
     if (
       !name.trim() ||
       age === null ||
-      !country ||
-      !discovery.sources.length ||
-      !diagnoses.length
+      (share && (!country || !discovery.sources.length || !diagnoses.length || invalidOther))
     ) {
       setAttempted(true);
-      const form = event.currentTarget;
       requestAnimationFrame(() => {
         const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
         first?.focus({ preventScroll: true });
@@ -68,10 +80,19 @@ export function DataFormScreen({
   }
 
   if (showClues && age !== null) {
+    const profile = { childName: name.trim(), childAge: age, storyClues };
+    const answers = sharing
+      ? {
+          country,
+          diagnoses: diagnoses.map((id) => DIAGNOSES[id]),
+          sources: discovery.sources,
+          other,
+        }
+      : null;
     return (
       <ProfileLayout
         onBack={() => setShowClues(false)}
-        busy={submitting}
+        busy={submitting || profileSaved}
         step={step + 1}
         totalSteps={totalSteps}
       >
@@ -80,8 +101,8 @@ export function DataFormScreen({
           onChange={setStoryClues}
           submitting={submitting}
           error={error}
-          // Community answers stay in this form only, including the optional write-in.
-          onContinue={() => void onSubmit({ childName: name.trim(), childAge: age, storyClues })}
+          onContinue={() => void onSubmit(profile, answers)}
+          onSkipRetry={reportUnconfirmed ? () => void onSubmit(profile, null) : undefined}
         />
       </ProfileLayout>
     );
@@ -94,12 +115,13 @@ export function DataFormScreen({
         aria-label="Child’s profile"
         noValidate
         autoComplete="off"
-        onSubmit={submit}
+        // Pressing Enter in a text field does not opt a family into sharing.
+        onSubmit={(event) => event.preventDefault()}
         aria-busy={submitting}
       >
         <fieldset disabled={submitting}>
           <p className={styles.requiredNote}>
-            <RequiredMark /> All 5 questions are required.
+            <RequiredMark /> Answer all 5 questions to share your responses.
           </p>
           <label className={styles.label} htmlFor="nickname">
             Child’s name or nickname&nbsp;
@@ -157,6 +179,19 @@ export function DataFormScreen({
 
           <section className={styles.community} aria-labelledby="community-title">
             <CommunityTitle />
+            <p className={styles.notice}>
+              If you choose to share, Empowered DLD saves the next three answers together in a
+              private Excel file when you finish setup. We keep them separate from your account and
+              your child’s profile.{" "}
+              <a
+                className={styles.privacy}
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Privacy<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
             <div className={styles.question}>
               <label className={styles.label} htmlFor="country">
                 What country do you live in?&nbsp;
@@ -171,7 +206,7 @@ export function DataFormScreen({
                   className={country ? styles.filled : undefined}
                   value={country}
                   onChange={(event) => setCountry(event.target.value)}
-                  {...errorAttributes(attempted && !country, "country-error")}
+                  {...errorAttributes(attempted && sharing && !country, "country-error")}
                 >
                   <option value="">Choose a country</option>
                   {COUNTRIES.map(({ code, label }) => (
@@ -182,7 +217,7 @@ export function DataFormScreen({
                 </select>
                 <ChevronDown className={cn(styles.line, styles.down)} aria-hidden="true" />
               </div>
-              {attempted && !country && (
+              {attempted && sharing && !country && (
                 <p className={styles.error} role="alert" id="country-error">
                   Choose your country.
                 </p>
@@ -200,7 +235,7 @@ export function DataFormScreen({
               }
               hint="Required. Choose at least one response. You can select “Prefer not to answer”."
               error={
-                attempted && !diagnoses.length
+                attempted && sharing && !diagnoses.length
                   ? "Choose an answer or select “Prefer not to answer”."
                   : undefined
               }
@@ -218,20 +253,28 @@ export function DataFormScreen({
             <SourceQuestion
               value={discovery}
               onChange={setDiscovery}
-              invalid={attempted && discovery.sources.length === 0}
+              invalid={attempted && sharing && discovery.sources.length === 0}
+              invalidOther={attempted && sharing && invalidOther}
             />
           </section>
-          <button className={styles.go} type="submit" disabled={submitting}>
-            Continue <ArrowRight className={styles.line} aria-hidden="true" />
+          <button
+            className={styles.go}
+            type="button"
+            onClick={(event) => advance(event.currentTarget.form!, true)}
+            disabled={submitting}
+          >
+            Share &amp; continue <ArrowRight className={styles.line} aria-hidden="true" />
+          </button>
+          <button
+            className={styles.skip}
+            type="button"
+            onClick={(event) => advance(event.currentTarget.form!, false)}
+          >
+            Continue without sharing
           </button>
         </fieldset>
         <p className={styles.assurance}>
-          No diagnosis is needed to enjoy Story Pros.
-          <br />
-          We only save the name and age from this screen.{" "}
-          <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener noreferrer">
-            Privacy<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          Only your child’s name or nickname and age go on their profile. No diagnosis is needed.
         </p>
       </form>
     </ProfileLayout>

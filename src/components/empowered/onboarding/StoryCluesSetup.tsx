@@ -16,12 +16,14 @@ export function StoryCluesSetup({
   submitting,
   error,
   onContinue,
+  onSkipRetry,
 }: {
   enabled: boolean;
   onChange: (checked: boolean) => void;
   submitting: boolean;
   error: string | null;
   onContinue: () => void;
+  onSkipRetry?: () => void;
 }) {
   return (
     <section
@@ -77,9 +79,14 @@ export function StoryCluesSetup({
         </p>
       )}
       <button className={profile.go} type="button" onClick={onContinue} disabled={submitting}>
-        {submitting ? "Saving…" : "Continue"}{" "}
+        {submitting ? "Saving…" : onSkipRetry ? "Try again" : "Continue"}{" "}
         <ArrowRight className={profile.line} aria-hidden="true" />
       </button>
+      {onSkipRetry && (
+        <button className={profile.skip} type="button" onClick={onSkipRetry} disabled={submitting}>
+          Finish without retrying
+        </button>
+      )}
     </section>
   );
 }

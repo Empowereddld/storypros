@@ -14,6 +14,7 @@ import { FEATURES } from "@/config/features";
 import { LEGAL } from "@/data/legalConfig";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 import { deleteRetellRecording, getRetellRecordings } from "@/services/retell";
+import { FamilyReport } from "./FamilyReport";
 import { FamilyFeedbackSheet } from "./FamilyFeedbackSheet";
 
 interface SettingsScreenProps {
@@ -211,6 +212,11 @@ export function SettingsScreen({ onClose, onNavigate }: SettingsScreenProps) {
               subtitle={parentEmail && parentEmail !== parentName ? parentEmail : undefined}
             />
           </SettingsSection>
+
+          {/* Rendering hint only. The database checks the verified account on every request. */}
+          {user && !profile?.isWorkspace && user.email?.toLowerCase() === LEGAL.contactEmail && (
+            <FamilyReport key={user.id} />
+          )}
 
           <SettingsSection title="Child profiles">
             {children.map((child) => (
@@ -581,7 +587,7 @@ function DeleteAccountSection({
   const mailtoHref = `mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent(
     "Delete my Story Pros account",
   )}&body=${encodeURIComponent(
-    `Please delete my Story Pros account and all of my family's data. Account email: ${email}`,
+    `Please delete my Story Pros account and all data linked to it. Account email: ${email}`,
   )}`;
 
   async function handleDeleteRecordings() {
@@ -613,8 +619,12 @@ function DeleteAccountSection({
             and any saved voice recordings.
           </p>
           <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
-            During the beta, we do this by hand. Send us a request and we will delete everything
-            within 30 days and email you when it is done.
+            We’ll delete your account and the data linked to it within 30 days of your request.
+            We’ll email you when it’s done.
+          </p>
+          <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
+            If you shared family answers during setup, they’re stored separately without an account
+            or profile ID. Deleting your account won’t remove them from the report.
           </p>
         </section>
 

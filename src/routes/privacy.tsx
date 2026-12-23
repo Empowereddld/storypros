@@ -30,11 +30,10 @@ function PrivacyPage() {
       <LegalSection heading="The short version">
         <p>
           Story Pros is made by {LEGAL.businessName}, based in Canada, for children ages 5 to 12 and
-          the adults who care for them. Parents create and control accounts. Children never create
-          accounts, and we never collect a child's email, phone number, photos, or location. About
-          your child we store only a first name or nickname, an age, and their learning activity
-          inside the app. We do not show ads, and we never sell or rent anyone's information. You
-          can ask us to delete your account and all of your family's data at any time.
+          the adults who care for them. A parent or guardian manages each account. Your child’s
+          profile includes their first name or nickname, age and learning activity. You can also
+          choose to share three family answers with Empowered DLD. We keep these separate from your
+          account and your child’s profile. We never sell or rent your information or show ads.
         </p>
       </LegalSection>
 
@@ -51,10 +50,11 @@ function PrivacyPage() {
           precise location.
         </p>
         <p>
-          During setup we ask about your country, your child’s diagnoses and how you heard about
-          Story Pros. You can choose “Prefer not to answer” for the diagnosis question. These
-          answers, including anything you type under “Other”, stay in the form until you leave
-          setup. We don’t receive them or add them to your child’s profile.
+          During setup, you can tell us your country, which diagnoses apply to your child and how
+          you heard about Story Pros. This includes any details you type under “Other”. Please leave
+          out names, contact details and other identifying information. You can choose “Prefer not
+          to answer” for the diagnosis question or “Continue without sharing” to skip all three.
+          Either way, your child has the same access to Story Pros.
         </p>
         <p>
           Your Story Clues setting is saved in this browser for each child. You can change it in
@@ -73,27 +73,52 @@ function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection heading="How we handle family answers">
+        <p>
+          If you choose “Share &amp; continue”, we send the three answers together when you finish
+          setup. We check that you’re signed in. We don’t put a name, age, email, account or child
+          ID, or submission time in the report. We don’t link the answers to a profile. A
+          combination of answers or a written detail could still identify someone.
+        </p>
+        <p>
+          We hold your answers in a private queue on our hosting service. Every 10 minutes, a
+          scheduled task adds new responses to a private Excel workbook and removes the queued
+          copies once the save succeeds. If a save fails, the answers wait for the next attempt. A
+          separate random code helps prevent duplicate submissions on retry. We clear these codes
+          after one to two days on the same schedule. Hosting backups may keep older copies
+          temporarily.
+        </p>
+        <p>
+          Only Empowered DLD’s designated, verified account can download the workbook through Story
+          Pros. We keep responses for later review to learn which families we reach and improve our
+          resources. Workbook rows have no automatic expiry. Because we don’t link responses to
+          accounts, deleting your account won’t remove a workbook row. We may be unable to locate
+          your specific answers. Please contact {LEGAL.contactEmail} with privacy questions or
+          requests.
+        </p>
+      </LegalSection>
+
       <LegalSection heading="How we use information">
         <p>
-          We use information only to run the app and save your child's progress across devices, show
-          progress to you, process subscriptions, respond to support requests, keep the service
-          secure, and improve the learning content using aggregated patterns that are never used to
-          profile individual children. We do not use your or your child's information for
-          third-party advertising, and we do not sell or rent personal information to anyone.
+          We use account and activity information to run the app and save your child's progress
+          across devices, show progress to you, process subscriptions, respond to support requests,
+          keep the service secure, and improve the learning content using aggregated patterns that
+          are never used to profile individual children. We do not use your or your child's
+          information for third-party advertising, and we do not sell or rent personal information
+          to anyone.
         </p>
       </LegalSection>
 
       <LegalSection heading="Children's privacy">
         <p>
-          Story Pros is designed for children but controlled by adults. Children cannot create
-          accounts, enter contact information, chat with anyone, or make purchases. We collect the
-          minimum about a child needed for the product to work, all entered or generated under a
-          parent's account. For families in the United States, we operate consistent with COPPA: the
-          parent's creation of the child profile is the parental consent for the limited child data
-          described above. For Canadian families, we handle personal information in accordance with
-          PIPEDA. Families anywhere in the world have the same rights: you can see, correct, or
-          delete your child's information at any time by contacting us. Parents may review, correct,
-          or delete their child's information at any time.
+          A parent or guardian sets up the child’s profile and decides whether to share family
+          answers. Children cannot create accounts, enter contact information, chat with anyone, or
+          make purchases. The parent’s creation of a child profile gives permission to store
+          information needed for the app. Sharing family answers is a separate choice. For families
+          in the United States, we operate consistent with COPPA. For Canadian families, we handle
+          personal information in accordance with PIPEDA. Families anywhere can ask us to review,
+          correct or delete the information linked to their account at any time by contacting{" "}
+          {LEGAL.contactEmail}.
         </p>
       </LegalSection>
 
@@ -120,12 +145,12 @@ function PrivacyPage() {
 
       <LegalSection heading="Retention and your choices">
         <p>
-          We keep your family's data while your account is active. If you ask us to delete your
-          account, we delete personal data within 30 days, except minimal records we are legally
-          required to keep. At any time you can review and update your child's profile in Settings
-          or ask us to delete your account and all associated data by contacting{" "}
-          {LEGAL.contactEmail}. Canadian users may also contact the Office of the Privacy
-          Commissioner of Canada with concerns; we would appreciate the chance to resolve issues
+          We keep your account and profile data while your account is active. If you ask us to
+          delete your account, we delete the data linked to it within 30 days, except minimal
+          records we are legally required to keep. At any time you can review and update your
+          child's profile in Settings or ask us to delete your account and all associated data by
+          contacting {LEGAL.contactEmail}. Canadian users may also contact the Office of the Privacy
+          Commissioner of Canada with concerns. We would appreciate the chance to resolve issues
           first.
         </p>
       </LegalSection>
