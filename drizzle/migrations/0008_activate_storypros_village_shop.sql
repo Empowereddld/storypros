@@ -1,0 +1,1 @@
+-- Activates the pending Story Pros Village shop checkout migration (0007_storypros_village_shop). No executable statements.

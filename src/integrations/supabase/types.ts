@@ -917,6 +917,33 @@ export type Database = {
           },
         ]
       }
+      storypros_outfit: {
+        Row: {
+          child_id: string
+          item_id: string
+          slot: string
+        }
+        ComputedFields: never
+        Insert: {
+          child_id: string
+          item_id: string
+          slot: string
+        }
+        Update: {
+          child_id?: string
+          item_id?: string
+          slot?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "storypros_outfit_child_id_fkey"
+            columns: ["child_id"]
+            isOneToOne: false
+            referencedRelation: "children"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vocabulary_quiz_questions: {
         Row: {
           id: string
@@ -1038,6 +1065,21 @@ export type Database = {
         }[]
       }
       storypros_family_workbook: { Args: { p_volume?: number }; Returns: Json }
+      storypros_shop_checkout: {
+        Args: {
+          p_child: string
+          p_confirmed: boolean
+          p_item: string
+          p_parent: string
+          p_price: number
+          p_slot: string
+          p_stories: string[]
+        }
+        Returns: {
+          balance: number
+          success: boolean
+        }[]
+      }
       submit_storypros_family_answers: {
         Args: {
           p_country: string
