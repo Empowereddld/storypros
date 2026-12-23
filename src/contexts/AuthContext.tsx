@@ -66,7 +66,7 @@ interface AuthContextType {
   updateProfile: (updates: Partial<Profile>) => Promise<void>;
   updateChild: (childId: string, updates: Partial<Child>) => Promise<void>;
   addChild: (name: string, age: number | null) => Promise<Child>;
-  markOnboarded: () => Promise<void>;
+  markOnboarded: () => Promise<boolean>;
   /** Start the editor-only local workspace (no cloud auth involved). */
   startWorkspaceSession: (options?: { onboarding?: boolean }) => void;
   /** Switch the role shown in the local workspace. No-op for real accounts. */
@@ -140,11 +140,7 @@ function loadWorkspaceSession(): WorkspaceSession | null {
   try {
     const raw = localStorage.getItem(WORKSPACE_SESSION_KEY);
     const session = raw ? (JSON.parse(raw) as WorkspaceSession) : null;
-    if (
-      session?.role !== "parent" &&
-      session?.role !== "slp" &&
-      session?.role !== "teacher"
-    ) {
+    if (session?.role !== "parent" && session?.role !== "slp" && session?.role !== "teacher") {
       return null;
     }
     return session;
@@ -532,15 +528,18 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
   }, []);
 
   const markOnboarded = useCallback(async () => {
-    if (!user) return;
+    if (!user) return false;
     // Workspace sessions flip the flag locally and persist it on the session
     if (profile?.isWorkspace) {
       setProfile((prev) => (prev ? { ...prev, onboarded: true } : prev));
       const session = loadWorkspaceSession();
       if (session) {
-        localStorage.setItem(WORKSPACE_SESSION_KEY, JSON.stringify({ ...session, onboarding: false }));
+        localStorage.setItem(
+          WORKSPACE_SESSION_KEY,
+          JSON.stringify({ ...session, onboarding: false }),
+        );
       }
-      return;
+      return true;
     }
     const { data } = await supabase
       .from("profiles")
@@ -548,7 +547,9 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
       .eq("id", user.id)
       .select()
       .maybeSingle();
-    if (data) setProfile(mapProfile(data as ProfileRow));
+    if (!data?.onboarded) return false;
+    setProfile(mapProfile(data as ProfileRow));
+    return true;
   }, [user, profile?.isWorkspace]);
 
   return (

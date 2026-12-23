@@ -1,391 +1,327 @@
-import { useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowRight, Check, ChevronDown, Globe, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AuthBackdrop, IconInput, MiniPlane, Star, StoryProsLogo, UserIcon } from "./StoryProsBrand";
-import { TactileButton } from "./TactileButton";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
+import { CommunityTitle, ProfileLayout } from "./onboarding/ProfileLayout";
+import {
+  AWARENESS,
+  COUNTRIES,
+  DIAGNOSES,
+  toggleDiagnosis,
+  type DiagnosisChoice,
+} from "./onboarding/choices";
+import styles from "./onboarding/Profile.module.css";
 
 export interface OnboardingFormValues {
   childName: string;
-  childAge: number | null;
-  country: string;
-  diagnoses: string[];
-  otherDiagnosis: string;
+  childAge: number;
 }
 
 interface DataFormScreenProps {
-  onSubmit: (values: OnboardingFormValues) => void;
-  onBack?: () => void;
-  step?: number;
-  totalSteps?: number;
-  submitting?: boolean;
-  error?: string | null;
+  onSubmit: (values: OnboardingFormValues) => Promise<void>;
+  onBack: () => void;
+  step: number;
+  totalSteps: number;
+  submitting: boolean;
+  error: string | null;
 }
 
-const AGES = CHILD_AGE_OPTIONS;
-
-const DIAGNOSES = [
-  "DLD",
-  "ADHD",
-  "Dyslexia",
-  "DCD",
-  "Autism",
-  "Neurotypical",
-  "Unsure",
-];
-
-function RequiredStar() {
+function RequiredMark() {
   return (
-    <>
-      <span className="font-bold text-coral" aria-hidden>
-        ★
-      </span>
-      <span className="sr-only">(required)</span>
-    </>
+    <span className={styles.requiredMark} aria-hidden="true">
+      ✱
+    </span>
   );
 }
 
+function errorAttributes(show: boolean, id: string) {
+  if (show) return { "aria-invalid": true, "aria-describedby": id };
+}
+
+function DiagnosisQuestion({
+  selected,
+  onChange,
+  invalid,
+}: {
+  selected: DiagnosisChoice[];
+  onChange: (choices: DiagnosisChoice[]) => void;
+  invalid: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const summary =
+    selected.length > 1
+      ? `${selected.length} options selected`
+      : selected.length === 1
+        ? DIAGNOSES[selected[0]]
+        : "Select all that apply";
+
+  function close() {
+    setOpen(false);
+    button.current?.focus();
+  }
+
+  return (
+    <fieldset
+      className={styles.question}
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }}
+    >
+      <legend className={styles.label}>
+        Has your child received any of the following diagnoses?&nbsp;
+        <RequiredMark />
+      </legend>
+      <button
+        type="button"
+        ref={button}
+        id="choose"
+        className={cn(styles.choose, selected.length > 0 && styles.filled)}
+        aria-expanded={open}
+        aria-controls="options"
+        aria-describedby={invalid ? "dx-error" : "dx-hint"}
+        aria-invalid={invalid || undefined}
+        onClick={() => {
+          setOpen(!open);
+          if (!open) {
+            requestAnimationFrame(() =>
+              button.current?.closest("fieldset")?.scrollIntoView({
+                block: "start",
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+              }),
+            );
+          }
+        }}
+      >
+        <span>{summary}</span>
+        <ChevronDown className={styles.line} aria-hidden="true" />
+      </button>
+      <span id="dx-hint" hidden>
+        Required. Choose at least one response. You can select “Prefer not to answer”.
+      </span>
+      {invalid && (
+        <p className={styles.error} role="alert" id="dx-error">
+          Choose an answer or select “Prefer not to answer”.
+        </p>
+      )}
+      <div id="options" hidden={!open}>
+        <div className={styles.checklist}>
+          {(Object.keys(DIAGNOSES) as DiagnosisChoice[]).map((id) => (
+            <label key={id} className={styles.lineChoice}>
+              <input
+                type="checkbox"
+                autoComplete="off"
+                value={id}
+                checked={selected.includes(id)}
+                onChange={() => onChange(toggleDiagnosis(selected, id))}
+              />
+              <span className={styles.square} aria-hidden="true">
+                <Check className={styles.line} />
+              </span>
+              <span>{DIAGNOSES[id]}</span>
+            </label>
+          ))}
+          <button className={styles.done} type="button" onClick={close}>
+            Done <Check className={styles.line} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </fieldset>
+  );
+}
 
 export function DataFormScreen({
   onSubmit,
   onBack,
-  step = 1,
-  totalSteps = 3,
-  submitting = false,
-  error = null,
+  step,
+  totalSteps,
+  submitting,
+  error,
 }: DataFormScreenProps) {
-  const [values, setValues] = useState<OnboardingFormValues>({
-    childName: "",
-    childAge: null,
-    country: "",
-    diagnoses: [],
-    otherDiagnosis: "",
-  });
+  const [name, setName] = useState("");
+  const [age, setAge] = useState<number | null>(null);
+  const [country, setCountry] = useState("");
+  const [awareness, setAwareness] = useState("");
+  const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
+  const [attempted, setAttempted] = useState(false);
 
-  const toggleDiagnosis = (item: string) =>
-    setValues((p) => ({
-      ...p,
-      diagnoses: p.diagnoses.includes(item)
-        ? p.diagnoses.filter((d) => d !== item)
-        : [...p.diagnoses, item],
-    }));
-
-  const isValid =
-    values.childName.trim().length > 0 &&
-    values.childAge !== null &&
-    values.country.trim().length > 0 &&
-    (values.diagnoses.length > 0 || values.otherDiagnosis.trim().length > 0);
-
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting) return;
+    if (!name.trim() || age === null || !country || !awareness || !diagnoses.length) {
+      setAttempted(true);
+      const form = event.currentTarget;
+      requestAnimationFrame(() => {
+        const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+        first?.focus({ preventScroll: true });
+        first?.scrollIntoView({ block: "center" });
+      });
+      return;
+    }
+    // Keep community responses in this component only. Never pass them to the profile API.
+    void onSubmit({ childName: name.trim(), childAge: age });
+  }
 
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden">
-      <AuthBackdrop />
-      <MiniPlane
-        className="absolute right-6 top-24 z-0 hidden h-10 w-10 rotate-[18deg] text-secondary/80 sm:block"
-        aria-hidden
-      />
-      <Star className="absolute left-8 top-32 z-0 hidden h-4 w-4 text-secondary sm:block" />
-
-      {/* Slim onboarding bar: back · logo · step */}
-      <header className="relative z-20 border-b border-border/60 bg-card/85 backdrop-blur">
-        <div className="mx-auto grid h-14 w-full max-w-[560px] grid-cols-[40px_1fr_auto] items-center gap-2 px-4">
-          <button
-            type="button"
-            aria-label="Go back"
-            disabled={submitting}
-            onClick={() => (onBack ? onBack() : window.history.back())}
-            className="press-pop flex h-10 w-10 items-center justify-center rounded-full border border-primary/25 text-primary transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
-          >
-            <ChevronLeftIcon />
-          </button>
-          <StoryProsLogo layout="row" size="sm" className="mx-auto" />
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink-soft">
-            Step {step} / {totalSteps}
-          </span>
-        </div>
-      </header>
-
-      <div className="relative z-10 mx-auto flex w-full max-w-[540px] flex-1 flex-col px-5 pb-6 pt-6">
-        <div className="text-center animate-slide-up">
-          <h1 className="font-display text-[26px] font-extrabold leading-tight text-primary sm:text-[32px]">
-            Create your child's profile
-          </h1>
-          <p className="mt-2 text-xs font-semibold text-ink-soft">
-            <span className="text-coral" aria-hidden>
-              ★
-            </span>{" "}
-            = required
+    <ProfileLayout onBack={onBack} busy={submitting} step={step} totalSteps={totalSteps}>
+      <form
+        className={styles.card}
+        aria-label="Child’s profile"
+        noValidate
+        autoComplete="off"
+        onSubmit={submit}
+        aria-busy={submitting}
+      >
+        <fieldset disabled={submitting}>
+          <p className={styles.requiredNote}>
+            <RequiredMark /> All 5 questions are required.
           </p>
-        </div>
-
-
-
-
-        <div className="mt-8 space-y-8">
-          <div className="rounded-[24px] border border-border/70 bg-card/95 p-6 sm:p-7 shadow-soft backdrop-blur animate-slide-up">
-            <div className="space-y-6">
-              <div>
-                <label htmlFor="child-name" className="block text-sm font-extrabold text-primary">
-                  Child's name <RequiredStar />
+          <label className={styles.label} htmlFor="nickname">
+            Child’s name or nickname&nbsp;
+            <RequiredMark />
+          </label>
+          <div className={styles.textField}>
+            <UserRound className={styles.line} aria-hidden="true" />
+            <input
+              id="nickname"
+              autoCapitalize="words"
+              placeholder="First name or nickname"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={32}
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              {...errorAttributes(attempted && !name.trim(), "name-error")}
+            />
+          </div>
+          {attempted && !name.trim() && (
+            <p className={styles.error} role="alert" id="name-error">
+              Enter a first name or nickname.
+            </p>
+          )}
+          <fieldset className={styles.ages}>
+            <legend className={styles.label}>
+              How old is your child?&nbsp;
+              <RequiredMark />
+            </legend>
+            <div className={styles.ageChoices}>
+              {CHILD_AGE_OPTIONS.map((value) => (
+                <label key={value} className={styles.chip}>
+                  <input
+                    type="radio"
+                    name="age"
+                    value={value}
+                    aria-label={`${value} years old`}
+                    autoComplete="off"
+                    required
+                    checked={age === value}
+                    onChange={() => setAge(value)}
+                    {...errorAttributes(attempted && age === null, "age-error")}
+                  />
+                  <span>{value}</span>
                 </label>
-
-                <IconInput
-                  id="child-name"
-                  className="mt-2"
-                  icon={<UserIcon />}
-                  value={values.childName}
-                  disabled={submitting}
-                  onChange={(v) => setValues((p) => ({ ...p, childName: v.slice(0, 40) }))}
-                  placeholder="Enter your child's name"
-                  autoComplete="off"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="child-age" className="block text-sm font-extrabold text-primary">
-                  Age <RequiredStar />
-                </label>
-
-                <div className="relative mt-2">
-                  <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-primary">
-                    <CalendarIcon />
-                  </span>
-                  <select
-                    id="child-age"
-                    disabled={submitting}
-                    value={values.childAge ?? ""}
-                    onChange={(event) => {
-                      const next = Number(event.target.value);
-                      setValues((p) => ({ ...p, childAge: Number.isNaN(next) ? null : next }));
-                    }}
-                    className={cn(
-                      "h-[56px] w-full appearance-none rounded-2xl border-2 border-primary/30 bg-card pl-12 pr-12 text-base font-semibold text-ink outline-none transition-colors focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      values.childAge === null && "text-ink-soft",
-                    )}
-                  >
-                    <option value="" disabled>
-                      Choose age
-                    </option>
-                    {AGES.map((age) => (
-                      <option key={age} value={age}>
-                        {age} years old
-                      </option>
-                    ))}
-                  </select>
-                  <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-primary">
-                    <ChevronDownIcon />
-                  </span>
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="country" className="block text-sm font-extrabold text-primary">
-                  Country <RequiredStar />
-                </label>
-
-                <IconInput
-                  id="country"
-                  className="mt-2"
-                  icon={<GlobeIcon />}
-                  value={values.country}
-                  disabled={submitting}
-                  onChange={(v) => setValues((p) => ({ ...p, country: v.slice(0, 56) }))}
-                  placeholder="Enter your country"
-                  autoComplete="country-name"
-                />
-              </div>
+              ))}
             </div>
-          </div>
-
-          <div className="rounded-[24px] border border-border/70 bg-card/95 p-6 sm:p-7 shadow-soft backdrop-blur animate-slide-up">
-            <h2 className="font-display text-lg font-extrabold text-primary">
-              Diagnosis
-            </h2>
-            <fieldset className="mt-5">
-              <legend className="text-sm font-extrabold text-primary">
-                Does your child have a diagnosis?{" "}
-                <RequiredStar />
-              </legend>
-              <p className="mt-1.5 text-xs font-semibold text-ink-soft">
-                Select all that apply.
+            {attempted && age === null && (
+              <p className={styles.error} role="alert" id="age-error">
+                Choose your child’s age.
               </p>
+            )}
+          </fieldset>
 
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                {DIAGNOSES.map((item) => {
-                  const checked = values.diagnoses.includes(item);
-                  return (
-                    <label
-                      key={item}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-[15px] font-semibold transition-colors",
-                        checked
-                          ? "border-primary bg-accent text-primary"
-                          : "border-primary/25 bg-card text-ink hover:border-primary/50",
-                      )}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        disabled={submitting}
-                        onChange={() => toggleDiagnosis(item)}
-                        className="h-5 w-5 shrink-0 accent-primary"
-                      />
-                      {item}
-                    </label>
-                  );
-                })}
-              </div>
-
-              <div className="mt-6">
-                <label
-                  htmlFor="other-diagnosis"
-                  className="block text-sm font-extrabold text-primary"
+          <section className={styles.community} aria-labelledby="community-title">
+            <CommunityTitle />
+            <div className={styles.question}>
+              <label className={styles.label} htmlFor="country">
+                What country do you live in?&nbsp;
+                <RequiredMark />
+              </label>
+              <div className={cn(styles.textField, styles.select)}>
+                <Globe className={styles.line} aria-hidden="true" />
+                <select
+                  id="country"
+                  autoComplete="off"
+                  required
+                  className={country ? styles.filled : undefined}
+                  value={country}
+                  onChange={(event) => setCountry(event.target.value)}
+                  {...errorAttributes(attempted && !country, "country-error")}
                 >
-                  Another diagnosis <span className="font-bold text-ink-soft">(optional)</span>
-                </label>
-                <input
-                  id="other-diagnosis"
-                  type="text"
-                  value={values.otherDiagnosis}
-                  disabled={submitting}
-                  onChange={(event) =>
-                    setValues((p) => ({ ...p, otherDiagnosis: event.target.value.slice(0, 80) }))
-                  }
-                  placeholder="Type a diagnosis not listed above"
-                  className="mt-2 h-[56px] w-full rounded-2xl border-2 border-primary/30 bg-card px-4 text-base font-semibold text-ink outline-none transition-colors placeholder:font-medium placeholder:text-ink-soft focus:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                />
+                  <option value="">Choose a country</option>
+                  {COUNTRIES.map(({ code, label }) => (
+                    <option key={code} value={code}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className={cn(styles.line, styles.down)} aria-hidden="true" />
               </div>
-
+              {attempted && !country && (
+                <p className={styles.error} role="alert" id="country-error">
+                  Choose your country.
+                </p>
+              )}
+            </div>
+            <fieldset className={styles.question}>
+              <legend className={styles.label}>
+                Before discovering Story Pros, had you heard of Developmental Language Disorder
+                (DLD)?&nbsp;
+                <RequiredMark />
+              </legend>
+              <div className={styles.radioChoices}>
+                {AWARENESS.map((value) => (
+                  <label key={value} className={styles.chip}>
+                    <input
+                      type="radio"
+                      name="awareness"
+                      value={value}
+                      autoComplete="off"
+                      required
+                      checked={awareness === value}
+                      onChange={() => setAwareness(value)}
+                      {...errorAttributes(attempted && !awareness, "awareness-error")}
+                    />
+                    <span>{value}</span>
+                  </label>
+                ))}
+              </div>
+              {attempted && !awareness && (
+                <p className={styles.error} role="alert" id="awareness-error">
+                  Choose one answer.
+                </p>
+              )}
             </fieldset>
-          </div>
-
-        </div>
-
-        <div className="mt-8 space-y-2.5">
-          {error ? (
-            <p
-              role="alert"
-              className="rounded-2xl border-2 border-coral/40 bg-coral/10 px-4 py-3 text-sm font-semibold text-coral"
-            >
+            <DiagnosisQuestion
+              selected={diagnoses}
+              onChange={setDiagnoses}
+              invalid={attempted && diagnoses.length === 0}
+            />
+          </section>
+          {error && (
+            <p className={styles.failure} role="alert">
               {error}
             </p>
-          ) : null}
-          <TactileButton
-            disabled={!isValid || submitting}
-            onClick={() => isValid && !submitting && onSubmit(values)}
-            className="h-14 disabled:cursor-not-allowed disabled:opacity-45"
-          >
-            <span className="inline-flex items-center gap-2 whitespace-nowrap">
-              {submitting ? (
-                <>
-                  <Spinner /> Setting things up…
-                </>
-              ) : (
-                <>
-                  Continue <ArrowRightIcon />
-                </>
-              )}
-            </span>
-          </TactileButton>
-          {!isValid && !submitting ? (
-            <p className="text-center text-xs font-semibold text-ink-soft">
-              Add your child's name, age, country, and one diagnosis option to continue.
-            </p>
-          ) : null}
-        </div>
-
-
-      </div>
-    </div>
-  );
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-6 w-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.8"
-      aria-hidden
-    >
-      <path d="M15 5l-7 7 7 7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      aria-hidden
-    >
-      <rect x="4" y="5" width="16" height="15" rx="3" />
-      <path d="M8 3v4M16 3v4M4 10h16M9 15h4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ChevronDownIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      aria-hidden
-    >
-      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function ArrowRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-6 w-6 text-secondary"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      aria-hidden
-    >
-      <path d="M4 12h15M13 5l7 7-7 7" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      aria-hidden
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function Spinner() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5 animate-spin" fill="none" aria-hidden>
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.3" />
-      <path
-        d="M21 12a9 9 0 0 0-9-9"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-      />
-    </svg>
+          )}
+          <button className={styles.go} type="submit" disabled={submitting}>
+            {submitting ? "Saving…" : "Continue"}{" "}
+            <ArrowRight className={styles.line} aria-hidden="true" />
+          </button>
+        </fieldset>
+        <p className={styles.assurance}>
+          No diagnosis is needed to enjoy Story Pros.
+          <br />
+          We only save the name and age from this screen.{" "}
+          <a className={styles.privacy} href="/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </form>
+    </ProfileLayout>
   );
 }

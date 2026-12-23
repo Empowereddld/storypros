@@ -34,6 +34,7 @@ function AuthenticatedLayout() {
   }
 
   const path = location.pathname;
+  const isProfileSetup = path === "/onboarding/profile" || path === "/onboarding/profile/";
   const role = profile?.role;
   const isSlpRole = role === "slp" || role === "teacher";
   // The editor-only local workspace can inspect every screen, regardless of
@@ -54,10 +55,13 @@ function AuthenticatedLayout() {
 
     // Parents who haven't onboarded must finish onboarding first —
     // starting with the welcome at /intro.
-    if (!isSlpRole && profile && !profile.onboarded && !path.startsWith("/onboarding")) {
+    if (!isSlpRole && profile && !profile.onboarded && !isProfileSetup) {
       return <RedirectOnce to={hasSeenIntro() ? "/onboarding/profile" : "/intro"} />;
     }
   }
+
+  // The profile has its own full-width header and scrolls with the document.
+  if (isProfileSetup) return <Outlet />;
 
   // Onboarding and story reading are focused flows — hide the full app navigation there.
   const isOnboarding = path.startsWith("/onboarding");
