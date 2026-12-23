@@ -14,6 +14,7 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 
 MIGRATION = Path(__file__).resolve().parents[1] / "drizzle/migrations/0003_storypros_family_workbook.sql"
+ADD_AGE = MIGRATION.with_name("0005_family_report_age.sql")
 PARENT = "00000000-0000-4000-8000-000000000002"
 READER = "00000000-0000-4000-8000-000000000001"
 RECEIPT = "00000000-0000-4000-8000-000000000011"
@@ -58,7 +59,18 @@ def test_report(run):
     assert run("SELECT count(*) FROM family_reporting.inbox") == "0"
     assert run(parent + submit) == "t"
     assert run("SELECT count(*) FROM family_reporting.inbox") == "0"
-    run(migration)
+    # Upgrade in place with one existing response. Older clients can still
+    # share their original three answers. Never infer an age for these rows.
+    upgrade = ADD_AGE.read_text()
+    run("BEGIN;\n" + upgrade + "\nCOMMIT;")
+    run("""
+    DO $$ BEGIN
+      ASSERT NOT has_function_privilege('anon',
+        'public.submit_storypros_family_answers_with_age(uuid,text,text[],text[],text,integer)','execute');
+      ASSERT NOT has_function_privilege('authenticated',
+        'family_reporting.enqueue(uuid,text,text[],text[],text,integer)','execute');
+    END $$;
+    """)
     assert run(parent + """SELECT public.submit_storypros_family_answers(gen_random_uuid(),'GB',
        ARRAY['Prefer not to answer'],ARRAY['Teacher or school'],'');""") == "t"
 
@@ -80,6 +92,16 @@ def test_report(run):
     SELECT family_reporting.flush();
     SELECT family_reporting.flush();
     """)
+    for age in ("NULL", "4", "13", "2018", "5", "8", "12"):
+        query = f"""SELECT public.submit_storypros_family_answers_with_age(
+            '00000000-0000-4000-8000-{age.zfill(12) if age.isdigit() else "000000000000"}',
+            'US', ARRAY['ADHD'], ARRAY['YouTube channel','Other'],'Book fair',{age});"""
+        expected = "t" if age in ("5", "8", "12") else "f"
+        assert run(parent + query) == run(parent + query) == expected
+    assert run("SELECT count(*) FROM family_reporting.inbox") == "3"
+    run("SELECT family_reporting.flush()")
+    run("BEGIN;\n" + upgrade + "\nCOMMIT;")
+    assert run("SELECT count(*) FROM family_reporting.inbox") == "0"
     download = "SELECT public.storypros_family_workbook(1)->>'file'"
     data = b64decode(run(reader + download))
     with ZipFile(BytesIO(data)) as archive:
@@ -87,14 +109,19 @@ def test_report(run):
         xml = b"".join(archive.read(path) for path in archive.namelist())
         assert all(item.encode() not in xml for item in (PARENT, READER, RECEIPT, "@"))
     sheet = load_workbook(BytesIO(data)).active
-    assert sheet.freeze_panes == "A3" and sheet.auto_filter.ref == "A2:D4"
-    assert list(sheet.values)[2:] == [
-        ("Canada", "ADHD\nDyslexia", "Private Facebook group\nOther", "Books & music"),
-        ("United Kingdom", "Prefer not to answer", "Teacher or school", ""),
+    assert sheet.freeze_panes == "A3" and sheet.auto_filter.ref == "A2:E7"
+    assert sheet["B2"].value == "Age (years)"
+    assert list(sheet.values)[2:4] == [
+        ("Canada", None, "ADHD\nDyslexia", "Private Facebook group\nOther", "Books & music"),
+        ("United Kingdom", None, "Prefer not to answer", "Teacher or school", ""),
+    ]
+    assert sorted(list(sheet.values)[4:]) == [
+        ("United States", years, "ADHD", "YouTube channel\nOther", "Book fair")
+        for years in [5, 8, 12]
     ]
     run(f"UPDATE auth.users SET email_confirmed_at=NULL WHERE id='{READER}'")
     assert run(reader + download) == ""
-    print("PASS  Private XLSX, schedule, retries, rollback, multiple selections and verified reader")
+    print("PASS  Private XLSX, numeric age, legacy blanks, schedule, retries, rollback and verified reader")
 
 
 def main():
