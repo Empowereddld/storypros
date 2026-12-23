@@ -1,10 +1,11 @@
+import type { Outfit } from "@/services/outfit";
 import { useLayoutEffect, useRef } from "react";
 import { drawAvatar } from "../village/avatar";
 
 export const WALK_MS = 1020;
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
-export function PortalAvatar({ walking }: { walking: boolean }) {
+export function PortalAvatar({ walking, outfit }: { walking: boolean; outfit: Outfit }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const canvas = ref.current;
@@ -40,6 +41,7 @@ export function PortalAvatar({ walking }: { walking: boolean }) {
       ctx.globalAlpha = 1 - clamp((t - 0.65) / 0.17);
       drawAvatar(
         ctx,
+        outfit,
         scale * (1 - progress * 0.4),
         0,
         Math.sin(progress * 6 * Math.PI),
@@ -81,6 +83,6 @@ export function PortalAvatar({ walking }: { walking: boolean }) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [walking]);
+  }, [walking, outfit]);
   return <canvas ref={ref} className="player" aria-hidden />;
 }

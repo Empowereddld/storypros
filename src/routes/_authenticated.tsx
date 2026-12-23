@@ -61,8 +61,10 @@ function AuthenticatedLayout() {
     }
   }
 
-  // Profile setup, Story Village and the portal own their full-width layouts and navigation.
-  if (isProfileSetup || isHome || path === "/library" || path === "/library/") return <Outlet />;
+  // Profile setup, Story Village, Shop and the portal own their full-width layouts and navigation.
+  const isShop = path === "/shop" || path === "/shop/";
+  if (isProfileSetup || isHome || isShop || path === "/library" || path === "/library/")
+    return <Outlet />;
 
   // Onboarding and story reading are focused flows — hide the full app navigation there.
   const isOnboarding = path.startsWith("/onboarding");

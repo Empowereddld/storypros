@@ -1,3 +1,5 @@
+import type { Outfit } from "@/services/outfit";
+import { trail } from "../boutique/trails";
 import { drawAvatar } from "./avatar";
 import { playSound, stopSound } from "./sound";
 
@@ -203,6 +205,7 @@ interface Trip {
   wave?: boolean;
 }
 interface Options {
+  outfit: Outfit;
   tall: boolean;
   reduce: boolean;
   sound: () => boolean;
@@ -213,7 +216,7 @@ interface Options {
 export function mountVillage(
   el: HTMLCanvasElement,
   c: CanvasRenderingContext2D,
-  { tall, reduce, sound, onTravel, onEnter }: Options,
+  { tall, reduce, sound, onTravel, onEnter, outfit }: Options,
 ) {
   let w = 0,
     h = 0,
@@ -239,7 +242,11 @@ export function mountVillage(
     c.globalAlpha = alpha;
     const k = scale() * lerp(1, tall ? 0.57 : 0.62, p);
     c.translate(x * w, y * h);
-    drawAvatar(c, k, wave, stride, look, back);
+    if (travel && !travel.wave && !reduce && outfit.Trails !== "plain") {
+      const [fromX, fromY] = travel.path.at(0);
+      trail(c, outfit.Trails, 0, -k * 7, (fromX - x) * w, (fromY - y) * h, k * 0.82);
+    }
+    drawAvatar(c, outfit, k, wave, stride, look, back);
     c.restore();
     if (veil > 0) {
       c.save();

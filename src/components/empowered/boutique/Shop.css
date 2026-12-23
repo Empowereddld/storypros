@@ -1,0 +1,776 @@
+@font-face {
+  font-family: "Shop Lexend";
+  src: url("./lexend-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+.village-shop,
+.shop-confirm {
+  --ink: #362454;
+  --purple: #6635bc;
+  --soft: #e4d7f8;
+  --violet: linear-gradient(135deg, #8150d8, #5e2eb5);
+  --gold: linear-gradient(#ffe477, #ffc52e);
+  font-family: "Shop Lexend", var(--font-sans);
+  color: var(--ink);
+}
+.village-shop {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  min-height: 520px;
+  --pad: clamp(12px, 2.1vmin, 25px);
+  background:
+    radial-gradient(#d8bfff69 1.38px, transparent 1.6px) 0 0/25px 25px,
+    radial-gradient(ellipse at 85% 10%, #ffefd9, transparent 64%),
+    linear-gradient(126deg, #ebe4ff, #fbf9ff 54%, #ece3ff);
+  padding: max(var(--pad), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right))
+    max(calc(var(--pad) + 5px), env(safe-area-inset-bottom))
+    max(var(--pad), env(safe-area-inset-left));
+}
+:where(.village-shop) .shop-wrap {
+  width: min(100%, 1480px, 172dvh);
+  height: min(100%, 870px, 78vw);
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--pad);
+}
+.village-shop button,
+.shop-confirm .confirm-actions button {
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+  font: inherit;
+  font-weight: 730;
+  line-height: 1.15;
+  min-height: 44px;
+  border-radius: 999px;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  transition:
+    transform 0.14s,
+    box-shadow 0.14s,
+    background-color 0.14s;
+}
+.village-shop button:focus-visible,
+.shop-confirm .confirm-actions button:focus-visible {
+  outline: 3px solid #1868cd;
+  outline-offset: 1px;
+}
+.village-shop button:disabled,
+.shop-confirm button:disabled {
+  cursor: default;
+}
+.village-shop button:not(:disabled):active {
+  transform: translateY(2px);
+}
+.village-shop svg.lucide,
+.shop-confirm .confirm-actions svg {
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 2.4;
+  flex: none;
+}
+:where(.village-shop) .shop-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 0 3px;
+}
+:where(.village-shop) .shop-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  font-size: clamp(30px, 4.9vmin, 50px);
+  font-weight: 830;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+:where(.village-shop) .shop-header h1 svg.lucide {
+  width: 1em;
+  height: 1em;
+  color: var(--purple);
+  fill: #ffeea2;
+  stroke-width: 2;
+}
+:where(.village-shop) .shop-header .back,
+:where(.village-shop) .shop-header .wallet {
+  padding: 0 1.2em;
+  min-height: clamp(48px, 6.6vmin, 62px);
+  border-radius: 999px;
+  background: #fffefa;
+  font-size: clamp(16px, 2vmin, 21px);
+  box-shadow: 0 4px #dcccfa;
+  justify-self: start;
+}
+:where(.village-shop) .shop-header .back svg {
+  color: var(--purple);
+}
+:where(.village-shop) .shop-header .wallet {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  background: #fffaf0;
+  box-shadow: 0 4px #f2c980;
+}
+.village-shop .price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  color: #774310;
+  font-weight: 790;
+}
+.village-shop .price svg.lucide {
+  color: #bf7217;
+  fill: #ffdd63;
+}
+:where(.village-shop) .shop-body {
+  min-height: 0;
+  display: grid;
+  gap: var(--pad);
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+}
+:where(.village-shop) .fitting,
+:where(.village-shop) .shelves {
+  border-radius: clamp(24px, 3.5vmin, 38px);
+  box-shadow:
+    0 5px 0 #ddcef1,
+    0 18px 44px #48276710;
+  overflow: hidden;
+}
+:where(.village-shop) .fitting {
+  position: relative;
+  background-color: #bd80b9;
+  background-position: center center;
+  background-size: cover;
+  border: 6px solid white;
+  isolation: isolate;
+}
+:where(.village-shop) .shop-actor {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+:where(.village-shop) .fitting > .shop-actor {
+  position: absolute;
+  left: 0;
+  top: 12%;
+  height: 70.5%;
+}
+:where(.village-shop) .fitting-label,
+:where(.village-shop) .poses,
+:where(.village-shop) .fitting .detail {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.37em;
+  width: max-content;
+  max-width: 96%;
+  background: #fffdf6;
+  border-radius: 999px;
+  box-shadow:
+    0 3px #54213536,
+    0 6px 17px #54213526;
+  font-weight: 750;
+  text-align: center;
+  line-height: 1.2;
+  z-index: 1;
+}
+:where(.village-shop) .fitting-label {
+  top: 3.5%;
+  font-size: clamp(15px, 2.06vmin, 21px);
+  padding: 0.57em 1.08em;
+}
+:where(.village-shop) .fitting-label span {
+  color: #9a6dd0;
+}
+:where(.village-shop) .poses,
+:where(.village-shop) .fitting .detail {
+  bottom: 3%;
+  padding: 5px;
+  gap: 2px;
+  font-size: clamp(14px, 1.9vmin, 20px);
+}
+:where(.village-shop) .poses button {
+  padding: 0 1em;
+  min-height: clamp(44px, 5.6vmin, 59px);
+}
+:where(.village-shop) .fitting .detail {
+  padding: 0.8em 1.35em;
+}
+:where(.village-shop) .poses button:disabled {
+  color: #796d8b;
+}
+:where(.village-shop) .showcase,
+:where(.village-shop) .confirm-art {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #fff8e6);
+}
+:where(.village-shop) .showcase {
+  position: absolute;
+  top: 49%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(52%, 37vh);
+  aspect-ratio: 1;
+  border: 5px solid #ffce63;
+  box-shadow: 0 0 40px #ffe793aa;
+}
+:where(.village-shop) .showcase > div {
+  width: 65%;
+  height: 65%;
+}
+:where(.village-shop) .shelves {
+  display: grid;
+  min-height: 0;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: clamp(12px, 2.1vmin, 22px);
+  background: #fffefa;
+  gap: clamp(9px, 1.4vmin, 16px);
+}
+:where(.village-shop) .collections,
+:where(.village-shop) .categories {
+  display: grid;
+  grid-template-columns: 0.9fr 1.15fr 1.4fr;
+  gap: 4px;
+}
+:where(.village-shop) .collections {
+  border-radius: 999px;
+  padding: 5px;
+  background: #f1ebfb;
+}
+:where(.village-shop) .collections button {
+  font-size: clamp(14px, 1.85vmin, 19px);
+  min-height: clamp(44px, 5.45vmin, 59px);
+}
+:where(.village-shop) .poses [aria-pressed="true"],
+:where(.village-shop) .collections [aria-pressed="true"] {
+  background: var(--violet);
+  color: white;
+  box-shadow: 0 2px 0 #4d249c;
+}
+:where(.village-shop) .categories {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+:where(.village-shop) .categories.more {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+:where(.village-shop) .categories button {
+  flex-direction: column;
+  border-radius: 17px;
+  font-size: clamp(12px, 1.57vmin, 16px);
+  gap: 0.38em;
+  padding: 0.55em 0;
+  min-height: 54px;
+  color: #5d5070;
+}
+:where(.village-shop) .categories button[aria-pressed="true"] {
+  background: #ede4ff;
+  color: #5824aa;
+  box-shadow: inset 0 0 0 2px #905edc;
+}
+:where(.village-shop) .categories svg.lucide {
+  height: 1.67em;
+  width: 1.67em;
+  color: #7752c1;
+}
+:where(.village-shop) .categories button:nth-child(2) svg {
+  color: #da5d40;
+}
+:where(.village-shop) .categories button:nth-child(3) svg {
+  color: #c3790a;
+  fill: #ffe68a;
+}
+:where(.village-shop) .categories button:nth-child(4) svg {
+  color: #177eba;
+}
+:where(.village-shop) .categories button:nth-child(5) svg {
+  color: #be6532;
+  fill: #ffe186;
+}
+:where(.village-shop) .categories button:nth-child(6) svg {
+  color: #b53a86;
+}
+:where(.village-shop) .categories button:nth-child(7) svg {
+  color: #148875;
+}
+:where(.village-shop) .catalog {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: clamp(110px, calc((100% - 2 * var(--gap)) / 3), 202px);
+  --gap: clamp(8px, 1.45vmin, 17px);
+  gap: var(--gap);
+  padding: 4px 5px 7px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cdb7f3 transparent;
+  align-content: start;
+}
+:where(.village-shop) .catalog .product {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  align-items: center;
+  position: relative;
+  padding: 0 0 0.5em;
+  gap: 0.26em;
+  color: var(--ink);
+  font-size: clamp(13px, 1.82vmin, 18px);
+  min-width: 0;
+  background: white;
+  border: 2px solid #eae2f6;
+  border-radius: clamp(15px, 2.3vmin, 23px);
+  overflow: hidden;
+  box-shadow: 0 3px #e9dff6;
+}
+:where(.village-shop) .catalog .product[aria-pressed="true"] {
+  border-color: #7441d2;
+  box-shadow:
+    0 0 0 1.5px #7441d2,
+    0 4px #cbb5ff;
+}
+:where(.village-shop) .catalog .product .swatch {
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  width: 100%;
+  overflow: hidden;
+}
+:where(.village-shop) .swatch > .shop-actor {
+  max-width: 100%;
+  min-height: 0;
+}
+:where(.village-shop) .catalog .swatch > div {
+  width: 85%;
+  height: 88%;
+  max-width: 98px;
+  aspect-ratio: 1;
+}
+:where(.village-shop) .swatch .remove-icon {
+  width: 34px !important;
+  height: 34px !important;
+  color: #8269a8;
+}
+:where(.village-shop) .product strong {
+  font-weight: 725;
+  line-height: 1.17;
+  padding: 0 3px;
+}
+:where(.village-shop) .product small,
+:where(.village-shop) .product .price {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  line-height: 1.25;
+  padding: 0.14em 0.59em;
+  background: #f4f0ff;
+  border-radius: 99px;
+  color: #623da5;
+}
+:where(.village-shop) .product .price {
+  background: #fff3d0;
+  color: #744312;
+}
+:where(.village-shop) .product .on {
+  background: #def8eb;
+  color: #196e51;
+}
+:where(.village-shop) .product .owned {
+  color: #644796;
+}
+:where(.village-shop) .actions,
+.shop-confirm .confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 2.1fr;
+  gap: 12px;
+  align-items: center;
+  font-size: clamp(15px, 2vmin, 21px);
+}
+:where(.village-shop) .actions > p {
+  grid-column: 1/-1;
+  font-size: 0.86em;
+  line-height: 1.2;
+  text-align: center;
+  font-weight: 650;
+}
+:where(.village-shop) .actions > p[role="alert"] {
+  color: #982f32;
+}
+:where(.village-shop) .actions button,
+:where(.village-shop) .actions .saved,
+.shop-confirm .confirm-actions button {
+  min-height: clamp(46px, 6.45vmin, 68px);
+  font-weight: 765;
+}
+:where(.village-shop) .actions .done,
+.shop-confirm .done {
+  background: #eee6ff;
+  color: #4a2b73;
+  box-shadow: 0 3px #d8c7ee;
+}
+:where(.village-shop) .actions .buy,
+.shop-confirm .buy {
+  background: var(--gold);
+  color: #48280a;
+  box-shadow: 0 4px #d99810;
+}
+:where(.village-shop) .buy .price {
+  color: #48280a;
+}
+:where(.village-shop) .actions .buy:disabled,
+.shop-confirm .buy:disabled {
+  background: #f5f1f8;
+  box-shadow: 0 3px #e6deef;
+  color: #6b5c7e;
+}
+:where(.village-shop) .actions .saved {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  color: #247454;
+  background: #e7f8ee;
+  line-height: 1.14;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.92em;
+  padding: 0.2em 0.6em;
+}
+.shop-confirm {
+  width: min(92vw, 370px);
+  max-height: 94dvh;
+  overflow: auto;
+  text-align: center;
+  border-radius: 30px;
+  gap: 10px;
+  padding: 22px;
+  background: #fffefa;
+}
+.shop-confirm .confirm-art {
+  height: min(27dvh, 174px);
+  width: min(27dvh, 174px);
+  margin: 0 auto;
+  background: #f1eaff;
+}
+.shop-confirm .confirm-art > div {
+  width: 80%;
+  height: 80%;
+}
+.shop-confirm h2 {
+  font-size: 24px;
+  font-weight: 800;
+}
+.shop-confirm p {
+  font-size: 17px;
+  font-weight: 600;
+  color: #624a7b;
+}
+.shop-confirm .confirm-actions {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 9px;
+}
+@media (hover: hover) {
+  .village-shop button:enabled:hover {
+    filter: brightness(0.966);
+  }
+  :where(.village-shop) .catalog button:enabled:hover {
+    border-color: #a476ef;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  :where(.village-shop) .shop-wrap {
+    width: min(100%, 880px);
+    height: 100%;
+    max-height: 1410px;
+  }
+  :where(.village-shop) .shop-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 36% minmax(0, 1fr);
+  }
+  :where(.village-shop) .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: clamp(110px, calc((100% - 2 * var(--gap)) / 3), 176px);
+  }
+  :where(.village-shop) .poses {
+    bottom: 2%;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-width: 1050px), (max-height: 650px) {
+  .village-shop {
+    --pad: 11px;
+  }
+  :where(.village-shop) .shop-wrap {
+    width: 100%;
+    height: 100%;
+  }
+  :where(.village-shop) .shop-body {
+    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  }
+  :where(.village-shop) .shelves {
+    padding: 10px;
+    gap: 8px;
+  }
+  :where(.village-shop) .categories {
+    gap: 1px;
+  }
+  :where(.village-shop) .collections button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 650px) and (orientation: portrait),
+  (max-aspect-ratio: 11/10) and (max-width: 740px) {
+  .village-shop {
+    --pad: 9px;
+  }
+  :where(.village-shop) .shop-wrap {
+    gap: 10px;
+  }
+  :where(.village-shop) .shop-header {
+    padding: 0 1px;
+  }
+  :where(.village-shop) .shop-header h1 {
+    font-size: 26px;
+  }
+  :where(.village-shop) .shop-header .back,
+  :where(.village-shop) .shop-header .wallet {
+    min-height: 43px;
+    font-size: 14px;
+    padding: 0 0.85em;
+  }
+  :where(.village-shop) .fitting,
+  :where(.village-shop) .shelves {
+    border-radius: 23px;
+  }
+  :where(.village-shop) .fitting {
+    border-width: 4px;
+  }
+  :where(.village-shop) .shop-body {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 36% minmax(0, 1fr);
+  }
+  :where(.village-shop) .fitting-label {
+    font-size: 13px;
+    padding: 0.44em 0.85em;
+    top: 3%;
+  }
+  :where(.village-shop) .fitting > .shop-actor {
+    top: 10.5%;
+    height: 69%;
+  }
+  :where(.village-shop) .poses,
+  :where(.village-shop) .fitting .detail {
+    font-size: 13px;
+    bottom: 1.8%;
+    padding: 3px;
+  }
+  :where(.village-shop) .fitting .detail {
+    padding: 8px 15px;
+  }
+  :where(.village-shop) .poses button {
+    min-height: 38px;
+    padding: 0 0.8em;
+  }
+  :where(.village-shop) .shelves {
+    padding: 8px;
+    gap: 7px;
+  }
+  :where(.village-shop) .collections {
+    padding: 3px;
+    gap: 2px;
+  }
+  :where(.village-shop) .collections button {
+    font-size: clamp(11px, 3.35vw, 15px);
+    gap: 0.28em;
+    min-height: 40px;
+  }
+  :where(.village-shop) .categories {
+    gap: 0;
+  }
+  :where(.village-shop) .categories button {
+    font-size: clamp(10px, 2.86vw, 14px);
+    min-height: 49px;
+    border-radius: 12px;
+    gap: 4px;
+    padding: 0.42em 0;
+  }
+  :where(.village-shop) .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --gap: 8px;
+    grid-auto-rows: clamp(108px, calc((100% - var(--gap)) / 2.27), 144px);
+  }
+  :where(.village-shop) .catalog .product {
+    font-size: clamp(11px, 3.2vw, 16px);
+    padding-bottom: 0.39em;
+    gap: 0.25em;
+  }
+  :where(.village-shop) .actions {
+    font-size: 14px;
+    gap: 7px;
+    padding-bottom: 2px;
+  }
+  :where(.village-shop) .actions button,
+  :where(.village-shop) .actions .saved {
+    min-height: 44px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  :where(.village-shop) .shop-body {
+    grid-template-rows: 34% minmax(0, 1fr);
+  }
+  :where(.village-shop) .fitting > .shop-actor {
+    top: 14%;
+    height: 58%;
+  }
+  :where(.village-shop) .fitting-label {
+    font-size: 12px;
+  }
+  :where(.village-shop) .poses button {
+    min-height: 34px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .village-shop {
+    min-height: 350px;
+    --pad: 7px;
+  }
+  :where(.village-shop) .shop-header .back,
+  :where(.village-shop) .shop-header .wallet {
+    min-height: 39px;
+    font-size: 14px;
+  }
+  :where(.village-shop) .shop-header h1 {
+    font-size: 25px;
+  }
+  :where(.village-shop) .shelves {
+    gap: 4px;
+    padding: 6px;
+  }
+  :where(.village-shop) .categories button {
+    min-height: 42px;
+    font-size: 11px;
+    gap: 2px;
+    padding: 2px;
+  }
+  :where(.village-shop) .collections {
+    padding: 2px;
+  }
+  :where(.village-shop) .collections button {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  :where(.village-shop) .poses {
+    bottom: 2%;
+    font-size: 12px;
+  }
+  :where(.village-shop) .poses button {
+    min-height: 36px;
+  }
+  :where(.village-shop) .catalog {
+    grid-auto-rows: minmax(98px, 100%);
+    --gap: 9px;
+  }
+  :where(.village-shop) .actions button,
+  :where(.village-shop) .actions .saved {
+    min-height: 40px;
+  }
+}
+@media (max-width: 720px) {
+  :where(.village-shop) .collections button svg.lucide,
+  :where(.village-shop) .shop-header h1 svg.lucide {
+    display: none;
+  }
+  :where(.village-shop) .poses button {
+    padding: 0 0.6em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .village-shop button {
+    transition: none;
+  }
+}
+.village-shop.calm button {
+  transition: none;
+}
+
+:where(.village-shop) .swatch .garment {
+  filter: drop-shadow(0 3px 2px #37104b25);
+}
+@media (max-width: 360px) {
+  :where(.village-shop) .shop-header .back,
+  :where(.village-shop) .shop-header .wallet {
+    font-size: 13px;
+  }
+  :where(.village-shop) .categories button {
+    font-size: 9px;
+  }
+  :where(.village-shop) .collections button {
+    font-size: 10.5px;
+  }
+}
+/* Keep the feet on the plinth when the fitting room is especially wide. */
+@media (max-height: 700px) and (orientation: portrait) {
+  :where(.village-shop) .fitting {
+    background-position: center bottom;
+  }
+  :where(.village-shop) .fitting > .shop-actor {
+    top: 16.5%;
+    height: 58%;
+  }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  :where(.village-shop) .fitting {
+    background-size: 100% 107%;
+    background-position: center bottom;
+  }
+  :where(.village-shop) .poses {
+    bottom: 1px;
+    padding: 2px;
+  }
+  :where(.village-shop) .poses button {
+    min-height: 35px;
+  }
+  :where(.village-shop) .fitting-label {
+    top: 2.5%;
+  }
+}
+@media (max-height: 410px) and (max-width: 730px) {
+  :where(.village-shop) .shop-body {
+    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  }
+  :where(.village-shop) .shelves .collections button {
+    font-size: 10px;
+  }
+  :where(.village-shop) .categories button {
+    font-size: 9px;
+  }
+  :where(.village-shop) .actions {
+    font-size: 13px;
+  }
+  :where(.village-shop) .poses button {
+    font-size: 11px;
+    padding: 0 0.45em;
+  }
+}
+@media (min-width: 740px) and (max-aspect-ratio: 11/10) {
+  :where(.village-shop) .fitting {
+    background-position: center 73%;
+  }
+}

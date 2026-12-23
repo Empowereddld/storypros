@@ -29,6 +29,7 @@ import { GrownUpsButton } from "./GrownUpsButton";
 import { useLongPressSpeak } from "./SpeakButton";
 import { StoryVillage, type Place } from "./village/StoryVillage";
 import { ReadingDashboard } from "./village/ReadingDashboard";
+import { getOutfit } from "@/services/shop";
 import { drawAvatar } from "./village/avatar";
 import { useChildProgressUpdates, useVillageSettings } from "./village/useVillageSettings";
 import { VillageOptions } from "./village/VillageOptions";
@@ -71,15 +72,16 @@ function NavButton({
   );
 }
 
-function AvatarPortrait() {
+function AvatarPortrait({ childId }: { childId: string }) {
+  const outfit = getOutfit(childId);
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 160, 404);
     ctx.clearRect(-160, -404, 320, 440);
-    drawAvatar(ctx, 2, 0, 0, 0);
-  }, []);
+    drawAvatar(ctx, outfit, 1.88, 0, 0, 0);
+  }, [outfit]);
   return (
     <canvas
       aria-label="Your Village avatar"
@@ -250,6 +252,7 @@ export function HomeDashboardScreen({
               <>
                 <StoryVillage
                   key={childId}
+                  outfit={getOutfit(childId)}
                   onVisit={open}
                   sound={sound}
                   reduce={reduce}
@@ -313,10 +316,17 @@ export function HomeDashboardScreen({
               <>
                 {panel === "My Avatar" ? (
                   <>
-                    <AvatarPortrait />
+                    <AvatarPortrait childId={childId} />
                     <DialogDescription className="text-center text-lg font-bold">
                       {firstName}
                     </DialogDescription>
+                    <button
+                      type="button"
+                      className="min-h-12 rounded-full bg-[#ffe395] px-6 font-bold text-[#342254]"
+                      onClick={() => open("Shop")}
+                    >
+                      Visit Shop
+                    </button>
                   </>
                 ) : (
                   <DialogDescription className="py-2 text-base text-[#52366b]">

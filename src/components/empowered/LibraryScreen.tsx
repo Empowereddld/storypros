@@ -1,3 +1,4 @@
+import { getOutfit } from "@/services/shop";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -234,7 +235,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
                 (newest ? "New story available." : "")}
             </span>
           )}
-          <PortalAvatar walking={!!entering && !reduce} />
+          <PortalAvatar outfit={getOutfit(childId)} walking={!!entering && !reduce} />
         </section>
       </div>
     </main>

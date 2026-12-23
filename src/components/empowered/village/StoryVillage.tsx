@@ -1,3 +1,4 @@
+import type { Outfit } from "@/services/outfit";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Armchair, BookOpen, Heart, Send, Store } from "lucide-react";
 import { useLongPressSpeak } from "../SpeakButton";
@@ -37,6 +38,7 @@ function Sign({ index, go }: { index: number; go: () => void }) {
 }
 
 interface VillageProps {
+  outfit: Outfit;
   onVisit: (place: Place) => void;
   reduce: boolean;
   sound: boolean;
@@ -50,7 +52,7 @@ const moves: Record<string, [number, number]> = {
   ArrowRight: [0.083, 0],
 };
 
-export function StoryVillage({ onVisit, reduce, sound, paused }: VillageProps) {
+export function StoryVillage({ onVisit, reduce, sound, paused, outfit }: VillageProps) {
   const tall = useMedia("(max-aspect-ratio:9/10)");
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<ReturnType<typeof mountVillage> | null>(null);
@@ -65,6 +67,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused }: VillageProps) {
     const ctx = el?.getContext("2d");
     if (!el || !ctx) return;
     const controls = mountVillage(el, ctx, {
+      outfit,
       tall,
       reduce,
       sound: () => live.current.sound,
@@ -77,7 +80,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused }: VillageProps) {
       controls.destroy();
       api.current = null;
     };
-  }, [tall, reduce]);
+  }, [tall, reduce, outfit]);
   useEffect(() => {
     if (paused) api.current?.cancel();
   }, [paused]);
@@ -95,7 +98,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused }: VillageProps) {
         <button
           type="button"
           className="actor"
-          aria-label="Walk in the clearing. Arrow keys to move, Enter to wave."
+          aria-label="Walk in the clearing. Arrow keys to move, Enter to do your move."
           onClick={(e) => (e.detail ? api.current?.tap(e.clientX, e.clientY) : api.current?.wave())}
           onKeyDown={(e) => {
             const d = moves[e.key];

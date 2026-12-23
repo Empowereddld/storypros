@@ -96,6 +96,7 @@ function saveProgress(): void {
 
 // Singleton store — now hydrated from localStorage on load
 let currentProgress: ChildProgress = loadProgress();
+let shopRevision = 0;
 
 /**
  * Switch the progress store to a different child.
@@ -138,6 +139,7 @@ interface StreakRow {
 export async function hydrateProgressFromCloud(childId: string): Promise<void> {
   if (!isCloudId(childId)) return;
   try {
+    const revision = shopRevision;
     const [completionsRes, planesRes, streaksRes, childRes] = await Promise.all([
       db
         .from("story_completions")
@@ -178,7 +180,7 @@ export async function hydrateProgressFromCloud(childId: string): Promise<void> {
       // Attempt-level rows stay cloud-side (used for analytics); the local
       // cache only holds attempts from the current session.
       attempts: [],
-      paperPlanes: planesRes.total,
+      paperPlanes: revision === shopRevision ? planesRes.total : currentProgress.paperPlanes,
       currentLevel: childRes.data?.current_level ?? 1,
       streak,
       lastPlayedDate,
@@ -524,21 +526,13 @@ export function getStreak(): number {
   return currentProgress.streak;
 }
 
-/** Spend Coins (shop purchases) */
-export function spendPaperPlanes(amount: number, reason = "shop_purchase"): boolean {
-  if (amount > currentProgress.paperPlanes) return false;
-  currentProgress.paperPlanes -= amount;
+/** Checkout has already recorded the debit, so only refresh the local wallet. */
+export function syncShopBalance(childId: string, balance: number): void {
+  if (childId !== activeChildId) return;
+  shopRevision++;
+  currentProgress.paperPlanes = balance;
   saveProgress();
-
-  if (isCloudId(activeChildId)) {
-    void db
-      .from("coins_ledger")
-      .insert({ child_id: activeChildId, amount: -amount, reason })
-      .then(({ error }) => {
-        if (error) logSyncError("spend coins")(error);
-      });
-  }
-  return true;
+  emitDataUpdated("progress");
 }
 
 /** Set current level (for parent override / assessment placement) */
