@@ -1048,6 +1048,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      submit_storypros_family_answers_with_age: {
+        Args: {
+          p_age: number
+          p_country: string
+          p_diagnoses: string[]
+          p_other: string
+          p_receipt: string
+          p_sources: string[]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       activity_type:
