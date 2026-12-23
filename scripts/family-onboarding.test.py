@@ -52,7 +52,7 @@ def main():
         choose = page.locator("#choose")
         submit = page.get_by_role("button", name="Share & continue", exact=True)
         finish = page.get_by_role("button", name="Continue", exact=True)
-        expect(page.get_by_text("private Excel file", exact=False)).to_be_visible()
+        expect(page.get_by_text("saves your child’s age and the next three answers", exact=False)).to_be_visible()
         expect(page.get_by_role("button", name="Continue without sharing")).to_be_visible()
         expect(name).to_be_visible()
         page.get_by_role("button", name="Back to the welcome screen").click()

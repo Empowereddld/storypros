@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export type FamilyAnswers = {
+  age: number;
   country: string;
   diagnoses: string[];
   sources: string[];
@@ -11,7 +12,8 @@ export type FamilyAnswers = {
 // payload so future fields on the onboarding form cannot enter the report.
 export async function submitFamilyAnswers(receipt: string, answers: FamilyAnswers) {
   const { data, error } = await supabase
-    .rpc("submit_storypros_family_answers", {
+    .rpc("submit_storypros_family_answers_with_age", {
+      p_age: answers.age,
       p_receipt: receipt,
       p_country: answers.country,
       p_diagnoses: answers.diagnoses,

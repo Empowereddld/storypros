@@ -84,6 +84,7 @@ export function DataFormScreen({
     const answers = sharing
       ? {
           country,
+          age,
           diagnoses: diagnoses.map((id) => DIAGNOSES[id]),
           sources: discovery.sources,
           other,
@@ -121,7 +122,7 @@ export function DataFormScreen({
       >
         <fieldset disabled={submitting}>
           <p className={styles.requiredNote}>
-            <RequiredMark /> Answer all 5 questions to share your responses.
+            <RequiredMark /> Enter a name and age to set up your child’s profile.
           </p>
           <label className={styles.label} htmlFor="nickname">
             Child’s name or nickname&nbsp;
@@ -180,9 +181,9 @@ export function DataFormScreen({
           <section className={styles.community} aria-labelledby="community-title">
             <CommunityTitle />
             <p className={styles.notice}>
-              If you choose to share, Empowered DLD saves the next three answers together in a
-              private Excel file when you finish setup. We keep them separate from your account and
-              your child’s profile.{" "}
+              If you choose to share, Empowered DLD saves your child’s age and the next three
+              answers in a private Excel file when you finish setup. The report excludes names and
+              stays separate from your child’s profile.{" "}
               <a
                 className={styles.privacy}
                 href="/privacy"
@@ -274,7 +275,7 @@ export function DataFormScreen({
           </button>
         </fieldset>
         <p className={styles.assurance}>
-          Only your child’s name or nickname and age go on their profile. No diagnosis is needed.
+          Your child can enjoy Story Pros either way. No diagnosis is needed.
         </p>
       </form>
     </ProfileLayout>

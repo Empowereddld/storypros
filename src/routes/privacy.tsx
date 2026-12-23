@@ -32,8 +32,9 @@ function PrivacyPage() {
           Story Pros is made by {LEGAL.businessName}, based in Canada, for children ages 5 to 12 and
           the adults who care for them. A parent or guardian manages each account. Your child’s
           profile includes their first name or nickname, age and learning activity. You can also
-          choose to share three family answers with Empowered DLD. We keep these separate from your
-          account and your child’s profile. We never sell or rent your information or show ads.
+          choose to share your child’s age in years and three family answers with Empowered DLD. We
+          keep this report separate from your account and your child’s profile. We never sell or
+          rent your information or show ads.
         </p>
       </LegalSection>
 
@@ -53,8 +54,9 @@ function PrivacyPage() {
           During setup, you can tell us your country, which diagnoses apply to your child and how
           you heard about Story Pros. This includes any details you type under “Other”. Please leave
           out names, contact details and other identifying information. You can choose “Prefer not
-          to answer” for the diagnosis question or “Continue without sharing” to skip all three.
-          Either way, your child has the same access to Story Pros.
+          to answer” for the diagnosis question. If you choose “Continue without sharing”, your
+          child’s age still goes on their profile, and we send nothing to the family report. Either
+          way, your child has the same access to Story Pros.
         </p>
         <p>
           Your Story Clues setting is saved in this browser for each child. You can change it in
@@ -75,10 +77,11 @@ function PrivacyPage() {
 
       <LegalSection heading="How we handle family answers">
         <p>
-          If you choose “Share &amp; continue”, we send the three answers together when you finish
-          setup. We check that you’re signed in. We don’t put a name, age, email, account or child
-          ID, or submission time in the report. We don’t link the answers to a profile. A
-          combination of answers or a written detail could still identify someone.
+          If you choose “Share &amp; continue”, we send your child’s age in years, country,
+          diagnosis selections and how you heard about Story Pros together when you finish setup. We
+          check that you’re signed in. The report excludes names, birthdates, emails, account and
+          child IDs, and submission times. We don’t link responses to profiles. A combination of
+          answers or a written detail could still identify someone.
         </p>
         <p>
           We hold your answers in a private queue on our hosting service. Every 10 minutes, a
