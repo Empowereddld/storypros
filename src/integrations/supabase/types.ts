@@ -1037,6 +1037,17 @@ export type Database = {
           linked_parent_email: string
         }[]
       }
+      storypros_family_workbook: { Args: { p_volume?: number }; Returns: Json }
+      submit_storypros_family_answers: {
+        Args: {
+          p_country: string
+          p_diagnoses: string[]
+          p_other: string
+          p_receipt: string
+          p_sources: string[]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       activity_type:

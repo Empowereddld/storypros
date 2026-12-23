@@ -29,6 +29,13 @@
       "when": 1798054998268,
       "tag": "0003_storypros_family_workbook",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798055270286,
+      "tag": "0004_activate_storypros_family_workbook",
+      "breakpoints": true
     }
   ]
 }
