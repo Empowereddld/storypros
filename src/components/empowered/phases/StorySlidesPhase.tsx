@@ -7,6 +7,8 @@ import { resolveStoryImage } from "@/services/storyImages";
 import { TactileButton } from "../TactileButton";
 import { Star } from "../StoryProsBrand";
 import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
+import { ReadAlong } from "../reading/ReadAlong";
+import { guides, PAPER_CUT } from "../reading/paperCut";
 import { ProgressHeader } from "./ProgressHeader";
 import { useListen } from "./ListenButton";
 import { AudioButton } from "../AudioButton";
@@ -95,7 +97,8 @@ export function StorySlidesPhase({
   const elementColors = ELEMENT_COLORS[current.story_element];
   const isLast = page === slides.length - 1;
   const progress = ((page + 1) / slides.length) * 100;
-  const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
+  const narration = useListen(ttsSpeed);
+  const { supported, isPlaying, toggle, cancel } = narration;
 
   function goto(next: number) {
     cancel();
@@ -128,6 +131,21 @@ export function StorySlidesPhase({
     } else {
       goto(page + 1);
     }
+  }
+
+  if (storyData.id === PAPER_CUT && guides[page] && slideImg) {
+    return (
+      <ReadAlong
+        story={storyData}
+        childId={childId ?? "demo"}
+        page={page}
+        image={slideImg}
+        narration={narration}
+        onBack={handleBack}
+        onNext={handleNext}
+        onClose={onClose}
+      />
+    );
   }
 
   return (

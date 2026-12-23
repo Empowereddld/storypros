@@ -11,7 +11,14 @@
  * Pass an array to play several lines in order, each with its own clip.
  * ───────────────────────────────────────────── */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isSupported, preloadVoices, speak, speedToRate, stop } from "@/services/tts";
+import {
+  type NarrationPosition,
+  isSupported,
+  preloadVoices,
+  speak,
+  speedToRate,
+  stop,
+} from "@/services/tts";
 import { AudioButton, type AudioButtonSize, type AudioButtonTone } from "../AudioButton";
 
 type Speed = "slow" | "normal" | "fast";
@@ -40,7 +47,11 @@ export function useListen(ttsSpeed: Speed = "normal") {
   }, []);
 
   const toggle = useCallback(
-    async (text: string | string[], key?: string) => {
+    async (
+      text: string | string[],
+      key?: string,
+      onPosition?: (position: NarrationPosition) => void,
+    ) => {
       const parts = Array.isArray(text) ? text : [text];
       const clipKey = key ?? parts.join(" ");
       if (activeKey === clipKey) {
@@ -53,7 +64,7 @@ export function useListen(ttsSpeed: Speed = "normal") {
       for (const part of parts) {
         if (runRef.current !== run) break;
         try {
-          await speak(part, { rate: speedToRate(ttsSpeed) });
+          await speak(part, { rate: speedToRate(ttsSpeed), onPosition });
         } catch {
           // Ignore TTS errors; move on and still clear the playing state below.
         }
@@ -109,4 +120,3 @@ export function ListenButton({
     />
   );
 }
-

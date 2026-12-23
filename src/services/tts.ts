@@ -6,7 +6,10 @@
  * ───────────────────────────────────────────── */
 import { getClipUrl } from "./storyAudio";
 
+export type NarrationPosition = { seconds: number } | { charIndex: number };
+
 export interface TTSOptions {
+  onPosition?: (position: NarrationPosition) => void;
   rate: number; // 0.6 = slow, 0.85 = normal, 1.1 = fast
   pitch?: number; // 1.0 default
 }
@@ -17,6 +20,8 @@ const SPEED_MAP: Record<string, number> = {
   fast: 1.1,
 };
 
+// A page change can cancel playback while the clip lookup is still pending.
+let playbackId = 0;
 let currentUtterance: SpeechSynthesisUtterance | null = null;
 let currentAudio: HTMLAudioElement | null = null;
 let currentAudioFinish: (() => void) | null = null;
@@ -61,7 +66,9 @@ function getPreferredVoice(): SpeechSynthesisVoice | null {
 export async function speak(text: string, options: TTSOptions): Promise<void> {
   stop();
 
+  const id = playbackId;
   const clipUrl = await getClipUrl(text).catch(() => null);
+  if (id !== playbackId) return;
   if (clipUrl) {
     try {
       await playClip(clipUrl, options);
@@ -71,7 +78,7 @@ export async function speak(text: string, options: TTSOptions): Promise<void> {
     }
   }
 
-  await speakWithBrowserTts(text, options);
+  if (id === playbackId) await speakWithBrowserTts(text, options);
 }
 
 /** Play a pre-generated narrator clip */
@@ -81,15 +88,25 @@ function playClip(url: string, options: TTSOptions): Promise<void> {
     audio.playbackRate = options.rate;
 
     const finish = () => {
+      if (currentAudio !== audio) return;
       currentAudio = null;
       currentAudioFinish = null;
       resolve();
     };
 
+    if (options.onPosition) {
+      const report = () => {
+        if (currentAudio === audio && !audio.paused)
+          options.onPosition?.({ seconds: audio.currentTime });
+      };
+      audio.onplaying = report;
+      audio.ontimeupdate = report;
+    }
     audio.onended = finish;
     currentAudioFinish = finish;
 
     audio.onerror = () => {
+      if (currentAudio !== audio) return;
       currentAudio = null;
       currentAudioFinish = null;
       reject(new Error("Audio clip playback failed"));
@@ -97,6 +114,7 @@ function playClip(url: string, options: TTSOptions): Promise<void> {
 
     currentAudio = audio;
     audio.play().catch((err) => {
+      if (currentAudio !== audio) return;
       currentAudio = null;
       currentAudioFinish = null;
       reject(err);
@@ -119,13 +137,20 @@ function speakWithBrowserTts(text: string, options: TTSOptions): Promise<void> {
     const voice = getPreferredVoice();
     if (voice) utterance.voice = voice;
 
+    if (options.onPosition) {
+      const report = (event: SpeechSynthesisEvent) => {
+        if (currentUtterance === utterance) options.onPosition?.({ charIndex: event.charIndex });
+      };
+      utterance.onstart = report;
+      utterance.onboundary = report;
+    }
     utterance.onend = () => {
-      currentUtterance = null;
+      if (currentUtterance === utterance) currentUtterance = null;
       resolve();
     };
 
     utterance.onerror = (event) => {
-      currentUtterance = null;
+      if (currentUtterance === utterance) currentUtterance = null;
       // "interrupted" is expected when we call stop()
       if (event.error === "interrupted" || event.error === "canceled") {
         resolve();
@@ -146,10 +171,10 @@ export function speedToRate(speed: "slow" | "normal" | "fast"): number {
 
 /** Stop any current speech */
 export function stop(): void {
+  playbackId++;
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
-    currentAudio = null;
   }
   if (currentAudioFinish) {
     const finish = currentAudioFinish;

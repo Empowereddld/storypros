@@ -51,11 +51,14 @@ function PrivacyPage() {
           precise location.
         </p>
         <p>
-          During setup we also ask which country you live in, whether you’ve heard of Developmental
-          Language Disorder (DLD), and about diagnoses. These three answers stay on the setup
-          screen. The app checks that you’ve answered, then discards them when you leave the screen.
-          We don’t receive them or add them to your child’s profile. You can choose “Prefer not to
-          answer” for the diagnosis question.
+          During setup we ask about your country, your child’s diagnoses and how you heard about
+          Story Pros. You can choose “Prefer not to answer” for the diagnosis question. These
+          answers, including anything you type under “Other”, stay in the form until you leave
+          setup. We don’t receive them or add them to your child’s profile.
+        </p>
+        <p>
+          Your Story Clues setting is saved in this browser for each child. You can change it in
+          Settings or while reading.
         </p>
         <p>
           Created while your child plays: stories completed, answers to in-story questions, scores

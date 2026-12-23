@@ -14,8 +14,6 @@ VN VU WF WS XK YE YT ZA ZM ZW`
     .map((code) => ({ code, label: regions.of(code) ?? code }))
     .sort((a, b) => a.label.localeCompare(b.label, "en"));
 
-export const AWARENESS = ["Yes", "No", "I’m not sure"] as const;
-
 export const DIAGNOSES = {
   dld: "Developmental Language Disorder (DLD)",
   adhd: "ADHD",

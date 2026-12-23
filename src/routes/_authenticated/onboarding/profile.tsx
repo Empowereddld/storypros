@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DataFormScreen } from "@/components/empowered/DataFormScreen";
+import { saveStoryClues } from "@/services/storyClues";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/onboarding/profile")({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/_authenticated/onboarding/profile")({
 
 function OnboardingProfilePage() {
   const navigate = useNavigate();
-  const { addChild, markOnboarded, profile, children } = useAuth();
+  const { addChild, markOnboarded, profile, children, setActiveChild } = useAuth();
   const saving = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ function OnboardingProfilePage() {
   return (
     <DataFormScreen
       step={2}
-      totalSteps={2}
+      totalSteps={3}
       submitting={submitting}
       error={error}
       onBack={() => navigate({ to: "/intro" })}
@@ -46,10 +47,12 @@ function OnboardingProfilePage() {
           // A prior attempt may have saved the child before the completion step failed.
           const saved =
             !profile?.onboarded &&
-            children.some(
+            children.find(
               (child) => child.name === values.childName && child.age === values.childAge,
             );
-          if (!saved) await addChild(values.childName, values.childAge);
+          const child = saved || (await addChild(values.childName, values.childAge));
+          if (saved) setActiveChild(saved);
+          saveStoryClues(child.id, values.storyClues);
           if (!(await markOnboarded())) {
             setError(
               "Your child’s profile was saved. Check your connection and press Continue again.",

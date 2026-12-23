@@ -8,6 +8,9 @@
 import { useState, useRef, useEffect, type ComponentType } from "react";
 import { CheckCircle2, Hand, Heart, MapPin, TriangleAlert, User } from "lucide-react";
 import { TactileButton } from "../TactileButton";
+import { useStoryClues } from "@/services/storyClues";
+import { AnswerPicture } from "../reading/StoryArt";
+import { PAPER_CUT } from "../reading/paperCut";
 import { ProgressHeader } from "./ProgressHeader";
 import type { StoryPhaseProps, ActivityAttempt, StoryElement } from "@/types/story";
 import { cn } from "@/lib/utils";
@@ -72,10 +75,7 @@ const ELEMENT_COLORS: Record<StoryElement, { bg: string; text: string; ring: str
 };
 
 type BrainCheckState =
-  | { type: "none" }
-  | { type: "correct"; message: string }
-  | { type: "wrong"; message: string };
-
+  { type: "none" } | { type: "correct"; message: string } | { type: "wrong"; message: string };
 
 export function ComprehensionPhase({
   storyData,
@@ -84,6 +84,7 @@ export function ComprehensionPhase({
   ttsSpeed = "normal",
   childId = "demo",
 }: StoryPhaseProps) {
+  const clues = useStoryClues(childId);
   const questions = storyData.comprehension_questions;
   const [qi, setQi] = useState(0);
   useDevSubSteps(questions.length, qi, setQi, "question");
@@ -101,7 +102,6 @@ export function ComprehensionPhase({
   useEffect(() => {
     return () => cancel();
   }, [qi, cancel]);
-
 
   const q = questions[qi];
   const BRAIN_PROMPTS: Record<string, string> = {
@@ -204,7 +204,6 @@ export function ComprehensionPhase({
   const elementLabel = ELEMENT_LABELS[q.story_element] ?? "Story";
   const elementStyle = ELEMENT_COLORS[q.story_element] ?? ELEMENT_COLORS.character;
 
-
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-background">
       <Star className="pointer-events-none absolute right-7 top-24 z-0 h-5 w-5 text-secondary/45 animate-sparkle" />
@@ -223,21 +222,14 @@ export function ComprehensionPhase({
               <BrainIcon />
             </div>
             <h3 className="font-display text-[26px] font-extrabold text-primary">Brain Check!</h3>
-            <p className="mt-2 text-lg font-semibold text-ink">
-              {brainPrompt}
-            </p>
+            <p className="mt-2 text-lg font-semibold text-ink">{brainPrompt}</p>
             <div className="mt-4 flex justify-center">
               <AudioButton
                 text={`Brain Check! ${brainPrompt}`}
                 size="lg"
                 tone="primary"
                 playing={isPlaying("brain-check-prompt")}
-                onClick={() =>
-                  toggle(
-                    `Brain Check! ${brainPrompt}`,
-                    "brain-check-prompt",
-                  )
-                }
+                onClick={() => toggle(`Brain Check! ${brainPrompt}`, "brain-check-prompt")}
               />
             </div>
             <div className="mt-5 space-y-3">
@@ -281,7 +273,11 @@ export function ComprehensionPhase({
                           brainCheck.type === "correct" ? "text-success" : "text-destructive",
                         )}
                       >
-                        {brainCheck.type === "correct" ? <CheckBadge size="sm" /> : <CrossBadge size="sm" />}
+                        {brainCheck.type === "correct" ? (
+                          <CheckBadge size="sm" />
+                        ) : (
+                          <CrossBadge size="sm" />
+                        )}
                         <span>{brainCheck.type === "correct" ? "Correct" : "Not quite"}</span>
                       </span>
 
@@ -329,12 +325,10 @@ export function ComprehensionPhase({
                     : "Try again"}
                 </TactileButton>
               </div>
-
             </div>
           </div>
         </div>
       )}
-
 
       {/* Question stage — one viewport, no scroll.
           Mobile: stacked column. Desktop: image left / question + answers right. */}
@@ -364,7 +358,6 @@ export function ComprehensionPhase({
 
         {/* Question + answers */}
         <div className="flex shrink-0 flex-col gap-2.5 sm:gap-3 lg:gap-4">
-
           <div className="relative shrink-0 overflow-hidden rounded-[22px] border-2 border-accent/70 bg-card p-3 shadow-card animate-slide-up lg:rounded-[26px] lg:p-4">
             <div className="absolute -right-8 -top-10 h-24 w-24 rounded-full bg-secondary/12" />
             <div className="relative flex items-center gap-3">
@@ -408,7 +401,6 @@ export function ComprehensionPhase({
                     isDisabled && "opacity-40 border-destructive/30 bg-destructive/5",
                   )}
                 >
-
                   {supported && !isDisabled && (
                     <AudioButton
                       size="md"
@@ -424,6 +416,7 @@ export function ComprehensionPhase({
                     disabled={isDisabled}
                     className="flex min-w-0 flex-1 items-center gap-2 self-stretch text-left"
                   >
+                    {clues && storyData.id === PAPER_CUT && <AnswerPicture label={label} />}
                     <span
                       className={cn(
                         "min-w-0 flex-1 text-[15px] font-bold leading-snug lg:text-[17px]",
@@ -463,13 +456,9 @@ export function ComprehensionPhase({
           </div>
         </div>
       </div>
-
-
-
     </div>
   );
 }
-
 
 function SelectedCheck() {
   return (
@@ -497,13 +486,7 @@ function CheckBadge({ size = "md" }: { size?: "sm" | "md" }) {
         box,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className={icon}
-        stroke="currentColor"
-        strokeWidth="3"
-        fill="none"
-      >
+      <svg viewBox="0 0 24 24" className={icon} stroke="currentColor" strokeWidth="3" fill="none">
         <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -520,13 +503,7 @@ function CrossBadge({ size = "md" }: { size?: "sm" | "md" }) {
         box,
       )}
     >
-      <svg
-        viewBox="0 0 24 24"
-        className={icon}
-        stroke="currentColor"
-        strokeWidth="3"
-        fill="none"
-      >
+      <svg viewBox="0 0 24 24" className={icon} stroke="currentColor" strokeWidth="3" fill="none">
         <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
       </svg>
     </span>

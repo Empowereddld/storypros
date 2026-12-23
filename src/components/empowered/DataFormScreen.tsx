@@ -1,20 +1,18 @@
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Check, ChevronDown, Globe, UserRound } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, ChevronDown, Globe, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 import { CommunityTitle, ProfileLayout } from "./onboarding/ProfileLayout";
-import {
-  AWARENESS,
-  COUNTRIES,
-  DIAGNOSES,
-  toggleDiagnosis,
-  type DiagnosisChoice,
-} from "./onboarding/choices";
+import { COUNTRIES, DIAGNOSES, toggleDiagnosis, type DiagnosisChoice } from "./onboarding/choices";
+import { CheckOption, MultiSelectQuestion, RequiredMark } from "./onboarding/MultiSelectQuestion";
+import { SourceQuestion, type Discovery } from "./onboarding/SourceQuestion";
+import { StoryCluesSetup } from "./onboarding/StoryCluesSetup";
 import styles from "./onboarding/Profile.module.css";
 
 export interface OnboardingFormValues {
   childName: string;
   childAge: number;
+  storyClues: boolean;
 }
 
 interface DataFormScreenProps {
@@ -26,113 +24,8 @@ interface DataFormScreenProps {
   error: string | null;
 }
 
-function RequiredMark() {
-  return (
-    <span className={styles.requiredMark} aria-hidden="true">
-      ✱
-    </span>
-  );
-}
-
 function errorAttributes(show: boolean, id: string) {
   if (show) return { "aria-invalid": true, "aria-describedby": id };
-}
-
-function DiagnosisQuestion({
-  selected,
-  onChange,
-  invalid,
-}: {
-  selected: DiagnosisChoice[];
-  onChange: (choices: DiagnosisChoice[]) => void;
-  invalid: boolean;
-}) {
-  const [open, setOpen] = useState(false);
-  const button = useRef<HTMLButtonElement>(null);
-  const summary =
-    selected.length > 1
-      ? `${selected.length} options selected`
-      : selected.length === 1
-        ? DIAGNOSES[selected[0]]
-        : "Select all that apply";
-
-  function close() {
-    setOpen(false);
-    button.current?.focus();
-  }
-
-  return (
-    <fieldset
-      className={styles.question}
-      onKeyDown={(event) => {
-        if (open && event.key === "Escape") {
-          event.preventDefault();
-          close();
-        }
-      }}
-    >
-      <legend className={styles.label}>
-        Has your child received any of the following diagnoses?&nbsp;
-        <RequiredMark />
-      </legend>
-      <button
-        type="button"
-        ref={button}
-        id="choose"
-        className={cn(styles.choose, selected.length > 0 && styles.filled)}
-        aria-expanded={open}
-        aria-controls="options"
-        aria-describedby={invalid ? "dx-error" : "dx-hint"}
-        aria-invalid={invalid || undefined}
-        onClick={() => {
-          setOpen(!open);
-          if (!open) {
-            requestAnimationFrame(() =>
-              button.current?.closest("fieldset")?.scrollIntoView({
-                block: "start",
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                  ? "auto"
-                  : "smooth",
-              }),
-            );
-          }
-        }}
-      >
-        <span>{summary}</span>
-        <ChevronDown className={styles.line} aria-hidden="true" />
-      </button>
-      <span id="dx-hint" hidden>
-        Required. Choose at least one response. You can select “Prefer not to answer”.
-      </span>
-      {invalid && (
-        <p className={styles.error} role="alert" id="dx-error">
-          Choose an answer or select “Prefer not to answer”.
-        </p>
-      )}
-      <div id="options" hidden={!open}>
-        <div className={styles.checklist}>
-          {(Object.keys(DIAGNOSES) as DiagnosisChoice[]).map((id) => (
-            <label key={id} className={styles.lineChoice}>
-              <input
-                type="checkbox"
-                autoComplete="off"
-                value={id}
-                checked={selected.includes(id)}
-                onChange={() => onChange(toggleDiagnosis(selected, id))}
-              />
-              <span className={styles.square} aria-hidden="true">
-                <Check className={styles.line} />
-              </span>
-              <span>{DIAGNOSES[id]}</span>
-            </label>
-          ))}
-          <button className={styles.done} type="button" onClick={close}>
-            Done <Check className={styles.line} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-    </fieldset>
-  );
 }
 
 export function DataFormScreen({
@@ -146,14 +39,22 @@ export function DataFormScreen({
   const [name, setName] = useState("");
   const [age, setAge] = useState<number | null>(null);
   const [country, setCountry] = useState("");
-  const [awareness, setAwareness] = useState("");
+  const [discovery, setDiscovery] = useState<Discovery>({ sources: [], detail: "" });
+  const [showClues, setShowClues] = useState(false);
+  const [storyClues, setStoryClues] = useState(false);
   const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
   const [attempted, setAttempted] = useState(false);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
-    if (!name.trim() || age === null || !country || !awareness || !diagnoses.length) {
+    if (
+      !name.trim() ||
+      age === null ||
+      !country ||
+      !discovery.sources.length ||
+      !diagnoses.length
+    ) {
       setAttempted(true);
       const form = event.currentTarget;
       requestAnimationFrame(() => {
@@ -163,8 +64,27 @@ export function DataFormScreen({
       });
       return;
     }
-    // Keep community responses in this component only. Never pass them to the profile API.
-    void onSubmit({ childName: name.trim(), childAge: age });
+    setShowClues(true);
+  }
+
+  if (showClues && age !== null) {
+    return (
+      <ProfileLayout
+        onBack={() => setShowClues(false)}
+        busy={submitting}
+        step={step + 1}
+        totalSteps={totalSteps}
+      >
+        <StoryCluesSetup
+          enabled={storyClues}
+          onChange={setStoryClues}
+          submitting={submitting}
+          error={error}
+          // Community answers stay in this form only, including the optional write-in.
+          onContinue={() => void onSubmit({ childName: name.trim(), childAge: age, storyClues })}
+        />
+      </ProfileLayout>
+    );
   }
 
   return (
@@ -268,49 +188,41 @@ export function DataFormScreen({
                 </p>
               )}
             </div>
-            <fieldset className={styles.question}>
-              <legend className={styles.label}>
-                Before discovering Story Pros, had you heard of Developmental Language Disorder
-                (DLD)?&nbsp;
-                <RequiredMark />
-              </legend>
-              <div className={styles.radioChoices}>
-                {AWARENESS.map((value) => (
-                  <label key={value} className={styles.chip}>
-                    <input
-                      type="radio"
-                      name="awareness"
-                      value={value}
-                      autoComplete="off"
-                      required
-                      checked={awareness === value}
-                      onChange={() => setAwareness(value)}
-                      {...errorAttributes(attempted && !awareness, "awareness-error")}
-                    />
-                    <span>{value}</span>
-                  </label>
-                ))}
-              </div>
-              {attempted && !awareness && (
-                <p className={styles.error} role="alert" id="awareness-error">
-                  Choose one answer.
-                </p>
-              )}
-            </fieldset>
-            <DiagnosisQuestion
-              selected={diagnoses}
-              onChange={setDiagnoses}
-              invalid={attempted && diagnoses.length === 0}
+            <MultiSelectQuestion
+              id="choose"
+              question="Has your child received any of the following diagnoses?"
+              summary={
+                diagnoses.length > 1
+                  ? diagnoses.length + " options selected"
+                  : diagnoses.length
+                    ? DIAGNOSES[diagnoses[0]]
+                    : ""
+              }
+              hint="Required. Choose at least one response. You can select “Prefer not to answer”."
+              error={
+                attempted && !diagnoses.length
+                  ? "Choose an answer or select “Prefer not to answer”."
+                  : undefined
+              }
+            >
+              {(Object.keys(DIAGNOSES) as DiagnosisChoice[]).map((id) => (
+                <CheckOption
+                  key={id}
+                  value={id}
+                  label={DIAGNOSES[id]}
+                  checked={diagnoses.includes(id)}
+                  onChange={() => setDiagnoses(toggleDiagnosis(diagnoses, id))}
+                />
+              ))}
+            </MultiSelectQuestion>
+            <SourceQuestion
+              value={discovery}
+              onChange={setDiscovery}
+              invalid={attempted && discovery.sources.length === 0}
             />
           </section>
-          {error && (
-            <p className={styles.failure} role="alert">
-              {error}
-            </p>
-          )}
           <button className={styles.go} type="submit" disabled={submitting}>
-            {submitting ? "Saving…" : "Continue"}{" "}
-            <ArrowRight className={styles.line} aria-hidden="true" />
+            Continue <ArrowRight className={styles.line} aria-hidden="true" />
           </button>
         </fieldset>
         <p className={styles.assurance}>

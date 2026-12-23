@@ -1,0 +1,128 @@
+/* Anchor labels to their illustration even during a device rotation. */
+.frame,
+.art,
+.tag {
+  transition-property: none;
+}
+.frame {
+  width: min(70vw, 91dvh, 1000px);
+  max-width: 100%;
+  position: relative;
+  container-type: inline-size;
+  isolation: isolate;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: #413170;
+  box-shadow:
+    0 0 0 2px #ffdb83,
+    0 0 0 5px #46306c,
+    0 0 0 6px #e3b361,
+    0 0 32px #9875e478;
+  border-radius: 23% 23% 4% 4% / 21% 21% 7% 7%;
+}
+@media (orientation: portrait) {
+  .frame {
+    width: min(88vw, 86dvh, 990px);
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .frame {
+    width: min(89vw, 52dvh, 490px);
+    aspect-ratio: var(--phone-ratio);
+  }
+}
+.preview {
+  width: 100%;
+  aspect-ratio: 16/9;
+  box-shadow:
+    0 0 0 1px #ffdf86,
+    0 0 0 4px #46306c,
+    0 0 0 5px #ffdc89,
+    0 0 16px #9970ef88;
+}
+.art {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  min-width: 100%;
+  aspect-ratio: 16/9;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tag {
+  position: absolute;
+  width: max-content;
+  white-space: nowrap;
+  line-height: 1.15;
+  background: #fffcf0;
+  color: #2a1c4f;
+  padding: 0.38em 0.8em;
+  border-radius: 0.78em;
+  font-weight: 735;
+  letter-spacing: -0.015em;
+  font-size: clamp(12px, 3.28cqw, 28px);
+  filter: drop-shadow(0 2px 3px #2c164559);
+}
+@media (max-width: 640px) {
+  .tag {
+    font-size: clamp(12px, 4cqw, 18px);
+  }
+}
+.preview .tag {
+  font-size: clamp(12px, 5.3cqw, 22px);
+}
+.tag::after {
+  content: "";
+  width: 0.72em;
+  height: 0.72em;
+  border-radius: 0.12em;
+  position: absolute;
+  transform: rotate(45deg);
+  background: inherit;
+  z-index: -1;
+}
+.left {
+  transform: translate(calc(-100% - 0.6em), -50%);
+}
+.left::after {
+  right: -0.28em;
+  top: calc(50% - 0.36em);
+}
+.right {
+  transform: translate(0.6em, -50%);
+}
+.right::after {
+  left: -0.28em;
+  top: calc(50% - 0.36em);
+}
+.above {
+  transform: translate(-50%, calc(-100% - 0.6em));
+}
+.above::after {
+  bottom: -0.28em;
+  left: calc(50% - 0.36em);
+}
+.below {
+  transform: translate(-50%, 0.6em);
+}
+.below::after {
+  top: -0.28em;
+  left: calc(50% - 0.36em);
+}
+.picture {
+  width: var(--picture-size, 42px);
+  aspect-ratio: 1;
+  flex: none;
+  display: block;
+  border-radius: 50%;
+  background: #fff center no-repeat;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3.5px #c5a5ef;
+  margin-inline: 3px;
+}

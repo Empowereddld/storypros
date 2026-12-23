@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import logo from "@/assets/story-pros-logo.png";
 import reading from "@/assets/dan-daria-reading.webp";
@@ -13,6 +13,16 @@ type Props = {
 };
 
 export function ProfileLayout({ children, onBack, busy, step, totalSteps }: Props) {
+  const lastStep = step === totalSteps;
+  const main = useRef<HTMLElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    main.current?.querySelector("h1")?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [step]);
+
   return (
     <div className={styles.page}>
       <svg className={styles.defs} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -88,82 +98,83 @@ export function ProfileLayout({ children, onBack, busy, step, totalSteps }: Prop
           onClick={onBack}
           className={styles.back}
           type="button"
-          aria-label="Back to the welcome screen"
+          aria-label={lastStep ? "Back to the family questions" : "Back to the welcome screen"}
           disabled={busy}
         >
           <ChevronLeft className={styles.line} aria-hidden="true" />
         </button>
         <img alt="Story Pros" className={styles.brand} src={logo} width={880} height={317} />
-        <div className={styles.step}>
+        <div className={styles.step} aria-live="polite">
           <span>
             Step {step} of {totalSteps}
           </span>
           <div aria-hidden="true">
-            <i />
-            <i />
+            {Array.from({ length: totalSteps }, (_, index) => (
+              <i key={index} aria-current={index + 1 === step ? "step" : undefined} />
+            ))}
           </div>
         </div>
       </header>
-      <main className={styles.content}>
-        <section className={styles.hero} aria-labelledby="heading">
-          <h1 id="heading">
-            Let’s get <span className={styles.know}>to know</span>{" "}
-            <span className={styles.accent}>
-              your child!
-              <svg viewBox="0 0 275 23" preserveAspectRatio="none" aria-hidden="true">
-                <path
-                  d="M6 17Q105 -2 266 13"
-                  fill="none"
-                  stroke="#ffb900"
-                  strokeWidth="6.5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </h1>
-          <div className={styles.reading}>
-            <div className={styles.halo}></div>
-            <svg aria-hidden="true" className={styles.spark + " " + styles.s1}>
-              <use href="#setup-star" />
-            </svg>
-            <svg aria-hidden="true" className={styles.spark + " " + styles.s2}>
-              <use href="#setup-twinkle" />
-            </svg>
-            <svg aria-hidden="true" className={styles.spark + " " + styles.s3}>
-              <use href="#setup-twinkle" />
-            </svg>
-            <svg aria-hidden="true" className={styles.spark + " " + styles.s4}>
-              <use href="#setup-star" />
-            </svg>
-            <svg aria-hidden="true" className={styles.spark + " " + styles.s5}>
-              <use href="#setup-twinkle" />
-            </svg>
-            <svg aria-hidden="true" className={styles.plane} viewBox="0 0 188 113" fill="none">
-              <path
-                d="M3 94C37 116 122 58 86 45C51 32 52 111 144 34"
-                stroke="#a680e1"
-                strokeWidth="2.7"
-                strokeLinecap="round"
-                strokeDasharray="4 8"
-              />
-              <path d="M123 18 183 3 160 50 149 33 142 44 140 28Z" fill="#ffbd00" />
-              <path d="M140 28 183 3 147 32 142 44Z" fill="#ec9300" />
-              <path d="M123 18 183 3 140 28Z" fill="#ffda45" />
-              <path d="M147 32 183 3 151 35 142 44Z" fill="#fff4a5" />
-            </svg>
-            <div className={styles.shadow}></div>
-            <img
-              src={reading}
-              width={1007}
-              height={953}
-              alt="Dan and Daria reading a book together."
-            />
-          </div>
-        </section>
-
+      <main ref={main} className={lastStep ? styles.finalStep : styles.content}>
+        {!lastStep && <ProfileHero />}
         {children}
       </main>
     </div>
+  );
+}
+
+function ProfileHero() {
+  return (
+    <section className={styles.hero} aria-labelledby="heading">
+      <h1 id="heading" tabIndex={-1}>
+        Let’s get <span className={styles.know}>to know</span>{" "}
+        <span className={styles.accent}>
+          your child!
+          <svg viewBox="0 0 275 23" preserveAspectRatio="none" aria-hidden="true">
+            <path
+              d="M6 17Q105 -2 266 13"
+              fill="none"
+              stroke="#ffb900"
+              strokeWidth="6.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+      </h1>
+      <div className={styles.reading}>
+        <div className={styles.halo}></div>
+        <svg aria-hidden="true" className={styles.spark + " " + styles.s1}>
+          <use href="#setup-star" />
+        </svg>
+        <svg aria-hidden="true" className={styles.spark + " " + styles.s2}>
+          <use href="#setup-twinkle" />
+        </svg>
+        <svg aria-hidden="true" className={styles.spark + " " + styles.s3}>
+          <use href="#setup-twinkle" />
+        </svg>
+        <svg aria-hidden="true" className={styles.spark + " " + styles.s4}>
+          <use href="#setup-star" />
+        </svg>
+        <svg aria-hidden="true" className={styles.spark + " " + styles.s5}>
+          <use href="#setup-twinkle" />
+        </svg>
+        <svg aria-hidden="true" className={styles.plane} viewBox="0 0 188 113" fill="none">
+          <path
+            d="M3 94C37 116 122 58 86 45C51 32 52 111 144 34"
+            stroke="#a680e1"
+            strokeWidth="2.7"
+            strokeLinecap="round"
+            strokeDasharray="4 8"
+          />
+          <path d="M123 18 183 3 160 50 149 33 142 44 140 28Z" fill="#ffbd00" />
+          <path d="M140 28 183 3 147 32 142 44Z" fill="#ec9300" />
+          <path d="M123 18 183 3 140 28Z" fill="#ffda45" />
+          <path d="M147 32 183 3 151 35 142 44Z" fill="#fff4a5" />
+        </svg>
+        <div className={styles.shadow}></div>
+        <img src={reading} width={1007} height={953} alt="Dan and Daria reading a book together." />
+      </div>
+    </section>
   );
 }
 

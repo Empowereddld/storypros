@@ -114,8 +114,26 @@ def main():
         button("Sound effects").click()
         primary.click()
         expect(page).to_have_url(BASE + "/story/" + STORY["id"])
+        reader = page.locator("[data-read-along]")
+        expect(reader.get_by_role("heading")).to_have_text(TITLE)
+        expect(button("Clues")).to_have_attribute("aria-pressed", "false")
+        expect(reader.get_by_text("Mom", exact=True)).to_have_count(0)
+        button("Clues").click()
+        expect(reader.get_by_text("Mom", exact=True)).to_be_visible()
+        expect(reader.get_by_text("Dan", exact=True)).to_be_visible()
+        highlighted = reader.locator("p span[class]")
+        expect(highlighted).to_have_count(0)
+        button("Listen").click()
+        expect(highlighted).to_have_text("On Friday,")
+        expect(highlighted).to_have_text("Dan and his mom")
+        button("Stop").click()
+        expect(highlighted).to_have_count(0)
+        button("Listen").click()
         button("Next").click()
-        expect(page.get_by_text("2/6",exact=True)).to_be_visible()
+        expect(highlighted).to_have_count(0)
+        expect(button("Listen")).to_be_visible()
+        expect(reader.get_by_text("Daria’s house", exact=True)).to_be_visible()
+        expect(page.get_by_text("2 of 6",exact=True)).to_be_visible()
         button("Quit story").click()
         expect(primary).to_have_text("Continue Story")
         button("Back to Village").click()
@@ -123,16 +141,33 @@ def main():
         expect(page.get_by_text("Page 2 of 6")).to_be_visible()
         expect(page.locator(".starred,.talk")).to_have_count(0)
         button("Continue Story").click()
-        expect(page.get_by_text("2/6",exact=True)).to_be_visible()
+        expect(page.get_by_text("2 of 6",exact=True)).to_be_visible()
         print("PASS  Free Portal, small screens, cancellable entry, reading page saved and restored")
 
-        for _ in range(4):
-            button("Next").click()
-        button("Done").click()
+        expect(button("Clues")).to_have_attribute("aria-pressed", "true")
+        button("Previous page").click()
+        for i,slide in enumerate(STORY["slides"]):
+            expect(reader.locator("main p")).to_have_text(slide["text"])
+            expect(highlighted).to_have_count(0)
+            for w,h in [(320,568),(390,844),(820,1180),(844,390),(1180,820)]:
+                page.set_viewport_size({"width":w,"height":h})
+                assert reader.evaluate("""el => {
+                    const art = el.querySelector("main > div").getBoundingClientRect();
+                    const labels = [...el.querySelectorAll("main > div span")];
+                    return el.scrollWidth <= el.clientWidth && labels.length && labels.every(item => {
+                        const rect = item.getBoundingClientRect();
+                        return rect.left >= art.left && rect.right <= art.right &&
+                            rect.top >= art.top && rect.bottom <= art.bottom;
+                    });
+                }"""),(i,w,h)
+                expect(button("Done" if i == 5 else "Next")).to_be_in_viewport(ratio=1)
+            button("Done" if i == 5 else "Next").click()
+        print("PASS  Clues, narration highlights, stop and all six reading pages on phones and tablets")
         expect(page.get_by_role("heading", name="Question Time")).to_be_visible()
         button("Start").click()
         questions=STORY["comprehension_questions"]
         for i,question in enumerate(questions):
+            expect(page.locator('[data-answer-option] [style*=background-image]')).to_have_count(len(question["options"]))
             answer=next(a["id"] for a in question["options"] if a.get("correct"))
             page.locator(f'[data-answer-option="{answer}"] button').last.click()
             button("Check Answer").click()

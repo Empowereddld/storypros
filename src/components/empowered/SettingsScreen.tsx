@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from "react";
+import { readStoryClues, saveStoryClues } from "@/services/storyClues";
+import { Switch } from "@/components/ui/switch";
 import childAvatar from "@/assets/child-avatar.png";
 import { useAuth, type Child } from "@/contexts/AuthContext";
 import type { WorkspaceRole } from "@/services/workspaceAccounts";
@@ -346,7 +348,9 @@ function RowButton({
         >
           {accent ? `+ ${title}` : title}
         </span>
-        {subtitle && <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{subtitle}</span>}
+        {subtitle && (
+          <span className="mt-0.5 block truncate text-[13px] text-ink-soft">{subtitle}</span>
+        )}
       </span>
       <span className="flex shrink-0 items-center gap-3">
         {meta && <span className="text-[12px] font-medium text-ink-soft">{meta}</span>}
@@ -355,7 +359,6 @@ function RowButton({
     </button>
   );
 }
-
 
 function EditChildSection({
   child,
@@ -370,6 +373,7 @@ function EditChildSection({
   const isWorkspace = !!profile?.isWorkspace;
   const [name, setName] = useState(child.name);
   const [age, setAge] = useState<number | null>(child.age);
+  const [clues, setClues] = useState(() => readStoryClues(child.id));
   const [ttsSpeed, setTtsSpeed] = useState(child.ttsSpeed);
   const [levelOverride, setLevelOverride] = useState(child.levelOverride);
   const [overrideLevel, setOverrideLevel] = useState(child.currentLevel);
@@ -394,6 +398,7 @@ function EditChildSection({
     } else {
       updates.levelOverride = false;
     }
+    saveStoryClues(child.id, clues);
     onSave(updates);
   }
 
@@ -487,6 +492,13 @@ function EditChildSection({
             </>
           )}
           <SettingsRow label="Current level" value={String(child.currentLevel)} />
+        </SettingsGroup>
+
+        <SettingsGroup title="Story Clues">
+          <label className="flex min-h-14 items-center justify-between gap-4 p-4 text-sm font-semibold text-ink">
+            Show labels in the story and pictures beside the answers on this device.
+            <Switch aria-label="Story Clues" checked={clues} onCheckedChange={setClues} />
+          </label>
         </SettingsGroup>
 
         <SettingsGroup title="Read-To-Me Speed">
@@ -597,8 +609,8 @@ function DeleteAccountSection({
       <div className="relative z-10 flex-1 overflow-y-auto px-5 pb-5 pt-4 no-scrollbar">
         <section className="rounded-[30px] border border-accent/60 bg-card/92 p-5 shadow-soft">
           <p className="text-[15px] font-semibold leading-relaxed text-ink">
-            Deleting your account removes your profile, your children's profiles, their
-            progress, and any saved voice recordings.
+            Deleting your account removes your profile, your children's profiles, their progress,
+            and any saved voice recordings.
           </p>
           <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
             During the beta, we do this by hand. Send us a request and we will delete everything
@@ -616,8 +628,8 @@ function DeleteAccountSection({
               Request account deletion
             </TactileButton>
             <p className="text-center text-sm font-semibold leading-relaxed text-ink-soft">
-              If your email app doesn't open, email {LEGAL.contactEmail} from your account email
-              and ask us to delete your account. Your account stays active until we confirm deletion.
+              If your email app doesn't open, email {LEGAL.contactEmail} from your account email and
+              ask us to delete your account. Your account stays active until we confirm deletion.
             </p>
 
             {confirming ? (
@@ -864,7 +876,6 @@ function SchoolIcon() {
   );
 }
 
-
 function SettingsBackdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
@@ -890,4 +901,3 @@ function SettingsBackdrop() {
     </div>
   );
 }
-

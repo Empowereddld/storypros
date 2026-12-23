@@ -76,7 +76,7 @@ function AuthenticatedLayout() {
       {!hideDesktopNav && <DesktopNav />}
 
       <div className="relative flex-1 overflow-y-auto no-scrollbar">
-        <div className="relative mx-auto h-full w-full lg:max-w-5xl">
+        <div className="relative mx-auto h-full w-full lg:max-w-5xl has-[[data-read-along]]:max-w-none">
           <div key={path} className="h-full animate-slide-up">
             <Outlet />
           </div>

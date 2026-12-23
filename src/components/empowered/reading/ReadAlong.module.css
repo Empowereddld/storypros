@@ -1,0 +1,295 @@
+.reader {
+  height: 100%;
+  overflow-y: auto;
+  color: #fffdf7;
+  background:
+    radial-gradient(ellipse 15% 19% at -2% 102%, #47347566 99%, transparent 100%),
+    radial-gradient(ellipse 14% 24% at 104% 105%, #47347566 99%, transparent 100%),
+    radial-gradient(ellipse at 49% 36%, #554092 0, #362669 49%, #24194f 85%, #20174a);
+}
+.page {
+  position: relative;
+  min-height: 100%;
+  max-width: 1520px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(8px, env(safe-area-inset-top)) max(3.2vw, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(3.2vw, env(safe-area-inset-left));
+  gap: clamp(11px, 2.3dvh, 28px);
+}
+.reader button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  touch-action: manipulation;
+  font-weight: 710;
+  letter-spacing: -0.012em;
+  line-height: 1.1;
+  gap: 0.42em;
+  min-height: clamp(44px, 4.5vw, 62px);
+  padding: 0 1em;
+  background: #483677;
+  border-radius: 99px;
+  box-shadow:
+    inset 0 0 0 1.25px #8572ab,
+    0 3px #1b133c;
+  cursor: pointer;
+}
+.reader button:not(:disabled):active {
+  transform: translateY(2px);
+}
+.reader button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.reader button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+.reader button svg {
+  height: 1.2em;
+  width: 1.2em;
+  stroke-width: 2.4;
+}
+.header {
+  width: 100%;
+  display: grid;
+  grid-template-columns: clamp(44px, 4.5vw, 62px) 1fr auto 1fr clamp(44px, 4.5vw, 62px);
+  grid-template-areas: "exit count title clue clue";
+  gap: clamp(8px, 1.8vw, 26px);
+  align-items: center;
+  min-height: clamp(50px, 8dvh, 100px);
+}
+.header h1 {
+  grid-area: title;
+  text-align: center;
+  font-size: clamp(19px, 2.65vw, 36px);
+  font-weight: 780;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.reader .exit {
+  grid-area: exit;
+  justify-self: start;
+  padding: 0;
+  width: clamp(44px, 4.5vw, 62px);
+  font-size: clamp(18px, 1.75vw, 26px);
+}
+.count {
+  grid-area: count;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  color: #e4d9ff;
+  font-weight: 620;
+  font-size: clamp(14px, 1.6vw, 22px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.count svg {
+  width: 1.14em;
+  height: 1.14em;
+}
+.reader .clues {
+  grid-area: clue;
+  justify-self: end;
+  font-size: clamp(16px, 1.7vw, 24px);
+}
+.reader .clues[aria-pressed="true"] {
+  background: #ede5ff;
+  color: #39236c;
+  box-shadow: 0 3px #9074c7;
+}
+.clues[aria-pressed="true"] svg {
+  fill: #8853dc;
+}
+.plane {
+  position: absolute;
+  top: 53%;
+  left: 0;
+  width: 13%;
+  height: auto;
+  pointer-events: none;
+}
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: clamp(16px, 3dvh, 40px);
+}
+.text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: clamp(20px, min(3vw, 3.65dvh), 34px);
+  font-weight: 510;
+  text-align: center;
+  line-height: 1.41;
+  letter-spacing: -0.01em;
+  margin: 0;
+  min-height: 3em;
+}
+.text span {
+  display: block;
+  border-radius: 0.45em;
+  padding-inline: 0.36em;
+  text-wrap: balance;
+}
+.lit {
+  background: #ffda69;
+  color: #29184c;
+}
+.actions {
+  width: min(78vw, 940px);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  gap: clamp(8px, 1vw, 16px);
+  padding-block: 0 min(1.4dvh, 18px);
+  font-size: clamp(18px, 2vw, 27px);
+}
+.actions button {
+  min-height: clamp(48px, 5.5vw, 70px);
+}
+.actions .back {
+  justify-self: start;
+  font-size: 0.92em;
+  gap: 0.32em;
+  padding-left: 0.74em;
+}
+.actions .listen {
+  justify-self: center;
+  width: 85%;
+  background: linear-gradient(#7851d2, #6037b1);
+  box-shadow:
+    inset 0 0 0 2px #a68cef,
+    0 4px #17102f;
+  color: white;
+}
+.actions .next {
+  justify-self: end;
+  width: 85%;
+  color: #2b1949;
+  font-weight: 800;
+  background: linear-gradient(#ffe889, #ffca26 55%, #ffbd13);
+  box-shadow:
+    inset 0 0 0 2px #fff0b3,
+    0 4px #b46112;
+}
+@media (orientation: portrait) {
+  .plane {
+    top: 71%;
+  }
+  .content {
+    justify-content: center;
+    gap: 5dvh;
+  }
+  .text {
+    flex: 0 0 auto;
+    font-size: clamp(20px, 3.35vw, 34px);
+  }
+  .actions {
+    width: 92%;
+  }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  /* Keep the text in the same place even when a scene needs a wider crop. */
+  .content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: min(74.17vw, 43.33dvh, 409px) minmax(max-content, 1fr);
+    justify-items: center;
+    gap: clamp(16px, 3dvh, 32px);
+    padding-top: clamp(0px, 28dvh - 166px, 72px);
+  }
+}
+@media (max-width: 640px) {
+  .plane {
+    display: none;
+  }
+  .header {
+    grid-template-columns: 1fr minmax(min-content, max-content) 1fr;
+    grid-template-rows: max-content max-content;
+    align-content: center;
+    grid-template-areas: "exit title clue" "exit count clue";
+    column-gap: 2vw;
+    row-gap: 4px;
+    margin-block: 1.4dvh;
+  }
+  .header h1 {
+    font-size: clamp(15px, 4.38vw, 24px);
+  }
+  .count {
+    justify-self: center;
+    line-height: 1.13;
+    font-size: clamp(12px, 3.3vw, 16px);
+  }
+  .count svg,
+  .back span {
+    display: none;
+  }
+  .reader .clues {
+    font-size: clamp(13px, 3.45vw, 16px);
+    padding-inline: 0.7em;
+    gap: 0.24em;
+  }
+  .text {
+    font-size: clamp(18px, 5.2vw, 26px);
+    line-height: 1.46;
+  }
+  .text span {
+    padding-inline: 0.18em;
+  }
+  .actions {
+    font-size: clamp(16px, 4.5vw, 21px);
+    grid-template-columns: 48px 1.06fr 1fr;
+    gap: 2.55vw;
+    width: min(100%, 490px);
+  }
+  .actions .back {
+    padding: 0;
+    width: 48px;
+  }
+  .actions .next,
+  .actions .listen {
+    padding: 0 0.45em;
+    gap: 0.36em;
+    width: 100%;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .plane {
+    display: none;
+  }
+  .header {
+    margin-block: 0;
+  }
+  .content {
+    flex-direction: row;
+    justify-content: center;
+    gap: 3vw;
+  }
+  .content > div {
+    width: min(46vw, 85dvh);
+  }
+  .text {
+    max-width: 43vw;
+    font-size: clamp(16px, 2.25vw, 20px);
+  }
+  .actions {
+    padding-bottom: 0;
+    width: 90%;
+  }
+  .page {
+    gap: 10px;
+  }
+}
