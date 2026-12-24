@@ -3,6 +3,20 @@ import { pens, pi, sin, cos } from "../village/pens";
 import { eyes, hairBack, hairTop, storyWings } from "./customArt";
 import { headphones, gesture } from "./gestures";
 import { clouds, fringe } from "./expressions";
+import {
+  bands,
+  longSleeves,
+  jet,
+  goggles,
+  wreath,
+  isFlight,
+  isDress,
+  dress,
+  details,
+  drawShoe,
+  hood,
+  hasHood,
+} from "./wardrobeArt";
 export { pens, pi, sin, cos };
 export function person(
   c: CanvasRenderingContext2D,
@@ -20,7 +34,7 @@ export function person(
   const { transform, end, oval, box, p, grad, glint } = pens(c);
   const { Tops: top, Shoes: shoe, Hats: hat, Extras: extra } = save.equipped;
   if (!pose && !walk) clock = 0;
-  const coat = top === "plum",
+  const coat = top === "plum" || isFlight(top),
     hair = hairColours[save.hair],
     light = skins[save.skin],
     skin = "#4b1e2790",
@@ -83,6 +97,11 @@ export function person(
   transform(sway * 9 + shuffle * 10 - hula * 11, -bob - pivot, 0, 1 - 0.08 * Math.abs(face), 1);
   transform(0, pivot);
   transform(0, 32 - hip);
+  if (extra === "rocket") {
+    transform(0, -65, 0, 1.24);
+    jet(c);
+    end();
+  }
   if (extra === FINAL_ITEM) {
     transform(0, 0, 0, save.chair ? 0.81 : 1);
     storyWings(c, pulse * (pose === "Wave" || dance || robot || shuffle ? 1 : 0));
@@ -139,10 +158,10 @@ export function person(
       angle - dance * 0.45 - i * (hop * 0.32 + jump * 0.61 + jack * 0.57 + sit * 0.94 + kick * 1.3),
     );
     const leg = (hip - 6 + 2.5 * Math.abs(stride) - lift) / 26;
-    box(-7, -5, 14, 11 * leg + 10, 6, story ? "#263559" : "#332d59");
+    box(-7, -5, 14, 11 * leg + 10, 6, top === "race" ? "#ba2e2b" : story ? "#263559" : "#332d59");
     if (story) box(-6, -1, 2.3, 10 * leg, 1, "#667baa66");
     transform(0, 11 * leg, bend + 0.2 * jump + (save.chair ? 0 : 0.25 * hop));
-    box(-6, -3, 12, 15 * leg + 2, 4, story ? "#354870" : "#44416d");
+    box(-6, -3, 12, 15 * leg + 2, 4, top === "race" ? "#e33538" : story ? "#354870" : "#44416d");
     transform(0, 15 * (leg - 1));
     box(-6, 8, 12, 6, 2, "#fff2cf");
     transform(0, 15, -angle - bend + stride * 0.09, i * (1 + 0.08 * stride), 1 + 0.08 * stride);
@@ -156,6 +175,7 @@ export function person(
       end();
     }
     p("M7 -3 Q14 -3 14 2 H6Z", "#fffbdf9e");
+    drawShoe(c, shoe);
     if (shoe === "skate") {
       for (const xx of [-3, 10]) oval(xx, 6, 4, 4, "#343967", "#ffe168", 1.4);
     }
@@ -197,7 +217,8 @@ export function person(
     );
     box(-5, -1, 10, 16 * torso, 4, light);
     box(-7, -3, 14, 22, 6, seam);
-    box(-6, -5, 12, 21, 5, coat ? "#f7e5b6" : shirt);
+    box(-6, -5, 12, 21, 5, coat ? (top === "nova" ? "#ffe0ef" : "#fff0d2") : shirt);
+    bands(c, top, i);
     transform(
       0,
       14 * torso,
@@ -211,7 +232,7 @@ export function person(
           jump * 0.31 +
           Math.abs(dance) * 0.38),
     );
-    box(-5, -4, 11, 14 * torso + 4, 5, coat ? shirt : light);
+    box(-5, -4, 11, 14 * torso + 4, 5, coat || longSleeves(top) ? shirt : light);
     transform(0, 13 * (torso - 1));
     box(-5, -4, 10, 17, 5, grad(-5, 13, "#4514314a", "#ffffff0d"));
     oval(0, 13, 7, 8, light, skin, 1.1);
@@ -379,6 +400,8 @@ export function person(
     for (const i of [-1, 0, 1]) oval(i * 23, -53 - 7 * (1 - Math.abs(i)), 21, 17, hue);
   }
   if (extra === "phones") headphones(c);
+  if (extra === "goggles") goggles(c);
+  if (hat === "blooms") wreath(c);
   if (extra === "bow") {
     for (const i of [-1, 1]) oval(27 + 10 * i, -25, 11, 13, "#ff619e", "#ce3566", 2);
     oval(27, -25, 7, 7, "#ffb881");
@@ -410,6 +433,10 @@ export function person(
 // Reuse the outfit details on a standalone garment in the catalogue.
 function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, back: boolean) {
   const { p, oval, box, glint } = pens(c);
+  if (isDress(top)) {
+    dress(c, top);
+    return;
+  }
   const shirt = byId[top].color;
   const seam = top === "white" ? "#83778d60" : "#41184775";
   const coat = top === "plum";
@@ -452,10 +479,7 @@ function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, bac
   if (top === "teal") {
     for (const i of [0, 1, 2]) box(-18, -19 + i * 7, 36, 3, 1, "#ffffffba");
   }
-  if (top === "jersey") {
-    p("M-17 -27 L0 -17 L17 -27", null, "#f7f9ff", 3.2);
-    for (const side of [-1, 1]) box(14 * side - 2, -14, 4, 9, 1, "#ffefdd");
-  }
+  details(c, top);
   if (top === "leaf") {
     box(-15, -18, 12, 11, 2, "#4a782c");
     box(-16, -19, 14, 4, 2, "#b6dd85");
@@ -471,16 +495,31 @@ function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, bac
     p("M-14 -23 L-10 -9 M14 -23 L10 -9", null, "#fff8ee", 2);
     box(-13, -9, 26, 9, 4, "#ae3053");
   }
+  if (extra === "bag") {
+    for (const i of [-1, 1]) {
+      const xx = 15 * i;
+      p("M" + xx + " -28q" + 2 * i + " 8 0 23", null, "#095e59", 5.2);
+      p("M" + xx + " -28q" + 2 * i + " 8 0 23", null, "#41dbac", 3.5);
+      box(xx - 2, -15, 4.5, 4, 1, "#ffe676");
+    }
+  }
 }
 
 export function showTop(c: CanvasRenderingContext2D, id: string) {
   const { transform, end, p, grad } = pens(c);
   const { width, height } = c.canvas;
-  const s = Math.min(width / 92, height / 69);
+  const s = Math.min(width / 86, height / 63);
   const color = byId[id].color;
-  const long = ["plum", "coral", "space"].includes(id);
+  const long = ["plum", "coral", "space"].includes(id) || longSleeves(id);
   const seam = "#3f235756";
-  transform(width / 2, height / 2 + s * 19, 0, s);
+  if (isDress(id)) {
+    transform(width / 2, height / 2 + 7 * s, 0, s * 1.05);
+    dress(c, id);
+    end();
+    return;
+  }
+  transform(width / 2, height / 2 + s * (hasHood(id) ? 24 : 19), 0, s);
+  if (hasHood(id)) hood(c, id);
   if (id === "star") p("M-21 -35 L-32 9 Q0 16 32 9 L21 -35Z", "#de4d5b", "#eca131", 2);
   if (id === "coral") p("M-18 -32 Q-22 -51 -4 -48 Q20 -50 18 -32Z", "#b62d53", seam, 1.8);
   for (const side of [-1, 1]) {
@@ -488,9 +527,28 @@ export function showTop(c: CanvasRenderingContext2D, id: string) {
     const sleeve = long
       ? "M13 -40 Q23 -40 27 -29 L35 -3 Q36 1 31 2 L23 4 L13 -21Z"
       : "M13 -40 Q23 -40 27 -33 L36 -19 L22 -11 L13 -20Z";
-    p(sleeve, id === "plum" ? "#fff0c5" : color, seam, 1.6);
+    p(
+      sleeve,
+      id === "plum" || isFlight(id) ? (id === "nova" ? "#ffe0ef" : "#fff0c5") : color,
+      seam,
+      1.6,
+    );
     p(sleeve, grad(-41, 0, "#ffffff45", "#00000000", "#32113b25"));
-    if (long) p("M24 2 L33 -1", null, id === "plum" ? color : "#63234b60", 3.5);
+    if (long || id === "jersey") {
+      if (id !== "dino") {
+        c.save();
+        c.clip(new Path2D(sleeve));
+        transform(21, -35, -0.34, 1.22, 0.99);
+        bands(c, id, 1);
+        end();
+        c.restore();
+      } else {
+        transform(20, -35, -0.34, 0.98, 0.99);
+        bands(c, id, 1);
+        end();
+      }
+    }
+    if (long) p("M24 2 L33 -1", null, id === "plum" || isFlight(id) ? color : "#63234b60", 3.5);
     else p("M24 -15 L33 -20", null, id === "jersey" ? "#fff7dd" : "#4b194b33", 1.5);
     end();
   }

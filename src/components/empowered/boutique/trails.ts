@@ -69,7 +69,11 @@ export function trail(
       const drift = side * (sample ? 16 : 10);
       c.globalAlpha = alpha * (sample ? 1 : Math.min(1, (176 - d) / 48, d / 16));
       transform(mark.x - drift * uy, mark.y + drift * ux, 0.22 * sin(i * 2.6), k);
-      if (id === "sparkle") {
+      if (id === "planes") {
+        p("M-17 -4 L15 -13 2 15 -4 3 Z", "#ffc029", "#fffceb", 2.0);
+        p("M-4 3L15 -13 -1 6 -5 11Z", "#cb6414");
+        p("M-17 -4 L15 -13 -4 3Z", "#ffe372");
+      } else if (id === "sparkle") {
         p(
           "M0 -14 L4 -5 L14 -4 L7 3 L9 13 L0 8 L-9 13 L-7 3 L-14 -4 L-4 -5Z",
           grad(-11, 12, "#fff598", "#ffc322", "#ff9128"),

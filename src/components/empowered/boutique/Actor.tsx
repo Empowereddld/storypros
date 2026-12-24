@@ -8,6 +8,7 @@ import {
   type Slot,
 } from "@/services/outfit";
 import { person, showTop } from "./paint";
+import { drawAccessory } from "./accessoryArt";
 import { trail } from "./trails";
 
 const sample: Record<string, number> = {
@@ -25,12 +26,13 @@ type Props = {
   calm?: boolean;
   move?: string;
   cropped?: Slot;
+  stage?: boolean;
   onRest?: () => void;
 };
 
 // Static product pictures and the live fitting room share the same canvas art.
-// Only the large preview animates, and only after the child presses play.
-export function Actor({ outfit, calm = false, move = "", cropped, onRest }: Props) {
+// A tap on an action plays it once. The small item pictures stay still.
+export function Actor({ outfit, calm = false, move = "", cropped, stage, onRest }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -48,8 +50,9 @@ export function Actor({ outfit, calm = false, move = "", cropped, onRest }: Prop
       const elapsed = Math.max(0, now - start);
       const action = motionFrame(move, elapsed, calm);
       const t = action.fraction;
-      const k = Math.min(w / (outfit.Extras === FINAL_ITEM ? 215 : 198), h / 234);
-      const feet = h * 0.95;
+      // Align the feet to the centre of the gold pedestal in shop.webp.
+      const k = Math.min(w / (outfit.Extras === FINAL_ITEM ? 215 : 161), h / (stage ? 287 : 234));
+      const feet = h * (stage ? 0.796 : 0.95);
       if (cropped === "Tops") {
         showTop(ctx, outfit.Tops);
       } else if (cropped === "Trails" && outfit.Trails !== "plain") {
@@ -61,12 +64,9 @@ export function Actor({ outfit, calm = false, move = "", cropped, onRest }: Prop
       } else if (
         cropped === "Shoes" ||
         cropped === "Hats" ||
-        (cropped === "Extras" && ["phones", "bow"].includes(outfit.Extras))
+        (cropped === "Extras" && outfit.Extras !== FINAL_ITEM)
       ) {
-        const [centre, zoom] =
-          cropped === "Shoes" ? [13, 42] : cropped === "Hats" ? [162, 111] : [155, 115];
-        const s = Math.min(h / zoom, w / (cropped === "Shoes" ? 85 : 120));
-        person(ctx, player, w / 2, h / 2 + centre * s, s, "", 0, 0);
+        drawAccessory(ctx, outfit[cropped]);
       } else if (move === TRAIL_DEMO && action.active) {
         const phase = t * Math.PI * 2;
         const extent = Math.min(w * 0.26, h * 0.51);
@@ -109,7 +109,7 @@ export function Actor({ outfit, calm = false, move = "", cropped, onRest }: Prop
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [outfit, calm, move, cropped, onRest]);
+  }, [outfit, calm, move, cropped, stage, onRest]);
   return (
     <canvas
       ref={ref}

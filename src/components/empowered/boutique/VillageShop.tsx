@@ -6,13 +6,14 @@ import {
   Coins,
   Crown,
   Footprints,
-  Hand,
+  ChevronLeft,
+  ChevronRight,
+  Undo2,
   Headphones,
   Image as Picture,
   Medal,
-  Music2,
+  type LucideIcon,
   PersonStanding,
-  Play,
   Send,
   Shirt,
   ShoppingBag,
@@ -23,9 +24,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { checkout, earnedWings } from "@/services/checkout";
 import { getCatalogByCategory, type Collectible } from "@/services/collectibles";
 import {
-  byId,
   catalog,
-  categories,
   FINAL_ITEM,
   outfitKey,
   TRAIL_DEMO,
@@ -38,25 +37,25 @@ import { getOutfit, isOwned } from "@/services/shop";
 import { useChildProgressUpdates, useVillageSettings } from "../village/useVillageSettings";
 import { Actor } from "./Actor";
 import { ProductVisual } from "./ProductVisual";
-import { moveIcons } from "./moveIcons";
 import room from "./shop.webp";
 import "./Shop.css";
 
-const icons = {
-  Tops: Shirt,
-  Shoes: Footprints,
-  Hats: Crown,
-  Extras: Headphones,
-  Moves: Hand,
-  Dances: Music2,
-  Trails: Sparkles,
-};
+// Present a single Actions shelf while preserving both saved movement slots.
+const sections: { name: string; icon: LucideIcon; slots: Slot[] }[] = [
+  { name: "Clothes", icon: Shirt, slots: ["Tops"] },
+  { name: "Shoes", icon: Footprints, slots: ["Shoes"] },
+  { name: "Hats", icon: Crown, slots: ["Hats"] },
+  { name: "Extras", icon: Headphones, slots: ["Extras"] },
+  { name: "Actions", icon: PersonStanding, slots: ["Moves", "Dances"] },
+  { name: "Trails", icon: Sparkles, slots: ["Trails"] },
+];
+const PAGE_SIZE = 6;
 const more = [
   { key: "airplane_design", name: "Planes", icon: Send },
   { key: "badge", name: "Badges", icon: Medal },
   { key: "wallpaper", name: "Walls", icon: Picture },
 ] as const;
-type Page = "Shop" | "My clothes" | "Planes & more";
+type Page = "Shop" | "My clothes" | "Planes";
 type Product = Item | Collectible;
 const productKey = (p: Product) => ("slot" in p ? outfitKey(p.id) : p.id);
 const removable = ["none", "bare", "plain"];
@@ -69,54 +68,6 @@ function Price({ amount }: { amount: number }) {
       {amount}
       <span className="sr-only"> coins</span>
     </span>
-  );
-}
-
-function Motion({
-  outfit,
-  slot,
-  move,
-  setMove,
-}: {
-  outfit: Outfit;
-  slot: Slot;
-  move: string;
-  setMove: (m: string) => void;
-}) {
-  const special = actionSlots.includes(slot);
-  const action = slot === "Trails" ? TRAIL_DEMO : outfit[slot];
-  const MoveIcon = moveIcons[outfit.Moves];
-  function toggle(id: string) {
-    setMove(move === id ? "" : id);
-  }
-  return (
-    <div className="poses" role="group" aria-label="Preview a move">
-      <button aria-pressed={!move} onClick={() => setMove("")}>
-        <PersonStanding />
-        Stand
-      </button>
-      {special ? (
-        <button
-          disabled={slot === "Trails" && outfit.Trails === "plain"}
-          aria-pressed={move === action}
-          onClick={() => toggle(action)}
-        >
-          <Play />
-          {slot === "Trails" ? "Try trail" : "Play " + byId[action].name}
-        </button>
-      ) : (
-        <>
-          <button aria-pressed={move === outfit.Moves} onClick={() => toggle(outfit.Moves)}>
-            <MoveIcon />
-            {byId[outfit.Moves].name}
-          </button>
-          <button aria-pressed={move === outfit.Dances} onClick={() => toggle(outfit.Dances)}>
-            <Music2 />
-            Dance
-          </button>
-        </>
-      )}
-    </div>
   );
 }
 
@@ -144,7 +95,9 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   useChildProgressUpdates();
   const { reduce } = useVillageSettings();
   const [page, setPage] = useState<Page>("Shop");
-  const [slot, setSlot] = useState<Slot>("Tops");
+  const [section, setSection] = useState(sections[0]);
+  const [sheet, setSheet] = useState(0);
+  const [playback, replay] = useState(0);
   const [group, setGroup] = useState<(typeof more)[number]["key"]>("airplane_design");
   const [choice, choose] = useState("");
   const [move, setMove] = useState("");
@@ -157,37 +110,55 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   const outfit = getOutfit(childId);
   const coins = childId ? getPaperPlanes() : 0;
   const closet = page === "My clothes";
-  const collectibles = page === "Planes & more";
+  const collectibles = page === "Planes";
   function owned(i: Product) {
     return ("slot" in i && i.price === 0) || isOwned(childId, productKey(i));
   }
   const gift = earnedWings();
   const stock: Product[] = collectibles
     ? getCatalogByCategory(group)
-    : catalog.filter((i) => i.slot === slot && (!closet || owned(i)));
+    : catalog.filter((i) => section.slots.includes(i.slot) && (!closet || owned(i)));
+  const sheetCount = Math.max(1, Math.ceil(stock.length / PAGE_SIZE));
+  const index = Math.min(sheet, sheetCount - 1);
+  const visible = stock.slice(index * PAGE_SIZE, (index + 1) * PAGE_SIZE);
+
+  // Browsing a new page never puts a paid item on the avatar.
   const item =
-    stock.find((i) => i.id === choice) ?? stock.find((i) => i.id === outfit[slot]) ?? stock[0];
-  const wearing = "slot" in item && outfit[slot] === item.id;
-  const freeGift = item.id === FINAL_ITEM && gift && !owned(item);
-  const price = freeGift || owned(item) ? 0 : item.price;
-  const action = actionSlots.includes(slot);
-  const off = removable.includes(item.id);
-  const selected = action || off ? "Selected" : "Wearing";
+    visible.find((i) => i.id === choice) ??
+    (collectibles ? visible[0] : stock.find((i) => "slot" in i && outfit[i.slot] === i.id));
+  const wearing = item && "slot" in item && outfit[item.slot] === item.id;
+  const freeGift = item?.id === FINAL_ITEM && gift && !owned(item);
+  const price = !item || freeGift || owned(item) ? 0 : item.price;
+  const action = item && "slot" in item && actionSlots.includes(item.slot);
+  const off = item && removable.includes(item.id);
+  const selected = action || off ? "In use" : "Wearing";
   const preview = useMemo(
-    () => ("slot" in item ? { ...outfit, [item.slot]: item.id } : outfit),
+    () => (item && "slot" in item ? { ...outfit, [item.slot]: item.id } : outfit),
     [item, outfit],
   );
-  const badge = "category" in item && item.category === "badge";
-  const done = wearing || (collectibles && owned(item));
+  const badge = item && "category" in item && item.category === "badge";
+  const done = !item || wearing || (collectibles && owned(item));
+  const canUndo = !collectibles && !!choice && !done;
   const need = price - coins;
 
-  function reset(id = "") {
-    choose(id);
+  function reset(nextSheet = 0) {
+    setSheet(nextSheet);
+    choose("");
     stop();
     setError("");
   }
+
+  function tryOn(product: Product) {
+    choose(product.id);
+    setError("");
+    if ("slot" in product && actionSlots.includes(product.slot) && product.id !== "plain") {
+      setMove(product.slot === "Trails" ? TRAIL_DEMO : product.id);
+      replay((count) => count + 1);
+    } else stop();
+  }
+
   async function apply(confirmedPrice: number) {
-    if (pending || !childId || done || badge || confirmedPrice !== price) return;
+    if (pending || !childId || !item || done || badge || confirmedPrice !== price) return;
     setPending(true);
     setError("");
     stop();
@@ -224,17 +195,13 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
             aria-label="Fitting room"
             style={{ backgroundImage: "url(" + room + ")" }}
           >
-            <div className="fitting-label" role="status">
-              {collectibles || off ? null : (
-                <>
-                  {wearing ? selected : action ? "Preview" : "Trying on"}
-                  <span>·</span>
-                </>
-              )}
-              {item.name}
-            </div>
-            {"category" in item ? (
+            <span role="status" className="sr-only">
+              {item?.name}
+              {canUndo ? ", no coins spent" : ""}
+            </span>
+            {item && "category" in item ? (
               <>
+                <div className="fitting-label">{item.name}</div>
                 <div className="showcase">
                   <ProductArt item={item} outfit={outfit} large />
                 </div>
@@ -242,20 +209,27 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
               </>
             ) : (
               <>
-                <Actor outfit={preview} calm={reduce} move={move} onRest={stop} />
-                <Motion slot={slot} outfit={preview} move={move} setMove={setMove} />
+                <Actor
+                  key={playback}
+                  outfit={preview}
+                  calm={reduce}
+                  move={move}
+                  onRest={stop}
+                  stage
+                />
               </>
             )}
           </section>
           <section aria-label="Shop items" className="shelves" aria-busy={pending} inert={pending}>
             <div role="group" aria-label="Collections" className="collections">
-              {(["Shop", "My clothes", "Planes & more"] as const).map((name, i) => {
+              {(["Shop", "My clothes", "Planes"] as const).map((name, i) => {
                 const Icon = [ShoppingBag, Shirt, Send][i];
                 return (
                   <button
                     key={name}
                     onClick={() => {
                       setPage(name);
+                      setGroup("airplane_design");
                       reset();
                     }}
                     aria-pressed={name === page}
@@ -285,46 +259,50 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
                       {name}
                     </button>
                   ))
-                : categories.map((k) => {
-                    const Icon = icons[k];
+                : sections.map((shelf) => {
+                    const Icon = shelf.icon;
                     return (
                       <button
-                        key={k}
-                        aria-pressed={slot === k}
+                        key={shelf.name}
+                        aria-pressed={section === shelf}
                         onClick={() => {
-                          setSlot(k);
+                          setSection(shelf);
                           reset();
                         }}
                       >
                         <Icon />
-                        {k}
+                        {shelf.name}
                       </button>
                     );
                   })}
             </div>
             <div
               className="catalog"
-              key={page + (collectibles ? group : slot)}
+              key={page + (collectibles ? group : section.name) + index}
               role="group"
-              aria-label={collectibles ? "Collectibles" : slot + " to try"}
+              aria-label={collectibles ? "Collectibles" : section.name + " to try"}
             >
-              {stock.map((product, index) => {
-                const current = "slot" in product && outfit[slot] === product.id;
+              {visible.map((product, position) => {
+                const current =
+                  "slot" in product &&
+                  outfit[product.slot] === product.id &&
+                  preview[product.slot] === product.id;
                 const earned = "category" in product && product.category === "badge";
                 const selectedLabel =
-                  actionSlots.includes(slot) || removable.includes(product.id)
-                    ? "Selected"
+                  "slot" in product &&
+                  (actionSlots.includes(product.slot) || removable.includes(product.id))
+                    ? "In use"
                     : "Wearing";
                 const color =
                   "color" in product
                     ? product.color + "22"
-                    : ["#f3edff", "#e3f4ff", "#fff3d5", "#e1f5e8", "#ffebed"][index % 5];
+                    : ["#f3edff", "#e3f4ff", "#fff3d5", "#e1f5e8", "#ffebed"][position % 5];
                 return (
                   <button
                     key={product.id}
                     className="product"
-                    aria-pressed={product.id === item.id}
-                    onClick={() => reset(product.id)}
+                    aria-pressed={product.id === item?.id}
+                    onClick={() => tryOn(product)}
                   >
                     <span className="swatch" style={{ backgroundColor: color }}>
                       <ProductArt item={product} outfit={outfit} />
@@ -348,21 +326,53 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
                 );
               })}
             </div>
+            {sheetCount > 1 && (
+              <nav className="sheet-controls" aria-label="Shop pages">
+                <button
+                  type="button"
+                  aria-label="Previous items"
+                  onClick={() => reset((index + sheetCount - 1) % sheetCount)}
+                >
+                  <ChevronLeft aria-hidden />
+                </button>
+                <span aria-live="polite" aria-atomic="true">
+                  {index + 1} of {sheetCount}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next items"
+                  onClick={() => reset((index + 1) % sheetCount)}
+                >
+                  <ChevronRight aria-hidden />
+                </button>
+              </nav>
+            )}
             <div className="actions">
               {error || !childId ? (
                 <p role="alert">{error || "Choose a child to save items."}</p>
-              ) : item.id === FINAL_ITEM && !owned(item) && !gift ? (
+              ) : item?.id === FINAL_ITEM && !owned(item) && !gift ? (
                 <p>Or earn these wings by finishing every story.</p>
               ) : null}
-              <button ref={doneButton} disabled={pending} className="done" onClick={onClose}>
-                Done
+              <button
+                ref={doneButton}
+                disabled={pending}
+                className="done"
+                onClick={canUndo ? () => reset(index) : onClose}
+              >
+                {canUndo ? (
+                  <>
+                    <Undo2 aria-hidden /> Undo
+                  </>
+                ) : (
+                  "Done"
+                )}
               </button>
               {done || badge ? (
                 <span role="status" className="saved">
                   {done ? (
                     <>
                       <Check />
-                      {wearing ? (off ? item.name : selected + " " + item.name) : "Owned"}
+                      {!item ? "My outfit" : wearing ? (off ? item.name : selected) : "Owned"}
                     </>
                   ) : (
                     <>
@@ -374,7 +384,8 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
               ) : (
                 <button
                   ref={actionButton}
-                  className="buy"
+                  className={price > 0 ? "buy" : "buy use"}
+                  aria-haspopup={price > 0 ? "dialog" : undefined}
                   disabled={!childId || need > 0 || pending}
                   onClick={() => {
                     stop();
@@ -394,11 +405,11 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
                   ) : price === 0 ? (
                     <>
                       <Check />
-                      {off ? "Take off" : action ? "Select" : "Wear"}
+                      {off ? "Take off" : action ? "Use" : "Wear"}
                     </>
                   ) : (
                     <>
-                      {collectibles ? "Buy" : action ? "Buy & use" : "Buy & wear"}{" "}
+                      Buy
                       <Price amount={price} />
                     </>
                   )}
@@ -408,40 +419,50 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
           </section>
         </div>
       </div>
-      <Dialog
-        open={confirm}
-        onOpenChange={(value) => {
-          if (!pending) setConfirm(value);
-        }}
-      >
-        <DialogContent
-          className="shop-confirm"
-          onCloseAutoFocus={(e) => {
-            e.preventDefault();
-            (actionButton.current ?? doneButton.current)?.focus();
+      {item && (
+        <Dialog
+          open={confirm}
+          onOpenChange={(value) => {
+            if (!pending) setConfirm(value);
           }}
         >
-          <div className="confirm-art">
-            <ProductArt item={item} outfit={outfit} large />
-          </div>
-          <DialogTitle>Buy {item.name}?</DialogTitle>
-          <DialogDescription>
-            {price} coins · {Math.max(0, coins - price)} left
-          </DialogDescription>
-          <div className="confirm-actions">
-            <button className="done" disabled={pending} onClick={() => setConfirm(false)}>
-              Cancel
-            </button>
-            <button
-              className="buy"
-              disabled={pending || done || need > 0}
-              onClick={() => void apply(price)}
-            >
-              {pending ? "Saving…" : "Buy"}
-            </button>
-          </div>
-        </DialogContent>
-      </Dialog>
+          <DialogContent
+            className="shop-confirm"
+            onCloseAutoFocus={(e) => {
+              e.preventDefault();
+              (actionButton.current ?? doneButton.current)?.focus();
+            }}
+          >
+            <div className="confirm-art">
+              <ProductArt item={item} outfit={outfit} large />
+            </div>
+            <DialogTitle>Buy {item.name}?</DialogTitle>
+            <DialogDescription>
+              <Price amount={coins} />
+              <ChevronRight aria-hidden />
+              <span>{Math.max(0, coins - price)} left</span>
+            </DialogDescription>
+            <div className="confirm-actions">
+              <button className="done" disabled={pending} onClick={() => setConfirm(false)}>
+                Cancel
+              </button>
+              <button
+                className="buy"
+                disabled={pending || done || need > 0}
+                onClick={() => void apply(price)}
+              >
+                {pending ? (
+                  "Saving…"
+                ) : (
+                  <>
+                    Buy <Price amount={price} />
+                  </>
+                )}
+              </button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </main>
   );
 }

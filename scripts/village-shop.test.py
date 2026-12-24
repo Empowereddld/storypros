@@ -33,7 +33,7 @@ def main():
         button = lambda name: p.get_by_role("button", name=name, exact=True)
         tile = lambda name: p.locator(".product").filter(has_text=name)
         wallet = p.locator(".wallet")
-        label = p.locator(".fitting-label")
+        label = p.locator(".fitting [role=status]")
 
         def shot(name):
             if SHOTS:
@@ -61,14 +61,21 @@ def main():
         expect(p).to_have_url(SHOP)
         expect(label).to_contain_text("Sunshine")
         balance(60)
-        expect(tile("Star cape")).to_contain_text("70")
-        expect(p.locator(".product")).to_have_count(9)
+        expect(p.locator(".product")).to_have_count(6)
+        expect(p.locator(".fitting-label")).to_have_count(0)
+        expect(button("Stand")).to_have_count(0)
+        expect(tile("Sunshine")).to_contain_text("Wearing")
         p.evaluate("document.fonts.ready")
         shot("Shop")
-        tile("Violet jacket").click()
-        expect(label).to_contain_text("Trying on")
-        expect(p.locator(".actions .buy")).to_be_enabled()
-        for w,h in [(1366,850),(1024,768),(820,1180),(768,1024),(390,844),(375,667),(320,568),(844,390),(1180,820)]:
+        tile("Pilot jacket").click()
+        expect(label).to_contain_text("Pilot jacket")
+        expect(tile("Sunshine")).to_contain_text("Owned")
+        expect(p.locator(".actions .buy")).to_contain_text("35 coins")
+        button("Undo").click()
+        expect(label).to_contain_text("Sunshine")
+        balance(60)
+        tile("Pilot jacket").click()
+        for w,h in [(1366,850),(1024,768),(820,1180),(768,1024),(390,844),(375,667),(320,568),(844,390),(667,375),(1180,820)]:
             p.set_viewport_size({"width":w,"height":h})
             expect(p.locator(".actions")).to_be_in_viewport(ratio=1)
             expect(p.locator(".fitting")).to_be_in_viewport(ratio=1)
@@ -78,59 +85,99 @@ def main():
               .every(b=>b.scrollWidth<=b.clientWidth+1 && b.clientHeight>=35)"""),(w,h)
             if w in (1366,820,390):
                 shot({1366:"Desktop",820:"iPad",390:"Phone"}[w])
-        print("PASS  Sign-in, Village route, one balance, 9 screen sizes")
+        print("PASS  Sign-in, Village route, one balance, six choices and ten screen sizes")
         p.locator(".actions .buy").click()
         modal = p.get_by_role("dialog")
-        expect(modal).to_contain_text("25 coins")
-        expect(modal).to_contain_text("35 left")
+        expect(modal).to_contain_text("Buy Pilot jacket?")
+        expect(modal).to_contain_text("35 coins")
+        expect(modal).to_contain_text("25 left")
         shot("Confirm")
         button("Cancel").click()
         expect(modal).to_have_count(0)
         balance(60)
         expect(p.locator(".actions .buy")).to_be_focused()
         button("My clothes").click()
-        expect(tile("Violet jacket")).to_have_count(0)
+        expect(tile("Pilot jacket")).to_have_count(0)
         button("Shop").click()
+        button("Previous items").click()
+        expect(tile("Violet jacket")).to_contain_text("25")
         tile("Star cape").click()
         expect(p.locator(".actions .buy")).to_be_disabled()
         expect(p.locator(".actions .buy")).to_contain_text("Need 10 more")
-        tile("Violet jacket").click()
+        button("Next items").click()
+        tile("Pilot jacket").click()
         p.locator(".actions .buy").click()
-        button("Buy").click()
-        balance(35)
-        expect(label).to_contain_text("Wearing")
+        modal.locator(".buy").click()
+        balance(25)
+        expect(p.locator(".saved")).to_contain_text("Wearing")
         p.reload()
-        expect(label).to_contain_text("Violet jacket")
-        balance(35)
+        expect(label).to_contain_text("Pilot jacket")
+        balance(25)
         button("My clothes").click()
         tile("Sunshine").click()
         button("Wear").click()
-        tile("Violet jacket").click()
+        expect(tile("Sunshine")).to_contain_text("Wearing")
+        tile("Pilot jacket").click()
         button("Wear").click()
-        balance(35)
-        expect(p.locator(".saved")).to_contain_text("Violet jacket")
-        print("PASS  Free preview, cancel, insufficient coins, confirmed spend, reload and free re-wear")
+        balance(25)
+        expect(tile("Pilot jacket")).to_contain_text("Wearing")
+        print("PASS  Free preview, undo, cancel, insufficient coins, confirmed spend, reload and free re-wear")
+
         button("Shop").click()
-        for group,name in [("Shoes","Rain boots"),("Hats","Royal crown"),("Extras","Backpack"),
-                           ("Moves","Clap"),("Dances","Disco"),("Trails","Bubbles")]:
+        for group,second,names in [
+            ("Clothes",False,["Petal dress","Star jacket"]),
+            ("Clothes",True,["Dino hoodie","Kitty hoodie","Race suit","Moon dress"]),
+            ("Shoes",False,["Bolt kicks","Bow shoes","Star boots","Rain boots"]),
+            ("Hats",False,["Flower crown","Royal crown"]),
+            ("Extras",False,["Jet pack","Pilot goggles","Backpack"]),
+            ("Trails",False,["Paper planes"]),
+        ]:
             button(group).click()
-            tile(name).click()
-            expect(label).to_contain_text(name)
-            if group in ("Moves","Dances","Trails"):
-                play = button("Try trail" if group=="Trails" else "Play "+name)
-                play.click()
-                expect(play).to_have_attribute("aria-pressed","true")
-                button("Stand").click()
-            if group in ("Moves","Trails"):
-                button("Select").click()
-            balance(35)
+            if second:
+                button("Next items").click()
+            for name in names:
+                tile(name).click()
+                expect(label).to_contain_text(name)
+                expect(tile(name)).to_have_attribute("aria-pressed","true")
+                balance(25)
             shot(group)
+        print("PASS  All fourteen additions, previous stock and free fitting across pages")
+
+        # An action starts immediately on tap, stops, and can play again.
+        button("Actions").click()
+        p.evaluate("""()=>{
+            const clear=CanvasRenderingContext2D.prototype.clearRect;
+            window.framesDrawn=0;
+            CanvasRenderingContext2D.prototype.clearRect=function(...args){
+              if(this.canvas.closest('.fitting')) window.framesDrawn++;
+              return clear.apply(this,args);
+            };
+        }""")
+        for _ in range(2):
+            p.evaluate("window.framesDrawn=0")
+            tile("Joy jump").click()
+            p.wait_for_function("window.framesDrawn>4")
+            p.wait_for_timeout(2400)
+            count=p.evaluate("window.framesDrawn")
+            p.wait_for_timeout(250)
+            assert p.evaluate("window.framesDrawn")==count
+        button("Next items").click()
+        tile("Disco").click()
+        expect(label).to_contain_text("Disco")
+        tile("Clap").click()
+        button("Use").click()
+        expect(tile("Clap")).to_contain_text("In use")
+        button("Trails").click()
+        tile("Bubbles").click()
+        button("Use").click()
+        expect(tile("Bubbles")).to_contain_text("In use")
+        balance(25)
         button("Hats").click()
         tile("Ball cap").click()
         p.locator(".actions .buy").click()
-        button("Buy").click()
-        balance(20)
-        button("Planes & more").click()
+        modal.locator(".buy").click()
+        balance(10)
+        button("Planes").click()
         expect(tile("Sunset Glider")).to_contain_text("Owned")
         button("Badges").click()
         expect(tile("First Flight")).to_contain_text("Owned")
@@ -138,10 +185,10 @@ def main():
         expect(p.locator(".actions .buy")).to_have_count(0)
         button("Walls").click()
         expect(tile("Sunny Meadow")).to_be_visible()
-        balance(20)
-        print("PASS  Seven categories, gestures, trails, hats, old purchases and earned badges")
+        balance(10)
+        print("PASS  Actions play once and replay on tap, trails, hats, old purchases and earned badges")
         button("Done").click()
-        expect(button("20 coins, open shop")).to_be_visible()
+        expect(button("10 coins, open shop")).to_be_visible()
         ctx_has_blue="""sel=>{const canvas=document.querySelector(sel);
           const data=canvas?.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
           if(!data) return false;
@@ -160,12 +207,13 @@ def main():
         print("PASS  Outfit in Village, My Avatar and Story Portal, separate sibling inventory")
         p.goto(SHOP)
         button("Hats").click()
+        button("Next items").click()
         tile("No hat").click()
         button("Take off").click()
         p.reload()
         button("Hats").click()
         expect(label).to_contain_text("No hat")
-        balance(20)
+        balance(10)
         assert not errors and not writes, (errors,writes)
         print("PASS  Remove an item, no browser errors or remote writes")
         browser.close()
