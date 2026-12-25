@@ -1,0 +1,122 @@
+"""Smoke-test the public page on local Vite. No sign-ins, form submissions or remote requests."""
+import shutil
+import sys
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = f"http://127.0.0.1:{int(sys.argv[1]) if len(sys.argv) > 1 else 8080}"
+expect.set_options(timeout=15_000)
+
+
+def local_only(route):
+    request = route.request
+    if (
+        request.method in ("GET", "HEAD")
+        and request.url.startswith(BASE + "/")
+        and not request.url.startswith((BASE + "/_server", BASE + "/api/"))
+    ):
+        return route.continue_()
+    route.abort()
+
+
+def check_page(browser, path, width):
+    page = browser.new_page(
+        viewport={"width": width, "height": 850}, has_touch=width < 768, service_workers="block"
+    )
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/*", local_only)
+    page.set_default_timeout(15_000)
+
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    def link(name):
+        return page.get_by_role("link", name=name, exact=True)
+
+    def visit():
+        page.goto(BASE + path, wait_until="domcontentloaded", timeout=60_000)
+        expect(page.locator("#landing-heading")).to_be_visible()
+
+    visit()
+    expect(page.locator("main section")).to_have_count(11)
+    expect(page.locator("main section").first).to_contain_text("For kids ages 5–12")
+    expect(page.get_by_text("No diagnosis needed", exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
+    assert page.evaluate("""Array.from(document.querySelectorAll('main a[href^="#"], footer a[href^="#"]'))
+        .every(a => document.getElementById(a.hash.slice(1)))""")
+
+    menu = page.get_by_role("navigation", name="Main menu")
+    if width < 768:
+        trigger = page.locator("header summary")
+        trigger.tap()
+        expect(menu).to_be_visible()
+        # The local editor shortcut appears once React is ready for keyboard events.
+        expect(button("Admin shortcuts")).to_be_attached()
+        page.keyboard.press("Escape")
+        expect(menu).to_have_count(0)
+        trigger.tap()
+    menu.get_by_text("Community", exact=True).click()
+    expect(page.locator("#community-heading")).to_be_in_viewport()
+    link("Explore Membership").click()
+    expect(page.locator("#membership-heading")).to_be_in_viewport()
+    expect(link("Join the Waitlist")).to_have_attribute("href", "https://www.empowereddld.com/storypros")
+    expect(link("Privacy Policy")).to_have_attribute("href", "/privacy")
+    expect(link("Terms of Service")).to_have_attribute("href", "/terms")
+    expect(page.locator('#faq details').first.locator('p')).to_be_visible()
+    circle = page.locator("#faq details").filter(has_text="Who leads Community Circle?")
+    circle.locator("summary").click()
+    expect(circle.locator("p")).to_contain_text("Camesha and Jinean")
+    expect(circle.locator("p")).to_contain_text("Speaking is always optional")
+    circle.locator("summary").click()
+    expect(circle.locator("p")).to_be_hidden()
+
+    link("Back to the top").click()
+    link("See how it works").click()
+    expect(page.locator("#peek-heading")).to_be_in_viewport()
+    cover = button("Explore three scenes from Dan and the Paper Cut")
+    cover.click()
+    for i in range(3):
+        image = page.locator("#in-action img")
+        expect(page.locator("#in-action")).to_contain_text(f"{i + 1} of 3")
+        image.evaluate("async img => await img.decode()")
+        expect(page.locator("#how-it-works ol button").nth(i)).to_have_attribute("aria-expanded", "true")
+        button("Start again" if i == 2 else "Next scene").click()
+    expect(button("Previous scene")).to_be_disabled()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#in-action")).to_contain_text("2 of 3")
+    page.keyboard.press("Escape")
+    expect(cover).to_be_visible()
+
+    button("See examples").click()
+    expect(page.locator("#skills-list li")).to_have_count(6)
+    expect(page.locator("#skills-list")).to_contain_text("Dan needed a bandage because he cut his finger.")
+    button("Back to skills").click()
+    expect(page.locator("#skills-list")).to_contain_text("Self-monitoring")
+    expect(link("Try Story Pros for Free")).to_have_count(3)
+    for action in link("Try Story Pros for Free").all() + [link("Start the Free Story")]:
+        expect(action).to_have_attribute("href", "/signup")
+
+    link("Log in").click()
+    expect(page).to_have_url(BASE + "/login")
+    expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
+    expect(page.locator("#login-email")).to_be_visible()
+    visit()
+    link("Try Story Pros for Free").first.click()
+    expect(page).to_have_url(BASE + "/signup")
+    expect(page.get_by_text("Dan and the Paper Cut", exact=True)).to_be_visible()
+    visit()
+    link("Try the Playground").click()
+    expect(page).to_have_url(BASE + "/playground")
+    expect(page.get_by_role("heading", name="Playground", exact=True)).to_be_visible()
+    assert not errors, errors
+    page.close()
+    print(f"Passed {path} at {width}px")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+        check_page(browser, "/", 1366)
+        check_page(browser, "/landingpage", 390)
+        browser.close()

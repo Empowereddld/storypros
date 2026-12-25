@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { LandingPage } from "@/components/empowered/LandingPage";
 
 export const Route = createFileRoute("/landingpage")({
@@ -24,12 +24,5 @@ export const Route = createFileRoute("/landingpage")({
 });
 
 function LandingPageRoute() {
-  const navigate = useNavigate();
-
-  return (
-    <LandingPage
-      onLogin={() => navigate({ to: "/login" })}
-      onPlayground={() => navigate({ to: "/playground" })}
-    />
-  );
+  return <LandingPage />;
 }

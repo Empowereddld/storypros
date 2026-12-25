@@ -6,14 +6,24 @@ import { useAuth } from "@/contexts/AuthContext";
 import { hasSeenIntro } from "@/lib/introSeen";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [
-    { title: "Story Pros | Stories, Words and Storytelling" },
-    { name: "description", content: "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria." },
-    { property: "og:title", content: "Story Pros | Stories, Words and Storytelling" },
-    { property: "og:description", content: "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Story Pros | Stories, Words and Storytelling" },
+      {
+        name: "description",
+        content:
+          "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria.",
+      },
+      { property: "og:title", content: "Story Pros | Stories, Words and Storytelling" },
+      {
+        property: "og:description",
+        content:
+          "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
@@ -39,23 +49,20 @@ function Index() {
     }
   }, [loading, user, profile, children, navigate]);
 
-
   if (loading || user) {
     // Signed in (or still checking) — the effect routes to the right place
     return (
       <PhoneFrame>
         <div className="flex h-full items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary" aria-label="Loading" />
+          <div
+            className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
+            aria-label="Loading"
+          />
         </div>
       </PhoneFrame>
     );
   }
 
   // Signed out — the public front door
-  return (
-    <LandingPage
-      onLogin={() => navigate({ to: "/login" })}
-      onPlayground={() => navigate({ to: "/playground" })}
-    />
-  );
+  return <LandingPage />;
 }
