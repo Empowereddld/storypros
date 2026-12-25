@@ -7,8 +7,7 @@
  *       childId + storyId + activity + item
  *   - a per-story session tally (for section totals
  *     and the story summary)
- *   - a browser event the coin counter / micro
- *     feedback layer listens to
+ *   - a browser event to refresh the app balance
  *
  * Coins are only ever added. Nothing here can subtract.
  * ───────────────────────────────────────────── */
@@ -124,8 +123,6 @@ export interface EarnOptions {
   amount: number;
   /** Short child-facing note, e.g. "Question Time complete!" */
   label?: string;
-  /** Element the coins came from, so the chip can fly from there */
-  anchor?: Element | null;
 }
 
 export interface CoinEarnedDetail {
@@ -133,14 +130,13 @@ export interface CoinEarnedDetail {
   total: number;
   label?: string;
   activity: CoinActivity;
-  from?: { x: number; y: number };
 }
 
 /**
  * Grant coins once for a learning action.
  * Returns the amount actually granted (0 when it was already earned).
  */
-export function earnCoins({ storyId, activity, item, amount, label, anchor }: EarnOptions): number {
+export function earnCoins({ storyId, activity, item, amount, label }: EarnOptions): number {
   if (!Number.isFinite(amount) || amount <= 0) return 0;
 
   ensureChild();
@@ -157,14 +153,7 @@ export function earnCoins({ storyId, activity, item, amount, label, anchor }: Ea
   }
 
   if (typeof window !== "undefined") {
-    let from: { x: number; y: number } | undefined;
-    if (anchor && typeof anchor.getBoundingClientRect === "function") {
-      const rect = anchor.getBoundingClientRect();
-      if (rect.width || rect.height) {
-        from = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
-      }
-    }
-    const detail: CoinEarnedDetail = { amount, total, label, activity, from };
+    const detail: CoinEarnedDetail = { amount, total, label, activity };
     window.dispatchEvent(new CustomEvent<CoinEarnedDetail>("storypros:coin-earned", { detail }));
   }
 

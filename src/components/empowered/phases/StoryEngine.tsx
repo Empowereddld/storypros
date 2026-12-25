@@ -27,7 +27,8 @@ import {
   earnCoins,
 } from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
-import { CoinRewardLayer } from "../CoinRewards";
+import { playCoinReward, stopCoinReward } from "@/lib/coinSound";
+import { isSpeaking } from "@/services/tts";
 import { useAuth } from "@/contexts/AuthContext";
 import { TactileButton } from "../TactileButton";
 import { AuthBackdrop, MiniPlane, Star, StoryProsLogo } from "../StoryProsBrand";
@@ -98,6 +99,14 @@ const SECTION_INTROS: Partial<Record<StoryPhase, { title: string; buddy: Buddy; 
     },
   };
 
+// Only these completion receipts are shown on a standard activity introduction.
+const COMPLETED_TITLES: Partial<Record<StoryPhase, string>> = {
+  slides: COIN_ECONOMY["read-listen"].label,
+  comprehension: COIN_ECONOMY.comprehension.label,
+  "vocab-quiz": COIN_ECONOMY.vocabulary.label,
+  phonological: COIN_ECONOMY.sounds.label,
+};
+
 /** Human-readable labels for resume prompts. */
 const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
   slides: "the story",
@@ -137,6 +146,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const handled = useRef<PhaseResult[] | null>(null);
 
   const [phaseIndex, setPhaseIndex] = useState(0);
+  const [previousEarned, setPreviousEarned] = useState(0);
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [paperPlanesEarned, setPaperPlanesEarned] = useState(0);
   const [totalPaperPlanes, setTotalPaperPlanes] = useState(getPaperPlanes());
@@ -145,6 +155,11 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   // Coins are earned inside the activities; this scopes the tally to this story.
   useEffect(() => {
     startCoinSession(storyData.id);
+    document.addEventListener("visibilitychange", stopCoinReward);
+    return () => {
+      document.removeEventListener("visibilitychange", stopCoinReward);
+      stopCoinReward();
+    };
   }, [storyData.id]);
 
   const currentPhase = PHASE_ORDER[phaseIndex];
@@ -164,7 +179,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   }, [childId, storyData.id]);
 
   const handlePhaseComplete = useCallback(
-    (result: PhaseResult) => {
+    (result: PhaseResult, earned = 0) => {
       // The same Continue button can be tapped twice before React redraws.
       if (handled.current === phaseResults) return;
       handled.current = phaseResults;
@@ -181,9 +196,11 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
       // If we're about to enter story-complete, calculate scores first
       const nextIdx = phaseIndex + 1;
-      if (PHASE_ORDER[nextIdx] === "story-complete") {
+      const nextPhase = PHASE_ORDER[nextIdx];
+      let award = earned;
+      if (nextPhase === "story-complete") {
         recordStoryCompletion(storyData.id, updated);
-        earnCoins({
+        award = earnCoins({
           storyId: storyData.id,
           activity: "story-complete",
           amount: COIN_ECONOMY["story-complete"].completion,
@@ -200,6 +217,16 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         saveCheckpoint(childId, storyData.id, nextIdx, updated);
       }
 
+      setPreviousEarned(award);
+      // Word cards are individual items. The retell check starts with its own voice prompt.
+      if (
+        award > 0 &&
+        result.phase !== "vocab-intro" &&
+        nextPhase !== "retell-check" &&
+        !isSpeaking()
+      ) {
+        void playCoinReward();
+      }
       setPhaseIndex(nextIdx);
     },
     [phaseResults, phaseIndex, storyData.id, onFinish, childId],
@@ -214,6 +241,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   // Common props for all phase components
   const phaseProps = {
     storyData,
+    previousEarned,
     onComplete: handlePhaseComplete,
     onClose: handleClose,
     ttsSpeed,
@@ -237,6 +265,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
       return (
         <SectionIntro
           title={intro.title}
+          earned={previousEarned}
+          completedTitle={COMPLETED_TITLES[PHASE_ORDER[phaseIndex - 1]]}
           buddy={intro.buddy}
           script={intro.script}
           onNext={() =>
@@ -404,11 +434,12 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         <DevPhaseNav
           phases={PHASE_ORDER}
           index={phaseIndex}
-          onChange={(i: number) => setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)))}
+          onChange={(i: number) => {
+            setPreviousEarned(0);
+            setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)));
+          }}
         />
       </DevNavProvider>
-      {/* The guided activity shows the combined award next to the title, away from the story. */}
-      {!guidedOrder && <CoinRewardLayer />}
     </div>
   );
 }

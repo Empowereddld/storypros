@@ -4,6 +4,7 @@ import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
 import { TactileButton } from "../TactileButton";
 import { MiniPlane, Star } from "../StoryProsBrand";
 import { BookCheckIcon } from "../StoryProsUi";
+import { AnswerReward } from "../CoinRewards";
 import { ProgressHeader } from "./ProgressHeader";
 import { useListen } from "./ListenButton";
 import { AudioButton } from "../AudioButton";
@@ -21,7 +22,7 @@ import { COIN_ECONOMY, vocabularyAward } from "@/services/coinEconomy";
 import { getOptionPictureCue } from "@/data/optionPictureCues";
 import { resolveStoryImage } from "@/services/storyImages";
 
-type FeedbackState = { type: "none" } | { type: "correct" } | { type: "wrong" };
+type FeedbackState = { type: "none" } | { type: "correct"; earned: number } | { type: "wrong" };
 
 function OptionPicture({ src, fallback }: { src: string | null; fallback: string }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
@@ -95,6 +96,7 @@ function featureForPrompt(prompt: string): SFAFeatureKey | null {
 
 export function VocabularyQuizPhase({
   storyData,
+  previousEarned,
   onComplete,
   onClose,
   ttsSpeed = "normal",
@@ -167,14 +169,13 @@ export function VocabularyQuizPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      earnCoins({
+      const gained = earnCoins({
         storyId: storyData.id,
         activity: "vocabulary",
         item: `q-${wordIdx}-${qIdx}`,
         amount: vocabularyAward(currentAttempt),
-        anchor: document.querySelector(`[data-answer-option="${selected}"]`),
       });
-      setFeedback({ type: "correct" });
+      setFeedback({ type: "correct", earned: gained });
     } else {
       setWrongIds((prev) => new Set(prev).add(selected));
       setFeedback({ type: "wrong" });
@@ -191,7 +192,7 @@ export function VocabularyQuizPhase({
         setWordIdx(wordIdx + 1);
         setQIdx(0);
       } else {
-        earnCoins({
+        const earned = earnCoins({
           storyId: storyData.id,
           activity: "vocabulary",
           amount: COIN_ECONOMY.vocabulary.completion,
@@ -200,12 +201,15 @@ export function VocabularyQuizPhase({
         const firstAttempts = attempts.filter((attempt) => attempt.attempt_number === 1);
         const correctFirst = firstAttempts.filter((attempt) => attempt.is_correct).length;
         const accuracy = totalQuestions > 0 ? correctFirst / totalQuestions : 0;
-        onComplete({
-          phase: "vocab-quiz",
-          attempts: [...attempts],
-          first_attempt_accuracy: accuracy,
-          completed: true,
-        });
+        onComplete(
+          {
+            phase: "vocab-quiz",
+            attempts: [...attempts],
+            first_attempt_accuracy: accuracy,
+            completed: true,
+          },
+          earned,
+        );
         return;
       }
 
@@ -232,6 +236,7 @@ export function VocabularyQuizPhase({
 
       <div className="relative z-10">
         <ProgressHeader
+          earned={wordIdx === 0 && qIdx === 0 && !selected && !attempts.length ? previousEarned : 0}
           progress={progress}
           label={`Q${qIdx + 1}/${questions.length}`}
           onClose={onClose}
@@ -240,8 +245,8 @@ export function VocabularyQuizPhase({
 
       {showingFeedback && (
         <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
-          <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
+          <div className="max-h-full w-full overflow-y-auto rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
+            <AnswerReward earned={feedback.type === "correct" ? feedback.earned : 0} />
             <div
               className={cn(
                 "rounded-[24px] p-4 text-center shadow-card",

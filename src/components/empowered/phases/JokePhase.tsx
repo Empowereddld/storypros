@@ -96,18 +96,21 @@ export function JokePhase({
     if (step === "meaning1") setStep("meaning2");
     if (step === "meaning2") setStep("joke");
     if (step === "joke") {
-      earnCoins({
+      const earned = earnCoins({
         storyId: storyData.id,
         activity: "jokes",
         amount: COIN_ECONOMY.jokes.completion,
         label: "Joke complete!",
       });
-      onComplete({
-        phase: "joke",
-        attempts: [],
-        first_attempt_accuracy: 1,
-        completed: true,
-      });
+      onComplete(
+        {
+          phase: "joke",
+          attempts: [],
+          first_attempt_accuracy: 1,
+          completed: true,
+        },
+        earned,
+      );
     }
   }
 

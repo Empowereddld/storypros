@@ -154,6 +154,7 @@ export function VocabularyIntroPhase({
 }: StoryPhaseProps) {
   const words = storyData.vocabulary_words;
   const [wordIdx, setWordIdx] = useState(0);
+  const [wordAward, setWordAward] = useState(0);
   // -1 = word intro screen, 0..4 = one semantic feature per screen
   const [featureIdx, setFeatureIdx] = useState(-1);
 
@@ -235,11 +236,12 @@ export function VocabularyIntroPhase({
 
   function goNext() {
     if (featureIdx < featureKeys.length - 1) {
+      setWordAward(0);
       setFeatureIdx(featureIdx + 1);
       return;
     }
     // Last teaching screen for this word — the word sequence is complete.
-    earnCoins({
+    const earned = earnCoins({
       storyId: storyData.id,
       activity: "vocabulary",
       item: word.word,
@@ -247,19 +249,24 @@ export function VocabularyIntroPhase({
       label: `You learned "${word.word}"!`,
     });
     if (wordIdx < words.length - 1) {
+      setWordAward(earned);
       setWordIdx(wordIdx + 1);
       setFeatureIdx(-1);
       return;
     }
-    onComplete({
-      phase: "vocab-intro",
-      attempts: [],
-      first_attempt_accuracy: 1,
-      completed: true,
-    });
+    onComplete(
+      {
+        phase: "vocab-intro",
+        attempts: [],
+        first_attempt_accuracy: 1,
+        completed: true,
+      },
+      earned,
+    );
   }
 
   function goBack() {
+    setWordAward(0);
     if (featureIdx > -1) {
       setFeatureIdx(featureIdx - 1);
       return;
@@ -281,6 +288,7 @@ export function VocabularyIntroPhase({
 
       <div className="relative z-10">
         <ProgressHeader
+          earned={wordAward}
           progress={progress}
           label={`Word ${wordIdx + 1}/${words.length} · Step ${featureIdx + 2}/${stepsPerWord}`}
           onClose={onClose}

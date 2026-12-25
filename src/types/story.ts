@@ -216,7 +216,9 @@ export interface PhaseResult {
 // ── Shared phase component props ──
 export interface StoryPhaseProps<TData = unknown> {
   storyData: StoryData;
-  onComplete: (result: PhaseResult) => void;
+  /** Only the newly earned amount crosses the transition. Never replay it from a checkpoint. */
+  onComplete: (result: PhaseResult, earned?: number) => void;
+  previousEarned?: number;
   onClose: () => void;
   ttsSpeed?: "slow" | "normal" | "fast";
   phaseData?: TData;

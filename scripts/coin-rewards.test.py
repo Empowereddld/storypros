@@ -1,0 +1,175 @@
+"""Run python scripts/coin-rewards.test.py <local port> from the project root.
+
+Use only disposable preview children. Keep all wallet writes in local storage.
+"""
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = f"http://127.0.0.1:{int(sys.argv[1]) if len(sys.argv) > 1 else 8080}"
+STORY = json.loads(Path("content/story-01-dan-and-the-paper-cut.json").read_text())
+CHILD = "preview-workspace-child"
+KEY = f"storypros_checkpoint_{CHILD}_{STORY['id']}"
+URL = BASE + "/story/" + STORY["id"]
+expect.set_options(timeout=15_000)
+
+
+def local_only(route):
+    req = route.request
+    if (req.method in ("GET", "HEAD") and req.url.startswith(BASE + "/")
+            and not urlsplit(req.url).path.startswith(("/api/", "/_server", "/__l5e/"))):
+        return route.continue_()
+    route.abort()
+
+
+def main():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+        errors = []
+
+        def preview(muted=False):
+            page = browser.new_page(has_touch=True, is_mobile=True, service_workers="block",
+                                    viewport={"width": 390, "height": 844})
+            page.route("**/*", local_only)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.set_default_timeout(15_000)
+            page.add_init_script("""
+              window.awards = []; window.bells = 0;
+              window.addEventListener("storypros:coin-earned", e => awards.push(e.detail.amount));
+              const start = AudioBufferSourceNode.prototype.start;
+              AudioBufferSourceNode.prototype.start = function(...args) {
+                window.bells++;
+                return start.apply(this, args);
+              };
+            """)
+            page.goto(BASE + "/login", wait_until="domcontentloaded")
+            page.get_by_role("button", name="Admin shortcuts").wait_for()
+            page.evaluate("""muted => {
+              localStorage.setItem("storypros_workspace_session", JSON.stringify({role:"parent"}));
+              localStorage.setItem("storypros_workspace_seeded_preview-workspace", "true");
+              localStorage.setItem("storypros_village_sound", String(!muted));
+            }""", muted)
+            return page
+
+        def button(name):
+            return page.get_by_role("button", name=name, exact=True)
+
+        def resume(index):
+            page.evaluate("""([key, childId, storyId, phaseIndex]) => {
+              localStorage.setItem(key, JSON.stringify({childId, storyId,
+                phaseIndex, phaseResults: [], savedAt: new Date().toISOString()}))
+            }""", [KEY, CHILD, STORY["id"], index])
+            page.goto(URL, wait_until="domcontentloaded")
+            button("Keep going").tap()
+
+        def receipt(amount, total=None):
+            badge = page.locator("[data-award]")
+            expect(page.locator("[data-coin-reward-layer], [data-flying-coin]")).to_have_count(0)
+            if not amount:
+                expect(badge).to_have_count(0)
+                return
+            expect(badge).to_have_attribute("data-award", str(amount))
+            expect(badge).to_contain_text(f"{total} coins in total.")
+            expect(badge).to_be_in_viewport(ratio=1)
+            expect(badge).to_have_css("position", "static")
+
+        def answer(index, wrong=False):
+            opts = STORY["comprehension_questions"][index]["options"]
+            choice = next(option for option in opts if bool(option.get("correct")) != wrong)
+            page.locator(f'[data-answer-option="{choice["id"]}"] button').last.tap()
+            button("Check Answer").tap()
+            page.get_by_role("button", name=re.compile("^Yes")).tap()
+
+        def fit(name):
+            for width, height in [(320, 568), (768, 1024), (1024, 768), (390, 844)]:
+                page.set_viewport_size({"width": width, "height": height})
+                expect(page.locator("[data-award]")).to_be_in_viewport(ratio=1)
+                expect(button(name)).to_be_in_viewport(ratio=1)
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        page = preview()
+        page.goto(URL, wait_until="domcontentloaded")
+        for _ in STORY["slides"][:-1]:
+            button("Next").tap()
+        button("Done").tap()
+        receipt(5, 5)
+        expect(page.locator(".story-receipt-label")).to_have_text("Read & Listen")
+        fit("Start")
+        page.wait_for_function("bells === 1")
+        button("Start").tap()
+        for i in range(6):
+            receipt(0)
+            answer(i)
+            receipt(4, 5 + 4 * (i + 1))
+            assert page.evaluate("bells") == 1
+            button("Next question" if i < 5 else "See results").tap()
+        # The activity bonus survives the transition, even on an immediate tap.
+        receipt(6, 35)
+        expect(page.locator(".story-receipt-label")).to_have_text("Question Time")
+        fit("Start")
+        page.wait_for_function("bells === 2")
+        button("Start").tap()
+        receipt(0)
+        button("Dan felt scared and took a deep breath.").tap()
+        button("Brain Check").tap()
+        # The activity ignores accidental double taps for 380 ms after Brain Check.
+        expect(button("That’s my order")).to_be_visible()
+        page.wait_for_timeout(400)
+        button("That’s my order").tap()
+        # Six positions and one completion award share one badge. Daria speaks alone.
+        receipt(15, 50)
+        fit("Finish")
+        assert page.evaluate("awards") == [5, *([4] * 6), 6, *([2] * 6), 3]
+        assert page.evaluate("bells") == 2
+        button("Finish").tap()
+        expect(button("Take a break")).to_be_visible()
+        receipt(0)
+
+        resume(2)
+        answer(0)
+        expect(button("Next question")).to_be_visible()
+        receipt(0)
+        assert page.evaluate("[awards, bells]") == [[], 0]
+        page.close()
+
+        page = preview(muted=True)
+        page.emulate_media(reduced_motion="reduce")
+        resume(2)
+        answer(0, wrong=True)
+        expect(button("Try again")).to_be_visible()
+        receipt(0)
+        button("Try again").tap()
+        answer(0)
+        receipt(3, 3)
+        assert page.evaluate("[awards, bells]") == [[3], 0]
+        expect(page.locator("[data-award] .story-gold")).to_have_css("animation-name", "none")
+        page.emulate_media(reduced_motion="no-preference")
+        page.evaluate("localStorage.setItem('storypros_village_reduce_motion', 'true')")
+        resume(13)
+        for _ in range(3):
+            button("Next").tap()
+        button("🤔 Tap to see the answer!").tap()
+        button("Keep Going").tap()
+        receipt(5, 8)
+        expect(page.locator("[data-award] .story-gold")).to_have_css("animation-name", "none")
+        assert page.evaluate("[awards, bells]") == [[5], 0]
+        resume(18)
+        page.set_viewport_size({"width": 320, "height": 568})
+        button("I Shared My Story").tap()
+        summary = page.locator("[data-coin-summary]")
+        expect(summary).to_contain_text("Includes 5 coins for finishing the story!")
+        expect(summary).to_contain_text("13")
+        expect(button("Continue")).to_be_in_viewport(ratio=1)
+        assert page.evaluate("[awards, bells]") == [[5], 0]
+        assert not errors, errors
+        browser.close()
+        print("Coin awards, balances, feedback, sound, motion and replay passed.")
+
+
+if __name__ == "__main__":
+    main()

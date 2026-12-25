@@ -22,6 +22,7 @@
 import { useCallback, useState } from "react";
 import type { StoryPhaseProps } from "@/types/story";
 import { getStoryIds } from "@/services/stories";
+import { CoinReceipt } from "../CoinRewards";
 import { SongStage } from "./brain-break/SongStage";
 import { GuidedBreak } from "./brain-break/GuidedBreak";
 import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
@@ -41,6 +42,7 @@ function getMovement(storyIndex: number, breakNumber: 1 | 2): Move {
 
 export function BrainBreakPhase({
   onComplete,
+  previousEarned = 0,
   onClose,
   variant = "breaks",
   ttsSpeed = "normal",
@@ -96,7 +98,12 @@ export function BrainBreakPhase({
   return (
     <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-8 pt-6 sm:px-6">
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center">
-        {stage === "song" && <SongStage onDone={() => setStage("choose")} />}
+        {stage === "song" && (
+          <>
+            <CoinReceipt earned={previousEarned} label="Sentences" />
+            <SongStage onDone={() => setStage("choose")} />
+          </>
+        )}
         {stage === "choose" && (
           <ChooseStage
             choices={choices}

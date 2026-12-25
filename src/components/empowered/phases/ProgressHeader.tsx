@@ -6,15 +6,21 @@ interface ProgressHeaderProps {
   onClose: () => void;
   /** Set false to hide the coin balance (non-earning screens) */
   showCoins?: boolean;
+  earned?: number;
 }
 
-export function ProgressHeader({ progress, label, onClose, showCoins = true }: ProgressHeaderProps) {
+export function ProgressHeader({
+  progress,
+  label,
+  onClose,
+  showCoins = true,
+  earned,
+}: ProgressHeaderProps) {
   const clamped = Math.min(100, Math.max(0, progress));
 
-
   return (
-    <header className="px-5 pt-4">
-      <div className="flex items-center gap-3">
+    <header className="px-3 pt-4 sm:px-5">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           onClick={onClose}
           aria-label="Quit story"
@@ -32,7 +38,7 @@ export function ProgressHeader({ progress, label, onClose, showCoins = true }: P
           </svg>
         </button>
 
-        <div className="min-w-0 flex-1">
+        <div className="min-w-5 flex-1">
           <div className="relative h-3 w-full overflow-hidden rounded-full bg-card shadow-card">
             <div
               className="absolute inset-y-0 left-0 rounded-full bg-primary transition-all duration-500"
@@ -42,14 +48,12 @@ export function ProgressHeader({ progress, label, onClose, showCoins = true }: P
         </div>
 
         {label ? (
-          <span className="shrink-0 text-xs font-extrabold tabular-nums text-primary sm:text-sm">
+          <span className="min-w-0 text-xs font-extrabold tabular-nums text-primary sm:text-sm">
             {label}
           </span>
         ) : null}
 
-
-        {showCoins ? <CoinPill /> : null}
-
+        {showCoins ? <CoinPill earned={earned} /> : null}
       </div>
     </header>
   );

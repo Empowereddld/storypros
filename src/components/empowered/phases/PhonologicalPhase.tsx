@@ -15,6 +15,7 @@ type FeedbackState = { type: "none" } | { type: "correct" } | { type: "wrong" };
 
 export function PhonologicalPhase({
   storyData,
+  previousEarned,
   onComplete,
   onClose,
   ttsSpeed = "normal",
@@ -69,7 +70,7 @@ export function PhonologicalPhase({
   function handleContinue() {
     if (feedback.type === "correct") {
       if (questionIndex + 1 >= items.length) {
-        earnCoins({
+        const earned = earnCoins({
           storyId: storyData.id,
           activity: "sounds",
           amount: COIN_ECONOMY.sounds.completion,
@@ -78,12 +79,15 @@ export function PhonologicalPhase({
         const firstAttempts = attempts.filter((attempt) => attempt.attempt_number === 1);
         const correctFirst = firstAttempts.filter((attempt) => attempt.is_correct).length;
         const accuracy = items.length > 0 ? correctFirst / items.length : 0;
-        onComplete({
-          phase: "phonological",
-          attempts: [...attempts],
-          first_attempt_accuracy: accuracy,
-          completed: true,
-        });
+        onComplete(
+          {
+            phase: "phonological",
+            attempts: [...attempts],
+            first_attempt_accuracy: accuracy,
+            completed: true,
+          },
+          earned,
+        );
         return;
       }
 
@@ -111,6 +115,7 @@ export function PhonologicalPhase({
 
       <div className="relative z-10">
         <ProgressHeader
+          earned={questionIndex === 0 && !selected && !attempts.length ? previousEarned : 0}
           progress={progress}
           label={`${questionIndex + 1}/${items.length}`}
           onClose={onClose}

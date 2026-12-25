@@ -14,6 +14,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { AudioButton } from "../AudioButton";
+import { CoinReceipt } from "../CoinRewards";
 import { TactileButton } from "../TactileButton";
 import { speakLabel, stopLabelSpeech } from "@/lib/speak";
 import danImg from "@/assets/child-avatar.png";
@@ -23,6 +24,8 @@ export type Buddy = "dan" | "daria";
 
 export interface SectionIntroProps {
   title: string;
+  earned?: number;
+  completedTitle?: string;
   buddy: Buddy;
   /** Spoken + displayed script. Newlines are preserved. */
   script: string;
@@ -55,7 +58,14 @@ function ChevronIcon({ className }: { className?: string }) {
   );
 }
 
-export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps) {
+export function SectionIntro({
+  title,
+  earned = 0,
+  completedTitle,
+  buddy,
+  script,
+  onNext,
+}: SectionIntroProps) {
   const b = BUDDY[buddy];
   const [speaking, setSpeaking] = useState(false);
 
@@ -84,9 +94,14 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
   }, [onNext]);
 
   return (
-    <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-10 pt-6 sm:px-6">
+    <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-10 pt-6 sm:px-6 [@media(max-height:660px)]:py-3">
       {/* Sits slightly above true centre so the panel never drifts into a tall void */}
       <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col justify-center py-2">
+        {earned > 0 && (
+          <div className="mb-5">
+            <CoinReceipt earned={earned} label={completedTitle} />
+          </div>
+        )}
         <header className="animate-slide-up text-center" style={{ animationDelay: "0ms" }}>
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
             Next activity
@@ -107,7 +122,10 @@ export function SectionIntro({ title, buddy, script, onNext }: SectionIntroProps
               <img
                 src={b.image}
                 alt={b.alt}
-                className="h-[170px] w-auto select-none object-contain sm:h-[230px]"
+                className={cn(
+                  "w-auto select-none object-contain sm:h-[230px]",
+                  earned > 0 ? "h-[clamp(86px,calc(100dvh-30rem),170px)]" : "h-[170px]",
+                )}
                 draggable={false}
               />
               <div

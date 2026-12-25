@@ -1,3 +1,5 @@
+import { playCoinReward } from "@/lib/coinSound";
+import { isSpeaking } from "@/services/tts";
 import { useRef, useState } from "react";
 import type { DragEvent } from "react";
 import { cn } from "@/lib/utils";
@@ -6,6 +8,7 @@ import { resolveStoryImage } from "@/services/storyImages";
 import { TactileButton } from "../TactileButton";
 import { MiniPlane, Star } from "../StoryProsBrand";
 import { PaperPlaneIcon } from "../StoryProsUi";
+import { AnswerReward } from "../CoinRewards";
 import { ProgressHeader } from "./ProgressHeader";
 import { awardSequencing } from "@/services/coins";
 
@@ -21,7 +24,7 @@ function orderLabels(count: number): string[] {
 }
 
 type FeedbackState =
-  { type: "none" } | { type: "correct" } | { type: "wrong"; wrongPositions: Set<number> };
+  { type: "none" } | { type: "correct"; earned: number } | { type: "wrong"; wrongPositions: Set<number> };
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -133,12 +136,13 @@ export function SequencingPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      awardSequencing(
+      const gained = awardSequencing(
         storyData.id,
         order.map((index) => shuffled[index].correct_position),
         currentAttempt,
       );
-      setFeedback({ type: "correct" });
+      if (gained && !isSpeaking()) void playCoinReward();
+      setFeedback({ type: "correct", earned: gained });
     } else {
       setFeedback({ type: "wrong", wrongPositions });
       setCurrentAttempt((attemptNumber) => attemptNumber + 1);
@@ -176,8 +180,8 @@ export function SequencingPhase({
 
       {showingFeedback && (
         <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
-          <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
+          <div className="max-h-full w-full overflow-y-auto rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
+            <AnswerReward earned={feedback.type === "correct" ? feedback.earned : 0} />
             <div
               className={cn(
                 "rounded-[24px] p-4 text-center shadow-card",

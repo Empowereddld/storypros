@@ -42,18 +42,21 @@ export function DelayedRetellPhase({
 
   function handleDone() {
     cancel();
-    earnCoins({
+    const earned = earnCoins({
       storyId: storyData.id,
       activity: "delayed-retell",
       amount: COIN_ECONOMY["delayed-retell"].completion,
       label: "You told the whole story!",
     });
-    onComplete({
-      phase: "delayed-retell",
-      attempts: [],
-      first_attempt_accuracy: 1, // not scored V1
-      completed: true,
-    });
+    onComplete(
+      {
+        phase: "delayed-retell",
+        attempts: [],
+        first_attempt_accuracy: 1, // not scored V1
+        completed: true,
+      },
+      earned,
+    );
   }
 
   return (

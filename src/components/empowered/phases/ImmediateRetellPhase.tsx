@@ -63,18 +63,21 @@ export function ImmediateRetellPhase({
   const { supported, isPlaying, toggle } = useListen(ttsSpeed);
 
   function handleDone() {
-    earnCoins({
+    const earned = earnCoins({
       storyId: storyData.id,
       activity: "immediate-retell",
       amount: COIN_ECONOMY["immediate-retell"].completion,
       label: "Nice telling!",
     });
-    onComplete({
-      phase: "immediate-retell",
-      attempts: [],
-      first_attempt_accuracy: 1,
-      completed: true,
-    });
+    onComplete(
+      {
+        phase: "immediate-retell",
+        attempts: [],
+        first_attempt_accuracy: 1,
+        completed: true,
+      },
+      earned,
+    );
   }
 
   const fullPlaying = isPlaying("full-story");

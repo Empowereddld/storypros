@@ -10,6 +10,8 @@
  * prefers pre-generated narrator clips.
  * ───────────────────────────────────────────── */
 
+import { stopCoinReward } from "./coinSound";
+
 export const LABEL_SPEECH_RATE = 0.85;
 
 export function isSpeechSupported(): boolean {
@@ -31,6 +33,7 @@ function pickVoice(): SpeechSynthesisVoice | null {
 
 /** Speak a UI label aloud. Cancels anything already speaking first. */
 export function speakLabel(text: string, onEnd?: () => void): void {
+  stopCoinReward();
   if (!isSpeechSupported()) {
     onEnd?.();
     return;

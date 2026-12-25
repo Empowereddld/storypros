@@ -4,7 +4,6 @@ import {
   Brain,
   ChevronRight,
   CircleCheck,
-  Coins,
   Lightbulb,
   Play,
   Sparkle,
@@ -15,6 +14,8 @@ import {
 } from "lucide-react";
 import daria from "@/assets/daria-waving.webp";
 import { awardSequencing } from "@/services/coins";
+import { CoinPill, CoinReceipt } from "../../CoinRewards";
+import { playCoinReward } from "@/lib/coinSound";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
 import { useVillageSettings } from "../../village/useVillageSettings";
@@ -38,6 +39,7 @@ export function PaperCutOrder({
   onClose,
   ttsSpeed,
   childId = "demo",
+  previousEarned = 0,
   intro,
 }: StoryPhaseProps & { intro: boolean }) {
   const { sound, reduce } = useVillageSettings();
@@ -134,7 +136,10 @@ export function PaperCutOrder({
     };
     setAttempts([...attempts, attempt]);
     if (attempt.is_correct) {
-      setEarned(awardSequencing(storyData.id, order, attempt.attempt_number));
+      const amount = awardSequencing(storyData.id, order, attempt.attempt_number);
+      setEarned(amount);
+      // When Daria is speaking, the spoken praise is the celebration.
+      if (amount && !audio.automatic) void playCoinReward();
       setCue(null);
       setStep("win");
       audio.prompt("praise", true);
@@ -199,9 +204,8 @@ export function PaperCutOrder({
               <h2>Put It In Order</h2>
             </div>
             {win && earned > 0 && (
-              <span className="ps-earned" role="status">
-                <Coins aria-hidden />+{earned}
-                <span className="sr-only"> coins</span>
+              <span className="ps-earned">
+                <CoinPill earned={earned} />
               </span>
             )}
             {!replaying && (
@@ -235,7 +239,11 @@ export function PaperCutOrder({
                     <img className="ps-daria" alt="Daria waves hello" src={daria} />
                   </div>
                   <div className="ps-introcopy">
-                    <div className="ps-storyname">{storyData.title}</div>
+                    {previousEarned > 0 ? (
+                      <CoinReceipt earned={previousEarned} label="Question Time" />
+                    ) : (
+                      <div className="ps-storyname">{storyData.title}</div>
+                    )}
                     <div className="ps-invitation">
                       <h3>Two pictures are missing.</h3>
                       <p>Let’s put them in order!</p>

@@ -5,6 +5,7 @@
  * Provides speak/stop/isSpeaking functions.
  * ───────────────────────────────────────────── */
 import { getClipUrl } from "./storyAudio";
+import { stopCoinReward } from "@/lib/coinSound";
 
 export type NarrationPosition = { seconds: number } | { charIndex: number };
 
@@ -64,11 +65,13 @@ function getPreferredVoice(): SpeechSynthesisVoice | null {
 
 /** Speak text aloud: plays the generated narrator clip if one exists, else Web Speech */
 export async function speak(text: string, options: TTSOptions): Promise<void> {
+  stopCoinReward();
   stop();
 
   const id = playbackId;
   const clipUrl = await getClipUrl(text).catch(() => null);
   if (id !== playbackId) return;
+  stopCoinReward();
   if (clipUrl) {
     try {
       await playClip(clipUrl, options);

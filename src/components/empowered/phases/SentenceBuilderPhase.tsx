@@ -7,6 +7,7 @@ import { AudioButton } from "../AudioButton";
 import { TactileButton } from "../TactileButton";
 import { MiniPlane, Star } from "../StoryProsBrand";
 import { BookCheckIcon, ChevronRightIcon } from "../StoryProsUi";
+import { AnswerReward } from "../CoinRewards";
 import { ProgressHeader } from "./ProgressHeader";
 import { useDevSubSteps } from "./DevPhaseNav";
 import { earnCoins } from "@/services/coins";
@@ -14,7 +15,7 @@ import { COIN_ECONOMY, sentenceAward } from "@/services/coinEconomy";
 
 type FeedbackState =
   | { type: "none" }
-  | { type: "correct"; brainCheck: string; stage: "brain" | "result" }
+  | { type: "correct"; earned: number; brainCheck: string; stage: "brain" | "result" }
   | { type: "wrong"; brainCheck: string; stage: "brain" | "result" };
 
 export function SentenceBuilderPhase({
@@ -125,14 +126,13 @@ export function SentenceBuilderPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      earnCoins({
+      const gained = earnCoins({
         storyId: storyData.id,
         activity: "sentences",
         item: frameIdx,
         amount: sentenceAward(currentAttempt, frames.length),
-        anchor: document.querySelector(`[data-choice-id="${selected}"]`),
       });
-      setFeedback({ type: "correct", brainCheck: frame.brain_check_prompt, stage: "result" });
+      setFeedback({ type: "correct", earned: gained, brainCheck: frame.brain_check_prompt, stage: "result" });
     } else {
       setWrongIds((prev) => new Set(prev).add(selected));
       setFeedback({ type: "wrong", brainCheck: frame.brain_check_prompt, stage: "result" });
@@ -143,7 +143,7 @@ export function SentenceBuilderPhase({
   function handleContinue() {
     if (feedback.type === "correct") {
       if (frameIdx + 1 >= frames.length) {
-        earnCoins({
+        const earned = earnCoins({
           storyId: storyData.id,
           activity: "sentences",
           amount: COIN_ECONOMY.sentences.completion,
@@ -152,12 +152,15 @@ export function SentenceBuilderPhase({
         const firstAttempts = attempts.filter((attempt) => attempt.attempt_number === 1);
         const correctFirst = firstAttempts.filter((attempt) => attempt.is_correct).length;
         const accuracy = frames.length > 0 ? correctFirst / frames.length : 0;
-        onComplete({
-          phase: "sentence-builder",
-          attempts: [...attempts],
-          first_attempt_accuracy: accuracy,
-          completed: true,
-        });
+        onComplete(
+          {
+            phase: "sentence-builder",
+            attempts: [...attempts],
+            first_attempt_accuracy: accuracy,
+            completed: true,
+          },
+          earned,
+        );
         return;
       }
 
@@ -223,8 +226,8 @@ export function SentenceBuilderPhase({
 
       {showingFeedback && feedback.stage === "result" && (
         <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm">
-          <div className="w-full rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-accent" />
+          <div className="max-h-full w-full overflow-y-auto rounded-t-[32px] bg-card p-6 pb-8 shadow-soft animate-slide-up">
+            <AnswerReward earned={feedback.type === "correct" ? feedback.earned : 0} />
             <div
               className={cn(
                 "rounded-[24px] p-4 text-center shadow-card",

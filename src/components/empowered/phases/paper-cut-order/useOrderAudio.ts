@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getClipUrl } from "@/services/storyAudio";
+import { stopCoinReward } from "@/lib/coinSound";
 import { speedToRate } from "@/services/tts";
 import type { StoryElement, StoryPhaseProps, StorySlide } from "@/types/story";
 
@@ -97,6 +98,7 @@ export function useOrderAudio(
   function play(source: Source, tracks: Track[], auto = false) {
     stop();
     if (auto ? !automatic : source === active && source !== "story" && !paused) return;
+    stopCoinReward();
     const token = generation.current;
     const player = (audio.current ??= new Audio());
     setActive(source);

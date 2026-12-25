@@ -11,6 +11,7 @@ import { TactileButton } from "../TactileButton";
 import { useStoryClues } from "@/services/storyClues";
 import { AnswerPicture } from "../reading/StoryArt";
 import { PAPER_CUT } from "../reading/paperCut";
+import { AnswerReward } from "../CoinRewards";
 import { ProgressHeader } from "./ProgressHeader";
 import type { StoryPhaseProps, ActivityAttempt, StoryElement } from "@/types/story";
 import { cn } from "@/lib/utils";
@@ -75,7 +76,9 @@ const ELEMENT_COLORS: Record<StoryElement, { bg: string; text: string; ring: str
 };
 
 type BrainCheckState =
-  { type: "none" } | { type: "correct"; message: string } | { type: "wrong"; message: string };
+  | { type: "none" }
+  | { type: "correct"; earned: number; message: string }
+  | { type: "wrong"; message: string };
 
 export function ComprehensionPhase({
   storyData,
@@ -139,17 +142,17 @@ export function ComprehensionPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      earnCoins({
+      const gained = earnCoins({
         storyId: storyData.id,
         activity: "comprehension",
         item: qi,
         amount: comprehensionAward(currentAttempt),
-        anchor: document.querySelector(`[data-answer-option="${selected}"]`),
       });
       const elementLabel = ELEMENT_LABELS[q.story_element] ?? "Story";
       const article = q.story_element === "action" ? "an" : "a";
       setBrainCheck({
         type: "correct",
+        earned: gained,
         message: `Great job answering with ${article} ${elementLabel.toUpperCase()}!`,
       });
     } else {
@@ -162,7 +165,7 @@ export function ComprehensionPhase({
   function handleBrainCheckContinue() {
     if (brainCheck.type === "correct") {
       if (qi + 1 >= questions.length) {
-        earnCoins({
+        const earned = earnCoins({
           storyId: storyData.id,
           activity: "comprehension",
           amount: COIN_ECONOMY.comprehension.completion,
@@ -175,12 +178,15 @@ export function ComprehensionPhase({
         const correctFirst = allFirst.filter((a) => a.is_correct).length;
         const accuracy = questions.length > 0 ? correctFirst / questions.length : 0;
 
-        onComplete({
-          phase: "comprehension",
-          attempts: [...attempts],
-          first_attempt_accuracy: accuracy,
-          completed: true,
-        });
+        onComplete(
+          {
+            phase: "comprehension",
+            attempts: [...attempts],
+            first_attempt_accuracy: accuracy,
+            completed: true,
+          },
+          earned,
+        );
         return;
       }
       setQi(qi + 1);
@@ -249,11 +255,11 @@ export function ComprehensionPhase({
       {showingBrainCheck && (
         <div className="absolute inset-0 z-50 flex items-end justify-center bg-ink/40 backdrop-blur-sm animate-slide-up">
           <div
-            className="w-full rounded-t-[32px] bg-card px-5 pb-7 pt-5 shadow-soft"
+            className="max-h-full w-full overflow-y-auto rounded-t-[32px] bg-card px-5 pb-7 pt-5 shadow-soft"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mx-auto w-full max-w-[560px]">
-              <div className="mx-auto mb-5 h-1.5 w-12 rounded-full bg-accent" />
+              <AnswerReward earned={brainCheck.type === "correct" ? brainCheck.earned : 0} />
 
               <div className="flex items-end gap-3 sm:gap-4">
                 <img src={dariaSolo} alt="" className="h-24 w-auto shrink-0 object-contain" />

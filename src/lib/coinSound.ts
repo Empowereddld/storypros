@@ -1,102 +1,76 @@
-/* Fun arcade coin sound — synthesised with WebAudio so there is
- * no asset to load and nothing to buffer before the animation starts.
- *
- * Layers:
- *  1. The classic two-note arcade "coin blip" (B5 snap into a held E6).
- *  2. A short metallic sparkle on the attack.
- *  3. A bouncy ascending arpeggio tail for the payoff.
- */
+// One quiet bell for a completed activity. The soft attack and short decay
+// leave room for the story's voices, which can stop the bell at any point.
+let context: AudioContext | undefined;
+let active: AudioBufferSourceNode | undefined;
 
+let bell: AudioBuffer | undefined;
+let generation = 0;
 
-let ctx: AudioContext | null = null;
-
-function getContext(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  const Ctor =
-    window.AudioContext ??
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  if (!ctx) ctx = new Ctor();
-  if (ctx.state === "suspended") void ctx.resume();
-  return ctx;
-}
-
-/** A punchy chiptune blip. */
-function blip(
-  context: AudioContext,
-  freq: number,
-  at: number,
-  dur: number,
-  gain: number,
-  type: OscillatorType = "square"
-) {
-  const osc = context.createOscillator();
-  const amp = context.createGain();
-  // Soften the raw square edge a touch so it stays cute, not harsh.
-  const tone = context.createBiquadFilter();
-  tone.type = "lowpass";
-  tone.frequency.value = 6000;
-
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, at);
-
-  amp.gain.setValueAtTime(0.0001, at);
-  amp.gain.exponentialRampToValueAtTime(gain, at + 0.008);
-  amp.gain.setValueAtTime(gain, at + dur * 0.55);
-  amp.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-
-  osc.connect(tone).connect(amp).connect(context.destination);
-  osc.start(at);
-  osc.stop(at + dur + 0.02);
-}
-
-function sparkleNoise(context: AudioContext, at: number, gain: number) {
-  const bufferSize = Math.floor(context.sampleRate * 0.06);
-  const buffer = context.createBuffer(1, bufferSize, context.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < bufferSize; i++) {
-    data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+function createBell(audio: AudioContext) {
+  const rate = audio.sampleRate;
+  const buffer = audio.createBuffer(1, Math.ceil(rate * 0.44), rate);
+  const samples = buffer.getChannelData(0);
+  // Rounded glass resonance, with a little glint just after the strike.
+  for (const [start, hz, level, decay] of [
+    [0, 587, 0.083, 0.092],
+    [0.003, 1178, 0.016, 0.057],
+    [0.072, 880, 0.057, 0.097],
+    [0.075, 1761, 0.008, 0.046],
+  ]) {
+    for (let i = Math.ceil(start * rate); i < samples.length; i++) {
+      const t = i / rate - start;
+      const fade = Math.min(1, (samples.length - i) / (0.035 * rate));
+      samples[i] +=
+        level *
+        (1 - Math.exp(-t / 0.008)) *
+        Math.exp(-t / decay) *
+        Math.sin(2 * Math.PI * hz * t) *
+        fade;
+    }
   }
-
-  const src = context.createBufferSource();
-  src.buffer = buffer;
-
-  const band = context.createBiquadFilter();
-  band.type = "bandpass";
-  band.frequency.value = 5200;
-  band.Q.value = 4;
-
-  const amp = context.createGain();
-  amp.gain.setValueAtTime(0.0001, at);
-  amp.gain.exponentialRampToValueAtTime(gain, at + 0.004);
-  amp.gain.exponentialRampToValueAtTime(0.0001, at + 0.05);
-
-  src.connect(band).connect(amp).connect(context.destination);
-  src.start(at);
-  src.stop(at + 0.08);
+  return buffer;
 }
 
-/** Playful arcade coin payoff — blip, blip, then a happy little run up. */
-export function playCoinReward(): void {
+export function stopCoinReward() {
+  generation++;
+  const node = active;
+  active = undefined;
+  if (!node) return;
   try {
-    const context = getContext();
-    if (!context) return;
-    const t = context.currentTime + 0.01;
-
-    // Classic coin: quick B5 grace note snapping into a held E6.
-    blip(context, 988, t, 0.075, 0.16); // B5
-    blip(context, 1319, t + 0.075, 0.24, 0.17); // E6 (held)
-    blip(context, 2637, t + 0.075, 0.2, 0.045, "triangle"); // octave shimmer
-
-    // Bright metallic attack.
-    sparkleNoise(context, t, 0.1);
-
-    // Bouncy ascending tail: G6 - B6 - E7.
-    blip(context, 1568, t + 0.3, 0.07, 0.1, "triangle");
-    blip(context, 1976, t + 0.37, 0.07, 0.09, "triangle");
-    blip(context, 2637, t + 0.44, 0.16, 0.08, "triangle");
+    node.stop();
   } catch {
-    /* audio is decorative — never break the activity */
+    // A detached audio context should never block the next spoken prompt.
   }
 }
 
+export async function playCoinReward() {
+  if (typeof window === "undefined" || document.hidden) return;
+  try {
+    if (localStorage.getItem("storypros_village_sound") === "false") return;
+    const Audio =
+      window.AudioContext ??
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Audio) return;
+    stopCoinReward();
+    context ??= new Audio();
+    if (context.state !== "running") {
+      // Discard late playback if a mobile device waits for another gesture.
+      const id = generation;
+      const start = performance.now();
+      await context.resume();
+      if (id !== generation || document.hidden || performance.now() - start > 250) return;
+    }
+
+    const node = context.createBufferSource();
+    node.buffer = bell ??= createBell(context);
+    node.connect(context.destination);
+    node.onended = () => {
+      node.disconnect();
+      if (active === node) active = undefined;
+    };
+    node.start();
+    active = node;
+  } catch {
+    // A device with no audio output can still show the reward.
+  }
+}

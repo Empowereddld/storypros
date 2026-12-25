@@ -116,18 +116,21 @@ export function StorySlidesPhase({
   function handleNext() {
     if (isLast) {
       cancel();
-      earnCoins({
+      const earned = earnCoins({
         storyId: storyData.id,
         activity: "read-listen",
         amount: COIN_ECONOMY["read-listen"].completion,
         label: "Story read!",
       });
-      onComplete({
-        phase: "slides",
-        attempts: [],
-        first_attempt_accuracy: 1,
-        completed: true,
-      });
+      onComplete(
+        {
+          phase: "slides",
+          attempts: [],
+          first_attempt_accuracy: 1,
+          completed: true,
+        },
+        earned,
+      );
     } else {
       goto(page + 1);
     }

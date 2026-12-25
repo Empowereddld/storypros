@@ -21,6 +21,7 @@ import { AuthBackdrop, MiniPlane, Star } from "../StoryProsBrand";
 import { ChevronRightIcon, CoinIcon } from "../StoryProsUi";
 import { FamilyFeedbackSheet } from "../FamilyFeedbackSheet";
 import { useAuth } from "@/contexts/AuthContext";
+import { useVillageSettings } from "../village/useVillageSettings";
 
 interface StoryCompleteData {
   phaseResults: PhaseResult[];
@@ -73,6 +74,7 @@ const OVERALL_ENCOURAGEMENT: Record<ReturnType<typeof scoreToLabel>, string> = {
 
 export function StoryCompletePhase({
   storyData,
+  previousEarned = 0,
   phaseData,
   onComplete,
   ttsSpeed = "normal",
@@ -81,6 +83,7 @@ export function StoryCompletePhase({
   const [celebrationDone, setCelebrationDone] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { profile } = useAuth();
+  const { reduce } = useVillageSettings();
   const showFeedbackLink = !!profile && !profile.isWorkspace;
 
   const data = phaseData as StoryCompleteData | undefined;
@@ -121,16 +124,19 @@ export function StoryCompletePhase({
   }
 
   return (
-    <div className="relative flex h-full max-h-full flex-col overflow-hidden bg-background">
+    <div
+      className="relative flex h-full max-h-full flex-col overflow-hidden bg-background"
+      data-quiet-celebration={reduce || undefined}
+    >
       <AuthBackdrop />
       <Star className="pointer-events-none absolute left-8 top-12 z-0 h-5 w-5 text-secondary animate-sparkle" />
       <Star className="pointer-events-none absolute right-10 top-40 z-0 h-4 w-4 text-primary/35 animate-sparkle" />
       <MiniPlane className="pointer-events-none absolute right-8 top-20 z-0 h-7 w-7 rotate-[18deg] text-secondary/55 animate-float" />
 
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center gap-5 overflow-y-auto px-5 pb-4 pt-16 no-scrollbar">
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center-safe gap-5 overflow-y-auto px-5 py-5 no-scrollbar [@media(max-height:660px)]:gap-2 [@media(max-height:660px)]:py-2">
         {/* Celebration */}
         <div className="text-center">
-          <div className="relative mx-auto h-[clamp(110px,22vh,200px)] max-w-[300px]">
+          <div className="relative mx-auto h-[clamp(110px,22vh,200px)] max-w-[300px] [@media(max-height:660px)]:h-[15vh]">
             <div className="absolute inset-x-6 bottom-2 h-16 rounded-full bg-secondary/12 blur-xl" />
             <img
               src={dariaAndFriend}
@@ -168,7 +174,10 @@ export function StoryCompletePhase({
         </div>
 
         {/* Coins */}
-        <div className="w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card animate-pop-in">
+        <div
+          className="w-full max-w-md rounded-[26px] border-2 border-secondary/80 bg-card p-4 shadow-card animate-pop-in [@media(max-height:660px)]:p-3"
+          data-coin-summary=""
+        >
           <div className="mb-3 flex items-center justify-between gap-3">
             <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-secondary-deep">
               <CoinIcon className="h-5 w-5" /> Your coins
@@ -191,6 +200,11 @@ export function StoryCompletePhase({
               <span className="font-display text-3xl font-extrabold tabular-nums text-primary">{totalPaperPlanes}</span>
             </div>
           </div>
+          {previousEarned > 0 && (
+            <p className="mt-3 text-center text-sm font-bold text-primary">
+              Includes {previousEarned} coins for finishing the story!
+            </p>
+          )}
         </div>
 
         <TactileButton

@@ -69,7 +69,7 @@
   letter-spacing: -0.032em;
   color: var(--ink);
 }
-.paper-cut-order .ps-app svg {
+.paper-cut-order .ps-app svg:where(:not(.story-receipt svg, .story-wallet svg)) {
   display: block;
   stroke: currentColor;
   stroke-linecap: round;
@@ -1386,12 +1386,7 @@
   flex: none;
 }
 .paper-cut-order .ps-top .ps-earned {
-  color: #ffe8a5;
-  font-size: 16px;
-  font-weight: 730;
   display: flex;
-  gap: 6px;
-  align-items: center;
 }
 .paper-cut-order .ps-app .ps-round svg,
 .paper-cut-order .ps-app .ps-sound svg,

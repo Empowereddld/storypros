@@ -16,7 +16,12 @@ import type { StoryPhaseProps } from "@/types/story";
 export const RETELL_CHECK_SCRIPT =
   "A complete story includes all the story parts. When we tell a story with all those parts in the right order, our listener can understand our story. But if we forget some of the parts, or we mix up the order, sometimes our listener will get confused. Did your story have all the parts?";
 
-export function RetellCheckPhase({ onComplete, onClose, ttsSpeed = "normal" }: StoryPhaseProps) {
+export function RetellCheckPhase({
+  onComplete,
+  onClose,
+  previousEarned,
+  ttsSpeed = "normal",
+}: StoryPhaseProps) {
   const { isPlaying, toggle, cancel } = useListen(ttsSpeed);
   const playing = isPlaying("check") || isPlaying("check-replay");
   const startedRef = useRef(false);
@@ -48,7 +53,7 @@ export function RetellCheckPhase({ onComplete, onClose, ttsSpeed = "normal" }: S
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-card via-accent/10 to-accent/35" aria-hidden />
 
       <div className="relative z-10">
-        <ProgressHeader progress={50} label="Story check" onClose={onClose} />
+        <ProgressHeader progress={50} label="Story check" onClose={onClose} earned={previousEarned} />
       </div>
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-5 pb-4 pt-4">

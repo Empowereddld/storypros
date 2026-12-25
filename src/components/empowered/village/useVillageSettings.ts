@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMedia } from "./useMedia";
 import { stopSound } from "./sound";
+import { stopCoinReward } from "@/lib/coinSound";
 
 function usePreference(key: string, fallback: boolean) {
   const [enabled, set] = useState(() => {
@@ -27,7 +28,10 @@ export function useVillageSettings() {
   const systemReduce = useMedia("(prefers-reduced-motion: reduce)");
   const reduce = systemReduce || quietMotion;
   function toggleSound(enabled: boolean) {
-    if (!enabled) stopSound();
+    if (!enabled) {
+      stopCoinReward();
+      stopSound();
+    }
     setSound(enabled);
   }
   return { sound, toggleSound, reduce, systemReduce, setQuietMotion };
