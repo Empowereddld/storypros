@@ -15,7 +15,7 @@
 
 import { addCoins, getActiveProgressChild, getPaperPlanes } from "./progress";
 import { db, isCloudId, logSyncError } from "./cloud";
-import type { CoinActivity } from "./coinEconomy";
+import { COIN_ECONOMY, sequencingAward, type CoinActivity } from "./coinEconomy";
 
 const AWARDS_KEY_PREFIX = "storypros_coin_awards_";
 const LEDGER_REASON_PREFIX = "coin:";
@@ -179,4 +179,22 @@ export function hasEarned(
 ): boolean {
   ensureChild();
   return granted.has(awardKey(storyId, activity, item));
+}
+
+/** Both full ordering and the guided pair use the same per-picture and completion keys. */
+export function awardSequencing(storyId: string, positions: number[], attempt: number): number {
+  const amount = sequencingAward(attempt);
+  let earned = 0;
+  for (const item of positions) {
+    earned += earnCoins({ storyId, activity: "sequencing", item, amount });
+  }
+  return (
+    earned +
+    earnCoins({
+      storyId,
+      activity: "sequencing",
+      amount: COIN_ECONOMY.sequencing.completion,
+      label: "Put It in Order complete!",
+    })
+  );
 }

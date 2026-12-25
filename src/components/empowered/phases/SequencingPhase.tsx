@@ -7,8 +7,7 @@ import { TactileButton } from "../TactileButton";
 import { MiniPlane, Star } from "../StoryProsBrand";
 import { PaperPlaneIcon } from "../StoryProsUi";
 import { ProgressHeader } from "./ProgressHeader";
-import { earnCoins } from "@/services/coins";
-import { COIN_ECONOMY, sequencingAward } from "@/services/coinEconomy";
+import { awardSequencing } from "@/services/coins";
 
 /** Ordering micro-labels that adapt to any number of sequencing frames (3+). */
 function orderLabels(count: number): string[] {
@@ -22,9 +21,7 @@ function orderLabels(count: number): string[] {
 }
 
 type FeedbackState =
-  | { type: "none" }
-  | { type: "correct" }
-  | { type: "wrong"; wrongPositions: Set<number> };
+  { type: "none" } | { type: "correct" } | { type: "wrong"; wrongPositions: Set<number> };
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -136,21 +133,11 @@ export function SequencingPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      const perEvent = sequencingAward(currentAttempt);
-      order.forEach((shuffledIndex) => {
-        earnCoins({
-          storyId: storyData.id,
-          activity: "sequencing",
-          item: shuffled[shuffledIndex].correct_position,
-          amount: perEvent,
-        });
-      });
-      earnCoins({
-        storyId: storyData.id,
-        activity: "sequencing",
-        amount: COIN_ECONOMY.sequencing.completion,
-        label: "Put It in Order complete!",
-      });
+      awardSequencing(
+        storyData.id,
+        order.map((index) => shuffled[index].correct_position),
+        currentAttempt,
+      );
       setFeedback({ type: "correct" });
     } else {
       setFeedback({ type: "wrong", wrongPositions });
@@ -259,7 +246,9 @@ export function SequencingPhase({
                       event.dataTransfer.dropEffect = "move";
                       setDropTarget(index);
                     }}
-                    onDragLeave={() => setDropTarget((current) => (current === index ? null : current))}
+                    onDragLeave={() =>
+                      setDropTarget((current) => (current === index ? null : current))
+                    }
                     onDrop={(event) => handleDrop(event, index)}
                     draggable={filled && !showingFeedback}
                     onDragStart={(event) => filled && handleDragStart(event, shuffledIndex)}
@@ -277,7 +266,8 @@ export function SequencingPhase({
                       filled
                         ? "cursor-grab border-primary bg-card active:cursor-grabbing"
                         : "border-dashed border-primary/25 bg-card/60 text-primary/40",
-                      dropTarget === index && "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
+                      dropTarget === index &&
+                        "scale-[1.04] border-secondary bg-secondary/15 ring-4 ring-secondary/15",
                       wrong && "border-destructive bg-destructive/10",
                     )}
                   >
@@ -285,7 +275,10 @@ export function SequencingPhase({
                       <>
                         {resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ? (
                           <img
-                            src={resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ?? undefined}
+                            src={
+                              resolveStoryImage(storyData.id, shuffled[shuffledIndex].image) ??
+                              undefined
+                            }
                             alt=""
                             className="absolute inset-0 h-full w-full object-cover"
                             draggable={false}

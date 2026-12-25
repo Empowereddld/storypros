@@ -37,6 +37,7 @@ import { resolveStoryImage } from "@/services/storyImages";
 // Phase components
 import { StorySlidesPhase } from "./StorySlidesPhase";
 import { ComprehensionPhase } from "./ComprehensionPhase";
+import { PaperCutOrder } from "./paper-cut-order/PaperCutOrder";
 import { SequencingPhase } from "./SequencingPhase";
 import { ImmediateRetellPhase } from "./ImmediateRetellPhase";
 import { VocabularyIntroPhase } from "./VocabularyIntroPhase";
@@ -219,7 +220,18 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     childId,
   };
 
+  const guidedOrder =
+    storyData.id === "dan-and-the-paper-cut" &&
+    (currentPhase === "intro-sequencing" || currentPhase === "sequencing") &&
+    storyData.slides.length === 6 &&
+    storyData.slides.every((slide, index) => slide.position === index + 1) &&
+    storyData.slides[3].story_element === "emotion" &&
+    storyData.slides[4].story_element === "action";
+
   function renderPhase() {
+    if (guidedOrder) {
+      return <PaperCutOrder {...phaseProps} intro={currentPhase === "intro-sequencing"} />;
+    }
     const intro = currentPhase ? SECTION_INTROS[currentPhase] : undefined;
     if (intro) {
       return (
@@ -395,7 +407,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           onChange={(i: number) => setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)))}
         />
       </DevNavProvider>
-      <CoinRewardLayer />
+      {/* The guided activity shows the combined award next to the title, away from the story. */}
+      {!guidedOrder && <CoinRewardLayer />}
     </div>
   );
 }
