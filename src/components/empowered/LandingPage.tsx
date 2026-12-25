@@ -104,7 +104,7 @@ function FreeStory({ className = "" }: { className?: string }) {
   );
 }
 
-function Wave({ fill = "lilac" }: { fill?: "lilac" | "cream" | "crest" }) {
+function Wave({ fill = "band" }: { fill?: "band" | "canvas" | "crest" }) {
   return (
     <svg
       className={styles.wave}
@@ -371,7 +371,7 @@ function CommunityCircle() {
           {COMMUNITY.cta} <ArrowRight aria-hidden="true" />
         </a>
       </div>
-      <Wave fill="cream" />
+      <Wave fill="canvas" />
     </section>
   );
 }
@@ -652,7 +652,7 @@ function Invitation() {
           </svg>
         </div>
       </div>
-      <Wave fill="cream" />
+      <Wave fill="canvas" />
     </section>
   );
 }

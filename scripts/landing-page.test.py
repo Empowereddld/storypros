@@ -58,6 +58,17 @@ def check_page(browser, path, width):
         trigger.tap()
     menu.get_by_text("Community", exact=True).click()
     expect(page.locator("#community-heading")).to_be_in_viewport()
+
+    # Both routes should keep the approved purple canvas regardless of device theme.
+    purple = "rgb(33, 25, 55)"
+    for theme in ("light", "dark"):
+        page.emulate_media(color_scheme=theme)
+        expect(page.locator("body")).to_have_css("background-color", purple)
+        expect(page.locator("#top")).to_have_css("background-color", purple)
+        expect(page.locator("main > div").first).to_have_css("background-color", purple)
+        expect(page.locator("#landing-heading")).to_have_css("color", "rgb(253, 250, 255)")
+        expect(page.locator("#faq")).to_have_css("background-color", "rgb(46, 36, 73)")
+
     link("Explore Membership").click()
     expect(page.locator("#membership-heading")).to_be_in_viewport()
     expect(link("Join the Waitlist")).to_have_attribute("href", "https://www.empowereddld.com/storypros")
@@ -101,6 +112,7 @@ def check_page(browser, path, width):
     expect(page).to_have_url(BASE + "/login")
     expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
     expect(page.locator("#login-email")).to_be_visible()
+    expect(page.locator("body")).not_to_have_css("background-color", purple)
     visit()
     link("Try Story Pros for Free").first.click()
     expect(page).to_have_url(BASE + "/signup")
