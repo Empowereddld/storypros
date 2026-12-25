@@ -1,8 +1,9 @@
 /* ─────────────────────────────────────────────
  * Brain Check-In
  *
- * Dan & Daria pop in and sing a short check-in
- * ("What do you need?"), then the child chooses:
+ * The Paper Cut's first break opens directly on a check-in.
+ * Other breaks still use the original song introduction.
+ * The child chooses:
  *   • keep going (brain is focused)
  *   • a quick break, from a set that depends on
  *     where in the story the check-in happens:
@@ -22,23 +23,16 @@ import { useCallback, useState } from "react";
 import type { StoryPhaseProps } from "@/types/story";
 import { getStoryIds } from "@/services/stories";
 import { SongStage } from "./brain-break/SongStage";
+import { GuidedBreak } from "./brain-break/GuidedBreak";
 import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
-import { LegacyActivityStage, type LegacyBreakId } from "./brain-break/LegacyActivityStage";
+import { LegacyActivityStage } from "./brain-break/LegacyActivityStage";
 import { RefocusStage } from "./brain-break/RefocusStage";
 import { MovementBreak } from "./brain-break/activities/MovementBreak";
 import { CHOICE_CARDS, CHOICE_SETS, FLAGS, MOVES, type Move } from "./brain-break/config";
 
 export type BrainBreakVariant = "breaks" | "games";
 
-type Stage =
-  | "song"
-  | "choose"
-  | "tictactoe"
-  | "movement"
-  | "dance"
-  | "memory"
-  | "paint"
-  | "ready";
+type Stage = "song" | "choose" | BreakChoice["id"] | "ready";
 
 function getMovement(storyIndex: number, breakNumber: 1 | 2): Move {
   if (!FLAGS.rotateMoves) return MOVES[breakNumber - 1];
@@ -47,6 +41,7 @@ function getMovement(storyIndex: number, breakNumber: 1 | 2): Move {
 
 export function BrainBreakPhase({
   onComplete,
+  onClose,
   variant = "breaks",
   ttsSpeed = "normal",
   storyData,
@@ -56,14 +51,25 @@ export function BrainBreakPhase({
   const foundStoryIndex = idsInLevel.indexOf(storyData.id);
   const storyIndex = foundStoryIndex === -1 ? 0 : foundStoryIndex;
   const move = getMovement(storyIndex, variant === "breaks" ? 1 : 2);
-  const movementArt = move.id === "jumping-jacks"
-    ? "break-ming-jumping-jacks"
-    : move.id === "frog-hop"
-      ? "break-ming-frog-hop"
-      : `move-${move.id}-2`;
-  const movementChoice: BreakChoice = { id: "movement", activity: "movement", emoji: move.emoji, label: move.label, art: movementArt };
+  const movementArt =
+    move.id === "jumping-jacks"
+      ? "break-ming-jumping-jacks"
+      : move.id === "frog-hop"
+        ? "break-ming-frog-hop"
+        : `move-${move.id}-2`;
+  const movementChoice: BreakChoice = {
+    id: "movement",
+    activity: "movement",
+    emoji: move.emoji,
+    label: move.label,
+    art: movementArt,
+  };
   const choices: BreakChoice[] = CHOICE_SETS[variant].map((activity) =>
-    activity === "movement" ? movementChoice : activity === "colouring" ? CHOICE_CARDS.paint : CHOICE_CARDS[activity],
+    activity === "movement"
+      ? movementChoice
+      : activity === "colouring"
+        ? CHOICE_CARDS.paint
+        : CHOICE_CARDS[activity],
   );
 
   const finish = useCallback(() => {
@@ -75,6 +81,18 @@ export function BrainBreakPhase({
     });
   }, [onComplete, variant]);
 
+  if (storyData.id === "dan-and-the-paper-cut" && variant === "breaks") {
+    return (
+      <GuidedBreak
+        choices={choices}
+        move={move}
+        ttsSpeed={ttsSpeed}
+        onClose={onClose}
+        onFinish={finish}
+      />
+    );
+  }
+
   return (
     <div className="h-full w-full overflow-y-auto bg-cream px-4 pb-8 pt-6 sm:px-6">
       <div className="mx-auto flex min-h-full w-full max-w-[760px] flex-col justify-center">
@@ -83,17 +101,18 @@ export function BrainBreakPhase({
           <ChooseStage
             choices={choices}
             onKeepGoing={finish}
-            onPick={(s) => setStage(s as Stage)}
+            onPick={setStage}
             ttsSpeed={ttsSpeed}
           />
         )}
-        {stage === "movement" && <MovementBreak move={move} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />}
+        {stage === "movement" && (
+          <MovementBreak move={move} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />
+        )}
         {stage !== "song" && stage !== "choose" && stage !== "ready" && stage !== "movement" && (
-          <LegacyActivityStage id={stage as LegacyBreakId} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />
+          <LegacyActivityStage id={stage} onDone={() => setStage("ready")} ttsSpeed={ttsSpeed} />
         )}
         {stage === "ready" && <RefocusStage onGo={finish} ttsSpeed={ttsSpeed} />}
       </div>
     </div>
   );
 }
-

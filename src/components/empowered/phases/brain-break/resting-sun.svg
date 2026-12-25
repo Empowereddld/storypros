@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 185">
+<defs><linearGradient id="sunrise" x2="0" y2="1"><stop stop-color="#ffdd5f"/><stop offset="1" stop-color="#ffad36"/></linearGradient><linearGradient id="clouds" x2="0" y2="1"><stop stop-color="#ede7ff"/><stop offset="1" stop-color="#d3c6f7"/></linearGradient></defs>
+<path d="M170 9v15m46 10 8-14m24 42 14-8m-5 48h16M124 34l-8-14M92 62l-14-8m5 48H67" stroke="#ffc42a" stroke-linecap="round" stroke-width="8"/>
+<circle cx="170" cy="102" r="63" fill="url(#sunrise)"/>
+<path d="M134 97q8 9 16 0m40 0q8 9 16 0m-45 12q9 9 18 0" stroke="#8b4933" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M19 157a18 18 0 0 1 15-27 30 30 0 0 1 52-11 42 42 0 0 1 75 25 24 24 0 0 1 30 13z" fill="#e3dcfa"/>
+<path d="M140 170q-7-29 25-28a36 36 0 0 1 47-20 46 46 0 0 1 86 11q31-3 27 27c-34 11-92 15-185 10" fill="url(#clouds)"/>
+<path d="M41 169q-1-21 24-22 21-30 57-7 37-24 64 11 32-8 43 20-104 11-188-2" fill="#f4f0ff"/>
+</svg>

@@ -1,0 +1,182 @@
+"""Run with python scripts/brain-break.test.py <local port> against a local preview.
+
+Use a disposable preview child. Block all writes and external requests, including
+the two hosted videos. Verify the requested videos and their poster fallbacks.
+"""
+import hashlib
+import shutil
+import sys
+from urllib.parse import urlsplit
+
+from playwright.sync_api import expect, sync_playwright
+
+BASE = f"http://127.0.0.1:{int(sys.argv[1]) if len(sys.argv) > 1 else 8080}"
+STORY = "dan-and-the-paper-cut"
+URL = BASE + "/story/" + STORY
+CHILD = "preview-workspace-child"
+KEY = f"storypros_checkpoint_{CHILD}_{STORY}"
+SIZES = [(320, 568), (390, 844), (844, 390), (768, 1024), (1024, 768)]
+expect.set_options(timeout=15_000)
+
+
+def local_only(route):
+    req = route.request
+    if (req.method in ("GET", "HEAD") and req.url.startswith(BASE + "/")
+            and not urlsplit(req.url).path.startswith(("/api/", "/_server", "/__l5e/"))):
+        return route.continue_()
+    route.abort()
+
+
+def main():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+        page = browser.new_page(has_touch=True, is_mobile=True, service_workers="block")
+        page.set_default_timeout(15_000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.route("**/*", local_only)
+        page.add_init_script("""window.awards = []; window.clips = [];
+          window.addEventListener("storypros:coin-earned", e => awards.push(e.detail));
+          const play = HTMLAudioElement.prototype.play;
+          HTMLAudioElement.prototype.play = function(...args) {
+            this.addEventListener('playing', () => clips.push(this.currentSrc), {once: true});
+            return play.apply(this, args);
+          };""")
+
+        def button(name):
+            return page.get_by_role("button", name=name, exact=True)
+
+        def tap(name):
+            button(name).tap()
+
+        def checkpoint():
+            return page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
+
+        def resume(phase=5):
+            page.evaluate("""([key,childId,storyId,phaseIndex]) =>
+              localStorage.setItem(key, JSON.stringify({childId,storyId,phaseIndex,
+                phaseResults: [], savedAt: new Date().toISOString()}))
+            """, [KEY, CHILD, STORY, phase])
+            page.goto(URL, wait_until="domcontentloaded")
+            tap("Keep going")
+
+        def stage(name):
+            expect(page.locator(".gb-viewport")).to_have_attribute("data-stage", name)
+            assert checkpoint()["phaseIndex"] == 5
+            assert page.evaluate("awards") == []
+
+        def fit(*names):
+            for width, height in SIZES:
+                page.set_viewport_size({"width": width, "height": height})
+                for name in names:
+                    expect(button(name)).to_be_in_viewport(ratio=1)
+                assert page.locator(".gb-viewport").evaluate("el => el.scrollWidth <= el.clientWidth")
+
+        def hear(text, manual=True):
+            # Recorded narration is addressed by the spoken text in storyAudio.ts.
+            key = hashlib.sha1(text.encode()).hexdigest()[:16]
+            if manual:
+                tap("Listen: " + text)
+            page.wait_for_function("key => clips.some(src => src.includes(key))", arg=key)
+
+        def story_words(action):
+            tap(action)
+            expect(page.get_by_text("Story Words", exact=True)).to_be_visible()
+            result = checkpoint()
+            assert result["phaseIndex"] == 6
+            assert [r["phase"] for r in result["phaseResults"]] == ["brain-break"]
+            assert result["phaseResults"][0]["attempts"] == []
+            assert page.evaluate("awards") == []
+
+        page.goto(BASE + "/login", wait_until="domcontentloaded")
+        button("Admin shortcuts").wait_for()
+        page.evaluate("""() => {
+          localStorage.setItem('storypros_workspace_session', JSON.stringify({role:'parent'}));
+          localStorage.setItem('storypros_workspace_seeded_preview-workspace', 'true');
+        }""")
+        resume()
+        stage("check")
+        hear("What do you need?", manual=False)
+        tap("Automatic voice prompts")
+        hear("Take a break")
+        hear("Keep going")
+        stage("check")
+        fit("Keep going", "Take a break")
+        tap("Take a break")
+        stage("pick")
+        assert len(page.evaluate("clips")) == 3
+        hear("Pick a break")
+        games = ["Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance party with Daria"]
+        fit(*games)
+        for name in games:
+            hear(name)
+            stage("pick")
+        tap(games[0])
+        tap("Back to break choices")
+        stage("pick")
+        # Two immediate taps at the same position are protected as a double-tap.
+        button("Back to check-in").press("Enter")
+        stage("check")
+        story_words("Keep going")
+
+        for i, name in enumerate(games):
+            resume()
+            tap("Take a break")
+            tap(name)
+            fit("Start")
+            if i == 1:
+                hear("Let's do jumping jacks!")
+            tap("Start")
+            stage(["tictactoe", "movement", "dance"][i])
+            fit("I'm done")
+            if i == 0:
+                tap("Square 5")
+                expect(button("Square 5, X")).to_be_visible()
+            else:
+                video = page.locator(".guided-break video")
+                assert video.get_attribute("src").endswith(
+                    "ming_jumping_jacks.mp4" if i == 1 else "daria_dancing.mp4")
+                assert video.evaluate("v => v.muted && v.loop && !!v.poster")
+            if i == 1:
+                # Let the real countdown tick past the end of the minute.
+                page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
+            else:
+                tap("I'm done")
+            stage("ready")
+            hear("Ready to keep going?", manual=False)
+            if i == 0:
+                hear("I’m ready")
+                hear("I need more time")
+                fit("I’m ready", "I need more time")
+                count = page.evaluate("clips.length")
+                tap("I need more time")
+                stage("quiet")
+                page.clock.install()
+                page.clock.fast_forward(180_000)
+                stage("quiet")
+                assert page.evaluate("clips.length") == count
+                fit("I’m ready")
+                hear("Take your time.")
+                tap("Quit story")
+                page.wait_for_url(BASE + "/library")
+                assert checkpoint()["phaseIndex"] == 5
+                page.goto(URL, wait_until="domcontentloaded")
+                tap("Keep going")
+                stage("check")
+                story_words("Keep going")
+                continue
+            if i == 2:
+                tap("I need more time")
+                stage("quiet")
+            story_words("I’m ready")
+
+        resume(11)
+        expect(button("Skip song")).to_be_visible()
+        expect(page.locator(".guided-break")).to_have_count(0)
+        assert not errors, errors
+        browser.close()
+        print("First Brain Break, audio, all three games, checkpoints and second break passed.")
+
+
+if __name__ == "__main__":
+    main()
