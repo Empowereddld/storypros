@@ -1,0 +1,51 @@
+.break-playground {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.break-activity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: linear-gradient(118deg, #2a194c, #48216f);
+  color: white;
+  font-size: clamp(16px, 3.8vw, 27px);
+  font-weight: 800;
+}
+.break-activity-header h2 {
+  flex: 1;
+  text-align: center;
+  letter-spacing: -0.03em;
+}
+.break-activity-header button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  font-size: 17px;
+  border-radius: 28px;
+  background: #ffffff1a;
+  border: 1px solid #ffffff5c;
+}
+.break-activity-header button:focus-visible {
+  outline: 3px solid #ffde67;
+}
+.break-activity-header button span {
+  display: none;
+}
+@media (min-width: 680px) {
+  .break-activity-header {
+    padding: 8px 14px;
+  }
+  .break-activity-header button:has(span) {
+    padding: 0 14px;
+  }
+  .break-activity-header button span {
+    display: inline;
+  }
+}

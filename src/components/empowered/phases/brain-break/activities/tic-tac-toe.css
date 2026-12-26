@@ -14,13 +14,8 @@
     radial-gradient(ellipse at 12% 0%, #fff 0, transparent 73%),
     linear-gradient(140deg, #f9f5ff, #f3efff);
 }
-.ttt-playground {
-  height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
-    env(safe-area-inset-left);
-}
 .gb-viewport > .ttt,
-.ttt-playground > .ttt {
+.break-playground > .ttt {
   height: 100%;
   flex: none;
 }
@@ -31,52 +26,6 @@
 .ttt button:focus-visible {
   outline: 3px solid #1954cc;
   outline-offset: 3px;
-}
-.ttt-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 4px 8px;
-  background: linear-gradient(118deg, #2a194c, #48216f);
-  color: white;
-  font-size: clamp(16px, 3.8vw, 27px);
-  font-weight: 800;
-}
-.ttt-heading h2 {
-  flex: 1;
-  text-align: center;
-  letter-spacing: -0.03em;
-}
-.ttt-heading button {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 44px;
-  height: 44px;
-  font-size: 17px;
-  border-radius: 28px;
-  background: #ffffff1a;
-  border: 1px solid #ffffff5c;
-}
-.ttt .ttt-heading button:focus-visible {
-  outline: 3px solid #ffde67;
-}
-.ttt-heading button span {
-  display: none;
-}
-@media (min-width: 680px) {
-  .ttt-heading {
-    padding: 8px 14px;
-  }
-  .ttt-heading button:has(span) {
-    padding: 0 14px;
-  }
-  .ttt-heading button span {
-    display: inline;
-  }
 }
 .ttt-area {
   flex: 1;

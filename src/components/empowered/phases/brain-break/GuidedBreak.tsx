@@ -404,6 +404,7 @@ export function GuidedBreak({
         ) : stage === "movement" ? (
           <MovementBreak
             move={move}
+            automatic={automatic}
             onDone={finishActivity}
             ttsSpeed={ttsSpeed}
             guided={second}

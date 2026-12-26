@@ -3,11 +3,10 @@ import { useMedia } from "../../../village/useMedia";
 import { BreakShell } from "../BreakShell";
 import { COPY, DURATIONS, type Move } from "../config";
 import { resolveBreakArt } from "../breakArt";
-import jumpingJacksVideo from "@/assets/brain-breaks/videos/ming_jumping_jacks.mp4.asset.json";
+import { JumpingJacks } from "./JumpingJacks";
 import frogHopsVideo from "@/assets/brain-breaks/videos/ming_frog_hops.mp4.asset.json";
 
 const MOVE_VIDEOS: Record<string, string> = {
-  "jumping-jacks": jumpingJacksVideo.url,
   "frog-hop": frogHopsVideo.url,
 };
 
@@ -17,13 +16,27 @@ export function MovementBreak({
   onDone,
   guided = false,
   reduce = false,
+  automatic,
+  onRestart,
 }: {
   move: Move;
   ttsSpeed?: "slow" | "normal" | "fast";
   onDone: () => void;
   guided?: boolean;
   reduce?: boolean;
+  automatic?: boolean;
+  onRestart?: () => void;
 }) {
+  if (move.id === "jumping-jacks") {
+    return (
+      <JumpingJacks
+        automatic={automatic}
+        ttsSpeed={ttsSpeed}
+        onDone={onDone}
+        onRestart={onRestart}
+      />
+    );
+  }
   const title = guided
     ? move.label
     : `Let's do ${move.label.replace(" with Ming", "").toLowerCase()}!`;

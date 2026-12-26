@@ -95,6 +95,52 @@ def main():
             assert result["phaseResults"][0]["attempts"] == []
             assert page.evaluate("awards") == []
 
+        def jumping_jacks():
+            ming = page.locator(".ming-jacks")
+            timer = ming.get_by_role("progressbar")
+            stage("movement")
+            expect(ming).to_have_attribute("data-scene", "hello")
+            fit("Watch Ming")
+            hear("Let’s do jumping jacks together! Watch me first.", manual=False)
+            tap("Watch Ming")
+            fit("Show me again", "Start")
+            for cue in ("Feet apart. Arms up.", "Feet together. Arms down.",
+                        "You can jump, move just your arms, or watch."):
+                hear(cue, manual=False)
+            # Demonstration and replay must leave the full minute for moving.
+            tap("Show me again")
+            expect(ming).to_have_attribute("data-scene", "demo")
+            expect(timer).to_have_count(0)
+            tap("Start")
+            expect(ming).to_have_attribute("data-scene", "space")
+            hear("Find a little space.", manual=False)
+            tap("I’m ready")
+            expect(ming).to_have_attribute("data-scene", "move")
+            fit("Pause", "I’m done")
+            expect(timer).to_have_attribute("aria-valuemax", "60")
+            video = ming.locator("video")
+            assert urlsplit(video.get_attribute("src")).path.endswith(".mp4")
+            assert video.evaluate("v => v.muted && v.loop && v.playsInline")
+            tap("Pause")
+            expect(ming).to_have_attribute("data-scene", "pause")
+            hear("Take your time!", manual=False)
+            remaining = timer.get_attribute("aria-valuenow")
+            page.clock.fast_forward(61_000)
+            expect(ming).to_have_attribute("data-scene", "pause")
+            expect(timer).to_have_attribute("aria-valuenow", remaining)
+            tap("Resume")
+            expect(ming).to_have_attribute("data-scene", "move")
+            page.clock.fast_forward(61_000)
+            expect(ming).to_have_attribute("data-scene", "breath")
+            for cue in ("Let’s slow down. Take a deep breath with me.", "Breathe in.",
+                        "Breathe out.", "Nice and easy."):
+                hear(cue, manual=False)
+            fit("Continue", "One more breath")
+            stage("movement")
+            tap("One more breath")
+            expect(button("Continue")).to_have_count(0)
+            tap("Skip this breath")
+
         page.goto(BASE + "/login", wait_until="domcontentloaded")
         button("Admin shortcuts").wait_for()
         page.evaluate("""() => {
@@ -150,19 +196,14 @@ def main():
             resume()
             tap("I need a break")
             tap(name)
-            start = "Let’s play!" if i == 0 else "Start"
-            done = "I’m done" if i == 0 else "I'm done"
-            fit(start)
             if i == 0:
+                fit("Let’s play!")
                 hear("Want to play tic-tac-toe with me?", manual=False)
                 hear("You’re X. I’m O.", manual=False)
                 hear("Get three Xs in a line to win!", manual=False)
-            if i == 1:
-                hear("Let's do jumping jacks!")
-            tap(start)
-            stage(["tictactoe", "movement", "dance"][i])
-            fit(done)
-            if i == 0:
+                tap("Let’s play!")
+                stage("tictactoe")
+                fit("I’m done")
                 expect(page.locator(".guided-break").get_by_role("progressbar")).to_have_count(0)
                 hear("Your turn! Tap an empty square.", manual=False)
                 tap("Square 5")
@@ -173,16 +214,18 @@ def main():
                 hear("Hmm, my turn!", manual=False)
                 expect(circles).to_have_count(1)
                 expect(page.locator('.ttt-tile[aria-disabled="false"]')).to_have_count(7)
+                tap("I’m done")
+            elif i == 1:
+                jumping_jacks()
             else:
+                fit("Start")
+                tap("Start")
+                stage("dance")
+                fit("I'm done")
                 video = page.locator(".guided-break video")
-                assert video.get_attribute("src").endswith(
-                    "ming_jumping_jacks.mp4" if i == 1 else "daria_dancing.mp4")
+                assert video.get_attribute("src").endswith("daria_dancing.mp4")
                 assert video.evaluate("v => v.muted && v.loop && !!v.poster")
-            if i == 1:
-                # Let the real countdown tick past the end of the minute.
-                page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
-            else:
-                tap(done)
+                tap("I'm done")
             stage("ready")
             hear("Ready to keep going?", manual=False)
             if i == 0:

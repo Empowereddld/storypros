@@ -42,14 +42,15 @@ export function PlaygroundScreen() {
   const [round, setRound] = useState(0);
   const returnToGames = useCallback(() => setSelected(null), []);
 
-  if (selected?.id === "tictactoe") {
+  if (selected?.id === "tictactoe" || selected?.id === "jumping-jacks") {
+    const restart = () => setRound((value) => value + 1);
     return (
-      <main className="ttt-playground mx-auto max-w-6xl">
-        <TicTacToe
-          key={round}
-          onDone={returnToGames}
-          onRestart={() => setRound((value) => value + 1)}
-        />
+      <main className="break-playground mx-auto max-w-6xl">
+        {selected.id === "jumping-jacks" ? (
+          <MovementBreak key={round} move={MOVES[0]} onDone={returnToGames} onRestart={restart} />
+        ) : (
+          <TicTacToe key={round} onDone={returnToGames} onRestart={restart} />
+        )}
       </main>
     );
   }
@@ -91,7 +92,7 @@ export function PlaygroundScreen() {
           <div key={`${selected.id}-${round}`} className="min-h-[640px]">
             {selected.move ? (
               <MovementBreak move={selected.move} onDone={returnToGames} />
-            ) : selected.id !== "jumping-jacks" && selected.id !== "frog-hop" ? (
+            ) : selected.id !== "frog-hop" ? (
               <LegacyActivityStage id={selected.id} onDone={returnToGames} />
             ) : null}
           </div>

@@ -32,6 +32,32 @@ async def check_tic_tac_toe(page):
     await button("I’m done").click()
 
 
+async def check_jumping_jacks(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    ming = page.locator(".ming-jacks")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    await page.emulate_media(reduced_motion="reduce")
+    try:
+        await button("Watch Ming").click()
+        await button("Restart").click()
+        await expect(ming).to_have_attribute("data-scene", "hello")
+        await button("Watch Ming").click()
+        await button("Start").click()
+        await button("I’m ready").click()
+        await expect(ming).to_have_attribute("data-scene", "move")
+        await expect(button("I’m done")).to_be_in_viewport(ratio=1)
+        assert await ming.evaluate("el => [...el.querySelectorAll('video')].every(v => v.paused)")
+        await button("I’m done").click()
+        await expect(ming).to_have_attribute("data-scene", "breath")
+        await expect(button("Continue")).to_be_visible(timeout=20_000)
+        await button("Continue").click()
+    finally:
+        await page.emulate_media(reduced_motion="no-preference")
+        await page.set_viewport_size({"width": 1024, "height": 768})
+
+
 async def main():
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, executable_path=shutil.which('chromium'))
@@ -53,6 +79,8 @@ async def main():
             await page.get_by_role("button", name=f"Play {name}", exact=True).click()
             if name == "Tic-tac-toe with Dan":
                 await check_tic_tac_toe(page)
+            elif name == "Jumping jacks with Ming":
+                await check_jumping_jacks(page)
             else:
                 await page.get_by_role("button", name="Start", exact=True).click()
                 await page.get_by_role("button", name="I'm done", exact=True).click()

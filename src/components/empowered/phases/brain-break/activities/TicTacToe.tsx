@@ -1,7 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, Check, ChevronRight, RotateCcw, Sparkle, Volume2, VolumeX } from "lucide-react";
+import { Check, ChevronRight, RotateCcw, Sparkle } from "lucide-react";
 import { useVillageSettings } from "@/components/empowered/village/useVillageSettings";
 import { ListenButton, useListen } from "../../ListenButton";
+import { ActivityHeader } from "../ActivityHeader";
 import { COPY, CHOICE_CARDS } from "../config";
 import { chooseDanSquare, winningLine, type Board, type Mark } from "./ticTacToeRules";
 import xSound from "@/assets/brain-breaks/tic-tac-toe-x.mp3";
@@ -243,29 +244,13 @@ export function TicTacToe({ onDone, onRestart, ttsSpeed = "normal", automatic }:
       data-reduce={reduce || undefined}
     >
       {automatic === undefined && (
-        <div className="ttt-heading">
-          {onRestart && (
-            <button type="button" aria-label="All games" onClick={onDone}>
-              <ArrowLeft />
-              <span>All games</span>
-            </button>
-          )}
-          <h2>{CHOICE_CARDS.tictactoe.label}</h2>
-          {onRestart && (
-            <button type="button" aria-label="Restart" onClick={onRestart}>
-              <RotateCcw />
-              <span>Restart</span>
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Automatic voice prompts"
-            aria-pressed={enabled}
-            onClick={() => setLocalSound(!enabled)}
-          >
-            {enabled ? <Volume2 /> : <VolumeX />}
-          </button>
-        </div>
+        <ActivityHeader
+          title={CHOICE_CARDS.tictactoe.label}
+          enabled={enabled}
+          onToggle={() => setLocalSound(!enabled)}
+          onDone={onDone}
+          onRestart={onRestart}
+        />
       )}
       <div className="ttt-area">
         <div className="ttt-layout">
