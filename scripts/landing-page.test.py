@@ -41,7 +41,7 @@ def check_page(browser, path, width):
     visit()
     expect(page.locator("main section")).to_have_count(11)
     expect(page.locator("main section").first).to_contain_text("For kids ages 5–12")
-    expect(page.get_by_text("No diagnosis needed", exact=True)).to_be_visible()
+    expect(page.get_by_text("No diagnosis needed", exact=True)).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert page.evaluate("""Array.from(document.querySelectorAll('main a[href^="#"], footer a[href^="#"]'))
         .every(a => document.getElementById(a.hash.slice(1)))""")

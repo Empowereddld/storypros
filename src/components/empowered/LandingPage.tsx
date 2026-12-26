@@ -127,7 +127,7 @@ function Introduction() {
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>
               <BookOpen aria-hidden="true" />
-              {HERO.eyebrow} <span>{HERO.reassurance}</span>
+              {HERO.eyebrow}
             </p>
             <h1 id="landing-heading">
               {HERO.heading}{" "}

@@ -4,7 +4,6 @@ export const PRICE = "$7.99";
 
 export const HERO = {
   eyebrow: "For kids ages 5–12",
-  reassurance: "No diagnosis needed",
   heading: "Improving language skills through",
   subheading: "Stories are an ideal way to gain new vocabulary and grammar skills!",
   action: "Try Story Pros for Free",
