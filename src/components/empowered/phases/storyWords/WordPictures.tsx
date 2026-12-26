@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Square, Volume2, Wind } from "lucide-react";
 import { resolveStoryImage } from "@/services/storyImages";
-import { ObjectArt, type ObjectName } from "./ObjectArt";
 import type { Art, Round } from "./lesson";
 import type { useListen } from "../ListenButton";
 
@@ -28,8 +27,8 @@ export function Picture({ art }: { art: Art }) {
         }}
       />
     );
-  if (art.endsWith(".webp")) return <img src={artUrl(art) ?? undefined} alt="" draggable={false} />;
-  return <ObjectArt name={art as ObjectName} />;
+  const file = art.endsWith(".webp") ? art : `word-art-${art}.webp`;
+  return <img src={artUrl(file) ?? undefined} alt="" draggable={false} />;
 }
 
 export function WordTrail({

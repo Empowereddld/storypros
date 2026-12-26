@@ -1,5 +1,35 @@
 import type { SFAFeatures, StoryData, VocabularyWord } from "@/types/story";
-import type { ObjectName } from "./ObjectArt";
+
+// Transparent object illustrations live alongside the story as word-art-<name>.webp.
+type ObjectName =
+  | "food"
+  | "animal"
+  | "kit"
+  | "eat"
+  | "throw"
+  | "flyPlane"
+  | "coveredCut"
+  | "rope"
+  | "ball"
+  | "pad"
+  | "wheel"
+  | "leaf"
+  | "fishTank"
+  | "freezer"
+  | "fruit"
+  | "toys"
+  | "clothing"
+  | "toothbrush"
+  | "cook"
+  | "sheet"
+  | "crumpled"
+  | "roots"
+  | "wings"
+  | "teeth"
+  | "bathtub"
+  | "lunchbox"
+  | "field"
+  | "colours";
 
 export type Art =
   ObjectName | `${string}.webp` | "angry" | "tired" | "excited" | "crying" | "feelings";
@@ -36,7 +66,7 @@ const lessons: Lesson[] = [
         sentence: "A bandage is a first aid item.",
         prompt: "What group is a bandage in?",
         clue: "Look inside the first aid kit. What else helps when you get hurt?",
-        choices: ["food", "animal", "vocab-bandage-category.webp"],
+        choices: ["food", "animal", "kit"],
       },
       {
         key: "function",
@@ -69,7 +99,7 @@ const lessons: Lesson[] = [
         sentence: "You can find a bandage in a first aid kit at home or at school.",
         prompt: "Where could you find a bandage?",
         clue: "Look for the box with a cross on it.",
-        choices: ["fishTank", "vocab-bandage-category.webp", "freezer"],
+        choices: ["fishTank", "kit", "freezer"],
       },
     ],
     sentenceClue: "Dan put a bandage on his cut. Listen for someone who got hurt.",

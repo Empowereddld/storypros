@@ -309,6 +309,9 @@
   line-height: 1.22;
   letter-spacing: -0.025em;
 }
+.sw-activity[data-mode="practice"] .sw-question h2 {
+  text-wrap: balance;
+}
 .sw-copy h2 {
   color: var(--sw-purple);
   margin: 0 0 clamp(10px, 2cqh, 20px);
@@ -354,12 +357,8 @@
   height: clamp(100px, 23cqh, 216px);
   border-radius: 18px;
   overflow: hidden;
-  background: #f8f5ff;
-  padding: 7px;
-}
-.sw-thumb:has(img),
-.sw-thumb:has(.sw-portrait) {
   background: white;
+  padding: 7px;
 }
 .sw-choice .sw-listen {
   width: 46px;
@@ -404,7 +403,6 @@
   padding: 4px;
 }
 .sw-example > img,
-.sw-example > svg,
 .sw-example > .sw-portrait {
   flex: 1;
   min-height: 0;
@@ -452,7 +450,7 @@
 }
 .sw-faces > .sw-portrait,
 .sw-faces > img {
-  width: 34%;
+  width: calc(100% / 3);
   height: auto;
   max-height: 100%;
 }
@@ -579,6 +577,19 @@
   .sw-heading h1 {
     font-size: min(10.5cqw, 54px);
   }
+  /* Centre the question and choices with a small inset even when the address bar is showing. */
+  .sw-activity[data-mode="practice"] .sw-page {
+    padding-block: 4px;
+  }
+  .sw-activity[data-mode="practice"] .sw-page:has(.sw-choices) {
+    gap: clamp(8px, 12cqh - 60px, clamp(20px, 10cqh - 52px, 26px));
+  }
+  .sw-activity[data-mode="practice"] .sw-heading:has(.sw-help) {
+    row-gap: clamp(3px, 15cqh - 82px, 22px);
+  }
+  .sw-activity[data-mode="practice"] .sw-heading h1 {
+    font-size: min(10.5cqw, max(38px, 9cqw), 54px);
+  }
   .sw-lesson,
   .sw-response {
     grid-template-columns: 100%;
@@ -650,7 +661,6 @@
     padding: 9px;
   }
   .sw-example > img,
-  .sw-example > svg,
   .sw-example > .sw-portrait {
     min-height: 0;
     max-width: 100%;
@@ -752,6 +762,20 @@
   }
   .sw-nav button svg {
     width: 18px;
+  }
+}
+@container words (min-width: 700px) {
+  /* Leave room for the speaker in the corner of wide picture cards. */
+  .sw-activity[data-mode="practice"] .sw-thumb > img {
+    max-width: calc(100% - 68px);
+  }
+}
+@container words (min-width: 700px) and (min-height: 700px) {
+  .sw-activity[data-mode="practice"] .sw-page:has(.sw-choices) {
+    gap: clamp(21px, 3.8cqh, 36px);
+  }
+  .sw-activity[data-mode="practice"] .sw-heading:has(.sw-help) {
+    row-gap: 12px;
   }
 }
 @container words (min-width: 700px) and (max-height: 620px) {
