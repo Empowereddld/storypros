@@ -31,6 +31,20 @@ type Props = StoryPhaseProps & {
 const coins = COIN_ECONOMY.vocabulary;
 const praise = ["Great thinking!", "You got it!", "Nice work!"];
 
+// Keep the whole phrase together. Narration still uses the original plain text.
+function WordLine({ text, word }: { text: string; word: string }) {
+  const start = text.toLowerCase().indexOf(word);
+  if (start < 0) return text;
+  const end = start + word.length;
+  return (
+    <>
+      {text.slice(0, start)}
+      <mark>{text.slice(start, end)}</mark>
+      {text.slice(end)}
+    </>
+  );
+}
+
 function LessonCard({
   round,
   index,
@@ -59,7 +73,9 @@ function LessonCard({
         {feature && <h2>{headings[feature.key]}</h2>}
         <div className="sw-read">
           <Sound voice={voice} text={line} label="Hear this sentence" />
-          <p>{line}</p>
+          <p>
+            <WordLine text={line} word={round.word} />
+          </p>
         </div>
       </div>
     </section>
@@ -111,12 +127,14 @@ function Choices({
 
 function Feedback({
   question,
+  word,
   correct,
   voice,
   feedback,
   model,
 }: {
   question: Question;
+  word: string;
   correct: boolean;
   voice: Voice;
   feedback: string;
@@ -144,7 +162,9 @@ function Feedback({
             text={feedback}
             label={correct ? "Hear the feedback" : "Hear the clue"}
           />
-          <p>{correct || model ? question.meaning : question.clue}</p>
+          <p>
+            <WordLine text={correct || model ? question.meaning : question.clue} word={word} />
+          </p>
         </div>
       </div>
     </section>
@@ -352,12 +372,10 @@ export function PaperCutWords({
       <div className="sw-scroll" ref={screen}>
         <div className="sw-page" key={pos}>
           <div className="sw-heading">
-            <div>
-              <span className="sw-counter">{count}</span>
-              <h1 tabIndex={-1} aria-label={round.name + ", " + count}>
-                {round.name}
-              </h1>
-            </div>
+            <span className="sw-counter">{count}</span>
+            <h1 tabIndex={-1} aria-label={round.name + ", " + count}>
+              {round.name}
+            </h1>
             {showHelp && (
               <button
                 type="button"
@@ -380,7 +398,9 @@ export function PaperCutWords({
             <>
               <div className="sw-question">
                 <Sound voice={voice} text={q.prompt} label="Hear the question" />
-                <h2>{q.prompt}</h2>
+                <h2>
+                  <WordLine text={q.prompt} word={round.word} />
+                </h2>
               </div>
               {intro ? (
                 <Choices
@@ -397,6 +417,7 @@ export function PaperCutWords({
               ) : (
                 <Feedback
                   question={q}
+                  word={round.word}
                   correct={correct}
                   voice={voice}
                   feedback={correct ? success : clue}

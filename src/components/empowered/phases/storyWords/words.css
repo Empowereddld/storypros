@@ -145,7 +145,6 @@
   min-height: 100%;
   padding: clamp(12px, 2.5cqh, 30px) 0;
 }
-.sw-heading,
 .sw-read,
 .sw-question,
 .sw-response h2 {
@@ -154,27 +153,50 @@
   gap: clamp(10px, 1.6cqw, 18px);
 }
 .sw-heading {
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas:
+    ". count help"
+    ". word help";
+  align-items: center;
+  justify-items: center;
+  row-gap: 4px;
+}
+.sw-heading .sw-help {
+  grid-area: help;
+  justify-self: end;
 }
 .sw-counter {
-  display: block;
+  grid-area: count;
   color: #73538e;
   font-size: clamp(14px, 2cqw, 18px);
   font-weight: 680;
 }
 .sw-heading h1 {
-  color: #43206a;
-  font-size: clamp(26px, 4.2cqw, 40px);
-  font-weight: 810;
-  line-height: 1.16;
-  letter-spacing: -0.035em;
+  grid-area: word;
+  position: relative;
+  isolation: isolate;
+  color: #4a1982;
+  font-size: clamp(42px, 6cqw, 64px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
-.sw-activity[data-mode="teach"] .sw-heading {
-  justify-content: center;
-  text-align: center;
+/* A highlighter stroke under the target word, without a button outline or shadow. */
+.sw-heading h1::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 49% -0.17em 4%;
+  border-radius: 0.13em 0.09em 0.16em 0.07em;
+  background: #ffdf68;
+  transform: rotate(-1deg);
 }
-.sw-activity[data-mode="teach"] h1 {
-  font-size: clamp(30px, 5.2cqw, 50px);
+.sw-activity mark {
+  background: linear-gradient(transparent 43%, #ffea99 43% 94%, transparent 94%);
+  color: #4a1982;
+  font-weight: 800;
+  white-space: nowrap;
 }
 .sw-activity .sw-help,
 .sw-activity .sw-soft {
@@ -552,6 +574,29 @@
     max-width: 475px;
     gap: clamp(12px, 2.4cqh, 20px);
   }
+  .sw-heading {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "count help"
+      "word word";
+    grid-template-rows: 44px auto;
+    row-gap: 6px;
+  }
+  .sw-counter {
+    justify-self: start;
+  }
+  .sw-activity[data-mode="teach"] .sw-heading {
+    grid-template-areas:
+      "count count"
+      "word word";
+    grid-template-rows: auto auto;
+  }
+  .sw-activity[data-mode="teach"] .sw-counter {
+    justify-self: center;
+  }
+  .sw-heading h1 {
+    font-size: min(10.5cqw, 54px);
+  }
   .sw-lesson,
   .sw-response {
     grid-template-columns: 100%;
@@ -655,11 +700,8 @@
     gap: 12px;
     padding: 10px 0;
   }
-  .sw-heading h1 {
-    font-size: 24px;
-  }
-  .sw-activity[data-mode="teach"] h1 {
-    font-size: 28px;
+  .sw-heading {
+    row-gap: 3px;
   }
   .sw-lesson,
   .sw-response {
@@ -696,6 +738,10 @@
   }
 }
 @container words (max-width: 359px) {
+  .sw-page {
+    padding-block: 5px;
+    gap: 8px;
+  }
   .sw-trail li {
     width: 32px;
   }
@@ -734,9 +780,15 @@
     gap: 9px;
     padding-block: 9px;
   }
-  .sw-heading h1,
-  .sw-activity[data-mode="teach"] h1 {
-    font-size: 25px;
+  .sw-heading {
+    grid-template-areas: "count word help";
+    min-height: 46px;
+  }
+  .sw-counter {
+    justify-self: start;
+  }
+  .sw-heading h1 {
+    font-size: clamp(30px, 9cqh, 44px);
   }
   .sw-activity .sw-select {
     padding: 8px;
@@ -771,12 +823,6 @@
   .sw-page {
     gap: 6px;
     padding-block: 5px;
-  }
-  .sw-heading > div {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 14px;
   }
   .sw-counter,
   .sw-read {
