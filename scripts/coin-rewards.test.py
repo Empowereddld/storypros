@@ -85,6 +85,43 @@ def main():
             button("Check Answer").tap()
             page.get_by_role("button", name=re.compile("^Yes")).tap()
 
+        def quiz_answer(question, wrong=False):
+            choice = next(o for o in question["options"] if bool(o.get("correct")) != wrong)
+            page.locator(f'[data-answer-option="{choice["id"]}"] button').first.tap()
+            button("Check Answer").tap()
+
+        def story_words(replay=False):
+            resume(7)
+            words = STORY["vocabulary_words"]
+            for i, word in enumerate(words, 1):
+                button("Explore the Word").tap()
+                for _ in range(len(word["sfa"]) - 1):
+                    button("Next").tap()
+                button("Done" if i == len(words) else "Next").tap()
+                receipt(0 if replay else 2, 2 * i)
+
+            for i, word in enumerate(words, 1):
+                questions = word["quiz_questions"]
+                for j, question in enumerate(questions, 1):
+                    last = j == len(questions)
+                    if last and i == 1 and not replay:
+                        # A retry on the final question still earns the set's full award.
+                        quiz_answer(question, wrong=True)
+                        expect(button("Try Again")).to_be_visible()
+                        receipt(0)
+                        button("Try Again").tap()
+                    quiz_answer(question)
+                    expect(page.get_by_text("Correct!", exact=True)).to_be_visible()
+                    receipt(3 if last and not replay else 0, 6 + 3 * i)
+                    button("Next").tap()
+            expect(page.get_by_role("heading", name="Build a Sentence")).to_be_visible()
+            receipt(0 if replay else 5, 20)
+            assert page.evaluate("awards") == ([] if replay else [2, 2, 2, 3, 3, 3, 5])
+            if replay:
+                assert page.evaluate("bells") == 0
+            else:
+                page.wait_for_function("bells === 1")
+
         def fit(name):
             for width, height in [(320, 568), (768, 1024), (1024, 768), (390, 844)]:
                 page.set_viewport_size({"width": width, "height": height})
@@ -166,6 +203,12 @@ def main():
         expect(summary).to_contain_text("13")
         expect(button("Continue")).to_be_in_viewport(ratio=1)
         assert page.evaluate("[awards, bells]") == [[5], 0]
+        page.close()
+
+        page = preview()
+        page.set_viewport_size({"width": 1024, "height": 768})
+        story_words()
+        story_words(replay=True)
         assert not errors, errors
         browser.close()
         print("Coin awards, balances, feedback, sound, motion and replay passed.")

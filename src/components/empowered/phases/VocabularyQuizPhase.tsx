@@ -17,8 +17,8 @@ import {
   PartsIcon,
 } from "../SfaIcons";
 import { useDevSubSteps } from "./DevPhaseNav";
-import { earnCoins } from "@/services/coins";
-import { COIN_ECONOMY, vocabularyAward } from "@/services/coinEconomy";
+import { earnCoins, hasEarned } from "@/services/coins";
+import { COIN_ECONOMY } from "@/services/coinEconomy";
 import { getOptionPictureCue } from "@/data/optionPictureCues";
 import { resolveStoryImage } from "@/services/storyImages";
 
@@ -134,6 +134,7 @@ export function VocabularyQuizPhase({
   const wordImage = resolveStoryImage(storyData.id, word.image);
   const questions = word.quiz_questions;
   const question = questions[qIdx];
+  const isLastQuestionForWord = qIdx + 1 === questions.length;
   const sentenceQuestion = question.prompt.toLowerCase().startsWith("which sentence");
   const wordSlug = word.word.toLowerCase().normalize("NFKD")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -169,13 +170,17 @@ export function VocabularyQuizPhase({
     setAttempts((prev) => [...prev, attempt]);
 
     if (isCorrect) {
-      const gained = earnCoins({
-        storyId: storyData.id,
-        activity: "vocabulary",
-        item: `q-${wordIdx}-${qIdx}`,
-        amount: vocabularyAward(currentAttempt),
-      });
-      setFeedback({ type: "correct", earned: gained });
+      let earned = 0;
+      if (isLastQuestionForWord && !hasEarned(storyData.id, "vocabulary")) {
+        // Reuse the final question's key so previously completed sets stay paid on replay.
+        earned = earnCoins({
+          storyId: storyData.id,
+          activity: "vocabulary",
+          item: `q-${wordIdx}-${qIdx}`,
+          amount: COIN_ECONOMY.vocabulary.perWordQuiz,
+        });
+      }
+      setFeedback({ type: "correct", earned });
     } else {
       setWrongIds((prev) => new Set(prev).add(selected));
       setFeedback({ type: "wrong" });
@@ -186,7 +191,7 @@ export function VocabularyQuizPhase({
   function handleContinue() {
     cancel();
     if (feedback.type === "correct") {
-      if (qIdx + 1 < questions.length) {
+      if (!isLastQuestionForWord) {
         setQIdx(qIdx + 1);
       } else if (wordIdx + 1 < words.length) {
         setWordIdx(wordIdx + 1);

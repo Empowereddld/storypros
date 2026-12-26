@@ -7,11 +7,11 @@
  *   Read & Listen ................  5
  *   Question Time / Comprehension  30   (6 × 4 + 6)
  *   Sequencing ................... 15   (6 × 2 + 3)
- *   Story Words / Vocabulary ..... 15   (3 × 4 + 3)
- *   Sentences .................... 10   (≈9 responses + 1)
+ *   Story Words / Vocabulary ..... 20   (3 × 2 + 3 × 3 + 5)
+ *   Sentences .................... 10   (3 × 3 + 1)
  *   Jokes ........................  5
  *   Sounds .......................  5
- *   Retell (immediate + delayed) . 10   (5 + 5)
+ *   Retell (delayed) .............  5
  *   Finishing the whole story ....  5
  *   ------------------------------------------
  *   Maximum per story ........... 100
@@ -56,11 +56,10 @@ export const COIN_ECONOMY = {
   },
   vocabulary: {
     label: "Story Words",
-    perWord: 4,
-    first: 2,
-    retry: 1,
-    completion: 3,
-    max: 15,
+    perWord: 2,
+    perWordQuiz: 3,
+    completion: 5,
+    max: 20,
   },
   sentences: {
     label: "Sentences",
@@ -96,8 +95,10 @@ export const COIN_ECONOMY = {
   },
 } as const;
 
-/** Maximum coins available from a standard full story (100). */
-export const MAX_STORY_COINS = Object.values(COIN_ECONOMY).reduce((sum, a) => sum + a.max, 0);
+/** The current story flow includes only the delayed retell. */
+export const MAX_STORY_COINS = Object.entries(COIN_ECONOMY)
+  .filter(([activity]) => activity !== "immediate-retell")
+  .reduce((sum, [, rule]) => sum + rule.max, 0);
 
 /**
  * Coins for an item with objective right/wrong answers.
@@ -123,12 +124,6 @@ export function comprehensionAward(attemptNumber: number): number {
 export function sequencingAward(attemptNumber: number): number {
   const s = COIN_ECONOMY.sequencing;
   return attemptNumber <= 1 ? s.first : s.supported;
-}
-
-/** Story Words quiz: 2 for a correct answer first time, 1 after a retry. */
-export function vocabularyAward(attemptNumber: number): number {
-  const v = COIN_ECONOMY.vocabulary;
-  return attemptNumber <= 1 ? v.first : v.retry;
 }
 
 /**
