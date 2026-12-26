@@ -39,7 +39,7 @@ function WordLine({ text, word }: { text: string; word: string }) {
   return (
     <>
       {text.slice(0, start)}
-      <mark>{text.slice(start, end)}</mark>
+      <span className="whitespace-nowrap">{text.slice(start, end)}</span>
       {text.slice(end)}
     </>
   );

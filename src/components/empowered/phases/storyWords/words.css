@@ -174,29 +174,11 @@
 }
 .sw-heading h1 {
   grid-area: word;
-  position: relative;
-  isolation: isolate;
   color: #4a1982;
   font-size: clamp(42px, 6cqw, 64px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.025em;
-}
-/* A highlighter stroke under the target word, without a button outline or shadow. */
-.sw-heading h1::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 49% -0.17em 4%;
-  border-radius: 0.13em 0.09em 0.16em 0.07em;
-  background: #ffdf68;
-  transform: rotate(-1deg);
-}
-.sw-activity mark {
-  background: linear-gradient(transparent 43%, #ffea99 43% 94%, transparent 94%);
-  color: #4a1982;
-  font-weight: 800;
-  white-space: nowrap;
 }
 .sw-activity .sw-help,
 .sw-activity .sw-soft {

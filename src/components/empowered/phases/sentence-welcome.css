@@ -127,6 +127,9 @@
 }
 .sentence-caption mark {
   background: linear-gradient(transparent 46%, #ffe173 46% 93%, transparent 93%);
+  color: #4a1982;
+  font-weight: 800;
+  white-space: nowrap;
 }
 .sentence-task {
   grid-area: prompt;
