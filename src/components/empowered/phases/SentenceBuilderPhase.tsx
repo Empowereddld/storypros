@@ -8,6 +8,7 @@ import { TactileButton } from "../TactileButton";
 import { MiniPlane, Star } from "../StoryProsBrand";
 import { BookCheckIcon, ChevronRightIcon } from "../StoryProsUi";
 import { AnswerReward } from "../CoinRewards";
+import { GuidedSentence } from "./GuidedSentence";
 import { ProgressHeader } from "./ProgressHeader";
 import { useDevSubSteps } from "./DevPhaseNav";
 import { earnCoins } from "@/services/coins";
@@ -27,7 +28,7 @@ export function SentenceBuilderPhase({
 }: StoryPhaseProps) {
   const frames = storyData.sentence_frames;
   const [frameIdx, setFrameIdx] = useState(0);
-  useDevSubSteps(frames.length, frameIdx, setFrameIdx, "frame");
+  useDevSubSteps(frames.length, frameIdx, openFrame, "frame");
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<FeedbackState>({ type: "none" });
   const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
@@ -132,12 +133,26 @@ export function SentenceBuilderPhase({
         item: frameIdx,
         amount: sentenceAward(currentAttempt, frames.length),
       });
-      setFeedback({ type: "correct", earned: gained, brainCheck: frame.brain_check_prompt, stage: "result" });
+      setFeedback({
+        type: "correct",
+        earned: gained,
+        brainCheck: frame.brain_check_prompt,
+        stage: "result",
+      });
     } else {
       setWrongIds((prev) => new Set(prev).add(selected));
       setFeedback({ type: "wrong", brainCheck: frame.brain_check_prompt, stage: "result" });
       setCurrentAttempt((attemptNumber) => attemptNumber + 1);
     }
+  }
+
+  function openFrame(index: number) {
+    setFrameIdx(index);
+    setSelected(null);
+    setFeedback({ type: "none" });
+    setCurrentAttempt(1);
+    setWrongIds(new Set());
+    startTime.current = Date.now();
   }
 
   function handleContinue() {
@@ -164,17 +179,35 @@ export function SentenceBuilderPhase({
         return;
       }
 
-      setFrameIdx(frameIdx + 1);
-      setSelected(null);
-      setFeedback({ type: "none" });
-      setCurrentAttempt(1);
-      setWrongIds(new Set());
-      startTime.current = Date.now();
+      openFrame(frameIdx + 1);
       return;
     }
 
     setSelected(null);
     setFeedback({ type: "none" });
+  }
+
+  // Only frames with illustrated support opt into the guided layout.
+  // Both layouts submit to the same attempt and reward logic.
+  if (frame.support) {
+    return (
+      <GuidedSentence
+        key={frameIdx}
+        storyId={storyData.id}
+        connective={storyData.target_connective}
+        frame={frame}
+        support={frame.support}
+        index={frameIdx}
+        count={frames.length}
+        ttsSpeed={ttsSpeed}
+        selected={selected}
+        earned={feedback.type === "correct" ? feedback.earned : null}
+        onPick={setSelected}
+        onSubmit={handleCheck}
+        onNext={handleContinue}
+        onClose={onClose}
+      />
+    );
   }
 
   return (
@@ -257,7 +290,6 @@ export function SentenceBuilderPhase({
         </div>
       )}
 
-
       <div className="relative z-10 flex flex-1 flex-col overflow-hidden px-5 pb-5 pt-4">
         <section className="rounded-[30px] bg-card p-5 shadow-soft animate-slide-up">
           <div className="flex items-center gap-3">
@@ -295,74 +327,74 @@ export function SentenceBuilderPhase({
               />
             )}
           </div>
-
         </section>
 
         <div className="mt-4 flex-1 overflow-y-auto no-scrollbar pb-2">
-        <div className="flex min-h-full flex-col justify-center">
-        <div className="space-y-3">
-          {frame.choices.map((choice, index) => {
-            const isSelected = selected === choice.id;
-            const isDisabled = wrongIds.has(choice.id);
-            return (
-              <div
-                key={choice.id}
-                className={cn(
-                  "flex items-center gap-2 rounded-[26px] border-2 bg-card pr-3 shadow-card transition-all",
-                  isSelected && "border-primary bg-primary/5 -translate-y-0.5",
-                  !isSelected && !isDisabled && "border-accent/60 hover:border-primary/50",
-                  isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
-                )}
+          <div className="flex min-h-full flex-col justify-center">
+            <div className="space-y-3">
+              {frame.choices.map((choice, index) => {
+                const isSelected = selected === choice.id;
+                const isDisabled = wrongIds.has(choice.id);
+                return (
+                  <div
+                    key={choice.id}
+                    className={cn(
+                      "flex items-center gap-2 rounded-[26px] border-2 bg-card pr-3 shadow-card transition-all",
+                      isSelected && "border-primary bg-primary/5 -translate-y-0.5",
+                      !isSelected && !isDisabled && "border-accent/60 hover:border-primary/50",
+                      isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
+                    )}
+                  >
+                    <button
+                      data-choice-id={choice.id}
+                      onClick={() => !isDisabled && setSelected(choice.id)}
+                      disabled={isDisabled}
+                      className="flex min-w-0 flex-1 items-center gap-3 rounded-[24px] p-4 text-left"
+                    >
+                      <span
+                        className={cn(
+                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
+                          isSelected
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-accent text-primary",
+                        )}
+                      >
+                        {String.fromCharCode(65 + index)}
+                      </span>
+                      <span
+                        className={cn(
+                          "flex-1 text-base font-extrabold leading-snug",
+                          isDisabled ? "text-ink-soft line-through" : "text-ink",
+                        )}
+                      >
+                        {choice.text}
+                      </span>
+                    </button>
+                    {isSupported() && (
+                      <AudioButton
+                        size="md"
+                        tone="quiet"
+                        playing={choiceSpeaking === choice.id}
+                        onClick={() => handleListenChoice(choice.id, choice.text ?? "")}
+                        ariaLabel={`Hear choice ${String.fromCharCode(65 + index)}`}
+                      />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-4 flex justify-center">
+              <TactileButton
+                fullWidth={false}
+                onClick={handleCheck}
+                disabled={!selected || showingFeedback}
               >
-              <button
-                data-choice-id={choice.id}
-                onClick={() => !isDisabled && setSelected(choice.id)}
-                disabled={isDisabled}
-                className="flex min-w-0 flex-1 items-center gap-3 rounded-[24px] p-4 text-left"
-              >
-                <span
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-extrabold",
-                    isSelected ? "bg-primary text-primary-foreground" : "bg-accent text-primary",
-                  )}
-                >
-                  {String.fromCharCode(65 + index)}
-                </span>
-                <span
-                  className={cn(
-                    "flex-1 text-base font-extrabold leading-snug",
-                    isDisabled ? "text-ink-soft line-through" : "text-ink",
-                  )}
-                >
-                  {choice.text}
-                </span>
-              </button>
-              {isSupported() && (
-                <AudioButton
-                  size="md"
-                  tone="quiet"
-                  playing={choiceSpeaking === choice.id}
-                  onClick={() => handleListenChoice(choice.id, choice.text ?? "")}
-                  ariaLabel={`Hear choice ${String.fromCharCode(65 + index)}`}
-                />
-              )}
-              </div>
-            );
-          })}
-        </div>
-        <div className="mt-4 flex justify-center">
-          <TactileButton
-            fullWidth={false}
-            onClick={handleCheck}
-            disabled={!selected || showingFeedback}
-          >
-            Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
-          </TactileButton>
-        </div>
-        </div>
+                Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
+              </TactileButton>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
-

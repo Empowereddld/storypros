@@ -112,8 +112,16 @@ export interface VocabularyWord {
 export interface SentenceFrame {
   position: number;
   frame_text: string;
-  choices: AnswerOption[];
+  choices: (AnswerOption & { picture?: string; retry?: string })[];
   brain_check_prompt: string;
+  support?: {
+    image: string;
+    alt: string;
+    question: string;
+    hint: string;
+    praise: string;
+    reason: string;
+  };
 }
 
 // ── Sequencing ──
@@ -179,11 +187,7 @@ export interface StoryData {
 
 // ── Activity attempt (what gets saved per question) ──
 export type ActivityType =
-  | "comprehension"
-  | "sequencing"
-  | "vocab_quiz"
-  | "sentence_builder"
-  | "phonological";
+  "comprehension" | "sequencing" | "vocab_quiz" | "sentence_builder" | "phonological";
 
 export interface ActivityAttempt {
   child_id: string;
@@ -198,12 +202,7 @@ export interface ActivityAttempt {
 
 // ── Skill domains (scoring) ──
 export type SkillDomain =
-  | "listening"
-  | "story_structure"
-  | "vocabulary"
-  | "grammar"
-  | "retell"
-  | "phonological";
+  "listening" | "story_structure" | "vocabulary" | "grammar" | "retell" | "phonological";
 
 // ── Phase result, reported by each phase to the engine ──
 export interface PhaseResult {

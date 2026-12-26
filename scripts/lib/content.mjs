@@ -48,10 +48,23 @@ export function collectLines(contentDir, scope) {
       });
 
       for (const frame of story.sentence_frames ?? []) {
-        // Must match SentenceBuilderPhase's handleListenFrame() exactly: it speaks
-        // frame_text.replace("___", "blank"), never the raw "___" placeholder — sending
-        // the literal underscores to TTS causes the model to hallucinate filler words.
-        push(frame.frame_text?.replace("___", "blank"), `${storyId}/sentence-${frame.position}/frame_text`);
+        const root = `${storyId}/sentence-${frame.position}`;
+        if (!frame.support) {
+          push(frame.frame_text?.replace("___", "blank"), `${root}/frame_text`);
+          continue;
+        }
+        const { question, hint, praise, reason } = frame.support;
+        push(frame.frame_text.split("___")[0].trimEnd() + "…", `${root}/frame_text`);
+        push(question, `${root}/question`);
+        push(hint, `${root}/hint`);
+        if (frame.position === 1) push("Brain Check. " + frame.brain_check_prompt, `${root}/check`);
+        for (const choice of frame.choices) {
+          const sentence = frame.frame_text.replace("___", choice.text);
+          push(choice.text, `${root}/choice-${choice.id}`);
+          push(sentence, `${root}/sentence-${choice.id}`);
+          push(choice.retry, `${root}/retry-${choice.id}`);
+          if (choice.correct) push([praise, reason, sentence].join(" "), `${root}/praise`);
+        }
       }
 
       for (const item of story.phonological_items ?? []) {

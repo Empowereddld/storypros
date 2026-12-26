@@ -1,0 +1,465 @@
+.gs {
+  container: sentence / size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding-top: 4px;
+  color-scheme: only light;
+  color: #2c1b47;
+  background: linear-gradient(180deg, #fff 8%, #f8f5ff 80%);
+  font: 600 18px/1.32 var(--font-sans);
+}
+.gs button {
+  min-height: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.gs button:disabled {
+  cursor: default;
+}
+.gs button:focus-visible {
+  outline: 3px solid #2486e4;
+  outline-offset: 2px;
+}
+.gs h2:focus {
+  outline: none;
+}
+.gs header,
+.gs header button,
+.gs-progress,
+.gs-line,
+.gs-prompt,
+.gs-hint,
+.gs-action,
+.gs-change,
+.gs-option,
+.gs-option button,
+.gs-work[data-panel] h2 {
+  display: flex;
+  align-items: center;
+}
+.gs header {
+  flex: none;
+  gap: clamp(4px, 1.5cqw, 20px);
+  padding: clamp(4px, 1.55cqh, 15px) clamp(8px, 2cqw, 30px);
+  color: white;
+  background: linear-gradient(110deg, #28184e, #4a2479);
+  font-size: clamp(14px, 2cqw, 23px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.gs header button {
+  justify-content: center;
+  border-radius: 99px;
+}
+.gs header button:first-child {
+  width: 44px;
+  background: #ffffff17;
+}
+.gs header > span:first-of-type {
+  margin-right: auto;
+}
+.gs-progress {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 8px;
+}
+.gs-progress i {
+  width: 5.5cqw;
+  height: 10px;
+  border-radius: 10px;
+  background: #ffffff4d;
+}
+.gs-progress [data-on] {
+  background: #ffd046;
+}
+.gs-help {
+  gap: 5px;
+  padding: 0 clamp(8px, 1.6cqw, 22px);
+  background: #fff5d8;
+  color: #42246c;
+  border: 1.5px solid #ffd672;
+  font-size: clamp(14px, 1.7cqw, 19px);
+}
+.gs-help svg {
+  fill: #ffcf37;
+  width: 20px;
+}
+.gs-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+.gs-body {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  width: 100%;
+  max-width: 1230px;
+  gap: 3cqw;
+  padding: 3cqw;
+  margin: auto;
+}
+.gs-scene,
+.gs-work[data-panel] {
+  background: white;
+  border: 2px solid #ebe2f9;
+  border-radius: 26px;
+  overflow: hidden;
+  box-shadow:
+    0 5px #4130710b,
+    0 10px 30px #38135b09;
+}
+.gs-scene img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  object-position: 50% 40%;
+  max-height: 43cqh;
+}
+.gs-line {
+  padding: 14px 18px;
+  gap: 14px;
+  font-size: clamp(21px, 2.5cqw, 29px);
+  font-weight: 670;
+  min-height: 5.4em;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+.gs-line strong {
+  color: #6c24ab;
+  font-weight: 800;
+}
+.gs-blank {
+  display: inline-block;
+  width: 2.6em;
+  line-height: 1.2;
+  color: #72469c;
+  border-bottom: 3px solid #bca8d7;
+  text-align: center;
+}
+.gs-work,
+.gs-choices {
+  display: grid;
+  gap: clamp(12px, 2.4cqh, 22px);
+}
+.gs-prompt {
+  font-size: clamp(21px, 2.65cqw, 30px);
+  font-weight: 770;
+  letter-spacing: -0.45px;
+  line-height: 1.27;
+  gap: 13px;
+  text-wrap: balance;
+}
+.gs-choices {
+  gap: clamp(10px, 1.8cqh, 16px);
+}
+.gs-option {
+  background: white;
+  padding-right: 11px;
+  border-radius: 20px;
+  border: 2px solid #e6ddf5;
+  box-shadow: 0 4px #ede8f7;
+  font-size: clamp(17px, 2.05cqw, 23px);
+}
+.gs-option button:first-child {
+  flex: 1;
+  text-align: left;
+  gap: 12px;
+  padding: 8px 16px;
+  min-height: clamp(58px, 10cqh, 84px);
+  border-radius: 17px;
+}
+.gs-radio {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #baa6d5;
+  border-radius: 50%;
+  flex: none;
+}
+.gs-option[data-selected] {
+  border-color: #7532b4;
+  background: #f4eeff;
+  box-shadow: 0 4px #e0d0f7;
+}
+.gs-option[data-selected] .gs-radio {
+  border-color: #7330af;
+  background: #6823a6;
+  box-shadow: inset 0 0 0 3px white;
+}
+.gs-option img {
+  flex: none;
+  height: clamp(42px, 8cqh, 65px);
+  width: clamp(65px, 8cqw, 95px);
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f4eeff;
+}
+.gs .gs-action,
+.gs .gs-change {
+  justify-content: center;
+  gap: 9px;
+  min-height: clamp(48px, 8cqh, 68px);
+  background: #6624a6;
+  color: white;
+  box-shadow: 0 5px #431371;
+  border-radius: 70px;
+  font-size: clamp(19px, 2cqw, 24px);
+  font-weight: 750;
+}
+.gs-action .lucide-chevron-right {
+  color: #ffd23a;
+}
+.gs .gs-change {
+  background: white;
+  border: 2px solid #d5bcec;
+  color: #602097;
+  box-shadow: 0 3px #eadff5;
+}
+.gs-action:disabled {
+  background: #e4dcef;
+  color: #66577b;
+  box-shadow: 0 4px #d4c7e4;
+}
+.gs-action:disabled svg {
+  color: inherit;
+}
+.gs-hint {
+  background: #fff5d8;
+  border: 1.5px solid #f4d477;
+  border-radius: 18px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: clamp(16px, 1.85cqw, 22px);
+}
+.gs-work[data-panel] {
+  padding: clamp(17px, 2.5cqw, 32px);
+  overflow: visible;
+}
+.gs-work[data-panel] h2 {
+  color: #6624a6;
+  font-size: clamp(24px, 2.85cqw, 32px);
+  font-weight: 800;
+  gap: 12px;
+  justify-content: center;
+  text-wrap: balance;
+}
+.gs-work[data-panel] h2 svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+.gs-work[data-panel="praise"] {
+  border-color: #9edfc3;
+  box-shadow: 0 5px #e0f3ec;
+}
+.gs-work[data-panel="praise"] svg.lucide-circle-check {
+  color: #107758;
+}
+.gs-work[data-panel="praise"] p {
+  font-weight: 620;
+  font-size: 0.9em;
+  line-height: 1.4;
+}
+@container sentence (width < 830px) {
+  .gs-progress {
+    display: none;
+  }
+}
+@container sentence (width < 720px) or (aspect-ratio < 1/1) {
+  .gs-body {
+    grid-template-columns: 1fr;
+    max-width: 600px;
+    padding: 14px 16px 23px;
+    gap: clamp(15px, 2.8cqh, 26px);
+  }
+  .gs-scene {
+    border-radius: 22px;
+  }
+  .gs-scene img {
+    height: clamp(104px, 23cqh, 290px);
+    object-position: 50% 35%;
+  }
+  .gs-line {
+    font-size: clamp(20px, 4.7cqw, 26px);
+    gap: 11px;
+    padding: 10px 13px;
+    min-height: 5.1em;
+  }
+  .gs-prompt {
+    font-size: clamp(20px, 4.8cqw, 26px);
+    gap: 11px;
+  }
+  .gs-option button:first-child {
+    min-height: clamp(54px, 7.8cqh, 78px);
+    padding: 6px 12px;
+    gap: 9px;
+  }
+  .gs-choices {
+    gap: 12px;
+  }
+  .gs-work {
+    gap: 17px;
+  }
+  .gs header {
+    padding-block: 8px;
+  }
+  .gs-option {
+    padding-right: 8px;
+  }
+  .gs .gs-action,
+  .gs .gs-change {
+    min-height: 54px;
+  }
+}
+@container sentence (width < 460px) {
+  .gs header {
+    gap: 5px;
+  }
+  .gs-help svg {
+    width: 17px;
+  }
+  .gs-help {
+    padding-inline: 9px;
+    gap: 3px;
+  }
+  .gs .story-wallet {
+    font-size: 14px;
+    padding: 4px 8px 4px 5px;
+    gap: 4px;
+  }
+  .gs .story-gold {
+    width: 21px;
+    height: 21px;
+  }
+  .gs-hint {
+    padding: 6px 10px;
+  }
+  .gs-option img {
+    width: 59px;
+    height: 50px;
+  }
+}
+@container sentence (height < 750px) {
+  .gs header {
+    padding-block: 4px;
+  }
+  .gs-body {
+    padding: 10px 13px 18px;
+    gap: 15px;
+  }
+  .gs-work {
+    gap: 12px;
+  }
+  .gs-line {
+    font-size: 19px;
+    min-height: 4.1em;
+    padding: 7px 10px;
+    line-height: 1.27;
+  }
+  .gs-choices {
+    gap: 9px;
+  }
+  .gs-option button:first-child {
+    padding: 4px 10px;
+    min-height: 52px;
+  }
+  .gs-option {
+    font-size: 16px;
+  }
+  .gs .gs-action,
+  .gs .gs-change {
+    min-height: 48px;
+  }
+}
+@container sentence (width < 720px) and (height < 750px) {
+  .gs-scene img {
+    height: 18cqh;
+    object-position: 50% 30%;
+  }
+  .gs-prompt {
+    font-size: 19px;
+  }
+}
+@container sentence (width < 365px) {
+  .gs header {
+    font-size: 13px;
+    gap: 3px;
+    padding-inline: 4px;
+  }
+  .gs-help {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .gs-body {
+    padding: 6px 10px 14px;
+    gap: 12px;
+  }
+  .gs-scene img {
+    height: 16cqh;
+  }
+  .gs-line {
+    font-size: 17px;
+    min-height: 65px;
+    padding: 4px 8px;
+  }
+  .gs-work {
+    gap: 10px;
+  }
+  .gs-prompt {
+    font-size: 17px;
+  }
+  .gs-option {
+    font-size: 15px;
+    padding-right: 5px;
+  }
+  .gs-radio {
+    width: 17px;
+    height: 17px;
+  }
+  .gs-option button:first-child {
+    padding: 3px 6px;
+    gap: 7px;
+    min-height: 50px;
+  }
+  .gs-option img {
+    width: 50px;
+    height: 43px;
+  }
+  .gs-hint {
+    font-size: 14px;
+    padding: 4px 9px;
+  }
+  .gs-work[data-panel] {
+    padding: 12px;
+  }
+}
+@container sentence (height < 485px) and (width >= 545px) {
+  .gs-body {
+    grid-template-columns: 1fr 1fr;
+    max-width: 1000px;
+    padding-block: 7px 13px;
+  }
+  .gs-scene img {
+    height: 38cqh;
+  }
+  .gs-option button:first-child {
+    min-height: 44px;
+    padding-block: 0;
+  }
+  .gs-work,
+  .gs-choices {
+    gap: 7px;
+  }
+  .gs-option {
+    font-size: 15px;
+  }
+  .gs-prompt {
+    font-size: 17px;
+  }
+}

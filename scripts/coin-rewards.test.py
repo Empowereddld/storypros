@@ -172,6 +172,62 @@ def main():
             retries = [a["question_index"] for a in attempts if a["attempt_number"] > 1]
             assert retries == ([] if replay else [4])
 
+        def sentences(replay=False, retry=False):
+            resume(9)
+            button("Start").tap()
+            line = page.locator(".gs-line p")
+            choices = page.locator("[data-choice-id]")
+            total = 0
+            for i, frame in enumerate(STORY["sentence_frames"]):
+                expect(choices).to_have_count(3)
+                expect(button("Brain Check")).to_have_count(int(i == 0))
+                action = button("Check Answer" if i else "Brain Check")
+                expect(action).to_be_disabled()
+                if i == 0:
+                    choices.first.tap()
+                    action.tap()
+                    receipt(0)
+                    expect(button("That’s my answer")).to_be_visible()
+                    page.wait_for_timeout(400)
+                    button("Change ending").tap()
+                    button("Help me").tap()
+                    expect(page.locator("[data-choice-id] img")).to_have_count(2)
+                    button("Show me").tap()
+                    receipt(0)
+                else:
+                    if i == 1 and retry:
+                        button("he took a slow walk").tap()
+                        action.tap()
+                        receipt(0)
+                        expect(page.get_by_text("A walk can help.", exact=False)).to_be_visible()
+                        expect(page.locator("[data-choice-id] img")).to_have_count(2)
+                    correct = next(c for c in frame["choices"] if c.get("correct"))
+                    button(correct["text"]).tap()
+
+                answer = next(c["text"] for c in frame["choices"] if c.get("correct"))
+                expect(line).to_have_text(frame["frame_text"].replace("___", answer))
+                for width, height in [(320, 568), (375, 667), (1024, 768), (390, 844)]:
+                    page.set_viewport_size({"width": width, "height": height})
+                    expect(action).to_be_in_viewport(ratio=1)
+                action.tap()
+                if i == 0:
+                    receipt(0)
+                    page.wait_for_timeout(400)
+                    button("That’s my answer").tap()
+                expect(button("Hear praise")).to_be_visible()
+                expect(line).to_be_visible()
+                amount = 2 if retry and i == 1 else 3
+                total += amount
+                receipt(0 if replay else amount, total)
+                page.wait_for_timeout(400)
+                button("Next").tap()
+            receipt(0 if replay else 1, total + 1)
+            checkpoint = page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
+            result = next(r for r in checkpoint["phaseResults"] if r["phase"] == "sentence-builder")
+            assert result["first_attempt_accuracy"] == (2 / 3 if retry else 1)
+            assert len(result["attempts"]) == (4 if retry else 3)
+            assert page.evaluate("awards") == ([] if replay else [3, 2 if retry else 3, 3, 1])
+
         def fit(name):
             for width, height in [(320, 568), (768, 1024), (1024, 768), (390, 844)]:
                 page.set_viewport_size({"width": width, "height": height})
@@ -267,6 +323,15 @@ def main():
         page.set_viewport_size({"width": 1024, "height": 768})
         story_words()
         story_words(replay=True)
+        page.close()
+
+        page = preview()
+        sentences()
+        sentences(replay=True)
+        page.close()
+        page = preview(muted=True)
+        sentences(retry=True)
+        assert page.evaluate("bells") == 0
         assert not errors, errors
         browser.close()
         print("Coin awards, balances, feedback, sound, motion and replay passed.")

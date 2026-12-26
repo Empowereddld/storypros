@@ -669,63 +669,99 @@
   "sentence_frames": [
     {
       "position": 1,
-      "frame_text": "Dan asked for a bandage because ___.",
+      "frame_text": "Dan felt scared because ___.",
       "choices": [
         {
           "id": "a",
-          "text": "he liked playing with them"
+          "text": "he went for a walk",
+          "picture": "slide-01.webp",
+          "retry": "Dan walked with Mom earlier. Look at his finger."
         },
         {
           "id": "b",
-          "text": "he got a paper cut",
-          "correct": true
+          "text": "he saw blood on his finger",
+          "correct": true,
+          "picture": "slide-03.webp"
         },
         {
           "id": "c",
-          "text": "he wanted a snack"
+          "text": "he saw a paper airplane",
+          "retry": "Dan was folding his plane. Then he looked at his finger."
         }
       ],
-      "brain_check_prompt": "Does your ending tell why?"
+      "brain_check_prompt": "Does my sentence match Dan’s story?",
+      "support": {
+        "image": "slide-04.webp",
+        "alt": "Dan looks scared as he looks at his finger.",
+        "question": "Why did Dan feel scared?",
+        "hint": "Look at Dan’s finger. What did he see?",
+        "praise": "Great job!",
+        "reason": "You told us why Dan felt scared."
+      }
     },
     {
       "position": 2,
-      "frame_text": "Daria's dad helped Dan because ___.",
-      "choices": [
-        {
-          "id": "a",
-          "text": "Dan got lost"
-        },
-        {
-          "id": "b",
-          "text": "Dan had polka dots on his arm"
-        },
-        {
-          "id": "c",
-          "text": "Dan got a paper cut",
-          "correct": true
-        }
-      ],
-      "brain_check_prompt": "Does your ending tell why?"
-    },
-    {
-      "position": 3,
       "frame_text": "Dan felt calm because ___.",
       "choices": [
         {
           "id": "a",
           "text": "he took a deep breath",
-          "correct": true
+          "correct": true,
+          "picture": "vocab-calm.webp"
         },
         {
           "id": "b",
-          "text": "he took a big stretch"
+          "text": "he took a big stretch",
+          "retry": "A stretch can help. Think about how Dan breathed."
         },
         {
           "id": "c",
-          "text": "he took a slow walk"
+          "text": "he took a slow walk",
+          "picture": "slide-01.webp",
+          "retry": "A walk can help. Dan walked before he got the cut."
         }
       ],
-      "brain_check_prompt": "Does your ending tell why?"
+      "brain_check_prompt": "Does your ending tell why?",
+      "support": {
+        "image": "after-breath.webp",
+        "alt": "Dan looks calm with one hand on his chest.",
+        "question": "What helped Dan feel calm in the story?",
+        "hint": "Look at Dan’s hand on his chest. What did he do?",
+        "praise": "Awesome!",
+        "reason": "You used because to give a reason."
+      }
+    },
+    {
+      "position": 3,
+      "frame_text": "Dan asked for a bandage because ___.",
+      "choices": [
+        {
+          "id": "a",
+          "text": "he wanted a snack",
+          "picture": "word-art-food.webp",
+          "retry": "A snack helps when you’re hungry. What hurt?"
+        },
+        {
+          "id": "b",
+          "text": "he wanted to fly his plane",
+          "retry": "Dan wanted to keep playing. What happened to his finger?"
+        },
+        {
+          "id": "c",
+          "text": "he got a paper cut",
+          "correct": true,
+          "picture": "slide-03.webp"
+        }
+      ],
+      "brain_check_prompt": "Does your ending tell why?",
+      "support": {
+        "image": "slide-05.webp",
+        "alt": "Daria’s dad gets a bandage for Dan.",
+        "question": "Why did Dan ask for a bandage?",
+        "hint": "Think about what happened when Dan folded the paper.",
+        "praise": "Well done!",
+        "reason": "You told us why Dan needed a bandage."
+      }
     }
   ],
   "sequencing_frames": [
