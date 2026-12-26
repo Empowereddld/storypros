@@ -3,14 +3,18 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  ChevronRight,
   Moon,
   Pause,
+  RotateCcw,
   Sparkle,
   Volume2,
   VolumeX,
   X,
   type LucideIcon,
 } from "lucide-react";
+import dan from "@/assets/child-avatar.png";
+import daria from "@/assets/daria-pointing.webp";
 import thinking from "@/assets/dan-daria-thinking.webp";
 import ready from "@/assets/brain-breaks/break-refocus-dan-daria.webp";
 import restingSun from "./resting-sun.svg";
@@ -25,8 +29,28 @@ import { resolveBreakArt } from "./breakArt";
 import { COPY, type Move } from "./config";
 import "./guided-break.css";
 
+const introductions = {
+  "story-words": [
+    { name: "Dan", art: dan, text: "You’ve been working really hard!" },
+    {
+      name: "Dan",
+      art: dan,
+      text: "Sometimes my brain gets tired, and it gets harder to listen and think.",
+    },
+    {
+      name: "Daria",
+      art: daria,
+      text: "A little break can help your brain rest and get ready to learn again!",
+    },
+  ],
+  joke: [
+    { name: "Dan", art: dan, text: "Let’s check in with your brain again." },
+    { name: "Dan", art: dan, text: "How are you feeling?" },
+  ],
+};
+
 const questions = {
-  check: "What do you need?",
+  check: "What does your brain need?",
   pick: "Pick a break",
   ready: "Ready to keep going?",
   quiet: "Take your time.",
@@ -131,6 +155,10 @@ export function GuidedBreak({
   const { sound, reduce } = useVillageSettings();
   const [automatic, setAutomatic] = useState(sound);
   const [stage, setStage] = useState<Stage>("check");
+  const [line, setLine] = useState(0);
+  const [narrating, setNarrating] = useState(sound);
+  const intro = introductions[next];
+  const guide = stage === "check" ? intro[line] : undefined;
   const [quietBack, setQuietBack] = useState<"pick" | "ready">("ready");
   const [receipt, setReceipt] = useState(previousEarned);
   const voice = useListen(ttsSpeed);
@@ -138,16 +166,15 @@ export function GuidedBreak({
   const viewport = useRef<HTMLDivElement>(null);
   const entered = useRef(0);
   const pendingPrompt = useRef<number | undefined>(undefined);
+  const reading = useRef(0);
   const checkIn = stage === "check" || stage === "ready";
   const isPrompt = checkIn || stage === "pick" || stage === "quiet";
-  const prompt = isPrompt
-    ? stage === "ready" && second
-      ? "Ready for the joke?"
-      : questions[stage]
-    : "";
+  const prompts = second
+    ? { ...questions, check: "What do you need?", ready: "Ready for the joke?" }
+    : questions;
+  const prompt = guide?.text ?? (isPrompt ? prompts[stage] : "");
   const back =
     stage === "quiet" && second ? quietBack : stage === "pick" ? "check" : !prompt ? "pick" : null;
-  const go = second ? "Go to the joke" : "Go to Story Words";
   const finishActivity = useCallback(() => setStage("ready"), []);
 
   function takeTime(from: "pick" | "ready") {
@@ -155,9 +182,35 @@ export function GuidedBreak({
     setStage("quiet");
   }
 
-  // Automatic speech belongs to entering a stage, never to a playback-state update.
+  const interrupt = useCallback(() => {
+    reading.current++;
+    window.clearTimeout(pendingPrompt.current);
+  }, []);
+
+  // Advance with the actual clip (including slower speech), never on a reading timer.
+  // If playback is unavailable the child can still read each line and use Next.
+  async function readPrompt() {
+    const run = reading.current;
+    if (!guide || !automatic || voice.isPlaying(prompt)) {
+      void voice.toggle(prompt);
+      return;
+    }
+    setNarrating(true);
+    let heard = false;
+    await voice.toggle(prompt, undefined, () => {
+      heard = true;
+    });
+    if (run !== reading.current || document.hidden) return;
+    if (!heard) {
+      setNarrating(false);
+      return;
+    }
+    const pause = line === intro.length - 1 ? 700 : 180;
+    pendingPrompt.current = window.setTimeout(() => setLine(line + 1), pause);
+  }
+
   const enter = useEffectEvent(() => {
-    if (!document.hidden && automatic && prompt && stage !== "quiet") void voice.toggle(prompt);
+    if (!document.hidden && automatic && prompt && stage !== "quiet") void readPrompt();
   });
 
   useEffect(() => {
@@ -166,30 +219,32 @@ export function GuidedBreak({
       viewport.current.scrollTop = 0;
       viewport.current.focus({ preventScroll: true });
     }
-    cancel();
-    // Leave room for the final sentence coin sound. Any tap takes priority.
-    if (stage === "check" && receipt) {
+  }, [stage]);
+
+  useEffect(() => {
+    // Leave room for the final sentence coin sound.
+    if (stage === "check" && receipt && line === 0) {
       pendingPrompt.current = window.setTimeout(() => enter(), 450);
-      return () => window.clearTimeout(pendingPrompt.current);
-    }
-    enter();
-    // Effect Events read the latest audio state without restarting the prompt.
+    } else enter();
+    return () => {
+      interrupt();
+      cancel();
+    };
+    // The effect event reads current playback state without restarting a line on play/stop.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stage, receipt, cancel]);
+  }, [stage, line, receipt, automatic, cancel, interrupt]);
 
   useEffect(() => {
     function onHidden() {
-      if (document.hidden) cancel();
+      if (document.hidden) {
+        interrupt();
+        setNarrating(false);
+        cancel();
+      }
     }
     document.addEventListener("visibilitychange", onHidden);
     return () => document.removeEventListener("visibilitychange", onHidden);
-  }, [cancel]);
-
-  function toggleAutomatic() {
-    voice.cancel();
-    setAutomatic(!automatic);
-    if (!automatic && prompt && stage !== "quiet") void voice.toggle(prompt);
-  }
+  }, [cancel, interrupt]);
 
   return (
     <section
@@ -198,8 +253,14 @@ export function GuidedBreak({
       data-reduce-motion={reduce || undefined}
       aria-label="Brain Break"
       onClickCapture={(event) => {
-        window.clearTimeout(pendingPrompt.current);
-        if (event.detail > 1 && performance.now() - entered.current < 380) event.stopPropagation();
+        if (event.detail > 1 && performance.now() - entered.current < 380) {
+          event.stopPropagation();
+          return;
+        }
+        if (event.target instanceof Element && event.target.closest("button")) {
+          interrupt();
+          if (guide) setNarrating(false);
+        }
       }}
     >
       <header className="gb-header">
@@ -230,7 +291,7 @@ export function GuidedBreak({
           type="button"
           aria-label="Automatic voice prompts"
           aria-pressed={automatic}
-          onClick={toggleAutomatic}
+          onClick={() => setAutomatic(!automatic)}
         >
           {automatic ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
         </button>
@@ -240,15 +301,19 @@ export function GuidedBreak({
         ref={viewport}
         tabIndex={-1}
         role="group"
-        aria-label={prompt || choices.find((choice) => choice.id === stage)?.label}
+        aria-label={
+          stage === "check"
+            ? "Brain Break"
+            : prompt || choices.find((choice) => choice.id === stage)?.label
+        }
         data-stage={stage}
       >
         {stage === "check" && <CoinReceipt label="Sentences" earned={receipt} />}
         {isPrompt ? (
           <div className={stage === "pick" ? "gb-menu" : "gb-panel"}>
             {checkIn && (
-              <div className="gb-characters" aria-hidden>
-                <img src={stage === "ready" ? ready : thinking} alt="" />
+              <div className="gb-characters" data-guide={guide?.name} aria-hidden>
+                <img src={guide?.art ?? (stage === "ready" ? ready : thinking)} alt="" />
                 <Sparkle className="gb-gold" fill="currentColor" />
                 <Sparkle className="gb-violet" fill="currentColor" />
                 <Sparkle className="gb-lilac" fill="currentColor" />
@@ -256,10 +321,41 @@ export function GuidedBreak({
             )}
             <div className="gb-copy">
               {stage === "quiet" && <img className="gb-sun" src={restingSun} alt="" />}
-              <div className="gb-question">
-                <Speaker voice={voice} text={prompt} primary />
-                <h2>{prompt}</h2>
-              </div>
+              {stage === "check" ? (
+                <div className="gb-check">
+                  <div className="gb-question" data-guide={guide?.name}>
+                    <ListenButton
+                      className="gb-speaker"
+                      ariaLabel={COPY.listen(prompt)}
+                      playing={voice.isPlaying(prompt)}
+                      onClick={() => void readPrompt()}
+                    />
+                    <h2 aria-live={automatic ? "off" : "polite"} aria-atomic="true">
+                      {guide && <span>{guide.name}</span>}
+                      {prompt}
+                    </h2>
+                  </div>
+                  {guide ? (
+                    <button
+                      type="button"
+                      className="gb-line"
+                      data-auto={(automatic && narrating) || undefined}
+                      onClick={() => setLine(line + 1)}
+                    >
+                      Next <ChevronRight aria-hidden />
+                    </button>
+                  ) : (
+                    <button type="button" className="gb-line" onClick={() => setLine(0)}>
+                      <RotateCcw aria-hidden /> {automatic ? "Listen again" : "Read again"}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="gb-question">
+                  <Speaker voice={voice} text={prompt} primary />
+                  <h2>{prompt}</h2>
+                </div>
+              )}
               {stage === "pick" ? (
                 <>
                   <BreakMenu choices={choices} voice={voice} onPick={setStage} />
@@ -277,18 +373,19 @@ export function GuidedBreak({
                   <div className="gb-answers">
                     <Answer
                       voice={voice}
-                      icon={second ? ArrowRight : BookOpen}
-                      text={stage === "check" ? go : "I’m ready"}
+                      icon={stage === "check" || second ? ArrowRight : BookOpen}
+                      text={stage === "check" ? "I’m ready to keep going" : "I’m ready"}
                       onChoose={onFinish}
                     />
                     {checkIn && (
                       <Answer
                         voice={voice}
                         icon={Pause}
-                        text={stage === "check" ? "Take a break" : "I need more time"}
+                        text={stage === "check" ? "I need a break" : "I need more time"}
                         onChoose={() => {
                           if (stage === "check") {
                             setReceipt(0);
+                            setLine(intro.length);
                             setStage("pick");
                           } else takeTime("ready");
                         }}

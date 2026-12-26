@@ -39,7 +39,11 @@ def main():
           window.addEventListener("storypros:coin-earned", e => awards.push(e.detail));
           const play = HTMLAudioElement.prototype.play;
           HTMLAudioElement.prototype.play = function(...args) {
-            this.addEventListener('playing', () => clips.push(this.currentSrc), {once: true});
+            this.addEventListener('ended', () => window.lastEnd = performance.now(), {once: true});
+            this.addEventListener('playing', () => {
+              window.questionGap = performance.now() - window.lastEnd;
+              clips.push(this.currentSrc);
+            }, {once: true});
             return play.apply(this, args);
           };""")
 
@@ -99,15 +103,34 @@ def main():
         }""")
         resume()
         stage("check")
-        hear("What do you need?", manual=False)
+        first = [
+            "You’ve been working really hard!",
+            "Sometimes my brain gets tired, and it gets harder to listen and think.",
+            "A little break can help your brain rest and get ready to learn again!",
+            "What does your brain need?",
+        ]
+        for i, prompt in enumerate(first):
+            hear(prompt, manual=False)
+            expect(page.locator(".gb-check h2")).to_contain_text(prompt)
+            assert page.evaluate("clips.length") == i + 1
+        assert page.evaluate("questionGap") >= 650
+        tap("Listen again")
+        expect(page.locator(".gb-check h2")).to_contain_text(first[0])
         tap("Automatic voice prompts")
-        hear("Take a break")
-        hear("Go to Story Words")
+        count = page.evaluate("clips.length")
+        for prompt in first[1:]:
+            tap("Next")
+            expect(page.locator(".gb-check h2")).to_contain_text(prompt)
+        assert page.evaluate("clips.length") == count
+        tap("Read again")
+        expect(page.locator(".gb-check h2")).to_contain_text(first[0])
+        hear("I need a break")
+        hear("I’m ready to keep going")
         stage("check")
-        fit("Go to Story Words", "Take a break")
-        tap("Take a break")
+        fit("I’m ready to keep going", "I need a break")
+        tap("I need a break")
         stage("pick")
-        assert len(page.evaluate("clips")) == 3
+        assert len(page.evaluate("clips")) == count + 2
         hear("Pick a break")
         games = ["Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance party with Daria"]
         fit(*games)
@@ -120,11 +143,12 @@ def main():
         # Two immediate taps at the same position are protected as a double-tap.
         button("Back to check-in").press("Enter")
         stage("check")
-        story_words("Go to Story Words")
+        expect(page.locator(".gb-check h2")).to_have_text(first[-1])
+        story_words("I’m ready to keep going")
 
         for i, name in enumerate(games):
             resume()
-            tap("Take a break")
+            tap("I need a break")
             tap(name)
             fit("Start")
             if i == 1:
@@ -166,7 +190,7 @@ def main():
                 page.goto(URL, wait_until="domcontentloaded")
                 tap("Keep going")
                 stage("check")
-                story_words("Go to Story Words")
+                story_words("I’m ready to keep going")
                 continue
             if i == 2:
                 tap("I need more time")
@@ -186,8 +210,11 @@ def main():
         resume(11)
         stage("check", 11)
         expect(button("Skip song")).to_have_count(0)
-        fit("Go to the joke", "Take a break")
-        joke("Go to the joke")
+        for prompt in ("Let’s check in with your brain again.", "How are you feeling?", "What do you need?"):
+            hear(prompt, manual=False)
+            expect(page.locator(".gb-check h2")).to_contain_text(prompt)
+        fit("I’m ready to keep going", "I need a break")
+        joke("I’m ready to keep going")
 
         activities = {
             "memory": "Memory cards with Dan",
@@ -195,7 +222,7 @@ def main():
             "paint": "Painting with Daria",
         }
         resume(11)
-        tap("Take a break")
+        tap("I need a break")
         stage("pick", 11)
         fit(*activities.values(), "Quiet time")
         for name in (*activities.values(), "Quiet time"):
@@ -215,7 +242,7 @@ def main():
 
         for activity, name in activities.items():
             resume(11)
-            tap("Take a break")
+            tap("I need a break")
             tap(name)
             stage(activity, 11)
             fit("Start")

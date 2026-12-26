@@ -270,10 +270,10 @@ def main():
         assert page.evaluate("awards") == [5, *([4] * 6), 6, *([2] * 6), 3]
         assert page.evaluate("bells") == 2
         button("Finish").tap()
-        expect(button("Take a break")).to_be_visible()
+        expect(button("I need a break")).to_be_visible()
         receipt(0)
         # The separate welcome used to be missed by jumping straight to vocabulary.
-        button("Go to Story Words").tap()
+        button("I’m ready to keep going").tap()
         expect(page.get_by_text("Let’s learn three words.", exact=True)).to_be_visible()
         for name in ("Hear bandage", "Hear paper airplane", "Hear calm", "Start"):
             expect(button(name)).to_be_in_viewport(ratio=1)
