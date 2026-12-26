@@ -51,6 +51,7 @@ import { PaperCutWords } from "./storyWords/PaperCutWords";
 import { hasPaperCutWords } from "./storyWords/lesson";
 import { VocabularyQuizPhase } from "./VocabularyQuizPhase";
 import { SentenceBuilderPhase } from "./SentenceBuilderPhase";
+import { SentenceWelcome } from "./SentenceWelcome";
 import { BrainBreakPhase } from "./BrainBreakPhase";
 import { DelayedRetellPhase } from "./DelayedRetellPhase";
 import { RetellCheckPhase } from "./RetellCheckPhase";
@@ -292,6 +293,18 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     }
     if (guidedOrder) {
       return <PaperCutOrder {...phaseProps} intro={currentPhase === "intro-sequencing"} />;
+    }
+    if (
+      currentPhase === "intro-sentences" &&
+      storyData.id === "dan-and-the-paper-cut" &&
+      storyData.target_connective === "because"
+    ) {
+      return (
+        <SentenceWelcome
+          {...phaseProps}
+          wordsComplete={phaseResults.some((r) => r.phase === "vocab-quiz" && r.completed)}
+        />
+      );
     }
     const intro = currentPhase ? SECTION_INTROS[currentPhase] : undefined;
     if (intro) {

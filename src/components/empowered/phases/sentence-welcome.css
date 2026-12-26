@@ -1,0 +1,194 @@
+/* Keep the vocabulary header, coin balance and Start control in familiar colours. */
+.sentence-previous {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(15px, 2.2cqw, 22px);
+  gap: clamp(5px, 1cqw, 12px);
+  font-weight: 730;
+}
+.sentence-previous svg {
+  width: 1.28em;
+  height: 1.28em;
+  padding: 3px;
+  color: #104c43;
+  background: #97efd2;
+  border-radius: 50%;
+}
+.sentence-scroll {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  padding: 2cqh 4cqw;
+}
+.sentence-sheet {
+  margin: auto;
+  width: min(100%, 850px);
+  display: grid;
+  grid-template-areas: "title" "example" "prompt" "start";
+  align-items: center;
+  gap: clamp(14px, 3.1cqh, 32px);
+  text-align: center;
+}
+.sentence-sheet h1 {
+  grid-area: title;
+  color: #4a1982;
+  font-size: min(9.6cqw, 6.9cqh, 58px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.14;
+  text-wrap: balance;
+}
+.sentence-example {
+  grid-area: example;
+  min-width: 0;
+  border-radius: clamp(24px, 4cqw, 38px);
+  background: white;
+  border: 2px solid #eae2f7;
+  box-shadow:
+    0 6px 0 #4020650f,
+    0 12px 28px #40206509;
+  overflow: hidden;
+}
+.sentence-sky {
+  position: relative;
+  container-type: size;
+  height: min(39cqh, 60cqw, 338px);
+  overflow: hidden;
+  background: linear-gradient(140deg, #e4dcff, #f0e7ff 54%, #fff0d9);
+}
+.sentence-clouds {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #ffffff99;
+}
+.sentence-sky .sentence-daria {
+  position: absolute;
+  inset: 5% auto 0 28%;
+  transform: translateX(-50%);
+  width: min(50%, 93cqh);
+  height: 95%;
+  object-fit: cover;
+  object-position: top;
+}
+.sentence-sky .sentence-plane {
+  position: absolute;
+  width: 31%;
+  height: 53%;
+  left: 60%;
+  top: 8%;
+  filter: drop-shadow(0 7px 6px #63409129);
+}
+.sentence-flight {
+  position: absolute;
+  top: 48%;
+  left: 42%;
+  width: 27%;
+  height: 47%;
+  stroke: #8054b8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 6 10;
+}
+.sentence-glint {
+  position: absolute;
+  width: 4.2%;
+  height: auto;
+  color: #ffbd23;
+  left: 49%;
+  top: 11%;
+}
+.sentence-glint:last-child {
+  left: 87%;
+  top: 56%;
+  width: 3.3%;
+  color: #ad7beb;
+}
+.sentence-caption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3cqh, 30px) 3cqw;
+  gap: clamp(12px, 2cqw, 22px);
+  font-weight: 700;
+  font-size: clamp(17px, 3.05cqw, 32px);
+  line-height: 1.42;
+  letter-spacing: -0.018em;
+  text-align: left;
+}
+.sentence-caption p {
+  text-wrap: balance;
+}
+.sentence-caption p > span {
+  display: inline-block;
+}
+.sentence-caption mark {
+  background: linear-gradient(transparent 46%, #ffe173 46% 93%, transparent 93%);
+}
+.sentence-task {
+  grid-area: prompt;
+  font-weight: 625;
+  font-size: clamp(17px, 2.8cqw, 26px);
+}
+.sentence-sheet .sw-nav {
+  grid-area: start;
+  padding: 0 0 6px;
+}
+.sentence-sheet .sw-nav button {
+  width: min(100%, 450px);
+}
+.sentence-sheet .sw-nav svg {
+  color: #ffdc43;
+  stroke-width: 3.2;
+}
+@container words (max-width: 699px) {
+  .sentence-caption {
+    font-size: min(5.15cqw, 24px);
+  }
+}
+@container (max-aspect-ratio: 2/1) {
+  .sentence-flight {
+    left: 39%;
+    width: 29%;
+    height: 40%;
+    stroke-width: 2;
+    stroke-dasharray: 3 6;
+  }
+}
+@container words (max-height: 640px) {
+  .sentence-sheet {
+    gap: 10px;
+  }
+  .sentence-sky {
+    height: min(33cqh, 58cqw);
+  }
+  .sentence-caption {
+    padding-block: 10px;
+  }
+}
+@container words (max-height: 600px) and (orientation: landscape) {
+  .sentence-sheet {
+    grid-template-columns: 1.2fr 1fr;
+    grid-template-areas: "example title" "example prompt" "example start";
+    row-gap: 8px;
+    column-gap: 3cqw;
+  }
+  .sentence-sheet h1 {
+    font-size: min(5.1cqw, 9.5cqh);
+  }
+  .sentence-sky {
+    height: min(36cqh, 23cqw);
+  }
+  .sentence-caption {
+    font-size: clamp(15px, 2.65cqw, 22px);
+    padding: 10px;
+    gap: 9px;
+  }
+  .sentence-task {
+    text-wrap: balance;
+    font-size: clamp(16px, 2.4cqw, 22px);
+  }
+}
