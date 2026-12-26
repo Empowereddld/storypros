@@ -56,6 +56,8 @@ import { SentenceWelcome } from "./SentenceWelcome";
 import { BrainBreakPhase } from "./BrainBreakPhase";
 import { DelayedRetellPhase } from "./DelayedRetellPhase";
 import { RetellCheckPhase } from "./RetellCheckPhase";
+import { PaperCutRetell } from "./retell/PaperCutRetell";
+import { hasPaperCutRetell } from "./retell/lesson";
 import { PhonologicalPhase } from "./PhonologicalPhase";
 import { hasPaperCutRhymes } from "./rhyme-time/lesson";
 import { RhymeRecap } from "./rhyme-time/PaperCutRhymes";
@@ -334,6 +336,18 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           previousEarned={rhymeAward}
           onContinue={() => setRhymeAward(undefined)}
         />
+      );
+    }
+    // One mounted session across the two phases. The checkpoint still stores
+    // only ordinary phase results. Resuming Story Check never requires audio.
+    if (
+      (currentPhase === "intro-retell" ||
+        currentPhase === "delayed-retell" ||
+        currentPhase === "retell-check") &&
+      hasPaperCutRetell(storyData)
+    ) {
+      return (
+        <PaperCutRetell key={childId + ":" + storyData.id} {...phaseProps} phase={currentPhase} />
       );
     }
     const intro = currentPhase ? SECTION_INTROS[currentPhase] : undefined;

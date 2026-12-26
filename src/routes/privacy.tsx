@@ -66,8 +66,17 @@ function PrivacyPage() {
           Created while your child plays: stories completed, answers to in-story questions, scores
           by skill area, time spent on activities, play streaks, and in-app rewards. This data
           exists to show you how your child's language skills are developing. That is the product.
-          During the beta, voice recordings your child makes while retelling a story stay on your
-          device and are not sent to us or saved.
+        </p>
+        <p>
+          Recording a retell is optional. During the beta, Story Pros keeps audio temporarily in
+          memory on your device and never uploads it or saves it to a child’s profile. In Dan and
+          the Paper Cut, you can replay the story and any recorded additions through Story Check.
+          Leaving the activity or reloading the page clears the temporary recordings.
+        </p>
+        <p>
+          In Story Check, a grown-up can choose to download a copy after a Grown-Up Check. That file
+          stays wherever you save it, which may include synced or backed-up folders. You can delete
+          the file there. Closing Story Pros or deleting your account won’t delete it.
         </p>
         <p>
           Automatically: basic technical data needed to run the service, such as browser type and

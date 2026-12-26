@@ -34,10 +34,12 @@ interface ParentGateProps {
   children: ReactNode;
   onCancel: () => void;
   message?: string;
+  /** Require a new challenge without opening other gated areas. */
+  singleUse?: boolean;
 }
 
-export function ParentGate({ children, onCancel, message }: ParentGateProps) {
-  const [passed, setPassed] = useState(isGateOpen);
+export function ParentGate({ children, onCancel, message, singleUse }: ParentGateProps) {
+  const [passed, setPassed] = useState(() => !singleUse && isGateOpen());
   const [challenge, setChallenge] = useState(makeChallenge);
   const [entry, setEntry] = useState("");
   const [shake, setShake] = useState(false);
@@ -53,7 +55,7 @@ export function ParentGate({ children, onCancel, message }: ParentGateProps) {
 
     if (next.length === answer.length) {
       if (next === answer) {
-        openGate();
+        if (!singleUse) openGate();
         setPassed(true);
       } else {
         setShake(true);

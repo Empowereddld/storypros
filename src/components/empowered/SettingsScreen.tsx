@@ -616,7 +616,8 @@ function DeleteAccountSection({
         <section className="rounded-[30px] border border-accent/60 bg-card/92 p-5 shadow-soft">
           <p className="text-[15px] font-semibold leading-relaxed text-ink">
             Deleting your account removes your profile, your children's profiles, their progress,
-            and any saved voice recordings.
+            and any voice recordings stored in your account. You’ll need to delete downloaded
+            recordings from the folder where you saved them.
           </p>
           <p className="mt-3 text-[15px] font-semibold leading-relaxed text-ink-soft">
             We’ll delete your account and the data linked to it within 30 days of your request.
@@ -649,7 +650,7 @@ function DeleteAccountSection({
                 className="rounded-[24px] border border-destructive/30 bg-card p-4 shadow-card"
               >
                 <p className="text-sm font-extrabold text-ink">
-                  Delete all saved recordings? This can't be undone.
+                  Delete recordings saved in your account? This can't be undone.
                 </p>
                 <div className="mt-3 flex gap-2">
                   <button
