@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
-import highFive from "@/assets/dan-daria-highfive.webp";
+import { hasPaperCutRhymes } from "./rhyme-time/lesson";
+import { PaperCutRhymes } from "./rhyme-time/PaperCutRhymes";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
 import { TactileButton } from "../TactileButton";
@@ -15,14 +15,45 @@ import { COIN_ECONOMY } from "@/services/coinEconomy";
 
 type FeedbackState = { type: "none" } | { type: "correct" } | { type: "wrong" };
 
-export function PhonologicalPhase({
+export function PhonologicalPhase(props: StoryPhaseProps) {
+  const { storyData, onComplete } = props;
+  const guided = hasPaperCutRhymes(storyData);
+
+  function finish(attempts: ActivityAttempt[]) {
+    const earned = earnCoins({
+      storyId: storyData.id,
+      activity: "sounds",
+      amount: COIN_ECONOMY.sounds.completion,
+      label: guided ? "Rhyme Time complete!" : "Sound Play complete!",
+    });
+    const count = storyData.phonological_items.length;
+    const firstCorrect = attempts.filter((a) => a.attempt_number === 1 && a.is_correct).length;
+    onComplete(
+      {
+        phase: "phonological",
+        attempts,
+        first_attempt_accuracy: count ? firstCorrect / count : 0,
+        completed: true,
+      },
+      earned,
+    );
+  }
+
+  return guided ? (
+    <PaperCutRhymes {...props} onFinish={finish} />
+  ) : (
+    <SoundQuestions {...props} onFinish={finish} />
+  );
+}
+
+function SoundQuestions({
   storyData,
   previousEarned,
-  onComplete,
+  onFinish,
   onClose,
   ttsSpeed = "normal",
   childId = "demo",
-}: StoryPhaseProps) {
+}: StoryPhaseProps & { onFinish: (attempts: ActivityAttempt[]) => void }) {
   const items = storyData.phonological_items;
   const [questionIndex, setQuestionIndex] = useState(0);
   useDevSubSteps(items.length, questionIndex, setQuestionIndex, "item");
@@ -73,24 +104,7 @@ export function PhonologicalPhase({
   function handleContinue() {
     if (feedback.type === "correct") {
       if (questionIndex + 1 >= items.length) {
-        const earned = earnCoins({
-          storyId: storyData.id,
-          activity: "sounds",
-          amount: COIN_ECONOMY.sounds.completion,
-          label: "Sound Play complete!",
-        });
-        const firstAttempts = attempts.filter((attempt) => attempt.attempt_number === 1);
-        const correctFirst = firstAttempts.filter((attempt) => attempt.is_correct).length;
-        const accuracy = items.length > 0 ? correctFirst / items.length : 0;
-        onComplete(
-          {
-            phase: "phonological",
-            attempts: [...attempts],
-            first_attempt_accuracy: accuracy,
-            completed: true,
-          },
-          earned,
-        );
+        onFinish(attempts);
         return;
       }
 
@@ -172,22 +186,9 @@ export function PhonologicalPhase({
           {/* Header / Question Area */}
           <section className="shrink-0 pb-2 pt-3 text-center sm:pb-3 sm:pt-4">
             <div className="flex justify-center">
-              {storyData.id === "dan-and-the-paper-cut" && jokeReward ? (
-                <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
-                  <img
-                    src={highFive}
-                    className="h-10 w-12 object-contain sm:h-12"
-                    alt="Dan and Daria high-five."
-                  />
-                  <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1">
-                    <Check aria-hidden size={17} /> Joke Time
-                  </span>
-                </div>
-              ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-[18px] bg-accent text-primary sm:h-12 sm:w-12">
-                  <SoundIcon />
-                </span>
-              )}
+              <span className="flex h-10 w-10 items-center justify-center rounded-[18px] bg-accent text-primary sm:h-12 sm:w-12">
+                <SoundIcon />
+              </span>
             </div>
             <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">
               {typeLabel}

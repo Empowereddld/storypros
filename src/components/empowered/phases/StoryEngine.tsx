@@ -57,6 +57,8 @@ import { BrainBreakPhase } from "./BrainBreakPhase";
 import { DelayedRetellPhase } from "./DelayedRetellPhase";
 import { RetellCheckPhase } from "./RetellCheckPhase";
 import { PhonologicalPhase } from "./PhonologicalPhase";
+import { hasPaperCutRhymes } from "./rhyme-time/lesson";
+import { RhymeRecap } from "./rhyme-time/PaperCutRhymes";
 import { PaperCutJoke } from "./joke-time/PaperCutJoke";
 import { JokePhase } from "./JokePhase";
 import { PersonalConnectionPhase } from "./PersonalConnectionPhase";
@@ -158,6 +160,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   const [phaseIndex, setPhaseIndex] = useState(0);
   const [previousEarned, setPreviousEarned] = useState(0);
+  const [rhymeAward, setRhymeAward] = useState<number>();
   const [phaseResults, setPhaseResults] = useState<PhaseResult[]>([]);
   const [paperPlanesEarned, setPaperPlanesEarned] = useState(0);
   const [totalPaperPlanes, setTotalPaperPlanes] = useState(getPaperPlanes());
@@ -230,7 +233,11 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         saveCheckpoint(childId, storyData.id, nextIdx, updated, undefined, nextWords);
       }
 
-      setPreviousEarned(award);
+      // The recap is only shown on a live finish, never on resume. Zero is a
+      // completed replay, distinct from an absent recap or an unearned bonus.
+      const recap = result.phase === "phonological" && hasPaperCutRhymes(storyData);
+      setRhymeAward(recap ? award : undefined);
+      setPreviousEarned(recap ? 0 : award);
       // Word cards are individual items. The retell check starts with its own voice prompt.
       if (
         award > 0 &&
@@ -242,7 +249,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
       }
       setPhaseIndex(nextIdx);
     },
-    [phaseResults, phaseIndex, storyData.id, onFinish, childId],
+    [phaseResults, phaseIndex, storyData, onFinish, childId],
   );
 
   const handleClose = useCallback(() => {
@@ -320,6 +327,15 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     ) {
       return <PaperCutJoke {...phaseProps} phase={currentPhase} />;
     }
+    if (currentPhase === "intro-retell" && rhymeAward !== undefined) {
+      return (
+        <RhymeRecap
+          {...phaseProps}
+          previousEarned={rhymeAward}
+          onContinue={() => setRhymeAward(undefined)}
+        />
+      );
+    }
     const intro = currentPhase ? SECTION_INTROS[currentPhase] : undefined;
     if (intro) {
       return (
@@ -389,7 +405,10 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   // -- Resume prompt --
   if (showResumePrompt && checkpoint) {
     const nextPhase = PHASE_ORDER[Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1)];
-    const nextLabel = PHASE_LABELS[nextPhase] ?? "where you left off";
+    const nextLabel =
+      nextPhase === "phonological" && hasPaperCutRhymes(storyData)
+        ? "Rhyme Time"
+        : (PHASE_LABELS[nextPhase] ?? "where you left off");
     const done = checkpoint.phaseIndex;
     const total = PHASE_ORDER.length - 1; // story-complete isn't a playable step
     const percent = Math.round((done / total) * 100);
@@ -481,6 +500,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           onChange={(i: number) => {
             setWordProgress(undefined);
             setPreviousEarned(0);
+            setRhymeAward(undefined);
             setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)));
           }}
         />
