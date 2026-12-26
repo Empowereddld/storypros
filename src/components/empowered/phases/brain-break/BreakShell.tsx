@@ -15,6 +15,7 @@ interface BreakShellProps {
   buddy: Buddy;
   buddyImage?: string;
   startImage?: string;
+  guide?: { instruction: string; example?: React.ReactNode };
   layout?: "side" | "centre";
   seconds: number;
   onDone: () => void;
@@ -35,6 +36,7 @@ export function BreakShell({
   buddy,
   buddyImage,
   startImage,
+  guide,
   layout = "side",
   seconds,
   onDone,
@@ -42,7 +44,7 @@ export function BreakShell({
   children,
 }: BreakShellProps) {
   const timer = useBreakTimer(seconds);
-  const { toggle } = useListen(ttsSpeed);
+  const { toggle, isPlaying, cancel } = useListen(ttsSpeed);
   const [bubble, setBubble] = useState<string>(COPY.idleBubble);
   const [reacting, setReacting] = useState(false);
   const [bursts, setBursts] = useState(0);
@@ -66,10 +68,14 @@ export function BreakShell({
 
   useEffect(() => {
     if (!timer.finished) return;
+    if (guide) {
+      onDone();
+      return;
+    }
     setTimesUp(true);
     const timeout = window.setTimeout(onDone, 1200);
     return () => window.clearTimeout(timeout);
-  }, [timer.finished, onDone]);
+  }, [timer.finished, onDone, guide]);
 
   return (
     <div
@@ -81,13 +87,32 @@ export function BreakShell({
           <h1 className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight text-primary sm:text-2xl">
             {title}
           </h1>
-          <AudioButton
-            ariaLabel={COPY.listen(titleAudioText)}
-            onClick={() => void toggle(titleAudioText)}
-            size="sm"
-            className="min-h-14 min-w-14"
-          />
-          {timer.running && (
+          {guide && timer.running ? (
+            <button type="button" className="gb-done" onClick={onDone}>
+              {COPY.done}
+            </button>
+          ) : (
+            <AudioButton
+              ariaLabel={COPY.listen(titleAudioText)}
+              onClick={() => void toggle(titleAudioText)}
+              playing={guide && isPlaying(titleAudioText)}
+              size="sm"
+              className="min-h-14 min-w-14"
+            />
+          )}
+          {guide && timer.running && (
+            <div
+              className="gb-time"
+              role="progressbar"
+              aria-label="Break time left"
+              aria-valuemin={0}
+              aria-valuemax={seconds}
+              aria-valuenow={timer.secondsLeft}
+            >
+              <div style={{ width: `${(100 * timer.secondsLeft) / seconds}%` }} />
+            </div>
+          )}
+          {!guide && timer.running && (
             <span className="rounded-full bg-secondary px-4 py-2 font-display text-xl font-extrabold text-primary">
               {timer.secondsLeft}s
             </span>
@@ -159,7 +184,27 @@ export function BreakShell({
                     </span>
                   )
                 )}
-                <TactileButton fullWidth={false} onClick={timer.start}>
+                {guide && (
+                  <div className="gb-guide">
+                    {guide.example}
+                    <div>
+                      <ListenButton
+                        playing={isPlaying(guide.instruction)}
+                        ariaLabel={COPY.listen(guide.instruction)}
+                        onClick={() => void toggle(guide.instruction)}
+                        size="md"
+                      />
+                      {guide.instruction}
+                    </div>
+                  </div>
+                )}
+                <TactileButton
+                  fullWidth={false}
+                  onClick={() => {
+                    if (guide) cancel();
+                    timer.start();
+                  }}
+                >
                   {COPY.start}
                 </TactileButton>
               </>
@@ -188,7 +233,7 @@ export function BreakShell({
             )}
           </div>
         </div>
-        {timer.running && (
+        {timer.running && !guide && (
           <button
             type="button"
             onClick={onDone}

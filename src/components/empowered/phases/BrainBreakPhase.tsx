@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────
  * Brain Check-In
  *
- * The Paper Cut's first break opens directly on a check-in.
- * Other breaks still use the original song introduction.
+ * Both Paper Cut breaks open directly on a check-in.
+ * Other stories still use the original song introduction.
  * The child chooses:
  *   • keep going (brain is focused)
  *   • a quick break, from a set that depends on
@@ -10,7 +10,7 @@
  *       "breaks" (after sequencing): tic-tac-toe
  *         with Dan, jumping jacks with Ming, dance
  *         party with Daria
- *       "games" (after the word quiz): memory cards
+ *       "games" (after sentences): memory cards
  *         with Dan, frog hops with Ming, painting
  *         with Daria
  * After a break, the child returns to the lesson.
@@ -83,9 +83,11 @@ export function BrainBreakPhase({
     });
   }, [onComplete, variant]);
 
-  if (storyData.id === "dan-and-the-paper-cut" && variant === "breaks") {
+  if (storyData.id === "dan-and-the-paper-cut") {
     return (
       <GuidedBreak
+        next={variant === "games" ? "joke" : "story-words"}
+        previousEarned={variant === "games" ? previousEarned : 0}
         choices={choices}
         move={move}
         ttsSpeed={ttsSpeed}

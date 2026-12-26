@@ -1,7 +1,7 @@
 """Run with python scripts/brain-break.test.py <local port> against a local preview.
 
 Use a disposable preview child. Block all writes and external requests, including
-the two hosted videos. Verify the requested videos and their poster fallbacks.
+hosted videos. Exercise both check-ins, their activities and the next sections.
 """
 import hashlib
 import shutil
@@ -60,9 +60,9 @@ def main():
             page.goto(URL, wait_until="domcontentloaded")
             tap("Keep going")
 
-        def stage(name):
+        def stage(name, phase=5):
             expect(page.locator(".gb-viewport")).to_have_attribute("data-stage", name)
-            assert checkpoint()["phaseIndex"] == 5
+            assert checkpoint()["phaseIndex"] == phase
             assert page.evaluate("awards") == []
 
         def fit(*names):
@@ -173,12 +173,91 @@ def main():
                 stage("quiet")
             story_words("I’m ready")
 
+        def joke(action):
+            tap(action)
+            expect(page.get_by_role("heading", name="Joke", exact=True)).to_be_visible()
+            result = checkpoint()
+            assert result["phaseIndex"] == 12
+            assert [r["phase"] for r in result["phaseResults"]] == ["brain-break-2"]
+            assert result["phaseResults"][0]["attempts"] == []
+            assert page.evaluate("awards") == []
+
         resume(11)
-        expect(button("Skip song")).to_be_visible()
-        expect(page.locator(".guided-break")).to_have_count(0)
+        stage("check", 11)
+        expect(button("Skip song")).to_have_count(0)
+        fit("Go to the joke", "Take a break")
+        joke("Go to the joke")
+
+        activities = {
+            "memory": "Memory cards with Dan",
+            "movement": "Frog hops with Ming",
+            "paint": "Painting with Daria",
+        }
+        resume(11)
+        tap("Take a break")
+        stage("pick", 11)
+        fit(*activities.values(), "Quiet time")
+        for name in (*activities.values(), "Quiet time"):
+            expect(button("Listen: " + name)).to_be_visible()
+        tap(activities["memory"])
+        tap("Back to break choices")
+        stage("pick", 11)
+        # The whole-story progress bar stays mounted, including during quiet time.
+        timer = page.locator(".guided-break").get_by_role("progressbar")
+        tap("Quiet time")
+        stage("quiet", 11)
+        expect(timer).to_have_count(0)
+        page.clock.fast_forward(180_000)
+        stage("quiet", 11)
+        fit("I’m ready")
+        joke("I’m ready")
+
+        for activity, name in activities.items():
+            resume(11)
+            tap("Take a break")
+            tap(name)
+            stage(activity, 11)
+            fit("Start")
+            tap("Start")
+            expect(timer).to_be_visible()
+            fit("I'm done")
+            if activity == "memory":
+                cards = page.locator('button[aria-label^="Card "]')
+                expect(cards).to_have_count(6)
+                pairs = {}
+                for card in cards.all():
+                    picture = card.locator("img").get_attribute("src")
+                    pairs.setdefault(picture, []).append(card.get_attribute("aria-label"))
+                assert len(pairs) == 3
+                for remaining, (a, b) in zip([4, 2, 0], pairs.values()):
+                    tap(a)
+                    expect(page.locator('button[aria-label^="Card "][aria-pressed="true"]')).to_have_count(1)
+                    tap(b)
+                    expect(cards).to_have_count(remaining)
+                tap("Play again")
+                expect(cards).to_have_count(6)
+            elif activity == "movement":
+                expect(page.locator(".break-play-area video, .break-play-area img")).to_be_visible()
+                # Reach the end of the minute even when only Ming's pose is available.
+                page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
+            else:
+                expect(page.locator(".guided-break canvas")).to_be_visible()
+            if activity != "movement":
+                tap("I'm done")
+            stage("ready", 11)
+            expect(page.get_by_role("heading", name="Ready for the joke?", exact=True)).to_be_visible()
+            expect(button("I said it. Let's go!")).to_have_count(0)
+            fit("I’m ready", "I need more time")
+            if activity == "paint":
+                tap("I need more time")
+                stage("quiet", 11)
+                page.clock.fast_forward(180_000)
+                stage("quiet", 11)
+            joke("I’m ready")
+
         assert not errors, errors
         browser.close()
-        print("First Brain Break, audio, all three games, checkpoints and second break passed.")
+        print("Both Brain Breaks, six activities, quiet time, audio and checkpoints passed.")
 
 
 if __name__ == "__main__":
