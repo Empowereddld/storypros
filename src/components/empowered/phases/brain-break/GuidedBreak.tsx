@@ -412,6 +412,7 @@ export function GuidedBreak({
         ) : (
           <LegacyActivityStage
             id={stage}
+            automatic={automatic}
             onDone={finishActivity}
             ttsSpeed={ttsSpeed}
             guided={second}

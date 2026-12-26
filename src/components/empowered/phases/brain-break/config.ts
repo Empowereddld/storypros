@@ -27,18 +27,6 @@ export const COPY = {
   movementEarly: "Keep going!",
   movementLate: "Almost there!",
   danceHalfway: "You're halfway there! Keep dancing!",
-  tictactoe: {
-    title: "Tic-tac-toe with Dan",
-    yourTurn: "Your turn!",
-    youWon: "You won!",
-    danWon: "Dan won!",
-    tie: "It's a tie!",
-    tally: (you: number, dan: number) => `You ${you} · Dan ${dan}`,
-    square: (index: number, cell: string | null) => `Square ${index + 1}${cell ? `, ${cell}` : ""}`,
-    youCheer: "You won! Nice game!",
-    danCheer: "Nice round! Let's play again!",
-    tieCheer: "A tie! Great game!",
-  },
   memory: {
     title: "Memory cards with Dan",
     pairs: (count: number) => `Pairs: ${count}`,
@@ -67,10 +55,34 @@ export const COPY = {
 } as const;
 
 export const CHOICE_CARDS = {
-  tictactoe: { id: "tictactoe", activity: "tictactoe", emoji: "⭕", label: "Tic-tac-toe with Dan", art: "break-dan-tictactoe" },
-  dance: { id: "dance", activity: "dance", emoji: "💃", label: "Dance party with Daria", art: "break-daria-dance" },
-  memory: { id: "memory", activity: "memory", emoji: "🃏", label: "Memory cards with Dan", art: "break-dan-memory" },
-  paint: { id: "paint", activity: "colouring", emoji: "🎨", label: "Painting with Daria", art: "break-daria-paint" },
+  tictactoe: {
+    id: "tictactoe",
+    activity: "tictactoe",
+    emoji: "⭕",
+    label: "Tic-tac-toe with Dan",
+    art: "break-dan-tictactoe",
+  },
+  dance: {
+    id: "dance",
+    activity: "dance",
+    emoji: "💃",
+    label: "Dance party with Daria",
+    art: "break-daria-dance",
+  },
+  memory: {
+    id: "memory",
+    activity: "memory",
+    emoji: "🃏",
+    label: "Memory cards with Dan",
+    art: "break-dan-memory",
+  },
+  paint: {
+    id: "paint",
+    activity: "colouring",
+    emoji: "🎨",
+    label: "Painting with Daria",
+    art: "break-daria-paint",
+  },
 } as const;
 
 export type ActivityId = "tictactoe" | "movement" | "dance" | "memory" | "colouring";
@@ -92,4 +104,3 @@ export const DANCE_SONG_URL: string | null = null;
 export const CHECK_IN_SONG_URL: string | null = null;
 
 export type Move = (typeof MOVES)[number];
-

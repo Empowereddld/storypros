@@ -1,0 +1,739 @@
+/* Size the game against the space left by the story or Playground header. */
+.guided-break .gb-viewport[data-stage="tictactoe"] {
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+.ttt {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: clamp(480px, 90dvh, 780px);
+  color: #2d1c4d;
+  font: 500 16px/1.25 var(--font-sans);
+  color-scheme: light;
+  background:
+    radial-gradient(ellipse at 12% 0%, #fff 0, transparent 73%),
+    linear-gradient(140deg, #f9f5ff, #f3efff);
+}
+.ttt-playground {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+.gb-viewport > .ttt,
+.ttt-playground > .ttt {
+  height: 100%;
+  flex: none;
+}
+.ttt button {
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.ttt button:focus-visible {
+  outline: 3px solid #1954cc;
+  outline-offset: 3px;
+}
+.ttt-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  background: linear-gradient(118deg, #2a194c, #48216f);
+  color: white;
+  font-size: clamp(16px, 3.8vw, 27px);
+  font-weight: 800;
+}
+.ttt-heading h2 {
+  flex: 1;
+  text-align: center;
+  letter-spacing: -0.03em;
+}
+.ttt-heading button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  font-size: 17px;
+  border-radius: 28px;
+  background: #ffffff1a;
+  border: 1px solid #ffffff5c;
+}
+.ttt .ttt-heading button:focus-visible {
+  outline: 3px solid #ffde67;
+}
+.ttt-heading button span {
+  display: none;
+}
+@media (min-width: 680px) {
+  .ttt-heading {
+    padding: 8px 14px;
+  }
+  .ttt-heading button:has(span) {
+    padding: 0 14px;
+  }
+  .ttt-heading button span {
+    display: inline;
+  }
+}
+.ttt-area {
+  flex: 1;
+  min-height: 0;
+  container: game / size;
+  overflow: auto;
+}
+.ttt-layout {
+  --gap: clamp(10px, 2.1cqh, 17px);
+  --action: clamp(44px, 8cqh, 56px);
+  --size: min(92cqw, 48cqh, 490px);
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--gap);
+  padding: 12px min(4cqw, 17px) 18px;
+}
+.ttt-guide,
+.ttt-side {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 530px;
+}
+.ttt-guide {
+  justify-content: center;
+  gap: 7px;
+}
+.ttt-character {
+  position: relative;
+  flex: none;
+  width: min(38cqw, 20cqh, 222px);
+  aspect-ratio: 1;
+}
+.ttt-portrait {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 46% 46% / 0 0 26% 26%;
+}
+.ttt-portrait::before {
+  content: "";
+  position: absolute;
+  background: linear-gradient(148deg, #ffe38c 7%, #fff5d0 95%);
+  inset: 13% 2% 0;
+  border-radius: 50% 50% 35% 35% / 63% 62% 39% 38%;
+}
+.ttt-face {
+  position: absolute;
+  inset: 0;
+  background: url("../../../../../assets/brain-breaks/tic-tac-toe-dan.webp") no-repeat 0 0/300% 200%;
+  clip-path: inset(0 0 4%);
+  transform: translateY(4%);
+}
+.ttt-face[data-pose="you"] {
+  background-position: 50% 0;
+}
+.ttt-face[data-pose="thinking"] {
+  background-position: 100% 0;
+  clip-path: inset(0 0 4% 5%);
+}
+.ttt-face[data-pose="win"] {
+  background-position: 0 100%;
+}
+.ttt-face[data-pose="dan"] {
+  background-position: 50% 100%;
+}
+.ttt-face[data-pose="tie"] {
+  background-position: 100% 100%;
+}
+.ttt-character svg {
+  position: absolute;
+  color: #ffb508;
+  width: 11%;
+  height: 11%;
+  top: 13%;
+  right: 1%;
+}
+.ttt-character svg:nth-of-type(2) {
+  width: 8%;
+  top: 6%;
+  left: 3%;
+  color: #aa78fa;
+  transform: rotate(12deg);
+}
+.ttt-character svg:nth-of-type(3) {
+  width: 5%;
+  top: 53%;
+  right: -2%;
+  color: #9872e9;
+}
+.ttt-call {
+  position: relative;
+  min-height: min(110px, 18cqh);
+  border-radius: 24px;
+  border: 2px solid #e0cef9;
+  box-shadow: 0 4px #e9e0f6;
+  background: #fff;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 10px 6px 10px 13px;
+  gap: 2px;
+}
+.ttt-call::before {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: -8px;
+  width: 13px;
+  height: 13px;
+  border: solid #e0cef9;
+  border-width: 2px 0 0 2px;
+  background: white;
+  transform: rotate(-45deg);
+}
+.ttt-call > div {
+  flex: 1;
+}
+.ttt-call strong {
+  display: block;
+  font-size: clamp(18px, 5.55cqw, 29px);
+  font-weight: 830;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.ttt-call div > span {
+  font-size: clamp(16px, 4.3cqw, 20px);
+  display: block;
+  margin-top: 6px;
+  font-weight: 550;
+  color: #503d6a;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.ttt[data-scene="intro"] .ttt-call strong,
+.ttt[data-scene="dan"] .ttt-call strong {
+  font-size: clamp(17px, 5cqw, 27px);
+}
+.ttt[data-scene="dan"] strong,
+.ttt-guide:has([data-pose="thinking"]) strong {
+  color: #006960;
+}
+.ttt:is([data-scene="win"], [data-scene="tie"]) strong {
+  color: #6429a7;
+}
+.ttt-dots {
+  display: flex;
+  gap: 7px;
+  margin-top: 12px;
+}
+.ttt-dots i {
+  width: 10px;
+  height: 10px;
+  background: #21b3aa;
+  border-radius: 50%;
+  animation: ttt-think 0.9s ease-in-out infinite alternate;
+}
+.ttt-dots i:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.ttt-dots i:nth-child(3) {
+  animation-delay: 0.32s;
+}
+.ttt-side {
+  position: relative;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.ttt-legend,
+.ttt-actions {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.4cqw, 14px);
+}
+.ttt-legend > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-weight: 790;
+  font-size: clamp(19px, 5.6cqw, 25px);
+  width: 50%;
+  border-radius: 20px;
+  min-height: var(--action);
+  background: #fff;
+  border: 2px solid #e2d6f3;
+  position: relative;
+  color: #4d3472;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+  letter-spacing: -0.03em;
+}
+.ttt-legend span[data-mark="O"] {
+  color: #066961;
+}
+.ttt-legend span[data-active],
+.ttt[data-scene="intro"] .ttt-legend > span {
+  border: 3px solid #8f52dc;
+  background: #f2e7ff;
+  color: #5c1ca1;
+  box-shadow: 0 3px #dbbefa;
+}
+.ttt-legend span[data-mark="O"][data-active],
+.ttt[data-scene="intro"] .ttt-legend span[data-mark="O"] {
+  border-color: #13afa3;
+  background: #dcfff5;
+  color: #006b61;
+  box-shadow: 0 3px #a9e5e1;
+}
+.ttt[data-scene="intro"] .ttt-legend > span {
+  flex-direction: row-reverse;
+  border-width: 2px;
+  box-shadow: none;
+}
+.ttt-legend span[data-active]::after {
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  background: inherit;
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border: solid;
+  border-width: 0 3px 3px 0;
+  border-color: inherit;
+  left: calc(50% - 7px);
+}
+.ttt-piece {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
+  background: center / contain no-repeat;
+}
+.ttt-piece[data-piece="X"] {
+  background-image: url("../../../../../assets/brain-breaks/tic-tac-toe-x.svg");
+}
+.ttt-piece[data-piece="O"] {
+  background-image: url("../../../../../assets/brain-breaks/tic-tac-toe-o.svg");
+}
+.ttt-goal {
+  font-size: clamp(17px, 4.9cqw, 25px);
+  font-weight: 700;
+  text-align: center;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.ttt-goal b {
+  color: #7226b7;
+  font-weight: 850;
+}
+.ttt-board {
+  position: relative;
+  width: var(--size);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  border-radius: 8%;
+  padding: calc(var(--size) * 0.03);
+  gap: 2.45%;
+  background: linear-gradient(142deg, #e8ddff, #d6c3f4);
+  box-shadow:
+    inset 0 0 0 2px #cdb8ec,
+    inset 0 4px 3px #f3eaff,
+    0 5px #baa2df,
+    0 10px 16px #5f258f21;
+}
+.ttt[data-scene="intro"] .ttt-board {
+  --size: min(85cqw, 39cqh, 365px);
+}
+.ttt-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 18%;
+  box-shadow:
+    inset 0 -4px #edebf9,
+    0 2px 4px #4d257f2e;
+  background: linear-gradient(#fff, #fdfbff);
+}
+.ttt .ttt-tile[aria-disabled="true"] {
+  cursor: default;
+}
+.ttt .ttt-tile:focus-visible {
+  outline-offset: -4px;
+}
+@media (hover: hover) {
+  .ttt-tile[aria-disabled="false"]:hover {
+    box-shadow:
+      inset 0 0 0 4px #c993fd,
+      0 2px 6px #602fa422;
+  }
+}
+.ttt-tile .ttt-piece {
+  width: 76%;
+  height: 76%;
+  position: absolute;
+  z-index: 2;
+  filter: drop-shadow(0 4px 2px #44216620);
+  pointer-events: none;
+  animation: ttt-land 0.42s cubic-bezier(0.2, 0.84, 0.32, 1) both;
+}
+.ttt-tile[data-last]::after {
+  position: absolute;
+  content: "";
+  inset: 2px;
+  border-radius: 18%;
+  box-shadow: inset 0 0 0 4px #3cd2c3;
+  animation: ttt-fade 0.5s ease-out forwards;
+}
+.ttt-tile[data-winner] {
+  background: #fff4be;
+  box-shadow:
+    0 2px 4px #ac701728,
+    inset 0 0 0 4px #ffbe1f;
+}
+.ttt-streak {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.ttt-streak line {
+  stroke: #ffbf20;
+  stroke-width: 2.55;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: ttt-draw 0.52s ease-out;
+}
+.ttt-tile[data-winner] .ttt-piece {
+  animation: ttt-bump 0.56s ease-out;
+}
+.ttt-actions {
+  margin-top: 5px;
+}
+.ttt-actions button {
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: var(--action);
+  border-radius: 60px;
+  background: #fff;
+  box-shadow: 0 4px #dac8f2;
+  border: 2px solid #cdb6ed;
+  font-size: clamp(17px, 4.8cqw, 22px);
+  letter-spacing: -0.02em;
+  font-weight: 760;
+  color: #5a228d;
+}
+.ttt-actions button:only-child {
+  max-width: 74%;
+}
+.ttt-actions button.ttt-primary {
+  color: #fff;
+  background: linear-gradient(180deg, #7a32c2, #6023a3);
+  border-color: #6625ad;
+  box-shadow: 0 5px #401073;
+}
+.ttt-actions svg {
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 3;
+}
+.ttt-primary svg {
+  color: #ffe06a;
+}
+.ttt-actions button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px #5d2086;
+}
+.ttt-shower {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: visible;
+  z-index: 3;
+}
+.ttt-shower i {
+  position: absolute;
+  top: 41%;
+  left: 50%;
+  width: clamp(7px, 1.3cqw, 13px);
+  aspect-ratio: 1;
+  background: #ffb215;
+  border-radius: 30%;
+  opacity: 0;
+  animation: ttt-celebrate 1.1s ease-out both;
+}
+.ttt-shower i:nth-child(2n) {
+  background: #39cbb0;
+}
+.ttt-shower i:nth-child(3n) {
+  background: #b283fa;
+}
+.ttt-shower i:nth-child(5n) {
+  background: #fc807a;
+}
+@keyframes ttt-land {
+  0% {
+    opacity: 0.3;
+    transform: translateY(-14%) scale(0.64);
+  }
+  60% {
+    transform: scale(1.09);
+  }
+  85% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes ttt-fade {
+  0%,
+  32% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ttt-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ttt-bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  44% {
+    transform: scale(1.13);
+  }
+}
+@keyframes ttt-think {
+  0%,
+  25% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  70%,
+  100% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+@keyframes ttt-celebrate {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  15%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(285deg);
+    opacity: 0;
+  }
+}
+.ttt[data-reduce] *,
+.ttt[data-reduce] *::after {
+  animation: none;
+  transition: none;
+}
+
+@container game (max-width: 540px) and (min-height: 625px) {
+  .ttt[data-scene="intro"] .ttt-call {
+    flex-direction: column;
+    text-align: center;
+    gap: 6px;
+  }
+  .ttt[data-scene="intro"] .ttt-character {
+    width: min(41cqw, 22cqh);
+  }
+  .ttt-actions button.ttt-primary:only-child {
+    max-width: 93%;
+  }
+}
+@container game (min-width: 520px) and (min-aspect-ratio:1/1) {
+  .ttt-layout {
+    flex-direction: row;
+    gap: min(4.8cqw, 50px);
+    --size: min(47.3cqw, 100cqh - 204px, 520px);
+    --action: clamp(46px, 9cqh, 61px);
+    --gap: min(2.8cqh, 20px);
+  }
+  .ttt-guide {
+    width: min(40cqw, 393px);
+    flex: none;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  .ttt-side {
+    width: min(47.3cqw, 520px);
+  }
+  .ttt-character {
+    width: min(36cqw, 53cqh, 362px);
+  }
+  .ttt-call {
+    width: 100%;
+    padding: 14px min(2.2cqw, 24px);
+    gap: 6px;
+    min-height: min(21cqh, 143px);
+    border-radius: 30px;
+  }
+  .ttt-call::before {
+    top: -10px;
+    left: 46%;
+    width: 18px;
+    height: 18px;
+    transform: rotate(45deg);
+  }
+  .ttt-call strong {
+    font-size: clamp(22px, 3.4cqw, 35px);
+  }
+  .ttt-call div > span {
+    font-size: clamp(17px, 2.1cqw, 21px);
+  }
+  .ttt[data-scene="intro"] .ttt-call strong,
+  .ttt[data-scene="dan"] .ttt-call strong {
+    font-size: clamp(19px, 2.7cqw, 28px);
+  }
+  .ttt[data-scene="intro"] .ttt-board {
+    --size: min(36cqw, 100cqh - 258px, 344px);
+  }
+  .ttt-goal {
+    font-size: clamp(17px, 2.55cqw, 25px);
+  }
+  .ttt-actions button {
+    font-size: clamp(17px, 2.2cqw, 22px);
+  }
+  .ttt[data-scene="game"] .ttt-actions button {
+    max-width: 60%;
+  }
+}
+@container game (min-width:520px) and (max-height:525px) {
+  .ttt-layout {
+    display: grid;
+    grid-template-columns: min(41cqw, 380px) min(49cqw, 415px);
+    grid-template-rows: 1fr auto;
+    --size: min(47cqw, 100cqh - 86px);
+    --gap: 12px;
+    --action: 44px;
+    gap: 12px min(4cqw, 30px);
+    padding: 7px 10px 12px;
+  }
+  .ttt-side {
+    display: contents;
+  }
+  .ttt-legend,
+  .ttt-board {
+    grid-column: 2;
+  }
+  .ttt-legend {
+    grid-row: 1;
+    align-self: start;
+  }
+  .ttt-board {
+    grid-row: 1/3;
+    justify-self: center;
+    margin-top: 54px;
+  }
+  .ttt[data-scene="intro"] .ttt-board {
+    --size: min(41cqw, 100cqh - 120px);
+    margin-top: 79px;
+  }
+  .ttt-goal {
+    font-size: 17px;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 52px;
+  }
+  .ttt-legend > span {
+    font-size: 18px;
+  }
+  .ttt-guide {
+    grid-area: 1/1;
+    justify-self: center;
+    gap: 6px;
+  }
+  .ttt-character {
+    width: min(30cqw, 47cqh);
+  }
+  .ttt-call {
+    border-radius: 19px;
+    min-height: 60px;
+    padding: 6px 9px;
+    gap: 2px;
+  }
+  .ttt-call::before {
+    display: none;
+  }
+  .ttt .ttt-call strong {
+    font-size: 20px;
+  }
+  .ttt-call div > span {
+    font-size: 16px;
+    margin-top: 1px;
+  }
+  .ttt-actions {
+    grid-area: 2/1;
+    margin-top: 0;
+    gap: 7px;
+  }
+  .ttt-actions button {
+    font-size: 16px;
+  }
+  .ttt-shower {
+    display: none;
+  }
+}
+@container game (min-width:520px) and (max-height:305px) {
+  .ttt-character {
+    width: 39cqh;
+  }
+  .ttt-call strong,
+  .ttt[data-scene="intro"] .ttt-call strong,
+  .ttt[data-scene="dan"] .ttt-call strong {
+    font-size: 17px;
+  }
+  .ttt-actions button {
+    font-size: 15px;
+  }
+}
+@container game (max-width:519px) and (max-height:540px) {
+  .ttt-layout {
+    --gap: 10px;
+    --size: min(82cqw, 100cqh - 260px);
+    padding: 7px 9px 12px;
+  }
+  .ttt[data-scene="intro"] .ttt-board {
+    --size: min(80cqw, 100cqh - 292px);
+  }
+  .ttt-character {
+    width: min(29cqw, 20cqh);
+  }
+  .ttt-call {
+    min-height: 74px;
+    padding-block: 6px;
+  }
+}

@@ -150,15 +150,29 @@ def main():
             resume()
             tap("I need a break")
             tap(name)
-            fit("Start")
+            start = "Let’s play!" if i == 0 else "Start"
+            done = "I’m done" if i == 0 else "I'm done"
+            fit(start)
+            if i == 0:
+                hear("Want to play tic-tac-toe with me?", manual=False)
+                hear("You’re X. I’m O.", manual=False)
+                hear("Get three Xs in a line to win!", manual=False)
             if i == 1:
                 hear("Let's do jumping jacks!")
-            tap("Start")
+            tap(start)
             stage(["tictactoe", "movement", "dance"][i])
-            fit("I'm done")
+            fit(done)
             if i == 0:
+                expect(page.locator(".guided-break").get_by_role("progressbar")).to_have_count(0)
+                hear("Your turn! Tap an empty square.", manual=False)
                 tap("Square 5")
                 expect(button("Square 5, X")).to_be_visible()
+                expect(button("Square 1")).to_be_disabled()
+                circles = page.locator('.ttt-tile[data-mark="O"]')
+                expect(circles).to_have_count(0)
+                hear("Hmm, my turn!", manual=False)
+                expect(circles).to_have_count(1)
+                expect(page.locator('.ttt-tile[aria-disabled="false"]')).to_have_count(7)
             else:
                 video = page.locator(".guided-break video")
                 assert video.get_attribute("src").endswith(
@@ -168,7 +182,7 @@ def main():
                 # Let the real countdown tick past the end of the minute.
                 page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
             else:
-                tap("I'm done")
+                tap(done)
             stage("ready")
             hear("Ready to keep going?", manual=False)
             if i == 0:

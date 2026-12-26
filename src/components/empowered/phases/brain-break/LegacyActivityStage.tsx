@@ -10,15 +10,17 @@ export function LegacyActivityStage({
   onDone,
   ttsSpeed,
   guided,
+  automatic,
 }: {
   id: LegacyBreakId;
   onDone: () => void;
   ttsSpeed?: "slow" | "normal" | "fast";
   guided?: boolean;
+  automatic?: boolean;
 }) {
   switch (id) {
     case "tictactoe":
-      return <TicTacToe onDone={onDone} ttsSpeed={ttsSpeed} />;
+      return <TicTacToe onDone={onDone} ttsSpeed={ttsSpeed} automatic={automatic} />;
     case "dance":
       return <DanceParty onDone={onDone} ttsSpeed={ttsSpeed} />;
     case "memory":

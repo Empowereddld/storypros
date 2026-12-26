@@ -1,15 +1,47 @@
-"""Signed-out playground smoke test. Run against the dev server with python3."""
+"""Signed-out playground smoke test. Run with python3 scripts/playground.test.py <local port>."""
 import asyncio
 import re
-from playwright.async_api import async_playwright
+import shutil
+import sys
+from playwright.async_api import async_playwright, expect
+
+
+async def check_tic_tac_toe(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    for width, height in ((320, 568), (844, 390), (1024, 768)):
+        await page.set_viewport_size({"width": width, "height": height})
+        await expect(button("Let’s play!")).to_be_in_viewport(ratio=1)
+    await button("Let’s play!").click()
+    # Fix Dan's random choices to the last available square. He still takes a win.
+    await page.evaluate("window.originalRandom = Math.random; Math.random = () => 0.99")
+    try:
+        for outcome, moves in [("win", [1, 2, 3]), ("dan", [1, 4, 2]), ("tie", [3, 8, 4, 5, 1])]:
+            if outcome != "win":
+                await button("Play again").click()
+            await expect(page.locator('.ttt-tile[data-mark=""]')).to_have_count(9)
+            for square in moves:
+                await button(f"Square {square}").click()
+            await expect(page.locator(".ttt")).to_have_attribute("data-scene", outcome)
+            await expect(page.locator(".ttt-board [data-winner]")).to_have_count(0 if outcome == "tie" else 3)
+            await expect(button("I’m done")).to_be_in_viewport(ratio=1)
+            await expect(button("Play again")).to_be_in_viewport(ratio=1)
+    finally:
+        await page.evaluate("Math.random = window.originalRandom; delete window.originalRandom")
+    await button("I’m done").click()
 
 
 async def main():
     async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(headless=True)
+        browser = await playwright.chromium.launch(headless=True, executable_path=shutil.which('chromium'))
         context = await browser.new_context()
+        base = f"http://127.0.0.1:{int(sys.argv[1]) if len(sys.argv) > 1 else 8080}"
+        await context.route("**/*", lambda route: route.continue_()
+                            if route.request.method in ("GET", "HEAD") and route.request.url.startswith(base + "/")
+                            else route.abort())
         page = await context.new_page()
-        await page.goto("http://localhost:8080/playground")
+        await page.goto(base + "/playground")
         await page.get_by_role("heading", name="Playground", exact=True).wait_for()
         await page.wait_for_timeout(1200)
         assert page.url.endswith("/playground"), "Signed-out visitors must not be redirected to login"
@@ -19,8 +51,11 @@ async def main():
             "Memory cards with Dan", "Frog hops with Ming", "Painting with Daria",
         ]:
             await page.get_by_role("button", name=f"Play {name}", exact=True).click()
-            await page.get_by_role("button", name="Start", exact=True).click()
-            await page.get_by_role("button", name="I'm done", exact=True).click()
+            if name == "Tic-tac-toe with Dan":
+                await check_tic_tac_toe(page)
+            else:
+                await page.get_by_role("button", name="Start", exact=True).click()
+                await page.get_by_role("button", name="I'm done", exact=True).click()
             await page.get_by_role("heading", name="Playground", exact=True).wait_for()
         await browser.close()
         print("PASS: all six standalone activities are accessible without login and return to the playground")
