@@ -175,7 +175,8 @@ def main():
 
         def joke(action):
             tap(action)
-            expect(page.get_by_role("heading", name="Joke", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name="Joke Time", exact=True)).to_be_visible()
+            expect(button("Tell me the joke")).to_be_visible()
             result = checkpoint()
             assert result["phaseIndex"] == 12
             assert [r["phase"] for r in result["phaseResults"]] == ["brain-break-2"]

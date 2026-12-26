@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Check } from "lucide-react";
+import highFive from "@/assets/dan-daria-highfive.webp";
 import { cn } from "@/lib/utils";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
 import { TactileButton } from "../TactileButton";
@@ -38,6 +40,7 @@ export function PhonologicalPhase({
   const item = items[questionIndex];
   const progress = (questionIndex / items.length) * 100;
   const showingFeedback = feedback.type !== "none";
+  const jokeReward = questionIndex === 0 && !selected && !attempts.length ? previousEarned : 0;
   const typeLabel = item.type === "rhyme" ? "Rhyme Time" : "Sound Detective";
 
   function handleCheck() {
@@ -115,7 +118,7 @@ export function PhonologicalPhase({
 
       <div className="relative z-10">
         <ProgressHeader
-          earned={questionIndex === 0 && !selected && !attempts.length ? previousEarned : 0}
+          earned={jokeReward}
           progress={progress}
           label={`${questionIndex + 1}/${items.length}`}
           onClose={onClose}
@@ -169,9 +172,22 @@ export function PhonologicalPhase({
           {/* Header / Question Area */}
           <section className="shrink-0 pb-2 pt-3 text-center sm:pb-3 sm:pt-4">
             <div className="flex justify-center">
-              <span className="flex h-10 w-10 items-center justify-center rounded-[18px] bg-accent text-primary sm:h-12 sm:w-12">
-                <SoundIcon />
-              </span>
+              {storyData.id === "dan-and-the-paper-cut" && jokeReward ? (
+                <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                  <img
+                    src={highFive}
+                    className="h-10 w-12 object-contain sm:h-12"
+                    alt="Dan and Daria high-five."
+                  />
+                  <span className="flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1">
+                    <Check aria-hidden size={17} /> Joke Time
+                  </span>
+                </div>
+              ) : (
+                <span className="flex h-10 w-10 items-center justify-center rounded-[18px] bg-accent text-primary sm:h-12 sm:w-12">
+                  <SoundIcon />
+                </span>
+              )}
             </div>
             <p className="mt-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-muted-foreground">
               {typeLabel}
@@ -194,7 +210,6 @@ export function PhonologicalPhase({
 
           {/* Answer Options */}
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-3 sm:px-7 sm:pb-4">
-
             <div className="space-y-2">
               {item.options.map((option, index) => {
                 const label = option.text ?? option.label ?? "";
@@ -209,7 +224,9 @@ export function PhonologicalPhase({
                     className={cn(
                       "group flex w-full items-center justify-between rounded-3xl border-3 bg-card p-2 text-left transition-all duration-200 sm:p-2.5",
                       isSelected && "border-primary bg-primary/5 shadow-md",
-                      !isSelected && !isDisabled && "border-accent/50 hover:border-primary/50 hover:bg-accent/35 shadow-sm hover:shadow-md",
+                      !isSelected &&
+                        !isDisabled &&
+                        "border-accent/50 hover:border-primary/50 hover:bg-accent/35 shadow-sm hover:shadow-md",
                       isDisabled && "border-destructive/30 bg-destructive/5 opacity-45",
                     )}
                   >
@@ -260,7 +277,6 @@ export function PhonologicalPhase({
               Check Answer <ChevronRightIcon className="h-5 w-5 text-secondary" />
             </TactileButton>
           </div>
-
         </div>
       </div>
     </div>

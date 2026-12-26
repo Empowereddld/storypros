@@ -302,10 +302,11 @@ def main():
         page.emulate_media(reduced_motion="no-preference")
         page.evaluate("localStorage.setItem('storypros_village_reduce_motion', 'true')")
         resume(13)
-        for _ in range(3):
-            button("Next").tap()
-        button("🤔 Tap to see the answer!").tap()
-        button("Keep Going").tap()
+        button("Dan’s turn").tap()
+        button("See the surprise").tap()
+        button("Show me why").tap()
+        receipt(0)
+        button("Keep going").tap()
         receipt(5, 8)
         expect(page.locator("[data-award] .story-gold")).to_have_css("animation-name", "none")
         assert page.evaluate("[awards, bells]") == [[5], 0]

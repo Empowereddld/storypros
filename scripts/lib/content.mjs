@@ -71,19 +71,36 @@ export function collectLines(contentDir, scope) {
         push(item.prompt, `${storyId}/phonological/prompt`);
       }
 
-      // Matches JokePhase's word "Hear It" button: toggle(joke.word, "word").
-      push(story.joke?.word, `${storyId}/joke/word`);
-      push(story.joke?.joke_text, `${storyId}/joke/joke_text`);
-      // JokePhase speaks only the setup ("...?") until the punchline is revealed,
-      // using the same split as its splitJoke().
-      const jokeParts = story.joke?.joke_text?.split("? ") ?? [];
-      if (jokeParts.length >= 2) push(`${jokeParts[0]}?`, `${storyId}/joke/setup`);
-      // "Get the joke?" plays the heading, then each explanation line as its own clip.
-      if (story.joke?.explanation?.length) {
-        push("Get the joke?", `${storyId}/joke/explanation-heading`);
-        story.joke.explanation.forEach((line, li) => {
-          push(line, `${storyId}/joke/explanation-${li + 1}`);
-        });
+      // In the illustrated joke each line is a separate turn, with a full replay.
+      const joke = story.joke;
+      if (story.id === "dan-and-the-paper-cut" && joke?.joke_text.includes("\n")) {
+        const [question, answer, surprise] = joke.joke_text.split("\n");
+        const [first, second] = joke.explanation;
+        push(joke.word[0].toUpperCase() + joke.word.slice(1) + ".", `${storyId}/joke/word`);
+        push(joke.meaning_1.text, `${storyId}/joke/meaning-1`);
+        push(joke.meaning_2.text, `${storyId}/joke/meaning-2`);
+        push(question, `${storyId}/joke/setup`);
+        push(answer, `${storyId}/joke/answer`);
+        push(surprise, `${storyId}/joke/surprise`);
+        push(`${answer} ${surprise}`, `${storyId}/joke/reply`);
+        push(joke.joke_text, `${storyId}/joke/joke_text`);
+        push(`${question} ${first}`, `${storyId}/joke/explanation-1`);
+        push(`${surprise} ${second}`, `${storyId}/joke/explanation-2`);
+      } else {
+        // Matches JokePhase's word "Hear It" button: toggle(joke.word, "word").
+        push(story.joke?.word, `${storyId}/joke/word`);
+        push(story.joke?.joke_text, `${storyId}/joke/joke_text`);
+        // JokePhase speaks only the setup ("...?") until the punchline is revealed,
+        // using the same split as its splitJoke().
+        const jokeParts = story.joke?.joke_text?.split("? ") ?? [];
+        if (jokeParts.length >= 2) push(`${jokeParts[0]}?`, `${storyId}/joke/setup`);
+        // "Get the joke?" plays the heading, then each explanation line as its own clip.
+        if (story.joke?.explanation?.length) {
+          push("Get the joke?", `${storyId}/joke/explanation-heading`);
+          story.joke.explanation.forEach((line, li) => {
+            push(line, `${storyId}/joke/explanation-${li + 1}`);
+          });
+        }
       }
       push(story.personal_connection?.prompt, `${storyId}/personal_connection/prompt`);
       push(story.retell_prompts?.immediate, `${storyId}/retell/immediate`);

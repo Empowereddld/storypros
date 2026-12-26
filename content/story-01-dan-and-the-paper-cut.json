@@ -843,18 +843,17 @@
   "joke": {
     "word": "stick",
     "meaning_1": {
-      "text": "To attach or fasten something",
-      "image": "joke-stick-1.webp"
+      "text": "A stick is a piece of wood.",
+      "image": "joke-meanings.webp"
     },
     "meaning_2": {
-      "text": "A thin piece of wood from a tree",
-      "image": "joke-stick-2.webp"
+      "text": "A bandage can stick to your finger.",
+      "image": "joke-meanings.webp"
     },
-    "joke_text": "Why did the stick get in trouble at school? Because it wouldn't stick to the rules!",
+    "joke_text": "Did your bandage stick?\nYep!\nSo did the stick!",
     "explanation": [
-      "A stick is a piece of wood.",
-      "But stick to the rules means to follow the rules.",
-      "The joke uses two meanings of the word stick!"
+      "Did it stay on your finger?",
+      "The little branch stayed on, too!"
     ]
   },
   "personal_connection": {

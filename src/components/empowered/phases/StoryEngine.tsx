@@ -57,6 +57,7 @@ import { BrainBreakPhase } from "./BrainBreakPhase";
 import { DelayedRetellPhase } from "./DelayedRetellPhase";
 import { RetellCheckPhase } from "./RetellCheckPhase";
 import { PhonologicalPhase } from "./PhonologicalPhase";
+import { PaperCutJoke } from "./joke-time/PaperCutJoke";
 import { JokePhase } from "./JokePhase";
 import { PersonalConnectionPhase } from "./PersonalConnectionPhase";
 import { StoryCompletePhase } from "./StoryCompletePhase";
@@ -309,6 +310,15 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           wordsComplete={phaseResults.some((r) => r.phase === "vocab-quiz" && r.completed)}
         />
       );
+    }
+    if (
+      (currentPhase === "intro-jokes" || currentPhase === "joke") &&
+      storyData.id === "dan-and-the-paper-cut" &&
+      storyData.joke.word === "stick" &&
+      storyData.joke.joke_text.split("\n").length === 3 &&
+      storyData.joke.explanation?.length === 2
+    ) {
+      return <PaperCutJoke {...phaseProps} phase={currentPhase} />;
     }
     const intro = currentPhase ? SECTION_INTROS[currentPhase] : undefined;
     if (intro) {
