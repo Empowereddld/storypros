@@ -13,12 +13,20 @@
  * story completion or an explicit "start over".
  * ───────────────────────────────────────────── */
 
-import type { PhaseResult } from "@/types/story";
+import type { ActivityAttempt, PhaseResult } from "@/types/story";
 
 const CHECKPOINT_PREFIX = "storypros_checkpoint";
 const CHECKPOINT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+// Feature checks and the final sentences are one scored vocabulary activity.
+export interface WordProgress {
+  step: number;
+  attempts: ActivityAttempt[];
+  legacy?: boolean;
+}
+
 export interface StoryCheckpoint {
+  wordProgress?: WordProgress;
   storyId: string;
   childId: string;
   /** Index into the engine's PHASE_ORDER — the next phase to play */
@@ -41,6 +49,7 @@ export function saveCheckpoint(
   phaseIndex: number,
   phaseResults: PhaseResult[],
   slideIndex?: number,
+  wordProgress?: WordProgress,
 ): void {
   try {
     const checkpoint: StoryCheckpoint = {
@@ -49,6 +58,7 @@ export function saveCheckpoint(
       phaseIndex,
       phaseResults,
       slideIndex,
+      wordProgress,
       savedAt: new Date().toISOString(),
     };
     localStorage.setItem(key(childId, storyId), JSON.stringify(checkpoint));

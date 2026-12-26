@@ -19,7 +19,12 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { PHASE_ORDER } from "@/services/storyPhases";
 import type { StoryData, StoryPhase, PhaseResult } from "@/types/story";
 import { recordCompletedPhase, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
-import { saveCheckpoint, getCheckpoint, clearCheckpoint } from "@/services/checkpoint";
+import {
+  type WordProgress,
+  saveCheckpoint,
+  getCheckpoint,
+  clearCheckpoint,
+} from "@/services/checkpoint";
 import {
   startCoinSession,
   getSessionCoins,
@@ -42,6 +47,8 @@ import { PaperCutOrder } from "./paper-cut-order/PaperCutOrder";
 import { SequencingPhase } from "./SequencingPhase";
 import { ImmediateRetellPhase } from "./ImmediateRetellPhase";
 import { VocabularyIntroPhase } from "./VocabularyIntroPhase";
+import { PaperCutWords } from "./storyWords/PaperCutWords";
+import { hasPaperCutWords } from "./storyWords/lesson";
 import { VocabularyQuizPhase } from "./VocabularyQuizPhase";
 import { SentenceBuilderPhase } from "./SentenceBuilderPhase";
 import { BrainBreakPhase } from "./BrainBreakPhase";
@@ -143,6 +150,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const [initialPage, setInitialPage] = useState(
     checkpoint?.phaseIndex === 0 ? checkpoint.slideIndex : undefined,
   );
+  const [wordProgress, setWordProgress] = useState<WordProgress>();
   const handled = useRef<PhaseResult[] | null>(null);
 
   const [phaseIndex, setPhaseIndex] = useState(0);
@@ -166,6 +174,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   const handleResume = useCallback(() => {
     if (checkpoint) {
+      setWordProgress(checkpoint.wordProgress);
       setPhaseResults(checkpoint.phaseResults);
       setPhaseIndex(Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1));
     }
@@ -179,7 +188,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   }, [childId, storyData.id]);
 
   const handlePhaseComplete = useCallback(
-    (result: PhaseResult, earned = 0) => {
+    (result: PhaseResult, earned = 0, nextWords?: WordProgress) => {
       // The same Continue button can be tapped twice before React redraws.
       if (handled.current === phaseResults) return;
       handled.current = phaseResults;
@@ -214,7 +223,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
       } else {
         // Mid-story - save where we are so an interrupted
         // session resumes at the start of the next phase
-        saveCheckpoint(childId, storyData.id, nextIdx, updated);
+        setWordProgress(nextWords);
+        saveCheckpoint(childId, storyData.id, nextIdx, updated, undefined, nextWords);
       }
 
       setPreviousEarned(award);
@@ -257,6 +267,29 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     storyData.slides[4].story_element === "action";
 
   function renderPhase() {
+    if (
+      (currentPhase === "vocab-intro" || currentPhase === "vocab-quiz") &&
+      hasPaperCutWords(storyData)
+    ) {
+      return (
+        <PaperCutWords
+          key={currentPhase}
+          {...phaseProps}
+          phase={currentPhase}
+          saved={wordProgress}
+          onSave={(words) =>
+            saveCheckpoint(childId, storyData.id, phaseIndex, phaseResults, undefined, words)
+          }
+          onReview={(attempts) =>
+            handlePhaseComplete(
+              { phase: "vocab-intro", attempts: [], first_attempt_accuracy: 1, completed: true },
+              0,
+              { step: 0, attempts },
+            )
+          }
+        />
+      );
+    }
     if (guidedOrder) {
       return <PaperCutOrder {...phaseProps} intro={currentPhase === "intro-sequencing"} />;
     }
@@ -435,6 +468,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           phases={PHASE_ORDER}
           index={phaseIndex}
           onChange={(i: number) => {
+            setWordProgress(undefined);
             setPreviousEarned(0);
             setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)));
           }}

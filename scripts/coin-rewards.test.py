@@ -93,34 +93,66 @@ def main():
         def story_words(replay=False):
             resume(7)
             words = STORY["vocabulary_words"]
-            for i, word in enumerate(words, 1):
+            correct = page.locator("[data-feedback='correct']")
+            advance = page.locator("[data-words-next]")
+            for i, word in enumerate(words):
                 button("Explore the Word").tap()
                 for _ in range(len(word["sfa"]) - 1):
                     button("Next").tap()
-                button("Done" if i == len(words) else "Next").tap()
-                receipt(0 if replay else 2, 2 * i)
+                button("Let’s practise").tap()
+                receipt(0 if replay else 2, 5 * i + 2)
 
-            for i, word in enumerate(words, 1):
-                questions = word["quiz_questions"]
+                questions = word["quiz_questions"][:-1]
                 for j, question in enumerate(questions, 1):
                     last = j == len(questions)
-                    if last and i == 1 and not replay:
-                        # A retry on the final question still earns the set's full award.
+                    if last and i == 0 and not replay:
+                        # A retry still earns the full award for finishing this word.
                         quiz_answer(question, wrong=True)
-                        expect(button("Try Again")).to_be_visible()
+                        expect(button("Try again")).to_be_visible()
                         receipt(0)
-                        button("Try Again").tap()
+                        button("Try again").tap()
                     quiz_answer(question)
-                    expect(page.get_by_text("Correct!", exact=True)).to_be_visible()
-                    receipt(3 if last and not replay else 0, 6 + 3 * i)
-                    button("Next").tap()
+                    expect(correct).to_be_visible()
+                    receipt(3 if last and not replay else 0, 5 * (i + 1))
+                    if replay and i == 0 and last:
+                        # Pausing on success must not require another attempt or award.
+                        page.reload(wait_until="domcontentloaded")
+                        button("Keep going").tap()
+                        expect(correct).to_be_visible()
+                        receipt(0)
+                    advance.tap()
+
+            if replay:
+                # Resume from the real checkpoint so the feature attempts survive a reload.
+                assert page.evaluate("[awards, bells]") == [[], 0]
+                page.reload(wait_until="domcontentloaded")
+                button("Keep going").tap()
+            for word in words:
+                quiz_answer(word["quiz_questions"][-1])
+                expect(correct).to_be_visible()
+                receipt(0)
+                advance.tap()
             expect(page.get_by_role("heading", name="Build a Sentence")).to_be_visible()
             receipt(0 if replay else 5, 20)
-            assert page.evaluate("awards") == ([] if replay else [2, 2, 2, 3, 3, 3, 5])
+            assert page.evaluate("awards") == ([] if replay else [2, 3, 2, 3, 2, 3, 5])
             if replay:
                 assert page.evaluate("bells") == 0
             else:
                 page.wait_for_function("bells === 1")
+
+            checkpoint = page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
+            result = next(r for r in checkpoint["phaseResults"] if r["phase"] == "vocab-quiz")
+            assert result["first_attempt_accuracy"] == (1 if replay else 15 / 16)
+            attempts = result["attempts"]
+            first = [a["question_index"] for a in attempts if a["attempt_number"] == 1]
+            assert sorted(first) == list(range(16))
+            # Sentences move to the end in the UI but retain their original reporting indices.
+            expected = [next(o["id"] for o in q["options"] if o.get("correct"))
+                        for word in words for q in word["quiz_questions"]]
+            answers = [(a["question_index"], a["selected_option"]) for a in attempts if a["is_correct"]]
+            assert sorted(answers) == list(enumerate(expected))
+            retries = [a["question_index"] for a in attempts if a["attempt_number"] > 1]
+            assert retries == ([] if replay else [4])
 
         def fit(name):
             for width, height in [(320, 568), (768, 1024), (1024, 768), (390, 844)]:
