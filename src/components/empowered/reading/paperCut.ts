@@ -41,7 +41,7 @@ export const guides: PageGuide[] = [
     labels: [["Paper cut", 46, 51.6, "right"]],
   },
   {
-    alt: "Dan rests one hand on his chest as he takes a deep breath.",
+    alt: "Dan looks scared as he looks at his cut finger and starts a deep breath.",
     phrases: [
       [0, 0],
       [8, 2.3],

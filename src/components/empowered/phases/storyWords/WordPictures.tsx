@@ -127,8 +127,8 @@ export function BandageParts({ voice }: { voice: Voice }) {
 }
 
 const breath = [
-  { art: "slide-03.webp", line: "Dan felt scared." },
-  { art: "slide-04.webp", line: "Breathe in with Dan." },
+  { art: "slide-04.webp", line: "Dan felt scared." },
+  { art: "after-breath.webp", line: "Breathe in with Dan." },
   { art: "vocab-calm.webp", line: "Breathe out slowly." },
   { art: "vocab-calm.webp", line: "Now Dan feels calm." },
 ] as const;

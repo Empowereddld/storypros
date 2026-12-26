@@ -47,6 +47,7 @@ import { PaperCutOrder } from "./paper-cut-order/PaperCutOrder";
 import { SequencingPhase } from "./SequencingPhase";
 import { ImmediateRetellPhase } from "./ImmediateRetellPhase";
 import { VocabularyIntroPhase } from "./VocabularyIntroPhase";
+import { WordsWelcome } from "./storyWords/WordsWelcome";
 import { PaperCutWords } from "./storyWords/PaperCutWords";
 import { hasPaperCutWords } from "./storyWords/lesson";
 import { VocabularyQuizPhase } from "./VocabularyQuizPhase";
@@ -268,6 +269,9 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     storyData.slides[4].story_element === "action";
 
   function renderPhase() {
+    if (currentPhase === "intro-vocabulary" && hasPaperCutWords(storyData)) {
+      return <WordsWelcome {...phaseProps} />;
+    }
     if (
       (currentPhase === "vocab-intro" || currentPhase === "vocab-quiz") &&
       hasPaperCutWords(storyData)
@@ -459,24 +463,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const overallProgress = Math.min(100, (phaseIndex / (PHASE_ORDER.length - 1)) * 100);
 
   return (
-    <div className="relative h-full min-h-0 w-full overflow-hidden bg-cream">
-      {currentPhase !== "story-complete" && (
-        <div
-          className="absolute inset-x-0 top-0 z-40 h-1 bg-accent/40"
-          role="progressbar"
-          aria-label="Whole story progress"
-          aria-valuenow={Math.round(overallProgress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="h-full bg-primary transition-all duration-500"
-            style={{ width: `${overallProgress}%` }}
-          />
-        </div>
-      )}
+    <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-cream">
       <DevNavProvider>
-        {renderPhase()}
         <DevPhaseNav
           phases={PHASE_ORDER}
           index={phaseIndex}
@@ -486,6 +474,24 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
             setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)));
           }}
         />
+        <div className="relative min-h-0 flex-1">
+          {currentPhase !== "story-complete" && (
+            <div
+              className="absolute inset-x-0 top-0 z-40 h-1 bg-accent/40"
+              role="progressbar"
+              aria-label="Whole story progress"
+              aria-valuenow={Math.round(overallProgress)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full bg-primary transition-all duration-500"
+                style={{ width: `${overallProgress}%` }}
+              />
+            </div>
+          )}
+          {renderPhase()}
+        </div>
       </DevNavProvider>
     </div>
   );

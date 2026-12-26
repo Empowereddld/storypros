@@ -63,9 +63,9 @@
           "label": "Daria's house"
         }
       ],
-      "brain_check_prompt": "Did you answer with a character? ",
-      "brain_check_correct": "You found the character!",
-      "brain_check_wrong": "Remember, WHO questions need a person as the answer."
+      "brain_check_prompt": "Did I choose a character?",
+      "brain_check_correct": "Dan walked with his mom.",
+      "brain_check_wrong": "Look beside Dan. Who is walking with him?"
     },
     {
       "position": 2,
@@ -86,13 +86,13 @@
           "correct": true
         }
       ],
-      "brain_check_prompt": "Did you answer with a place?",
-      "brain_check_correct": "You found the place!",
-      "brain_check_wrong": "Remember, WHERE questions need a place as the answer."
+      "brain_check_prompt": "Did I choose a place?",
+      "brain_check_correct": "Dan went to Daria’s house.",
+      "brain_check_wrong": "Look at the front door. Whose house is it?"
     },
     {
       "position": 3,
-      "prompt": "What problem happened to Dan?",
+      "prompt": "What was Dan’s problem?",
       "story_element": "problem",
       "options": [
         {
@@ -109,9 +109,9 @@
           "correct": true
         }
       ],
-      "brain_check_prompt": "Did you answer with a problem?",
-      "brain_check_correct": "You identified the problem!",
-      "brain_check_wrong": "Think about what went wrong in the story."
+      "brain_check_prompt": "Did I choose Dan’s problem?",
+      "brain_check_correct": "Dan got a paper cut.",
+      "brain_check_wrong": "Look at Dan’s finger. What happened to it?"
     },
     {
       "position": 4,
@@ -119,22 +119,22 @@
       "story_element": "emotion",
       "options": [
         {
+          "id": "b",
+          "label": "Scared"
+        },
+        {
           "id": "a",
           "label": "Calm",
           "correct": true
         },
         {
-          "id": "b",
-          "label": "A bandage"
-        },
-        {
           "id": "c",
-          "label": "Daria's house"
+          "label": "Excited"
         }
       ],
-      "brain_check_prompt": "Did you answer with a feeling word?",
-      "brain_check_correct": "You found the feeling!",
-      "brain_check_wrong": "Remember, feeling questions need an emotion word."
+      "brain_check_prompt": "Did I choose Dan’s feeling after his deep breath?",
+      "brain_check_correct": "Dan felt calm after taking a deep breath.",
+      "brain_check_wrong": "Dan was scared at first. How did he feel after his deep breath?"
     },
     {
       "position": 5,
@@ -143,44 +143,44 @@
       "options": [
         {
           "id": "a",
-          "label": "Daria's dad"
-        },
-        {
-          "id": "b",
-          "label": "Daria's house"
+          "label": "He folded paper"
         },
         {
           "id": "c",
           "label": "He asked for a bandage",
           "correct": true
-        }
-      ],
-      "brain_check_prompt": "Did you answer with an action?",
-      "brain_check_correct": "You found the action!",
-      "brain_check_wrong": "Think about what Dan DID to solve the problem."
-    },
-    {
-      "position": 6,
-      "prompt": "What solved the problem?",
-      "story_element": "result",
-      "options": [
-        {
-          "id": "a",
-          "label": "Dan's mom"
         },
         {
           "id": "b",
-          "label": "A paper airplane"
-        },
-        {
-          "id": "c",
-          "label": "Daria's dad put on a bandage",
-          "correct": true
+          "label": "He walked with his mom"
         }
       ],
-      "brain_check_prompt": "Did you answer with the result?",
-      "brain_check_correct": "You found the solution!",
-      "brain_check_wrong": "Think about what fixed the problem in the end."
+      "brain_check_prompt": "Did I choose the action Dan took to get help?",
+      "brain_check_correct": "Dan asked Daria’s dad for a bandage.",
+      "brain_check_wrong": "Think about what Dan said to Daria’s dad."
+    },
+    {
+      "position": 6,
+      "prompt": "What did the bandage help Dan do?",
+      "story_element": "result",
+      "options": [
+        {
+          "id": "c",
+          "label": "Keep making paper airplanes",
+          "correct": true
+        },
+        {
+          "id": "a",
+          "label": "Walk to Daria’s house"
+        },
+        {
+          "id": "b",
+          "label": "Take a deep breath"
+        }
+      ],
+      "brain_check_prompt": "Did I choose the result of getting a bandage?",
+      "brain_check_correct": "With the bandage on, Dan could keep making paper airplanes.",
+      "brain_check_wrong": "Look at what Dan is holding outside."
     }
   ],
   "vocabulary_words": [

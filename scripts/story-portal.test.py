@@ -166,20 +166,28 @@ def main():
         expect(page.get_by_role("heading", name="Question Time")).to_be_visible()
         button("Start").click()
         questions=STORY["comprehension_questions"]
+        expect(button("Clues")).to_have_attribute("aria-pressed", "true")
+        button("Clues").click()
+        expect(page.locator('[data-answer-option] [style*=background-image]')).to_have_count(0)
+        button("Clues").click()
         for i,question in enumerate(questions):
+            if question["story_element"] == "emotion":
+                expect(page.locator(".qt-illustration img")).to_have_attribute("src", re.compile("after-breath"))
             expect(page.locator('[data-answer-option] [style*=background-image]')).to_have_count(len(question["options"]))
             answer=next(a["id"] for a in question["options"] if a.get("correct"))
-            page.locator(f'[data-answer-option="{answer}"] button').last.click()
-            button("Check Answer").click()
-            button("Yes 👍").click()
-            button("See results" if i==len(questions)-1 else "Next question").click()
+            page.locator(f'[data-answer-option="{answer}"] button').first.click()
+            button("Brain Check").click()
+            button("That’s my answer").click()
+            button("Finish" if i==len(questions)-1 else "Next question").click()
         expect(page.get_by_role("heading", name="Put It In Order")).to_be_visible()
         assert sum(next(iter(state()["practice"].values())).values())==2
         button("Start").click()
-        for frame in sorted(STORY["sequencing_frames"],key=lambda f:f["correct_position"]):
-            page.locator(f'button[draggable] img[src*="{frame["image"]}"]').click()
-        button("Check Order").click()
-        button("Continue").click()
+        button("Dan felt scared and took a deep breath.").click()
+        button("Brain Check").click()
+        expect(button("That’s my order")).to_be_visible()
+        page.wait_for_timeout(400)
+        button("That’s my order").click()
+        button("Finish").click()
         page.wait_for_function("id=>JSON.parse(localStorage.getItem('storypros_checkpoint_'+id)).phaseIndex===5",
                                arg=CHILD+"_"+STORY["id"])
         goto(PROGRESS)

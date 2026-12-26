@@ -81,9 +81,27 @@ def main():
         def answer(index, wrong=False):
             opts = STORY["comprehension_questions"][index]["options"]
             choice = next(option for option in opts if bool(option.get("correct")) != wrong)
-            page.locator(f'[data-answer-option="{choice["id"]}"] button').last.tap()
-            button("Check Answer").tap()
-            page.get_by_role("button", name=re.compile("^Yes")).tap()
+            option = page.locator(f'[data-answer-option="{choice["id"]}"] button').first
+            expect(button("Brain Check")).to_be_disabled()
+            option.tap()
+            button("Brain Check").tap()
+            expect(page.locator("[data-answer-option]")).to_have_count(1)
+            receipt(0)
+            if index == 0:
+                # On small phones the second button can occupy the same spot as Brain Check.
+                # Leave time for the accidental double-tap guard.
+                page.wait_for_timeout(375)
+                button("Change my answer").tap()
+                expect(page.locator("[data-answer-option]")).to_have_count(len(opts))
+                receipt(0)
+                option.tap()
+                button("Brain Check").tap()
+            page.wait_for_timeout(375)
+            button("That’s my answer").tap()
+            if not wrong:
+                expect(button("Hear praise")).to_be_visible()
+                expect(page.get_by_text(STORY["comprehension_questions"][index]["brain_check_correct"],
+                                        exact=True)).to_be_visible()
 
         def quiz_answer(question, wrong=False):
             choice = next(o for o in question["options"] if bool(o.get("correct")) != wrong)
@@ -176,7 +194,7 @@ def main():
             answer(i)
             receipt(4, 5 + 4 * (i + 1))
             assert page.evaluate("bells") == 1
-            button("Next question" if i < 5 else "See results").tap()
+            button("Next question" if i < 5 else "Finish").tap()
         # The activity bonus survives the transition, even on an immediate tap.
         receipt(6, 35)
         expect(page.locator(".story-receipt-label")).to_have_text("Question Time")
@@ -197,6 +215,14 @@ def main():
         assert page.evaluate("bells") == 2
         button("Finish").tap()
         expect(button("Take a break")).to_be_visible()
+        receipt(0)
+        # The separate welcome used to be missed by jumping straight to vocabulary.
+        button("Go to Story Words").tap()
+        expect(page.get_by_text("Let’s learn three words.", exact=True)).to_be_visible()
+        for name in ("Hear bandage", "Hear paper airplane", "Hear calm", "Start"):
+            expect(button(name)).to_be_in_viewport(ratio=1)
+        button("Start").tap()
+        expect(button("Explore the Word")).to_be_visible()
         receipt(0)
 
         resume(2)

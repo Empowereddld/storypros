@@ -12,6 +12,7 @@ import { useStoryClues } from "@/services/storyClues";
 import { AnswerPicture } from "../reading/StoryArt";
 import { PAPER_CUT } from "../reading/paperCut";
 import { AnswerReward } from "../CoinRewards";
+import { PaperCutQuestion } from "./PaperCutQuestion";
 import { ProgressHeader } from "./ProgressHeader";
 import type { StoryPhaseProps, ActivityAttempt, StoryElement } from "@/types/story";
 import { cn } from "@/lib/utils";
@@ -90,7 +91,7 @@ export function ComprehensionPhase({
   const clues = useStoryClues(childId);
   const questions = storyData.comprehension_questions;
   const [qi, setQi] = useState(0);
-  useDevSubSteps(questions.length, qi, setQi, "question");
+  useDevSubSteps(questions.length, qi, goToQuestion, "question");
   const [selected, setSelected] = useState<string | null>(null);
   const [brainCheck, setBrainCheck] = useState<BrainCheckState>({ type: "none" });
   const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
@@ -98,7 +99,8 @@ export function ComprehensionPhase({
   const [wrongIds, setWrongIds] = useState<Set<string>>(new Set());
   const [reflecting, setReflecting] = useState(false);
 
-  const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
+  const voice = useListen(ttsSpeed);
+  const { supported, isPlaying, toggle, cancel } = voice;
   const startTime = useRef(Date.now());
 
   // Stop any audio when moving to the next question.
@@ -120,6 +122,16 @@ export function ComprehensionPhase({
     BRAIN_PROMPTS[q?.story_element as string] ||
     "Did you answer the question?";
   const progress = (qi / questions.length) * 100;
+
+  function goToQuestion(index: number) {
+    setQi(index);
+    setSelected(null);
+    setReflecting(false);
+    setBrainCheck({ type: "none" });
+    setCurrentAttempt(1);
+    setWrongIds(new Set());
+    startTime.current = Date.now();
+  }
 
   function handleReveal() {
     if (!selected) return;
@@ -189,12 +201,7 @@ export function ComprehensionPhase({
         );
         return;
       }
-      setQi(qi + 1);
-      setSelected(null);
-      setBrainCheck({ type: "none" });
-      setCurrentAttempt(1);
-      setWrongIds(new Set());
-      startTime.current = Date.now();
+      goToQuestion(qi + 1);
     } else {
       setSelected(null);
       setBrainCheck({ type: "none" });
@@ -209,6 +216,30 @@ export function ComprehensionPhase({
   const ElementIcon = ELEMENT_ICONS[q.story_element] ?? User;
   const elementLabel = ELEMENT_LABELS[q.story_element] ?? "Story";
   const elementStyle = ELEMENT_COLORS[q.story_element] ?? ELEMENT_COLORS.character;
+
+  if (storyData.id === PAPER_CUT && hintImage) {
+    return (
+      <PaperCutQuestion
+        key={qi}
+        childId={childId}
+        question={q}
+        index={qi}
+        count={questions.length}
+        scene={hintImage}
+        clues={clues}
+        voice={voice}
+        selected={selected}
+        wrongIds={wrongIds}
+        stage={reflecting ? "check" : brainCheck.type}
+        earned={brainCheck.type === "correct" ? brainCheck.earned : 0}
+        onPick={setSelected}
+        onReview={setReflecting}
+        onConfirm={handleReveal}
+        onContinue={handleBrainCheckContinue}
+        onClose={onClose}
+      />
+    );
+  }
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden bg-background">

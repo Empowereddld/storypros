@@ -81,7 +81,10 @@ def main():
 
         def story_words(action):
             tap(action)
-            expect(page.get_by_text("Story Words", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name="Story Words", exact=True)).to_be_visible()
+            expect(page.get_by_text("Let’s learn three words.", exact=True)).to_be_visible()
+            for name in ("Listen to Dan", "Hear bandage", "Hear paper airplane", "Hear calm", "Start"):
+                expect(button(name)).to_be_visible()
             result = checkpoint()
             assert result["phaseIndex"] == 6
             assert [r["phase"] for r in result["phaseResults"]] == ["brain-break"]
@@ -99,9 +102,9 @@ def main():
         hear("What do you need?", manual=False)
         tap("Automatic voice prompts")
         hear("Take a break")
-        hear("Keep going")
+        hear("Go to Story Words")
         stage("check")
-        fit("Keep going", "Take a break")
+        fit("Go to Story Words", "Take a break")
         tap("Take a break")
         stage("pick")
         assert len(page.evaluate("clips")) == 3
@@ -117,7 +120,7 @@ def main():
         # Two immediate taps at the same position are protected as a double-tap.
         button("Back to check-in").press("Enter")
         stage("check")
-        story_words("Keep going")
+        story_words("Go to Story Words")
 
         for i, name in enumerate(games):
             resume()
@@ -163,7 +166,7 @@ def main():
                 page.goto(URL, wait_until="domcontentloaded")
                 tap("Keep going")
                 stage("check")
-                story_words("Keep going")
+                story_words("Go to Story Words")
                 continue
             if i == 2:
                 tap("I need more time")

@@ -1,33 +1,13 @@
-import {
-  Check,
-  CircleCheck,
-  Heart,
-  Hand,
-  MapPin,
-  Pause,
-  Play,
-  ChevronLeft,
-  Square,
-  TriangleAlert,
-  UserRound,
-  Volume2,
-} from "lucide-react";
+import { Check, Pause, Play, ChevronLeft, Square, Volume2 } from "lucide-react";
 import type { StoryElement, StorySlide } from "@/types/story";
 import type { Prompt, useOrderAudio } from "./useOrderAudio";
+import { elements } from "../storyElementTags";
 import { cn } from "@/lib/utils";
 
 type Voice = ReturnType<typeof useOrderAudio>;
 export type Picture = StorySlide & { src: string | undefined };
 export type Choice = 4 | 5;
 
-const elements = {
-  character: { name: "Character", icon: UserRound, color: "#1765af" },
-  place: { name: "Place", icon: MapPin, color: "#207447" },
-  problem: { name: "Problem", icon: TriangleAlert, color: "#b33c27" },
-  emotion: { name: "Feeling", icon: Heart, color: "#f1a4d7" },
-  action: { name: "Action", icon: Hand, color: "#ffc834" },
-  result: { name: "Result", icon: CircleCheck, color: "#007666" },
-};
 const choices = {
   4: { caption: "Dan felt scared and took a deep breath.", prompt: "breath" },
   5: { caption: "Dan asked for a bandage.", prompt: "aid" },

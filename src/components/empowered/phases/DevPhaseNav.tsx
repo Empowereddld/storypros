@@ -94,19 +94,24 @@ export function DevPhaseNav({ phases, index, onChange }: DevPhaseNavProps) {
   if (!showDevNav) return null;
 
   const atStart = index <= 0 && (!sub || sub.index <= 0);
-  const atEnd =
-    index >= phases.length - 1 && (!sub || sub.index >= sub.count - 1);
+  const atEnd = index >= phases.length - 1 && (!sub || sub.index >= sub.count - 1);
 
   return (
-    <div className="pointer-events-auto fixed top-4 left-1/2 z-[100] -translate-x-1/2">
+    <div
+      className={
+        open
+          ? "z-[100] flex shrink-0 justify-center bg-white py-1"
+          : "absolute bottom-1 right-1 z-[100]"
+      }
+    >
       {open ? (
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card/95 px-2 py-1.5 shadow-lg backdrop-blur">
+        <div className="flex min-w-0 items-center gap-1 rounded-full border border-border bg-card px-1 py-0.5">
           <button
             type="button"
             aria-label="Previous screen (dev)"
             disabled={atStart}
             onClick={goPrev}
-            className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground disabled:opacity-30"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted text-foreground disabled:opacity-30"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -115,7 +120,7 @@ export function DevPhaseNav({ phases, index, onChange }: DevPhaseNavProps) {
             value={index}
             onChange={(e) => onChange(Number(e.target.value))}
             aria-label="Jump to phase (dev)"
-            className="max-w-[190px] rounded-full bg-transparent px-2 text-xs font-medium text-foreground outline-none"
+            className="min-w-0 max-w-[190px] rounded-full bg-transparent px-2 text-xs font-medium text-foreground outline-none"
           >
             {phases.map((p, i) => (
               <option key={`${p}-${i}`} value={i}>
@@ -129,7 +134,7 @@ export function DevPhaseNav({ phases, index, onChange }: DevPhaseNavProps) {
               value={sub.index}
               onChange={(e) => sub.setIndex(Number(e.target.value))}
               aria-label="Jump to screen within phase (dev)"
-              className="max-w-[150px] rounded-full bg-muted/60 px-2 py-1 text-xs font-medium text-foreground outline-none"
+              className="min-w-0 max-w-[150px] rounded-full bg-muted/60 px-2 py-1 text-xs font-medium text-foreground outline-none"
             >
               {Array.from({ length: sub.count }).map((_, i) => (
                 <option key={i} value={i}>
@@ -144,7 +149,7 @@ export function DevPhaseNav({ phases, index, onChange }: DevPhaseNavProps) {
             aria-label="Next screen (dev)"
             disabled={atEnd}
             onClick={goNext}
-            className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground disabled:opacity-30"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted text-foreground disabled:opacity-30"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

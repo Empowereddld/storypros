@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Pause, Sparkle, Volume2, VolumeX, X } from "lucide-react";
+import { ArrowLeft, BookOpen, Pause, Sparkle, Volume2, VolumeX, X } from "lucide-react";
 import thinking from "@/assets/dan-daria-thinking.webp";
 import ready from "@/assets/brain-breaks/break-refocus-dan-daria.webp";
 import restingSun from "./resting-sun.svg";
@@ -62,7 +62,7 @@ function Answer({
     <div className="gb-answer" data-pause={pause || undefined}>
       <button type="button" onClick={onChoose}>
         <span className="gb-symbol" aria-hidden>
-          {pause ? <Pause fill="currentColor" /> : <ArrowRight strokeWidth={3} />}
+          {pause ? <Pause fill="currentColor" /> : <BookOpen strokeWidth={2.5} />}
         </span>
         {text}
       </button>
@@ -216,7 +216,7 @@ export function GuidedBreak({ choices, move, onClose, onFinish, ttsSpeed }: Prop
                   <div className="gb-answers">
                     <Answer
                       voice={voice}
-                      text={stage === "check" ? "Keep going" : "I’m ready"}
+                      text={stage === "check" ? "Go to Story Words" : "I’m ready"}
                       onChoose={onFinish}
                     />
                     {checkIn && (
@@ -228,9 +228,11 @@ export function GuidedBreak({ choices, move, onClose, onFinish, ttsSpeed }: Prop
                       />
                     )}
                   </div>
-                  <p className="gb-next">
-                    <BookOpen aria-hidden /> Up next · Story Words
-                  </p>
+                  {stage !== "check" && (
+                    <p className="gb-next">
+                      <BookOpen aria-hidden /> Up next · Story Words
+                    </p>
+                  )}
                 </>
               )}
             </div>
