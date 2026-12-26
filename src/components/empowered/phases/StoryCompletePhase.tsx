@@ -16,6 +16,7 @@ import {
 } from "@/services/scoring";
 import { cn } from "@/lib/utils";
 import { ListenButton, useListen } from "./ListenButton";
+import { PaperCutCelebration } from "./your-turn/PaperCutCelebration";
 import dariaAndFriend from "@/assets/dan-daria-celebrate.webp";
 import { AuthBackdrop, MiniPlane, Star } from "../StoryProsBrand";
 import { ChevronRightIcon, CoinIcon } from "../StoryProsUi";
@@ -79,7 +80,8 @@ export function StoryCompletePhase({
   onComplete,
   ttsSpeed = "normal",
 }: StoryPhaseProps<StoryCompleteData>) {
-  const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
+  const voice = useListen(ttsSpeed);
+  const { supported, isPlaying, toggle, cancel } = voice;
   const [celebrationDone, setCelebrationDone] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const { profile } = useAuth();
@@ -123,6 +125,40 @@ export function StoryCompletePhase({
     });
   }
 
+  const feedbackLink = showFeedbackLink && (
+    <button
+      type="button"
+      onClick={() => {
+        cancel();
+        setFeedbackOpen(true);
+      }}
+      className="-mt-2 text-[13px] font-semibold text-ink-soft underline-offset-2 hover:text-primary hover:underline"
+    >
+      Grown-ups: how did it go?
+    </button>
+  );
+  const feedbackSheet = feedbackOpen && (
+    <FamilyFeedbackSheet context={storyData.title} onClose={() => setFeedbackOpen(false)} />
+  );
+
+  if (storyData.id === "dan-and-the-paper-cut" && storyData.personal_connection.guide) {
+    return (
+      <>
+        <PaperCutCelebration
+          title={storyData.title}
+          earned={paperPlanesEarned}
+          total={totalPaperPlanes}
+          bonus={previousEarned}
+          voice={voice}
+          onContinue={handleFinish}
+        >
+          {feedbackLink}
+        </PaperCutCelebration>
+        {feedbackSheet}
+      </>
+    );
+  }
+
   return (
     <div
       className="relative flex h-full max-h-full flex-col overflow-hidden bg-background"
@@ -150,7 +186,13 @@ export function StoryCompletePhase({
 
           <div className="relative -mt-6 flex justify-center">
             <span className="relative z-20 flex h-14 w-14 items-center justify-center rounded-full border-[5px] border-card bg-secondary text-secondary-foreground shadow-soft animate-star-pop">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" stroke="currentColor" strokeWidth="3" fill="none">
+              <svg
+                viewBox="0 0 24 24"
+                className="h-6 w-6"
+                stroke="currentColor"
+                strokeWidth="3"
+                fill="none"
+              >
                 <path d="M5 12l5 5 9-10" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </span>
@@ -163,7 +205,12 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("done")}
-                onClick={() => toggle(`You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`, "done")}
+                onClick={() =>
+                  toggle(
+                    `You did it! Amazing work! You finished ${storyData.title}. Thanks for practicing with us!`,
+                    "done",
+                  )
+                }
                 ariaLabel="Hear the message"
               />
             )}
@@ -185,7 +232,12 @@ export function StoryCompletePhase({
             {supported && (
               <ListenButton
                 playing={isPlaying("coins")}
-                onClick={() => toggle(`You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`, "coins")}
+                onClick={() =>
+                  toggle(
+                    `You earned ${paperPlanesEarned} coins this story. Your total is ${totalPaperPlanes} coins.`,
+                    "coins",
+                  )
+                }
                 ariaLabel="Hear your coins"
               />
             )}
@@ -193,11 +245,15 @@ export function StoryCompletePhase({
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-secondary/15 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Earned</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">+{paperPlanesEarned}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-secondary-deep">
+                +{paperPlanesEarned}
+              </span>
             </div>
             <div className="rounded-2xl bg-accent/40 px-3 py-3">
               <span className="block text-xs font-bold text-ink-soft">Total</span>
-              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">{totalPaperPlanes}</span>
+              <span className="font-display text-3xl font-extrabold tabular-nums text-primary">
+                {totalPaperPlanes}
+              </span>
             </div>
           </div>
           {previousEarned > 0 && (
@@ -215,22 +271,9 @@ export function StoryCompletePhase({
         >
           Continue
         </TactileButton>
-        {showFeedbackLink && (
-          <button
-            type="button"
-            onClick={() => {
-              cancel();
-              setFeedbackOpen(true);
-            }}
-            className="-mt-2 text-[13px] font-semibold text-ink-soft underline-offset-2 hover:text-primary hover:underline"
-          >
-            Grown-ups: how did it go?
-          </button>
-        )}
+        {feedbackLink}
       </div>
-      {feedbackOpen && (
-        <FamilyFeedbackSheet context={storyData.title} onClose={() => setFeedbackOpen(false)} />
-      )}
+      {feedbackSheet}
     </div>
   );
 }

@@ -857,7 +857,39 @@
     ]
   },
   "personal_connection": {
-    "prompt": "Have you ever gotten a cut or a bump?"
+    "prompt": "What helps you feel calm?",
+    "guide": {
+      "welcome": "A deep breath helped me feel calm after my paper cut.",
+      "bridge": "Now let’s think about what helps you.",
+      "instruction": "Tap one picture.",
+      "choices": [
+        {
+          "id": "hug",
+          "name": "A hug",
+          "alt": "Dan snuggles into a hug from his mom.",
+          "sentence": "A hug helps me feel calm."
+        },
+        {
+          "id": "breath",
+          "name": "Deep breaths",
+          "alt": "Dan gently breathes out with a hand on his chest.",
+          "sentence": "Taking deep breaths helps me feel calm."
+        },
+        {
+          "id": "toy",
+          "name": "My favourite toy",
+          "alt": "Daria cuddles her teddy bear.",
+          "sentence": "Holding my favourite toy helps me feel calm."
+        },
+        {
+          "id": "own",
+          "name": "Something else",
+          "alt": "Daria pauses to think of her own idea.",
+          "sentence": "I feel calm when I …"
+        }
+      ],
+      "example": "I feel calm when I paint."
+    }
   },
   "retell_prompts": {
     "immediate": "Can you tell me what happened in the story?",

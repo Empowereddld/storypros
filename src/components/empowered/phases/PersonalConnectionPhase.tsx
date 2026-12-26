@@ -6,6 +6,7 @@ import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
 import { ProgressHeader } from "./ProgressHeader";
 import { ListenButton, useListen } from "./ListenButton";
 import { StoryElementFramework } from "../StoryElementFramework";
+import { PaperCutTurn } from "./your-turn/PaperCutTurn";
 
 const ELEMENT_LABELS: Record<StoryElement, string> = {
   character: "Who",
@@ -18,12 +19,15 @@ const ELEMENT_LABELS: Record<StoryElement, string> = {
 
 const SUBTITLE = "Share your story using all the story parts.";
 
-export function PersonalConnectionPhase({
-  storyData,
-  onComplete,
-  onClose,
-  ttsSpeed = "normal",
-}: StoryPhaseProps) {
+export function PersonalConnectionPhase(props: StoryPhaseProps) {
+  const { id, personal_connection } = props.storyData;
+  if (id === "dan-and-the-paper-cut" && personal_connection.guide) {
+    return <PaperCutTurn {...props} guide={personal_connection.guide} />;
+  }
+  return <ShareYourStory {...props} />;
+}
+
+function ShareYourStory({ storyData, onComplete, onClose, ttsSpeed = "normal" }: StoryPhaseProps) {
   const [started, setStarted] = useState(true);
   const prompt = storyData.personal_connection.prompt;
   const { supported, isPlaying, toggle, cancel } = useListen(ttsSpeed);
@@ -80,7 +84,9 @@ export function PersonalConnectionPhase({
                 />
               )}
             </div>
-            <p className="mt-2 text-lg font-bold leading-snug text-ink-soft sm:text-xl">{SUBTITLE}</p>
+            <p className="mt-2 text-lg font-bold leading-snug text-ink-soft sm:text-xl">
+              {SUBTITLE}
+            </p>
             <StoryElementFramework
               className="mt-8"
               items={storyData.retell_prompts.story_elements.map((element) => ({

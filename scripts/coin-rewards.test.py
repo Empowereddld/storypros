@@ -312,7 +312,9 @@ def main():
         assert page.evaluate("[awards, bells]") == [[5], 0]
         resume(18)
         page.set_viewport_size({"width": 320, "height": 568})
-        button("I Shared My Story").tap()
+        button("Start").tap()
+        button("Deep breaths").tap()
+        button("Finish story").tap()
         summary = page.locator("[data-coin-summary]")
         expect(summary).to_contain_text("Includes 5 coins for finishing the story!")
         expect(summary).to_contain_text("13")

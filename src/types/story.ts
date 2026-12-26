@@ -161,8 +161,22 @@ export interface RetellPrompts {
 }
 
 // ── Personal connection ──
+export interface ConnectionChoice {
+  id: "hug" | "breath" | "toy" | "own";
+  name: string;
+  alt: string;
+  sentence: string;
+}
+
 export interface PersonalConnectionData {
   prompt: string;
+  guide?: {
+    welcome: string;
+    bridge: string;
+    instruction: string;
+    choices: ConnectionChoice[];
+    example: string;
+  };
 }
 
 // ── Complete story bundle ──

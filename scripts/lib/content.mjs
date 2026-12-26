@@ -102,7 +102,24 @@ export function collectLines(contentDir, scope) {
           });
         }
       }
-      push(story.personal_connection?.prompt, `${storyId}/personal_connection/prompt`);
+      const connection = story.personal_connection;
+      const root = `${storyId}/personal_connection`;
+      const guide = connection?.guide;
+      if (guide) {
+        push(`${guide.welcome} ${guide.bridge}`, `${root}/welcome`);
+        push(`${connection.prompt} ${guide.instruction}`, `${root}/prompt`);
+        for (const choice of guide.choices) {
+          push(choice.name, `${root}/${choice.id}/label`);
+          push(choice.sentence, `${root}/${choice.id}/sentence`);
+        }
+        push(guide.example, `${root}/example`);
+        push("You can say it with me if you like.", `${root}/repeat`);
+        push("You can say it or just think it.", `${root}/think`);
+        push("When you’re ready, tap Finish story.", `${root}/finish`);
+        push(`You did it! You finished ${story.title}!`, `${root}/complete`);
+      } else {
+        push(connection?.prompt, `${root}/prompt`);
+      }
       push(story.retell_prompts?.immediate, `${storyId}/retell/immediate`);
       push(story.retell_prompts?.delayed, `${storyId}/retell/delayed`);
     }
