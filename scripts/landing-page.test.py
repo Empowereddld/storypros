@@ -67,6 +67,9 @@ def check_page(browser, path, width):
         expect(page.locator("#top")).to_have_css("background-color", purple)
         expect(page.locator("main > div").first).to_have_css("background-color", purple)
         expect(page.locator("#landing-heading")).to_have_css("color", "rgb(253, 250, 255)")
+        expect(page.locator("#how-it-works")).to_have_css("background-color", "rgb(255, 255, 255)")
+        expect(page.locator("#peek-heading")).to_have_css("color", "rgb(48, 28, 77)")
+        expect(page.locator("#how-it-works > svg")).to_have_css("color", purple)
         expect(page.locator("#faq")).to_have_css("background-color", "rgb(46, 36, 73)")
 
     link("Explore Membership").click()

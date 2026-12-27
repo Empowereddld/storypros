@@ -514,12 +514,20 @@ body:has(.page),
   letter-spacing: -0.016em;
 }
 
-/* Story walkthrough and practice examples */
+/* Story video and practice examples */
 .peek,
 .community {
   position: relative;
-  background: radial-gradient(ellipse at 10% 66%, #653f6c70, transparent 45%), var(--band);
   padding-top: var(--space);
+}
+.peek {
+  --surface: #fff;
+  --ink: #301c4d;
+  --copy: #4a3c61;
+  --lavender: #6332a1;
+  --gold: #f3b720;
+  color: var(--ink);
+  background: var(--surface);
 }
 .peek .wrap {
   grid-template-columns: 55.9% 38.1%;
@@ -554,10 +562,18 @@ body:has(.page),
   position: relative;
   border: clamp(4px, 0.58vw, 8px) solid #685491;
   border-radius: clamp(1.5rem, 3vw, 2.4rem);
+  background: var(--surface);
+}
+.frame {
+  border-color: #68469a;
+  box-shadow:
+    0 0.22em #43236f19,
+    0 0.85em 1.6em #36115d29;
+}
+.circlePhoto img {
   box-shadow:
     0 0.28em #1e133866,
     0 0.9em 1.9em #0c042e55;
-  background: var(--surface);
 }
 .frame::after,
 .circlePhoto::before,
@@ -600,8 +616,9 @@ body:has(.page),
   background: #000;
   object-fit: contain;
 }
+.page .cover:focus-visible,
 .film:focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid #502081;
   outline-offset: 5px;
 }
 .filmError {

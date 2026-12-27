@@ -89,7 +89,7 @@ export function LandingStoryPreview() {
       </div>
       <svg
         className={styles.wave}
-        data-fill="cream"
+        data-fill="canvas"
         viewBox="0 0 1200 45"
         preserveAspectRatio="none"
         aria-hidden="true"
