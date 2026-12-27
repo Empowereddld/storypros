@@ -58,6 +58,43 @@ async def check_jumping_jacks(page):
         await page.set_viewport_size({"width": 1024, "height": 768})
 
 
+async def check_frog_hops(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    ming = page.locator(".ming-frogs")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    await page.emulate_media(reduced_motion="reduce")
+    try:
+        await button("Watch Ming").click()
+        await button("Next").click()
+        await button("Hop with me").click()
+        await button("Choose again").click()
+        await button("Just watch").click()
+        await button("Start").click()
+        await expect(ming).to_have_attribute("data-scene", "move")
+        await expect(ming.locator(".frog-still")).to_be_visible()
+        await expect(ming.locator(".frog-frames")).to_have_count(0)
+        prompts = button("Automatic voice prompts")
+        await prompts.click()
+        await expect(prompts).to_have_attribute("aria-pressed", "false")
+        await button("Restart").click()
+        await expect(ming).to_have_attribute("data-scene", "hello")
+        await expect(prompts).to_have_attribute("aria-pressed", "false")
+        await expect(ming.get_by_role("progressbar")).to_have_count(0)
+        await button("Watch Ming").click()
+        await button("Next").click()
+        await button("Sit and tap").click()
+        await button("Start").click()
+        await expect(button("I’m done")).to_be_in_viewport(ratio=1)
+        await button("I’m done").click()
+        await expect(ming).to_have_attribute("data-scene", "breath")
+        await button("Skip this breath").click()
+    finally:
+        await page.emulate_media(reduced_motion="no-preference")
+        await page.set_viewport_size({"width": 1024, "height": 768})
+
+
 async def check_dance_and_freeze(page):
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -135,6 +172,8 @@ async def main():
                 await check_dance_and_freeze(page)
             elif name == "Memory Cards with Dan":
                 await check_memory_cards(page)
+            elif name == "Frog hops with Ming":
+                await check_frog_hops(page)
             else:
                 await page.get_by_role("button", name="Start", exact=True).click()
                 await page.get_by_role("button", name="I'm done", exact=True).click()

@@ -1,0 +1,101 @@
+.frog-pond {
+  position: relative;
+  container-type: size;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: var(--pond-height, min(60cqh, 25rem));
+  min-height: 96px;
+  max-height: 120cqw;
+  border-radius: clamp(20px, 4cqw, 32px);
+  box-shadow: 0 5px #5487a72b;
+  background: #cdf3fb url("../../../../../assets/brain-breaks/frog/water.svg") center / 100% 100%
+    no-repeat;
+}
+.frog-pond::before {
+  content: "";
+  position: absolute;
+  width: 43%;
+  height: 18.2%;
+  left: 28.5%;
+  top: 74.2%;
+  background: url("../../../../../assets/brain-breaks/frog/pad.svg") center / 100% 100% no-repeat;
+}
+.frog-shadow {
+  position: absolute;
+  width: 28%;
+  height: 6%;
+  left: 36%;
+  top: 79.5%;
+  background: radial-gradient(closest-side, #31520bb0, transparent);
+}
+.frog-ming {
+  position: absolute;
+  height: 87.5%;
+  aspect-ratio: 2 / 5;
+  overflow: hidden;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.frog-ming[data-seated] {
+  height: 99%;
+  top: -11%;
+}
+.frog-ming img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+.frog-frames {
+  width: 600%;
+}
+.frog-still {
+  width: 250%;
+  left: -75%;
+}
+.frog-friend {
+  position: absolute;
+  bottom: 9.5%;
+  left: 7%;
+  width: min(17%, 45cqh);
+}
+.frog-splash {
+  position: absolute;
+  top: 80%;
+  height: clamp(13px, 5cqh, 23px);
+  width: clamp(8px, 3cqh, 12px);
+  background: linear-gradient(147deg, #fbfeff, #83e6fb);
+  border-radius: 100% 80% 85% 80%;
+  box-shadow:
+    -16px 9px 0 -2px #c2f2ff,
+    14px 3px 0 -4px #ecfffb;
+}
+.frog-friend + .frog-splash {
+  left: 29%;
+}
+.frog-splash:last-of-type {
+  right: 29%;
+}
+@container (max-aspect-ratio: 7/5) {
+  .frog-pond::before {
+    left: 10%;
+    width: 80%;
+    height: 15%;
+    top: 75.6%;
+  }
+  .frog-shadow {
+    width: 56%;
+    left: 22%;
+  }
+  .frog-friend {
+    width: 25%;
+    left: 2.5%;
+    bottom: 2.5%;
+  }
+  .frog-friend + .frog-splash {
+    left: 14%;
+  }
+  .frog-splash:last-of-type {
+    right: 14%;
+  }
+}

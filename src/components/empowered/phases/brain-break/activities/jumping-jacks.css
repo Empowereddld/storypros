@@ -1,8 +1,8 @@
 /* The same activity fills the story stage and the stand-alone Playground. */
-.guided-break .gb-viewport:has(> .ming-jacks) {
+.guided-break .gb-viewport:has(> .ming-movement) {
   padding: 0 0 env(safe-area-inset-bottom);
 }
-.ming-jacks {
+.ming-movement {
   --mj-purple: #6524a7;
   display: flex;
   flex-direction: column;
@@ -15,15 +15,15 @@
   color-scheme: only light;
   text-align: center;
 }
-.gb-viewport > .ming-jacks,
-.break-playground > .ming-jacks {
+.gb-viewport > .ming-movement,
+.break-playground > .ming-movement {
   height: 100%;
 }
-.ming-jacks button {
+.ming-movement button {
   cursor: pointer;
   touch-action: manipulation;
 }
-.ming-jacks button:focus-visible {
+.ming-movement button:focus-visible {
   outline: 3px solid #1954cc;
   outline-offset: 3px;
 }
@@ -368,11 +368,11 @@
 .mj-field .mj-actions {
   max-width: 630px;
 }
-.ming-jacks[data-scene="pause"] .mj-meter div {
+.ming-movement[data-scene="pause"] .mj-meter div {
   background: #e9ae16;
 }
 
-.ming-jacks[data-scene="breath"] {
+.ming-movement[data-scene="breath"] {
   background: linear-gradient(160deg, #f5fcff, #f5f0ff);
 }
 .mj-breathe {
@@ -395,11 +395,11 @@
   z-index: -1;
   transform: scale(0.835);
 }
-.ming-jacks:not([data-reduce]) .mj-coach[data-beat="1"] .mj-halo {
+.ming-movement:not([data-reduce]) .mj-coach[data-beat="1"] .mj-halo {
   transform: scale(1);
   transition: transform 3.4s ease-in-out;
 }
-.ming-jacks:not([data-reduce]) .mj-coach[data-beat="2"] .mj-halo {
+.ming-movement:not([data-reduce]) .mj-coach[data-beat="2"] .mj-halo {
   transition: transform 4.27s ease-in-out;
 }
 .mj-person {

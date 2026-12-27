@@ -1,0 +1,164 @@
+.mj-wave .mj-friend {
+  width: 34%;
+  height: 25%;
+  right: -4%;
+  bottom: 0;
+  object-position: center bottom;
+}
+.ming-frogs .mj-step p {
+  align-self: center;
+  margin-block: auto;
+}
+.ming-frogs .mj-pose img {
+  padding: 4%;
+}
+.frog-choose {
+  width: min(93%, 995px);
+  display: grid;
+  gap: clamp(16px, 5cqh, 38px);
+  padding: 12px 0 20px;
+}
+.frog-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2cqw, 22px);
+}
+.frog-option {
+  position: relative;
+  background: white;
+  border: 2px solid #e1d7f4;
+  border-radius: 25px;
+  box-shadow: 0 6px #eae2f8;
+}
+.frog-option > button:first-child {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 23px;
+  overflow: hidden;
+  width: 100%;
+  text-align: left;
+}
+.frog-option > button:first-child > span {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: clamp(86px, 41cqh, 275px);
+  background: linear-gradient(140deg, #ebfcfd, #d2f4f5);
+}
+.frog-option[data-mode="tap"] > button:first-child > span {
+  background: linear-gradient(140deg, #f1ecff, #e7d9ff);
+}
+.frog-option[data-mode="see"] > button:first-child > span {
+  background: linear-gradient(140deg, #fff8e6, #fff0c8);
+}
+.frog-option img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 4%;
+  object-fit: contain;
+}
+.frog-option[data-mode="see"] img {
+  padding: 9%;
+}
+.frog-option[data-mode="tap"] img {
+  padding: 0;
+  transform: translateY(-8%) scale(1.15);
+}
+.frog-option b {
+  display: flex;
+  align-items: center;
+  font-size: clamp(17px, 2.35cqw, 24px);
+  line-height: 1.1;
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  width: 100%;
+  min-height: clamp(65px, 12cqh, 88px);
+  padding: 0 61px 0 clamp(8px, 1.6cqw, 19px);
+}
+.frog-option > button:last-child {
+  position: absolute;
+  right: 9px;
+  bottom: clamp(8.5px, 6cqh - 24px, 20px);
+}
+.ming-frogs .mj-field {
+  --pond-height: min(65cqh, 460px);
+  width: min(94%, 980px);
+  padding: 10px 0 17px;
+  gap: clamp(9px, 2.5cqh, 20px);
+}
+.ming-frogs .mj-title,
+.ming-frogs .mj-field > button,
+.ming-frogs .mj-actions,
+.ming-frogs .mj-meter {
+  flex-shrink: 0;
+}
+.ming-frogs .mj-field > .mj-link {
+  margin-top: -8px;
+}
+.ming-frogs[data-scene="move"] .mj-meter div {
+  background: #6d37b6;
+}
+@container ming (max-width:620px) and (min-height:420px) {
+  .frog-choose {
+    width: min(91%, 420px);
+    gap: clamp(13px, 3.3cqh, 25px);
+  }
+  .frog-choose .mj-title h2 {
+    font-size: clamp(23px, 7.3cqw, 30px);
+  }
+  .frog-options {
+    grid-template-columns: 100%;
+    gap: clamp(12px, 2.2cqh, 17px);
+  }
+  .frog-option > button:first-child {
+    flex-direction: row;
+  }
+  .frog-option > button:first-child > span {
+    width: 35%;
+    flex: none;
+    height: clamp(80px, 20cqh, 157px);
+  }
+  .frog-option b {
+    font-size: clamp(17px, 5cqw, 21px);
+    padding: 0 54px 0 10px;
+  }
+  .frog-option > button:last-child {
+    right: 6px;
+    bottom: calc(50% - 24px);
+  }
+  .ming-frogs .mj-field {
+    --pond-height: min(58cqh, 106cqw);
+    width: 92%;
+  }
+  .ming-frogs .mj-field .mj-actions {
+    width: 100%;
+  }
+  .ming-frogs .mj-study .mj-step p {
+    padding: 33px 5px 0 3cqw;
+  }
+}
+@container ming (max-height:420px) {
+  .frog-choose {
+    gap: 9px;
+  }
+  .frog-option b {
+    font-size: 16px;
+    padding-inline: 7px 50px;
+  }
+  .frog-option > button:last-child {
+    right: 4px;
+  }
+  .ming-frogs .mj-field {
+    gap: 6px;
+    padding: 6px 0 10px;
+  }
+  .ming-frogs .mj-field .mj-btn {
+    min-height: 44px;
+  }
+  .ming-frogs .mj-field > .mj-link {
+    margin-top: 0;
+  }
+}

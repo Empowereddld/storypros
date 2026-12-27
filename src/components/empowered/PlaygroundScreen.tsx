@@ -8,14 +8,13 @@ import { MemoryMatch } from "./phases/brain-break/activities/MemoryMatch";
 import { TicTacToe } from "./phases/brain-break/activities/TicTacToe";
 import { MovementBreak } from "./phases/brain-break/activities/MovementBreak";
 import { resolveBreakArt } from "./phases/brain-break/breakArt";
-import { CHOICE_CARDS, MOVES, type Move } from "./phases/brain-break/config";
+import { CHOICE_CARDS, MOVES } from "./phases/brain-break/config";
 
 type PlaygroundActivity = {
   id: LegacyBreakId | "jumping-jacks" | "frog-hop";
   label: string;
   art: string;
   seconds?: number;
-  move?: Move;
 };
 
 const activities: PlaygroundActivity[] = [
@@ -25,7 +24,6 @@ const activities: PlaygroundActivity[] = [
     label: MOVES[0].label,
     art: "break-ming-jumping-jacks",
     seconds: 60,
-    move: MOVES[0],
   },
   CHOICE_CARDS.dance,
   CHOICE_CARDS.memory,
@@ -33,8 +31,7 @@ const activities: PlaygroundActivity[] = [
     id: "frog-hop",
     label: MOVES[1].label,
     art: "break-ming-frog-hop",
-    seconds: 60,
-    move: MOVES[1],
+    seconds: 30,
   },
   { ...CHOICE_CARDS.paint, seconds: 90 },
 ];
@@ -44,17 +41,17 @@ export function PlaygroundScreen() {
   const [round, setRound] = useState(0);
   const returnToGames = useCallback(() => setSelected(null), []);
 
-  if (
-    selected?.id === "tictactoe" ||
-    selected?.id === "jumping-jacks" ||
-    selected?.id === "memory" ||
-    selected?.id === "dance"
-  ) {
+  if (selected && selected.id !== "paint") {
     const restart = () => setRound((value) => value + 1);
     return (
       <main className="break-playground mx-auto max-w-6xl">
-        {selected.id === "jumping-jacks" ? (
-          <MovementBreak key={round} move={MOVES[0]} onDone={returnToGames} onRestart={restart} />
+        {selected.id === "jumping-jacks" || selected.id === "frog-hop" ? (
+          <MovementBreak
+            key={round}
+            move={selected.id === "jumping-jacks" ? MOVES[0] : MOVES[1]}
+            onDone={returnToGames}
+            onRestart={restart}
+          />
         ) : selected.id === "memory" ? (
           <MemoryMatch key={round} onDone={returnToGames} onRestart={restart} />
         ) : selected.id === "dance" ? (
@@ -101,11 +98,7 @@ export function PlaygroundScreen() {
             </Button>
           </div>
           <div key={`${selected.id}-${round}`} className="min-h-[640px]">
-            {selected.move ? (
-              <MovementBreak move={selected.move} onDone={returnToGames} />
-            ) : selected.id !== "frog-hop" ? (
-              <LegacyActivityStage id={selected.id} onDone={returnToGames} />
-            ) : null}
+            <LegacyActivityStage id="paint" onDone={returnToGames} />
           </div>
         </div>
       ) : (

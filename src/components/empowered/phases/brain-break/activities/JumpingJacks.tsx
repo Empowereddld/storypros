@@ -1,19 +1,16 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowRight, Check, ChevronRight, Pause, Play, RotateCcw, Sparkle } from "lucide-react";
+import { ArrowRight, Check, Pause, Play, RotateCcw } from "lucide-react";
 import { useVillageSettings } from "@/components/empowered/village/useVillageSettings";
 import { speedToRate } from "@/services/tts";
 import { ListenButton, useListen } from "../../ListenButton";
 import { ActivityHeader } from "../ActivityHeader";
 import { COPY, DURATIONS, MOVES } from "../config";
-import wave from "@/assets/brain-breaks/ming-wave.webp";
-import inhale from "@/assets/brain-breaks/ming-breathe.webp";
-import exhale from "@/assets/brain-breaks/ming-exhale.webp";
+import { MingBreath, MingSteps, MingWelcome } from "./MingGuidance";
 import open from "@/assets/brain-breaks/move-jumping-jacks-2.webp";
 import closed from "@/assets/brain-breaks/move-jumping-jacks-1.webp";
 import still from "@/assets/brain-breaks/ming-still.webp";
 import armsUp from "@/assets/brain-breaks/ming-open.webp";
 import loop from "@/assets/brain-breaks/videos/ming-jacks.mp4";
-import "./jumping-jacks.css";
 
 const lines = {
   hello: "Let’s do jumping jacks together! Watch me first.",
@@ -33,31 +30,9 @@ type Line = keyof typeof lines;
 type Scene = "hello" | "demo" | "space" | "move" | "pause" | "breath";
 const duration = DURATIONS.movement * 1000;
 const poses = [
-  { image: open, feet: "Feet apart.", arms: "Arms up." },
-  { image: closed, feet: "Feet together.", arms: "Arms down." },
+  { image: open, first: "Feet apart.", second: "Arms up." },
+  { image: closed, first: "Feet together.", second: "Arms down." },
 ];
-
-function Demonstration({ beat }: { beat: number }) {
-  return (
-    <div className="mj-steps">
-      {poses.map(({ image, feet, arms }, i) => (
-        <div className="mj-step" key={feet} data-cued={Math.floor(beat / 2) === i || undefined}>
-          <div className="mj-pose">
-            <img src={image} alt="" />
-          </div>
-          <span className="mj-number">{i + 1}</span>
-          <p>
-            <strong data-lit={beat === 2 * i || undefined}>{feet}</strong>
-            <span data-lit={beat === 2 * i + 1 || undefined}>{arms}</span>
-          </p>
-        </div>
-      ))}
-      <span className="mj-arrow" aria-hidden>
-        <ArrowRight />
-      </span>
-    </div>
-  );
-}
 
 function Studio({ moving, reduce }: { moving: boolean; reduce: boolean }) {
   const [failed, setFailed] = useState(false);
@@ -98,51 +73,6 @@ function Studio({ moving, reduce }: { moving: boolean; reduce: boolean }) {
       ) : (
         <img src={moving && (up || reduce) ? armsUp : still} alt="Ming shows the movement" />
       )}
-    </div>
-  );
-}
-
-function Breath({
-  beat,
-  repeat,
-  finish,
-}: {
-  beat: number;
-  repeat: () => void;
-  finish: () => void;
-}) {
-  const title = ["Let’s slow down.", lines.inhale, lines.exhale, lines.easy][beat];
-  return (
-    <div className="mj-coach" data-beat={beat}>
-      <div className="mj-breathe" aria-hidden>
-        <div className="mj-halo" />
-        <div className="mj-person">
-          <img src={inhale} alt="" hidden={beat === 2} />
-          <img src={exhale} alt="" hidden={beat !== 2} />
-        </div>
-      </div>
-      <div className="mj-say">
-        <div className="mj-words" aria-live="polite" aria-atomic="true">
-          <h2>{title}</h2>
-          {beat === 0 && <p>Take a deep breath with me.</p>}
-        </div>
-        <div className="mj-options">
-          {beat === 3 ? (
-            <>
-              <button type="button" className="mj-btn mj-go" onClick={finish}>
-                Continue <ChevronRight />
-              </button>
-              <button type="button" className="mj-btn mj-link" onClick={repeat}>
-                <RotateCcw /> One more breath
-              </button>
-            </>
-          ) : (
-            <button type="button" className="mj-btn mj-link" onClick={finish}>
-              Skip this breath <ChevronRight />
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 }
@@ -316,7 +246,7 @@ export function JumpingJacks({ onDone, onRestart, automatic, ttsSpeed = "normal"
 
   return (
     <section
-      className="ming-jacks"
+      className="ming-movement ming-jacks"
       data-scene={scene}
       data-reduce={reduce || undefined}
       aria-label={MOVES[0].label}
@@ -332,33 +262,18 @@ export function JumpingJacks({ onDone, onRestart, automatic, ttsSpeed = "normal"
       )}
       <div className="mj-area" ref={area} tabIndex={-1}>
         {scene === "hello" ? (
-          <div className="mj-intro">
-            <div className="mj-wave">
-              <div>
-                <img src={wave} alt="Ming waves hello" />
-              </div>
-              {[0, 1, 2].map((i) => (
-                <Sparkle key={i} aria-hidden fill="currentColor" />
-              ))}
-            </div>
-            <div className="mj-say">
-              <div className="mj-speech">
-                <h2>Let’s do jumping jacks together!</h2>
-                <p>Watch me first.</p>
-                {speaker()}
-              </div>
-              <button type="button" className="mj-btn mj-go" onClick={() => go("demo")}>
-                <Play fill="currentColor" /> Watch Ming
-              </button>
-            </div>
-          </div>
+          <MingWelcome
+            greeting="Let’s do jumping jacks together!"
+            speaker={speaker()}
+            watch={() => go("demo")}
+          />
         ) : scene === "demo" ? (
           <div className="mj-study">
             <div className="mj-title">
               <h2>{MOVES[0].label}</h2>
               {speaker()}
             </div>
-            <Demonstration beat={beat} />
+            <MingSteps poses={poses} beat={beat} />
             <p>{lines.choice}</p>
             <div className="mj-actions">
               <button type="button" className="mj-btn mj-again" onClick={() => repeat()}>
@@ -370,7 +285,7 @@ export function JumpingJacks({ onDone, onRestart, automatic, ttsSpeed = "normal"
             </div>
           </div>
         ) : scene === "breath" ? (
-          <Breath beat={beat} repeat={() => repeat()} finish={onDone} />
+          <MingBreath beat={beat} repeat={() => repeat()} finish={onDone} />
         ) : (
           <div className="mj-field">
             <div className="mj-title">

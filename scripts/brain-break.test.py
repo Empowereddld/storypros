@@ -306,6 +306,53 @@ def main():
         fit("I’m ready to keep going", "I need a break")
         joke("I’m ready to keep going")
 
+        def frog_hops():
+            ming = page.locator(".ming-frogs")
+            timer = ming.get_by_role("progressbar")
+            fit("Watch Ming")
+            hear("Let’s hop like frogs! Watch me first.", manual=False)
+            tap("Watch Ming")
+            fit("Show me again", "Next")
+            hear("Bend your knees.", manual=False)
+            tap("Show me again")
+            expect(ming).to_have_attribute("data-scene", "demo")
+            tap("Next")
+            fit("Hop with me", "Sit and tap", "Just watch")
+            tap("Hop with me")
+            fit("Start", "Choose again")
+            # The demonstration is untimed, and only Start begins the movement.
+            page.clock.fast_forward(35_000)
+            expect(ming).to_have_attribute("data-scene", "space")
+            expect(timer).to_have_count(0)
+            tap("Start")
+            fit("Pause", "I’m done")
+            expect(ming.get_by_role("img", name="Ming hops on a lily pad.")).to_be_visible()
+            tap("Pause")
+            fit("Resume", "I’m done", "Choose again")
+            remaining = timer.get_attribute("aria-valuenow")
+            assert 0 < float(remaining) <= 31
+            page.clock.fast_forward(35_000)
+            expect(ming).to_have_attribute("data-scene", "pause")
+            expect(timer).to_have_attribute("aria-valuenow", remaining)
+            tap("Resume")
+            expect(ming).to_have_attribute("data-scene", "move")
+            tap("Pause")
+            tap("Choose again")
+            tap("Sit and tap")
+            expect(ming.get_by_role("img", name="Ming sits and taps his feet.")).to_be_visible()
+            tap("Start")
+            page.clock.fast_forward(25_000)
+            expect(ming).to_have_attribute("data-scene", "move")
+            page.clock.fast_forward(6_000)
+            expect(ming).to_have_attribute("data-scene", "breath")
+            stage("movement", 11)
+            page.clock.fast_forward(20_000)
+            fit("Continue", "One more breath")
+            tap("One more breath")
+            expect(button("Skip this breath")).to_be_visible()
+            page.clock.fast_forward(20_000)
+            tap("Continue")
+
         def memory_cards():
             game = page.locator(".dan-memory")
             cards = game.locator('button[aria-label^="Card "]')
@@ -390,16 +437,13 @@ def main():
             stage(activity, 11)
             if activity == "memory":
                 memory_cards()
+            elif activity == "movement":
+                frog_hops()
             else:
                 fit("Start")
                 tap("Start")
                 expect(timer).to_be_visible()
                 fit("I'm done")
-            if activity == "movement":
-                expect(page.locator(".break-play-area video, .break-play-area img")).to_be_visible()
-                # Reach the end of the minute even when only Ming's pose is available.
-                page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
-            elif activity == "paint":
                 expect(page.locator(".guided-break canvas")).to_be_visible()
                 tap("I'm done")
             stage("ready", 11)
