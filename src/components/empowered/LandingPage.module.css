@@ -122,6 +122,7 @@ body:has(.page),
 .page .action,
 .login,
 .examples,
+.explore,
 .seeHow {
   display: inline-flex;
   justify-content: center;
@@ -583,6 +584,8 @@ body:has(.page),
   inset: auto -1.6em -1.6em auto;
   transform: rotate(184deg);
 }
+.film,
+.filmError,
 .cover,
 .scenes {
   display: block;
@@ -591,11 +594,61 @@ body:has(.page),
   border-radius: calc(clamp(1.5rem, 3vw, 2.4rem) - 5px);
   overflow: hidden;
 }
-.cover img,
+.film,
+.filmError,
 .scenes img {
   width: 100%;
   aspect-ratio: 16/9;
   object-fit: cover;
+}
+.film {
+  display: block;
+  height: auto;
+  background: #000;
+  object-fit: contain;
+}
+.film:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+.filmError {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.filmError a {
+  color: var(--lavender);
+  text-decoration: underline;
+  padding: 0.6em;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.cover small {
+  position: absolute;
+  bottom: 6%;
+  right: 4%;
+  padding: 0.15em 0.6em;
+  border-radius: 0.55em;
+  background: #1c1230de;
+  color: white;
+  font-size: var(--small);
+  font-weight: 650;
+}
+.explore {
+  display: flex;
+  margin: 0.8em auto 0;
+  color: var(--lavender);
+  font-size: var(--small);
+}
+.explore:hover {
+  color: var(--ink);
+}
+.explore svg:last-child {
+  color: var(--gold);
 }
 .cover span,
 .scenes button,

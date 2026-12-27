@@ -85,8 +85,22 @@ def check_page(browser, path, width):
     link("Back to the top").click()
     link("See how it works").click()
     expect(page.locator("#peek-heading")).to_be_in_viewport()
-    cover = button("Explore three scenes from Dan and the Paper Cut")
-    cover.click()
+    film = page.locator("#in-action video")
+    expect(film).to_have_attribute("preload", "none")
+    assert film.evaluate("v => v.paused && v.playsInline && v.readyState === 0")
+    play = button("Play Dan and the Paper Cut (50 seconds)")
+    if width < 768:
+        play.tap()
+    else:
+        play.press("Enter")
+    page.wait_for_function("""() => {
+        const v = document.querySelector('#in-action video');
+        return v && v.controls && !v.paused && v.currentTime > 0 && v.videoWidth > 0;
+    }""")
+    assert film.evaluate("v => Math.round(v.duration) === 50")
+    explore = button("Explore three scenes from Dan and the Paper Cut")
+    explore.click()
+    expect(film).to_have_count(0)
     for i in range(3):
         image = page.locator("#in-action img")
         expect(page.locator("#in-action")).to_contain_text(f"{i + 1} of 3")
@@ -97,7 +111,9 @@ def check_page(browser, path, width):
     page.keyboard.press("ArrowRight")
     expect(page.locator("#in-action")).to_contain_text("2 of 3")
     page.keyboard.press("Escape")
-    expect(cover).to_be_visible()
+    expect(explore).to_be_focused()
+    expect(play).to_be_visible()
+    assert film.evaluate("v => v.paused && v.currentTime === 0")
 
     button("See examples").click()
     expect(page.locator("#skills-list li")).to_have_count(6)

@@ -3,13 +3,71 @@ import { ArrowLeft, ArrowRight, BookOpen, ChevronDown, Play, RotateCcw, X } from
 import { PATHWAY, STORY_ID, STORY_TITLE } from "@/data/landingContent";
 import { resolveStoryImage } from "@/services/storyImages";
 import poster from "@/assets/landing/paper-cut-cover.webp";
+import film from "@/assets/landing/dan-and-the-paper-cut.mp4";
 import styles from "./LandingPage.module.css";
 
-/** Three scenes from the free story. This walkthrough runs without a child profile or saved progress. */
+function StoryFilm() {
+  const player = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  function play() {
+    const video = player.current;
+    if (!video) return;
+    setStarted(true);
+    // Start inside the tap handler for iOS. Keep native controls if playback is blocked.
+    void video.play().catch(() => {
+      if (video.error) setFailed(true);
+    });
+    video.focus({ preventScroll: true });
+  }
+
+  if (failed) {
+    return (
+      <div className={styles.filmError} role="status">
+        <p>The video couldn’t play here.</p>
+        <a href={film}>Open the video</a>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {/* The production includes open captions throughout. */}
+      <video
+        ref={player}
+        className={styles.film}
+        src={film}
+        poster={poster}
+        aria-label={STORY_TITLE}
+        preload="none"
+        playsInline
+        controls={started}
+        tabIndex={started ? 0 : -1}
+        onError={() => setFailed(true)}
+      />
+      {!started && (
+        <button
+          type="button"
+          className={styles.cover}
+          onClick={play}
+          aria-label={"Play " + STORY_TITLE + " (50 seconds)"}
+        >
+          <span>
+            <Play aria-hidden="true" fill="currentColor" />
+          </span>
+          <small aria-hidden="true">0:50</small>
+        </button>
+      )}
+    </>
+  );
+}
+
+/** The film and interactive walkthrough are available without a child profile or saved progress. */
 export function LandingStoryPreview() {
   const [step, setStep] = useState<number | null>(null);
   const [isOpen, setOpen] = useState(false);
-  const cover = useRef<HTMLButtonElement>(null);
+  const explore = useRef<HTMLButtonElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const index = step ?? 0;
@@ -24,7 +82,7 @@ export function LandingStoryPreview() {
   function close() {
     setStep(null);
     setOpen(false);
-    requestAnimationFrame(() => cover.current?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => explore.current?.focus({ preventScroll: true }));
   }
   function move(delta: number) {
     const target = Math.max(0, index + delta) % PATHWAY.length;
@@ -53,18 +111,7 @@ export function LandingStoryPreview() {
         <div id="in-action" className={styles.cinema}>
           <div className={styles.frame}>
             {!isOpen ? (
-              <button
-                type="button"
-                ref={cover}
-                className={styles.cover}
-                onClick={open}
-                aria-label={"Explore three scenes from " + STORY_TITLE}
-              >
-                <img src={poster} width={1220} height={687} alt="" loading="lazy" />
-                <span>
-                  <Play aria-hidden="true" fill="currentColor" />
-                </span>
-              </button>
+              <StoryFilm />
             ) : (
               <div
                 className={styles.scenes}
@@ -128,6 +175,17 @@ export function LandingStoryPreview() {
               </div>
             )}
           </div>
+          {!isOpen && (
+            <button
+              type="button"
+              ref={explore}
+              className={styles.explore}
+              onClick={open}
+              aria-label={"Explore three scenes from " + STORY_TITLE}
+            >
+              <BookOpen aria-hidden="true" /> Explore three scenes <ArrowRight aria-hidden="true" />
+            </button>
+          )}
         </div>
         <ol className={styles.steps}>
           {PATHWAY.map(({ title, body }, i) => (
