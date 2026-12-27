@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronRight, Download, Plus } from "lucide-react";
 import { checked, label, marked, nextPart, parts, type Mark } from "./lesson";
 import { Body, Buddy, Delete, Hint, MicBusy, Pictures, Playback, Record } from "./Shared";
@@ -8,10 +8,11 @@ import { SaveRecording } from "./SaveRecording";
 type View = "check" | "add" | "thanks" | "confirm" | "finish" | "save" | "delete";
 
 export function StoryCheck(props: Session) {
-  const { storyData, audio, onComplete } = props;
-  const [marks, setMarks] = useState<Mark[]>(() => parts.map(() => "open"));
-  const [index, setIndex] = useState(0);
-  const [view, setView] = useState<View>("check");
+  const { storyData, audio, onComplete, itemProgress, onItemProgress } = props;
+  const saved = itemProgress?.phase === "retell-check" ? itemProgress : undefined;
+  const [marks, setMarks] = useState<Mark[]>(() => saved?.marks ?? parts.map(() => "open"));
+  const [index, setIndex] = useState(saved?.index ?? 0);
+  const [view, setView] = useState<View>(saved?.view ?? "check");
   const [lastAddition, setLastAddition] = useState(false);
   const part = parts[index];
   const recorded = audio.clips.includes(0);
@@ -36,7 +37,7 @@ export function StoryCheck(props: Session) {
         : "Thanks for telling your story!";
   const lines = {
     check: [guide, label(index) + ".", part.question].filter(Boolean).join(" "),
-    add: part.hint + " Say it out loud. " + part.starter,
+    add: audio.status === "paused" ? part.hint : part.hint + " Say it out loud. " + part.starter,
     thanks: added,
     confirm: "Ready to finish Story Check?",
     finish: finishLine,
@@ -44,6 +45,17 @@ export function StoryCheck(props: Session) {
     delete: "Delete your story recording and all its extra parts?",
   };
   const prompt = usePrompt(props, lines[view], view + index);
+  // Keep only the child's choices. On return, skip transient feedback and
+  // never restore a download, microphone state or a local recording.
+  useEffect(() => {
+    if (view === "confirm" || view === "save" || view === "delete") return;
+    onItemProgress?.({
+      phase: "retell-check",
+      index: view === "thanks" ? nextPart(marks) : index,
+      marks,
+      view: view === "thanks" ? "check" : view,
+    });
+  }, [onItemProgress, view, marks, index]);
   function show(next: View, i = index) {
     prompt.quiet();
     setView(next);
@@ -85,6 +97,7 @@ export function StoryCheck(props: Session) {
           prompt={prompt}
           adding
           capturing={capture(audio)}
+          paused={audio.status === "paused"}
           back={() => {
             audio.cancelRecording();
             show("check");
@@ -92,7 +105,7 @@ export function StoryCheck(props: Session) {
         />
         {error}
         {capture(audio) ? (
-          <MicBusy audio={audio} />
+          <MicBusy audio={audio} prompt={prompt} />
         ) : (
           <>
             {recorded && (

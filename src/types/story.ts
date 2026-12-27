@@ -226,6 +226,21 @@ export interface PhaseResult {
   completed: boolean;
 }
 
+// Private, device-local resume data. No microphone or personal-connection answers.
+export type ItemProgress =
+  | {
+      phase: "comprehension" | "sentence-builder" | "phonological" | "sequencing";
+      index: number;
+      attempts: ActivityAttempt[];
+    }
+  | {
+      phase: "retell-check";
+      index: number;
+      marks: ("open" | "said" | "later" | "added" | "skipped")[];
+      view: "check" | "add" | "finish";
+    }
+  | { phase: "joke" | "personal-connection"; index: number };
+
 // ── Shared phase component props ──
 export interface StoryPhaseProps<TData = unknown> {
   storyData: StoryData;
@@ -235,6 +250,8 @@ export interface StoryPhaseProps<TData = unknown> {
   onClose: () => void;
   ttsSpeed?: "slow" | "normal" | "fast";
   phaseData?: TData;
+  itemProgress?: ItemProgress;
+  onItemProgress?: (progress: ItemProgress) => void;
   /** The child playing this story — used on every recorded attempt */
   childId?: string;
 }

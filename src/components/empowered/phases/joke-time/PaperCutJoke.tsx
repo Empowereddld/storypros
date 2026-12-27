@@ -89,20 +89,33 @@ function Meaning({
   );
 }
 
-export function PaperCutJoke({ storyData, phase, onComplete, onClose, ttsSpeed }: Props) {
+export function PaperCutJoke({
+  storyData,
+  phase,
+  onComplete,
+  onClose,
+  ttsSpeed,
+  itemProgress,
+  onItemProgress,
+}: Props) {
   const { joke } = storyData;
   const word = joke.word[0].toUpperCase() + joke.word.slice(1);
   const [question, answer, surprise] = joke.joke_text.split("\n");
   const reply = answer + " " + surprise;
   const { sound } = useVillageSettings();
   const [automatic, setAutomatic] = useState(sound);
-  const [turn, setTurn] = useState<Turn>("question");
+  const [turn, setTurn] = useState<Turn>(
+    itemProgress?.phase === "joke" ? turns[itemProgress.index] : "question",
+  );
+  useEffect(() => {
+    if (phase === "joke") onItemProgress?.({ phase, index: turns.indexOf(turn) });
+  }, [phase, turn, onItemProgress]);
   const intro = phase === "intro-jokes";
   const stage = intro ? "meanings" : turn;
   const voice = useListen(ttsSpeed);
   const { cancel } = voice;
   const viewport = useRef<HTMLDivElement>(null);
-  const entered = useRef(0);
+  const lastAdvance = useRef(-Infinity);
   const finished = useRef(false);
   const [replayScene, setReplayScene] = useState<Exclude<Turn, "why">>("question");
   const replaying = stage === "surprise" && voice.isPlaying("whole");
@@ -119,7 +132,6 @@ export function PaperCutJoke({ storyData, phase, onComplete, onClose, ttsSpeed }
     if (automatic && prompt && !document.hidden) void voice.toggle(prompt, "prompt-" + prompt);
   });
   useEffect(() => {
-    entered.current = performance.now();
     finished.current = false;
     viewport.current?.scrollTo(0, 0);
     viewport.current?.focus({ preventScroll: true });
@@ -205,13 +217,7 @@ export function PaperCutJoke({ storyData, phase, onComplete, onClose, ttsSpeed }
   );
 
   return (
-    <section
-      className="joke-time"
-      aria-label="Joke Time"
-      onClickCapture={(event) => {
-        if (event.detail > 1 && performance.now() - entered.current < 380) event.stopPropagation();
-      }}
-    >
+    <section className="joke-time" aria-label="Joke Time">
       <header className="jt-header">
         <div>
           <button type="button" aria-label="Quit story" onClick={onClose}>
@@ -330,7 +336,15 @@ export function PaperCutJoke({ storyData, phase, onComplete, onClose, ttsSpeed }
             <button
               type="button"
               className="jt-primary"
-              onClick={intro || revealed ? finish : () => setTurn(next)}
+              onClick={(event) => {
+                // Ignore a second advance from one double tap, but always let
+                // the child stop audio or make the first tap after resuming.
+                const now = performance.now();
+                if (event.detail > 1 && now - lastAdvance.current < 380) return;
+                lastAdvance.current = now;
+                if (intro || revealed) finish();
+                else setTurn(next);
+              }}
             >
               {action}
               <ChevronRight aria-hidden />

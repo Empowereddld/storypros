@@ -22,6 +22,24 @@ window.liveUrls = new Set();
 window.plays = [];
 window.decoded = [];
 window.requests = 0;
+window.recorders = [];
+window.spoken = [];
+window.narratedWithLiveMic = false;
+if (window.MediaRecorder) {
+  const start = MediaRecorder.prototype.start;
+  MediaRecorder.prototype.start = function(...args) {
+    recorders.push(this);
+    return start.apply(this, args);
+  };
+}
+function checkMic() {
+  if (tracks.some(t => t.readyState === 'live' && t.enabled)) narratedWithLiveMic = true;
+}
+if (window.speechSynthesis) speechSynthesis.speak = utterance => {
+  checkMic();
+  spoken.push(utterance.text);
+  utterance.onend?.();
+};
 window.addEventListener("storypros:coin-earned", e=>awards.push([e.detail.activity,e.detail.amount]));
 const devices = navigator.mediaDevices;
 const request = devices.getUserMedia.bind(devices);
@@ -52,6 +70,7 @@ URL.revokeObjectURL = url=>{
 };
 const play = HTMLMediaElement.prototype.play;
 HTMLMediaElement.prototype.play = function(...args){
+  checkMic();
   if(urls.has(this.src)) {
     const id = urls.get(this.src);
     this.addEventListener("playing", ()=>plays.push(id), {once:true});
@@ -112,7 +131,30 @@ def run(browser, mic):
         expect(button("Story Check")).to_have_count(0)
         expect(button("I added it")).to_have_count(0)
         assert page.evaluate("tracks.filter(t=>t.readyState==='live').length") == 1
-        page.wait_for_timeout(700)  # allow the synthetic source to emit several chunks
+        page.wait_for_timeout(550)
+        start = page.evaluate("requests")
+        tap("Pause for a hint")
+        expect(button("Keep recording")).to_be_visible()
+        assert page.evaluate("!tracks.at(-1).enabled && recorders.at(-1).state==='paused'")
+        if name == "Record Optional":
+            tap("Hint for Feeling")
+        expect(page.get_by_text("How did Dan feel?", exact=True)).to_be_visible()
+        tap("Hear the sentence starter")
+        page.wait_for_function("spoken.includes('Dan felt …')")
+        tap("Hear this again")
+        page.wait_for_function("spoken.some(line=>line.startsWith('How did Dan feel?'))")
+        assert page.evaluate("!tracks.at(-1).enabled && !narratedWithLiveMic")
+        tap("Keep recording")
+        expect(button("Pause for a hint")).to_be_visible()
+        assert page.evaluate("tracks.at(-1).enabled && recorders.at(-1).state==='recording'")
+        assert page.evaluate("requests===recorders.length && requests") == start
+        if name == "Record Optional":
+            tap("Quit story")
+            expect(button("Leave and delete")).to_be_visible()
+            assert page.evaluate("!tracks.at(-1).enabled && recorders.at(-1).state==='paused'")
+            tap("Stay")
+            tap("Keep recording")
+        page.wait_for_timeout(550)
         tap("Stop recording")
         expect(button("Record again")).to_be_visible()
         check_idle()
@@ -165,6 +207,14 @@ def run(browser, mic):
     for _ in range(3):
         tap("I said it")
     tap("Add it")
+    if mic is None:
+        progress = saved()["itemProgress"]
+        assert progress["index"] == 3 and progress["view"] == "add"
+        assert progress["marks"] == ["said"] * 3 + ["open"] * 3
+        page.reload(wait_until="domcontentloaded")
+        resume()
+        expect(page.get_by_text("How did Dan feel?", exact=True)).to_be_visible()
+        expect(button("Record this part")).to_have_count(0)
     tap("Later")
     for _ in range(2):
         tap("I said it")
@@ -198,7 +248,8 @@ def run(browser, mic):
         assert file.suggested_filename == STORY + ".wav"
         with wave.open(str(file.path())) as wav:
             lengths = page.evaluate("decoded")
-            assert len(lengths) == 2 and min(lengths) > 0
+            # Both sides of each pause are present in one take.
+            assert len(lengths) == 2 and min(lengths) > .8 * wav.getframerate()
             assert wav.getnchannels() == 1 and wav.getsampwidth() == 2
             assert wav.getnframes() == sum(lengths) + round(.35 * wav.getframerate())
         file.delete()
@@ -242,7 +293,8 @@ def run(browser, mic):
         "intro-retell", "delayed-retell", "retell-check"
     ]
     assert all(r["attempts"] == [] for r in checkpoint["phaseResults"])
-    assert page.evaluate("awards") == [["delayed-retell", 5]]
+    # Reload resets this page's event log, and must not pay the reward again.
+    assert page.evaluate("awards") == ([] if mic is None else [["delayed-retell", 5]])
     check_idle()
     assert not errors, errors
     page.context.close()

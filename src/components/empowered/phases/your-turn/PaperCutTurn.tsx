@@ -35,8 +35,12 @@ export function PaperCutTurn({
   onComplete,
   ttsSpeed,
   previousEarned,
+  itemProgress,
+  onItemProgress,
 }: StoryPhaseProps & { guide: Guide }) {
-  const [view, setView] = useState<View>("welcome");
+  const [view, setView] = useState<View>(
+    itemProgress?.phase === "personal-connection" ? "choices" : "welcome",
+  );
   const heading = useRef<HTMLHeadingElement>(null);
   const lastTap = useRef<MouseEvent<HTMLButtonElement> | null>(null);
   const { reduce } = useVillageSettings();
@@ -87,6 +91,7 @@ export function PaperCutTurn({
         completed: view !== "choices",
       });
     } else {
+      if (next === "choices") onItemProgress?.({ phase: "personal-connection", index: 1 });
       setView(next);
     }
   }

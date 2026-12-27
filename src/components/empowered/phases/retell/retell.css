@@ -162,6 +162,26 @@
   background: #bc3737;
   box-shadow: 0 4px #8d2525;
 }
+.pc-leave {
+  margin: auto;
+  width: min(94%, 560px);
+  padding: clamp(18px, 4cqw, 32px);
+  border-radius: 24px;
+  color: inherit;
+  background: white;
+}
+.pc-leave::backdrop {
+  background: #231139a8;
+}
+.pc-leave .pc-row {
+  margin-top: 24px;
+}
+.pc-mic .pc-btn {
+  width: clamp(260px, 28cqw, 345px);
+}
+.pc-top:has([role="status"]) {
+  font-size: clamp(14px, 3.9cqw, 18px);
+}
 .pc-tools {
   flex-wrap: wrap;
   gap: 0 1.25cqw;
@@ -701,6 +721,10 @@
   }
   .pc-row .pc-btn {
     font-size: 15px;
+  }
+  .pc-mic .pc-btn {
+    padding-inline: 4px;
+    gap: 4px;
   }
   .pc-tools .pc-link {
     font-size: 13.8px;

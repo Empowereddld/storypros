@@ -102,7 +102,7 @@ const lessons: Lesson[] = [
         choices: ["fishTank", "kit", "freezer"],
       },
     ],
-    sentenceClue: "Dan put a bandage on his cut. Listen for someone who got hurt.",
+    sentenceClue: "Daria’s dad covered Dan’s cut. Listen for someone who got hurt.",
   },
   {
     word: "paper airplane",

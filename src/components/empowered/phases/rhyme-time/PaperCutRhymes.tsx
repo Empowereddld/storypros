@@ -24,7 +24,13 @@ type Voice = ReturnType<typeof useRhymeVoice>;
 type Stage = "ask" | "help" | "retry" | "yes";
 type Props = Pick<
   StoryPhaseProps,
-  "storyData" | "childId" | "ttsSpeed" | "onClose" | "previousEarned"
+  | "storyData"
+  | "childId"
+  | "ttsSpeed"
+  | "onClose"
+  | "previousEarned"
+  | "itemProgress"
+  | "onItemProgress"
 >;
 
 function Listen({
@@ -172,15 +178,19 @@ export function PaperCutRhymes({
   previousEarned,
   onClose,
   onFinish,
+  itemProgress,
+  onItemProgress,
 }: Props & {
   onFinish: (attempts: ActivityAttempt[]) => void;
 }) {
   const { sound } = useVillageSettings();
   const voice = useRhymeVoice(ttsSpeed);
-  const [index, setIndex] = useState(0);
-  const [step, setStep] = useState<Stage>("ask");
-  const [picked, setPicked] = useState<string | null>(null);
-  const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
+  const saved = itemProgress?.phase === "phonological" ? itemProgress : undefined;
+  const [index, setIndex] = useState(saved?.index ?? 0);
+  const answered = saved?.attempts.find((a) => a.question_index === index && a.is_correct);
+  const [step, setStep] = useState<Stage>(answered ? "yes" : "ask");
+  const [picked, setPicked] = useState<string | null>(answered?.selected_option ?? null);
+  const [attempts, setAttempts] = useState<ActivityAttempt[]>(saved?.attempts ?? []);
   const [receipt, setReceipt] = useState(previousEarned);
   const start = useRef(Date.now());
   const finished = useRef(false);
@@ -233,13 +243,17 @@ export function PaperCutRhymes({
       time_ms: Date.now() - start.current,
     };
     setAttempts((prev) => [...prev, attempt]);
+    onItemProgress?.({ phase: "phonological", index, attempts: [...attempts, attempt] });
     explain(attempt.is_correct ? "yes" : "retry");
   }
 
   function next() {
     voice.cancel();
     if (step === "yes") {
-      if (index + 1 < pairs.length) return goTo(index + 1);
+      if (index + 1 < pairs.length) {
+        onItemProgress?.({ phase: "phonological", index: index + 1, attempts });
+        return goTo(index + 1);
+      }
       if (finished.current) return;
       finished.current = true;
       onFinish(attempts);
@@ -406,6 +420,7 @@ export function RhymeRecap({ onContinue, ...props }: Props & { onContinue: () =>
       <PaperCutRhymes
         {...props}
         previousEarned={0}
+        onItemProgress={undefined}
         onClose={returnToRecap}
         onFinish={returnToRecap}
       />

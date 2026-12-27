@@ -87,16 +87,27 @@ export function ComprehensionPhase({
   onClose,
   ttsSpeed = "normal",
   childId = "demo",
+  itemProgress,
+  onItemProgress,
 }: StoryPhaseProps) {
   const clues = useStoryClues(childId);
   const questions = storyData.comprehension_questions;
-  const [qi, setQi] = useState(0);
+  const saved = itemProgress?.phase === "comprehension" ? itemProgress : undefined;
+  const [qi, setQi] = useState(saved?.index ?? 0);
+  const previous = saved?.attempts.filter((a) => a.question_index === qi) ?? [];
+  const answered = previous.find((a) => a.is_correct);
   useDevSubSteps(questions.length, qi, goToQuestion, "question");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [brainCheck, setBrainCheck] = useState<BrainCheckState>({ type: "none" });
-  const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
-  const [currentAttempt, setCurrentAttempt] = useState(1);
-  const [wrongIds, setWrongIds] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(answered?.selected_option ?? null);
+  const [brainCheck, setBrainCheck] = useState<BrainCheckState>(
+    answered
+      ? { type: "correct", earned: 0, message: questions[qi].brain_check_correct }
+      : { type: "none" },
+  );
+  const [attempts, setAttempts] = useState<ActivityAttempt[]>(saved?.attempts ?? []);
+  const [currentAttempt, setCurrentAttempt] = useState(previous.length + 1);
+  const [wrongIds, setWrongIds] = useState(
+    () => new Set(previous.filter((a) => !a.is_correct).map((a) => a.selected_option)),
+  );
   const [reflecting, setReflecting] = useState(false);
 
   const voice = useListen(ttsSpeed);
@@ -139,7 +150,7 @@ export function ComprehensionPhase({
 
     const elapsed = Date.now() - startTime.current;
     const option = q.options.find((o) => o.id === selected)!;
-    const isCorrect = option.correct;
+    const isCorrect = !!option.correct;
 
     const attempt: ActivityAttempt = {
       child_id: childId,
@@ -172,6 +183,7 @@ export function ComprehensionPhase({
       setBrainCheck({ type: "wrong", message: q.brain_check_wrong });
       setCurrentAttempt((a) => a + 1);
     }
+    onItemProgress?.({ phase: "comprehension", index: qi, attempts: [...attempts, attempt] });
   }
 
   function handleBrainCheckContinue() {
@@ -201,6 +213,7 @@ export function ComprehensionPhase({
         );
         return;
       }
+      onItemProgress?.({ phase: "comprehension", index: qi + 1, attempts });
       goToQuestion(qi + 1);
     } else {
       setSelected(null);

@@ -38,7 +38,7 @@
     },
     {
       "position": 6,
-      "text": "He put the bandage on Dan’s finger so he could keep making paper airplanes.",
+      "text": "Daria’s dad put the bandage on Dan’s finger. Now Dan could keep making paper airplanes!",
       "story_element": "result",
       "image": "slide-06.webp"
     }
@@ -743,8 +743,8 @@
         },
         {
           "id": "b",
-          "text": "he wanted to fly his plane",
-          "retry": "Dan wanted to keep playing. What happened to his finger?"
+          "text": "he was looking for his shoes",
+          "retry": "Look at Dan’s hand. What happened to his finger?"
         },
         {
           "id": "c",
@@ -792,7 +792,7 @@
     },
     {
       "correct_position": 6,
-      "caption": "He put the bandage on Dan’s finger so he could keep making paper ai...",
+      "caption": "Daria’s dad put the bandage on Dan’s finger. Now Dan could keep making paper airplanes!",
       "image": "slide-06.webp"
     }
   ],

@@ -171,8 +171,14 @@ export function hasEarned(
 }
 
 /** Both full ordering and the guided pair use the same per-picture and completion keys. */
-export function awardSequencing(storyId: string, positions: number[], attempt: number): number {
-  const amount = sequencingAward(attempt);
+export function awardSequencing(
+  storyId: string,
+  positions: number[],
+  attempt: number | "guided-pair",
+): number {
+  // The guided pair rewards completion, even when the child corrected their order.
+  const amount =
+    attempt === "guided-pair" ? COIN_ECONOMY.sequencing.first : sequencingAward(attempt);
   let earned = 0;
   for (const item of positions) {
     earned += earnCoins({ storyId, activity: "sequencing", item, amount });

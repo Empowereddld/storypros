@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 type AudioState = {
-  status: "idle" | "requesting" | "recording" | "stopping" | "playing";
+  status: "idle" | "requesting" | "recording" | "paused" | "stopping" | "playing";
   error: string | null;
   clips: number[];
 };
@@ -139,6 +139,39 @@ function createSession(update: (state: AudioState) => void) {
     }
   }
 
+  // Mute at the source as well as pausing the recorder. A hint must never
+  // enter a child's take, even on browsers that queue the recorder's events.
+  function pause() {
+    const recorder = take?.recorder;
+    if (!recorder || recorder.state !== "recording" || take?.stopTimer !== undefined) return;
+    for (const track of recorder.stream.getAudioTracks()) track.enabled = false;
+    try {
+      recorder.pause();
+      report("paused");
+    } catch {
+      // Preserve what was recorded if a device can't pause in place.
+      stop();
+    }
+  }
+
+  function resume() {
+    const recorder = take?.recorder;
+    if (
+      !recorder ||
+      recorder.state !== "paused" ||
+      take?.stopTimer !== undefined ||
+      document.hidden
+    )
+      return;
+    try {
+      recorder.resume();
+      for (const track of recorder.stream.getAudioTracks()) track.enabled = true;
+      report("recording");
+    } catch {
+      stop();
+    }
+  }
+
   function play(key?: number) {
     if (take || document.hidden) return;
     const queue = key === undefined ? [...clips.keys()] : [key];
@@ -206,7 +239,18 @@ function createSession(update: (state: AudioState) => void) {
   }
 
   return {
-    controls: { start, stop, play, stopPlayback, remove, clear, cancelRecording, getClips },
+    controls: {
+      start,
+      pause,
+      resume,
+      stop,
+      play,
+      stopPlayback,
+      remove,
+      clear,
+      cancelRecording,
+      getClips,
+    },
     onVisibility,
     dispose,
   };

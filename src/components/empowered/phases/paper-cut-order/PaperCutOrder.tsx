@@ -20,7 +20,7 @@ import { resolveStoryImage } from "@/services/storyImages";
 import type { ActivityAttempt, StoryPhaseProps } from "@/types/story";
 import { useVillageSettings } from "../../village/useVillageSettings";
 import { Choices, StoryReplay, StoryStrip, VoiceButton, type Choice } from "./OrderPictures";
-import { useOrderAudio } from "./useOrderAudio";
+import { correctedPraise, useOrderAudio } from "./useOrderAudio";
 import "./order.css";
 
 const other = (first: Choice): Choice => (first === 4 ? 5 : 4);
@@ -40,6 +40,8 @@ export function PaperCutOrder({
   ttsSpeed,
   childId = "demo",
   previousEarned = 0,
+  itemProgress,
+  onItemProgress,
   intro,
 }: StoryPhaseProps & { intro: boolean }) {
   const { sound, reduce } = useVillageSettings();
@@ -52,10 +54,14 @@ export function PaperCutOrder({
     [storyData.id, storyData.slides],
   );
   const audio = useOrderAudio(pictures, ttsSpeed, sound);
-  const [step, setStep] = useState<Stage>("pick");
-  const [first, setFirst] = useState<Choice | null>(null);
-  const [cue, setCue] = useState<keyof typeof help | null>(null);
-  const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
+  const saved = !intro && itemProgress?.phase === "sequencing" ? itemProgress.attempts : [];
+  const last = saved.at(-1);
+  const [step, setStep] = useState<Stage>(last?.is_correct ? "win" : "pick");
+  const [first, setFirst] = useState<Choice | null>(last?.is_correct ? 4 : null);
+  const [cue, setCue] = useState<keyof typeof help | null>(
+    last && !last.is_correct ? "retry" : null,
+  );
+  const [attempts, setAttempts] = useState<ActivityAttempt[]>(saved);
   const [earned, setEarned] = useState(0);
   const startTime = useRef(Date.now());
   const entered = useRef(0);
@@ -134,15 +140,16 @@ export function PaperCutOrder({
       is_correct: first === 4,
       time_ms: Date.now() - startTime.current,
     };
-    setAttempts([...attempts, attempt]);
+    const confirmed = [...attempts, attempt];
+    setAttempts(confirmed);
     if (attempt.is_correct) {
-      const amount = awardSequencing(storyData.id, order, attempt.attempt_number);
+      const amount = awardSequencing(storyData.id, order, "guided-pair");
       setEarned(amount);
       // When Daria is speaking, the spoken praise is the celebration.
       if (amount && !audio.automatic) void playCoinReward();
       setCue(null);
       setStep("win");
-      audio.prompt("praise", true);
+      audio.prompt(confirmed.length > 1 ? "corrected" : "praise", true);
     } else {
       startTime.current = Date.now();
       setFirst(null);
@@ -150,6 +157,7 @@ export function PaperCutOrder({
       setCue("retry");
       audio.prompt("retry", true);
     }
+    onItemProgress?.({ phase: "sequencing", index: 0, attempts: confirmed });
   }
 
   function finish() {
@@ -353,13 +361,21 @@ export function PaperCutOrder({
                   <div className="ps-praise">
                     <CircleCheck className="ps-excellent" aria-hidden />
                     <div className="ps-review-message">
-                      <h3>Great job! You put the story in order!</h3>
+                      <h3>
+                        {attempts.length > 1
+                          ? correctedPraise
+                          : "Great job! You put the story in order!"}
+                      </h3>
                       <p>
                         First, Dan <span>felt scared</span>. Then he{" "}
                         <span>asked for a bandage</span>.
                       </p>
                     </div>
-                    <VoiceButton audio={audio} prompt="praise" label="Hear the praise again" />
+                    <VoiceButton
+                      audio={audio}
+                      prompt={attempts.length > 1 ? "corrected" : "praise"}
+                      label="Hear the praise again"
+                    />
                   </div>
                   <div className="ps-actions">
                     <button

@@ -1,5 +1,15 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Check, ChevronLeft, Lightbulb, Mic, Play, Plus, Square, Trash2 } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  Lightbulb,
+  Mic,
+  Pause,
+  Play,
+  Plus,
+  Square,
+  Trash2,
+} from "lucide-react";
 import type { StoryData } from "@/types/story";
 import { resolveStoryImage } from "@/services/storyImages";
 import dan from "@/assets/child-avatar.png";
@@ -89,6 +99,7 @@ export function Hint({
   prompt,
   adding = false,
   capturing = false,
+  paused = false,
 }: {
   index: number;
   story: StoryData;
@@ -96,20 +107,23 @@ export function Hint({
   prompt: Prompt;
   adding?: boolean;
   capturing?: boolean;
+  paused?: boolean;
 }) {
   const p = parts[index];
   return (
     <>
       <div className="pc-row pc-top">
-        {capturing ? (
+        {capturing && paused ? (
+          <span role="status">Recording paused</span>
+        ) : capturing ? (
           <span>Adding a detail</span>
         ) : (
           <button className="pc-link" onClick={back}>
             <ChevronLeft /> All pictures
           </button>
         )}
-        <span>
-          {index + 1} of {parts.length}
+        <span role="status">
+          {paused && !capturing ? "Recording paused" : `${index + 1} of ${parts.length}`}
         </span>
       </div>
       <div className="pc-spread">
@@ -129,7 +143,7 @@ export function Hint({
             <div>
               <span>
                 <Lightbulb />
-                {adding ? "Say it out loud" : "Try starting with"}
+                {adding && !paused ? "Say it out loud" : "Try starting with"}
               </span>
               <strong>{p.starter}</strong>
             </div>
@@ -203,7 +217,15 @@ export function Playback({
   );
 }
 
-export function MicBusy({ audio }: { audio: RetellAudio }) {
+export function MicBusy({
+  audio,
+  prompt,
+  onStop,
+}: {
+  audio: RetellAudio;
+  prompt: Prompt;
+  onStop?: () => void;
+}) {
   if (audio.status === "requesting")
     return (
       <div className="pc-row">
@@ -214,9 +236,35 @@ export function MicBusy({ audio }: { audio: RetellAudio }) {
       </div>
     );
   if (audio.status === "stopping") return <p role="status">Finishing your recording…</p>;
+  const paused = audio.status === "paused";
   return (
-    <div className="pc-row">
-      <button className="pc-btn pc-stop" onClick={audio.stop}>
+    <div className="pc-row pc-mic">
+      <button
+        className={paused ? "pc-btn pc-primary" : "pc-btn"}
+        onClick={() => {
+          prompt.quiet();
+          if (paused) audio.resume();
+          else audio.pause();
+        }}
+      >
+        {paused ? (
+          <>
+            <Mic /> Keep recording
+          </>
+        ) : (
+          <>
+            <Pause /> Pause for a hint
+          </>
+        )}
+      </button>
+      <button
+        className="pc-btn pc-stop"
+        onClick={() => {
+          prompt.quiet();
+          audio.stop();
+          onStop?.();
+        }}
+      >
         <Square fill="currentColor" />
         Stop recording
       </button>

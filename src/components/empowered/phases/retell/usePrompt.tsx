@@ -5,25 +5,29 @@ import { AudioButton } from "../../AudioButton";
 import { useListen } from "../ListenButton";
 import type { RetellAudio } from "../useRetellAudio";
 
-export type Session = StoryPhaseProps & { audio: RetellAudio };
+export type Session = StoryPhaseProps & { audio: RetellAudio; leaving?: boolean };
 export const capture = (audio: RetellAudio) =>
   audio.status !== "idle" && audio.status !== "playing";
 
 // Only fixed story text goes to the app narrator. A manual action must also
 // cancel a pending automatic prompt before it can overlap the child's voice.
-export function usePrompt({ ttsSpeed, audio }: Session, text: string, step: string) {
+export function usePrompt({ ttsSpeed, audio, leaving }: Session, text: string, step: string) {
   const { sound } = useVillageSettings();
   const { toggle, isPlaying, cancel } = useListen(ttsSpeed);
   const timer = useRef<number | undefined>(undefined);
   const latest = useRef({ toggle, status: audio.status });
-  const busy = capture(audio);
+  const paused = audio.status === "paused";
+  const busy = capture(audio) && !paused;
   useEffect(() => {
     latest.current = { toggle, status: audio.status };
   }, [toggle, audio.status]);
   useEffect(() => {
-    if (text && sound && latest.current.status === "idle") {
+    if (text && sound && !leaving && (paused || latest.current.status === "idle")) {
       timer.current = window.setTimeout(() => {
-        if (!document.hidden && latest.current.status === "idle")
+        if (
+          !document.hidden &&
+          (latest.current.status === "idle" || latest.current.status === "paused")
+        )
           void latest.current.toggle(text, step);
       }, 250);
     }
@@ -39,8 +43,8 @@ export function usePrompt({ ttsSpeed, audio }: Session, text: string, step: stri
       window.clearTimeout(timer.current);
       cancel();
     };
-    // Autoplay once per new prompt, never when returning from recording or playback.
-  }, [step, text, sound, cancel]);
+    // Pausing explicitly asks for help. Resuming must only cancel spoken hints.
+  }, [step, text, sound, cancel, paused, leaving]);
 
   function quiet() {
     window.clearTimeout(timer.current);

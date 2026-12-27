@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getClipUrl } from "@/services/storyAudio";
 import { stopCoinReward } from "@/lib/coinSound";
-import { speedToRate } from "@/services/tts";
+import { isSupported, speak, speedToRate, stop as stopSpeech } from "@/services/tts";
 import type { StoryElement, StoryPhaseProps, StorySlide } from "@/types/story";
 
 import welcome from "@/assets/put-in-order/welcome.mp3";
@@ -23,7 +23,8 @@ import result from "@/assets/put-in-order/result.mp3";
 const prompts = { welcome, ask, aid, breath, check, hint, model, praise, retry };
 const labels = { character, place, problem, emotion: feeling, action, result };
 
-export type Prompt = keyof typeof prompts;
+export const correctedPraise = "You checked again and fixed the order!";
+export type Prompt = keyof typeof prompts | "corrected";
 type Track = Prompt | StorySlide | StoryElement;
 type Source = Prompt | "story" | `picture-${number}`;
 
@@ -37,7 +38,7 @@ function clearPlayer(player: HTMLAudioElement | null) {
   player.pause();
 }
 
-// One player for the whole activity, including the six original narrated pages.
+// One player for the whole activity, including all six story pages.
 // Reusing it lets a single tap play a queue on touch devices.
 export function useOrderAudio(
   slides: StorySlide[],
@@ -46,6 +47,7 @@ export function useOrderAudio(
 ) {
   const [automatic, setAutomatic] = useState(sound);
   const audio = useRef<HTMLAudioElement | null>(null);
+  const narrating = useRef(false);
   const generation = useRef(0);
   const urls = useRef(new Map<string, string | null>());
   const [active, setActive] = useState<Source | null>(null);
@@ -58,7 +60,20 @@ export function useOrderAudio(
   const cancelPlayback = useCallback(() => {
     generation.current++;
     clearPlayer(audio.current);
+    if (narrating.current) stopSpeech();
+    narrating.current = false;
   }, []);
+
+  const pause = useCallback(() => {
+    if (narrating.current) {
+      // Browser voices cannot reliably resume mid-sentence on mobile. Replay this page.
+      cancelPlayback();
+      setActive(null);
+    } else if (audio.current && !audio.current.paused) {
+      audio.current.pause();
+    } else return;
+    setPaused(true);
+  }, [cancelPlayback]);
 
   useEffect(() => {
     // Resolve beforehand so the first play can run in the tap event itself.
@@ -68,17 +83,14 @@ export function useOrderAudio(
         .catch(() => urls.current.set(slide.text, null));
     }
     function onHidden() {
-      if (document.hidden && audio.current && !audio.current.paused) {
-        audio.current.pause();
-        setPaused(true);
-      }
+      if (document.hidden) pause();
     }
     document.addEventListener("visibilitychange", onHidden);
     return () => {
       document.removeEventListener("visibilitychange", onHidden);
       cancelPlayback();
     };
-  }, [slides, cancelPlayback]);
+  }, [slides, cancelPlayback, pause]);
 
   function stop() {
     cancelPlayback();
@@ -105,6 +117,22 @@ export function useOrderAudio(
 
     function playAt(index: number) {
       if (generation.current !== token) return;
+      function advance() {
+        if (generation.current !== token) return;
+        narrating.current = false;
+        if (index + 1 < tracks.length) return playAt(index + 1);
+        stop();
+        if (source === "story") setEnded(true);
+      }
+      function narrate(text: string) {
+        if (!isSupported()) return fail(token);
+        narrating.current = true;
+        void speak(text, { rate: speedToRate(speed ?? "normal") }).then(advance, () => {
+          if (generation.current !== token) return;
+          if (track === "corrected") advance();
+          else fail(token);
+        });
+      }
       const track = tracks[index];
       let url: string | null | undefined;
       player.ontimeupdate = null;
@@ -112,6 +140,10 @@ export function useOrderAudio(
         if (source === "story") setPage(track);
         setHighlight(track.story_element);
         url = urls.current.get(track.text);
+        if (!url) return narrate(track.text);
+      } else if (track === "corrected") {
+        if (isSupported()) return narrate(correctedPraise);
+        url = praise;
       } else if (isElement(track)) {
         setHighlight(track);
         url = labels[track];
@@ -129,15 +161,7 @@ export function useOrderAudio(
         fail(token);
         return;
       }
-      player.onended = () => {
-        if (generation.current !== token) return;
-        if (index + 1 < tracks.length) {
-          playAt(index + 1);
-          return;
-        }
-        stop();
-        if (source === "story") setEnded(true);
-      };
+      player.onended = advance;
       player.onerror = () => fail(token);
       player.src = url;
       player.playbackRate = speedToRate(speed ?? "normal");
@@ -147,7 +171,7 @@ export function useOrderAudio(
   }
 
   function prompt(name: Prompt, auto = false) {
-    play(name, name === "praise" ? ["praise", "model"] : [name], auto);
+    play(name, name === "praise" || name === "corrected" ? [name, "model"] : [name], auto);
   }
 
   function toggleVoice() {
@@ -164,8 +188,7 @@ export function useOrderAudio(
       setPaused(false);
       player.play().catch(() => fail(token));
     } else {
-      player.pause();
-      setPaused(true);
+      pause();
     }
   }
 

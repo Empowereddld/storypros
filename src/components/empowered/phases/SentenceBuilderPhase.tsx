@@ -25,15 +25,32 @@ export function SentenceBuilderPhase({
   onClose,
   ttsSpeed = "normal",
   childId = "demo",
+  itemProgress,
+  onItemProgress,
 }: StoryPhaseProps) {
   const frames = storyData.sentence_frames;
-  const [frameIdx, setFrameIdx] = useState(0);
+  const saved = itemProgress?.phase === "sentence-builder" ? itemProgress : undefined;
+  const [frameIdx, setFrameIdx] = useState(saved?.index ?? 0);
+  const previous = saved?.attempts.filter((a) => a.question_index === frameIdx) ?? [];
+  const answered = previous.find((a) => a.is_correct);
+  const last = previous.at(-1);
   useDevSubSteps(frames.length, frameIdx, openFrame, "frame");
-  const [selected, setSelected] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<FeedbackState>({ type: "none" });
-  const [attempts, setAttempts] = useState<ActivityAttempt[]>([]);
-  const [currentAttempt, setCurrentAttempt] = useState(1);
-  const [wrongIds, setWrongIds] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(answered?.selected_option ?? null);
+  const [feedback, setFeedback] = useState<FeedbackState>(
+    answered
+      ? {
+          type: "correct",
+          earned: 0,
+          brainCheck: frames[frameIdx].brain_check_prompt,
+          stage: "result",
+        }
+      : { type: "none" },
+  );
+  const [attempts, setAttempts] = useState<ActivityAttempt[]>(saved?.attempts ?? []);
+  const [currentAttempt, setCurrentAttempt] = useState(previous.length + 1);
+  const [wrongIds, setWrongIds] = useState(
+    () => new Set(previous.filter((a) => !a.is_correct).map((a) => a.selected_option)),
+  );
   const [speaking, setSpeaking] = useState(false);
   const [brainSpeaking, setBrainSpeaking] = useState(false);
   const [choiceSpeaking, setChoiceSpeaking] = useState<string | null>(null);
@@ -144,6 +161,11 @@ export function SentenceBuilderPhase({
       setFeedback({ type: "wrong", brainCheck: frame.brain_check_prompt, stage: "result" });
       setCurrentAttempt((attemptNumber) => attemptNumber + 1);
     }
+    onItemProgress?.({
+      phase: "sentence-builder",
+      index: frameIdx,
+      attempts: [...attempts, attempt],
+    });
   }
 
   function openFrame(index: number) {
@@ -179,6 +201,7 @@ export function SentenceBuilderPhase({
         return;
       }
 
+      onItemProgress?.({ phase: "sentence-builder", index: frameIdx + 1, attempts });
       openFrame(frameIdx + 1);
       return;
     }
@@ -197,6 +220,12 @@ export function SentenceBuilderPhase({
         connective={storyData.target_connective}
         frame={frame}
         support={frame.support}
+        retry={
+          last && !answered
+            ? (frame.choices.find((c) => c.id === last.selected_option)?.retry ??
+              frame.support.hint)
+            : undefined
+        }
         index={frameIdx}
         count={frames.length}
         ttsSpeed={ttsSpeed}

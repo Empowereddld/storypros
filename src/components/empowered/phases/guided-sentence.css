@@ -285,6 +285,10 @@
     height: clamp(104px, 23cqh, 290px);
     object-position: 50% 35%;
   }
+  /* Keep both the scared expression and the raised finger in the clue. */
+  .gs-scene img[data-show-finger] {
+    object-position: 50% 54%;
+  }
   .gs-line {
     font-size: clamp(20px, 4.7cqw, 26px);
     gap: 11px;

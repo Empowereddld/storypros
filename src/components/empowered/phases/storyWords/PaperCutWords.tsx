@@ -285,7 +285,6 @@ export function PaperCutWords({
       },
     ];
     setAttempts(updated);
-    save(pos, updated);
     if (right) {
       // The existing per-set ledger key is the original sentence index, even though
       // the celebration now happens as soon as this word's practice is complete.
@@ -296,6 +295,7 @@ export function PaperCutWords({
       setView("retry");
       if (sound) void voice.toggle(wrong.length ? q.meaning : q.clue);
     }
+    save(pos, updated);
   }
 
   function advance() {

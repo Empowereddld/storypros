@@ -4,6 +4,7 @@ import { resolveStoryImage } from "@/services/storyImages";
 import type { SentenceFrame, StoryPhaseProps } from "@/types/story";
 import { AudioButton } from "../AudioButton";
 import { CoinPill } from "../CoinRewards";
+import { PAPER_CUT } from "../reading/paperCut";
 import { useVillageSettings } from "../village/useVillageSettings";
 import { useListen } from "./ListenButton";
 import "./guided-sentence.css";
@@ -13,6 +14,7 @@ interface Props {
   connective: string;
   frame: SentenceFrame;
   support: NonNullable<SentenceFrame["support"]>;
+  retry?: string;
   index: number;
   count: number;
   ttsSpeed: StoryPhaseProps["ttsSpeed"];
@@ -30,6 +32,7 @@ export function GuidedSentence({
   connective,
   frame,
   support,
+  retry,
   index,
   count,
   ttsSpeed,
@@ -43,7 +46,7 @@ export function GuidedSentence({
   const { sound } = useVillageSettings();
   const voice = useListen(ttsSpeed);
   const [checking, setChecking] = useState(false);
-  const [hint, setHint] = useState("");
+  const [hint, setHint] = useState(retry ?? "");
   const [modelled, setModelled] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const lastAction = useRef<MouseEvent | null>(null);
@@ -182,6 +185,7 @@ export function GuidedSentence({
         <div className="gs-body">
           <div className="gs-scene">
             <img
+              data-show-finger={storyId === PAPER_CUT && first ? true : undefined}
               src={resolveStoryImage(storyId, support.image) ?? undefined}
               alt={support.alt}
               draggable={false}

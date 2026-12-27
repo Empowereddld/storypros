@@ -35,6 +35,11 @@ def main():
         page.route("**/*", local_only)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.add_init_script("""window.earned = 0;
+          window.said = [];
+          speechSynthesis.speak = u => {
+            said.push(u.text);
+            queueMicrotask(() => u.onend?.());
+          };
           window.addEventListener("storypros:coin-earned", ({detail}) => {
             if (detail.activity === "sequencing") window.earned += detail.amount;
           });""")
@@ -90,6 +95,10 @@ def main():
         check_order(["-", "-"])
         expect(button("Show me")).to_be_visible()
         assert page.evaluate("earned") == 0
+        page.reload(wait_until="domcontentloaded")
+        tap("Keep going")
+        expect(button("Show me")).to_be_visible()
+        check_order(["-", "-"])
         tap("Dan asked for a bandage.")
         tap("Brain Check")
         tap("Swap pictures")
@@ -97,15 +106,26 @@ def main():
         tap("That’s my order")
         expect(page.locator(".ps-strip .ps-label")).to_have_text(
             ["Character", "Place", "Problem", "Feeling", "Action", "Result"])
-        assert page.evaluate("earned") == 9
+        assert page.evaluate("earned") == 15
+        expect(page.locator(".ps-earned [data-award]")).to_have_attribute("data-award", "15")
+        praise = "You checked again and fixed the order!"
+        expect(page.get_by_text(praise, exact=True)).to_be_visible()
+        page.wait_for_function("text => said.includes(text)", arg=praise)
         tap("Hear the story")
         tap("Pause")
         tap("Resume")
         page.locator(".ps-strip button").last.tap()
         expect(page.locator(".ps-line")).to_have_text(STORY["slides"][-1]["text"])
+        page.wait_for_function("text => said.includes(text)", arg=STORY["slides"][-1]["text"])
         tap("Back")
+        page.reload(wait_until="domcontentloaded")
+        tap("Keep going")
+        expect(page.get_by_text(praise, exact=True)).to_be_visible()
+        expect(page.locator(".ps-earned")).to_have_count(0)
+        assert page.evaluate("earned") == 0
         result = finish()
         assert result["first_attempt_accuracy"] == 0
+        assert [a["attempt_number"] for a in result["attempts"]] == [1, 2]
         assert [a["selected_option"] for a in result["attempts"]] == ["1,2,3,5,4,6", "1,2,3,4,5,6"]
 
         # Resume straight into the activity. Help should never submit an answer.
@@ -127,6 +147,22 @@ def main():
         assert page.evaluate("earned") == 0  # Already awarded on the first run.
         result = finish()
         assert len(result["attempts"]) == 1 and result["first_attempt_accuracy"] == 1
+
+        # Compare two fresh wallets with the self-corrected award above.
+        for use_model in [True, False]:
+            page.evaluate("key => localStorage.removeItem(key)", f"storypros_coin_awards_{CHILD}")
+            resume(4)
+            if use_model:
+                tap("Help me")
+                tap("Show me")
+            else:
+                tap("Dan felt scared and took a deep breath.")
+            assert page.evaluate("earned") == 0
+            tap("Brain Check")
+            tap("That’s my order")
+            expect(button("Finish")).to_be_visible()
+            assert page.evaluate("earned") == 15
+            assert finish()["first_attempt_accuracy"] == 1
         assert not errors, errors
         browser.close()
         print("Put It In Order passed on tablet and phone.")

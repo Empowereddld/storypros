@@ -16,8 +16,12 @@
  * --------------------------------------------- */
 
 import { useState, useCallback, useEffect, useRef } from "react";
+import { PAPER_CUT } from "../reading/paperCut";
+import { PaperCutResume } from "./PaperCutResume";
+import { savedItem } from "./paperCutProgress";
+import { MAX_STORY_COINS } from "@/services/coinEconomy";
 import { PHASE_ORDER } from "@/services/storyPhases";
-import type { StoryData, StoryPhase, PhaseResult } from "@/types/story";
+import type { StoryData, StoryPhase, PhaseResult, ItemProgress } from "@/types/story";
 import { recordCompletedPhase, recordStoryCompletion, getPaperPlanes } from "@/services/progress";
 import {
   type WordProgress,
@@ -121,24 +125,6 @@ const COMPLETED_TITLES: Partial<Record<StoryPhase, string>> = {
   phonological: COIN_ECONOMY.sounds.label,
 };
 
-/** Human-readable labels for resume prompts. */
-const PHASE_LABELS: Partial<Record<StoryPhase, string>> = {
-  slides: "the story",
-  comprehension: "story questions",
-  sequencing: "putting the story in order",
-  "immediate-retell": "telling the story back",
-  "vocab-intro": "new words",
-  "vocab-quiz": "the word quiz",
-  "brain-break": "a brain check-in",
-  "brain-break-2": "a brain check-in",
-  "sentence-builder": "building sentences",
-  "delayed-retell": "telling the story again",
-  "retell-check": "a story check",
-  phonological: "sound games",
-  joke: "a joke",
-  "personal-connection": "your story",
-};
-
 interface StoryEngineProps {
   storyData: StoryData;
   onFinish: () => void; // called when child exits story (complete or quit)
@@ -157,6 +143,11 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   const [initialPage, setInitialPage] = useState(
     checkpoint?.phaseIndex === 0 ? checkpoint.slideIndex : undefined,
   );
+  const guided = storyData.id === PAPER_CUT;
+  const [itemProgress, setItemProgress] = useState<ItemProgress>();
+  // A running subtotal is for the closing message only. Each individual award
+  // is still granted once by the wallet, never by restoring a checkpoint.
+  const carried = useRef(0);
   const [wordProgress, setWordProgress] = useState<WordProgress>();
   const handled = useRef<PhaseResult[] | null>(null);
 
@@ -180,14 +171,33 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   const currentPhase = PHASE_ORDER[phaseIndex];
 
+  const saveProgress = useCallback(
+    (item?: ItemProgress, words?: WordProgress) => {
+      if (item && item.phase !== currentPhase) return;
+      saveCheckpoint(childId, storyData.id, phaseIndex, phaseResults, undefined, words, {
+        itemProgress: item,
+        earnedSoFar: carried.current + getSessionCoins(),
+      });
+    },
+    [currentPhase, phaseIndex, childId, storyData.id, phaseResults],
+  );
+
   const handleResume = useCallback(() => {
     if (checkpoint) {
+      if (guided) {
+        setItemProgress(savedItem(checkpoint, storyData));
+        const earned = checkpoint.earnedSoFar;
+        carried.current =
+          earned && Number.isInteger(earned) && earned > 0 && earned <= MAX_STORY_COINS
+            ? earned
+            : 0;
+      }
       setWordProgress(checkpoint.wordProgress);
       setPhaseResults(checkpoint.phaseResults);
       setPhaseIndex(Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1));
     }
     setShowResumePrompt(false);
-  }, [checkpoint]);
+  }, [checkpoint, guided, storyData]);
 
   const handleStartOver = useCallback(() => {
     clearCheckpoint(childId, storyData.id);
@@ -202,6 +212,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
       handled.current = phaseResults;
       const updated = [...phaseResults, result];
       setPhaseResults(updated);
+      setItemProgress(undefined);
 
       recordCompletedPhase(result);
 
@@ -223,7 +234,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           amount: COIN_ECONOMY["story-complete"].completion,
           label: "Story finished!",
         });
-        setPaperPlanesEarned(getSessionCoins());
+        setPaperPlanesEarned(carried.current + getSessionCoins());
         setTotalPaperPlanes(getPaperPlanes());
         setPreviousPaperPlanes(getSessionStartBalance());
         // Story finished - the checkpoint has served its purpose
@@ -232,7 +243,15 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         // Mid-story - save where we are so an interrupted
         // session resumes at the start of the next phase
         setWordProgress(nextWords);
-        saveCheckpoint(childId, storyData.id, nextIdx, updated, undefined, nextWords);
+        saveCheckpoint(
+          childId,
+          storyData.id,
+          nextIdx,
+          updated,
+          undefined,
+          nextWords,
+          guided ? { earnedSoFar: carried.current + getSessionCoins() } : undefined,
+        );
       }
 
       // The recap is only shown on a live finish, never on resume. Zero is a
@@ -251,12 +270,12 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
       }
       setPhaseIndex(nextIdx);
     },
-    [phaseResults, phaseIndex, storyData, onFinish, childId],
+    [phaseResults, phaseIndex, storyData, onFinish, childId, guided],
   );
 
   const handleClose = useCallback(() => {
-    // Quit early - checkpoint from the last completed phase
-    // is already saved, so the child can pick up later
+    // The latest completed phase or guided item
+    // is already saved, so the child can pick up later.
     onFinish();
   }, [onFinish]);
 
@@ -266,6 +285,8 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     previousEarned,
     onComplete: handlePhaseComplete,
     onClose: handleClose,
+    itemProgress,
+    onItemProgress: guided ? saveProgress : undefined,
     ttsSpeed,
     childId,
   };
@@ -292,9 +313,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           {...phaseProps}
           phase={currentPhase}
           saved={wordProgress}
-          onSave={(words) =>
-            saveCheckpoint(childId, storyData.id, phaseIndex, phaseResults, undefined, words)
-          }
+          onSave={(words) => saveProgress(undefined, words)}
           onReview={(attempts) =>
             handlePhaseComplete(
               { phase: "vocab-intro", attempts: [], first_attempt_accuracy: 1, completed: true },
@@ -338,8 +357,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
         />
       );
     }
-    // One mounted session across the two phases. The checkpoint still stores
-    // only ordinary phase results. Resuming Story Check never requires audio.
+    // Keep the recording in memory across phases. Only Story Check marks and position persist.
     if (
       (currentPhase === "intro-retell" ||
         currentPhase === "delayed-retell" ||
@@ -418,11 +436,16 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
 
   // -- Resume prompt --
   if (showResumePrompt && checkpoint) {
-    const nextPhase = PHASE_ORDER[Math.min(checkpoint.phaseIndex, PHASE_ORDER.length - 1)];
-    const nextLabel =
-      nextPhase === "phonological" && hasPaperCutRhymes(storyData)
-        ? "Rhyme Time"
-        : (PHASE_LABELS[nextPhase] ?? "where you left off");
+    if (guided)
+      return (
+        <PaperCutResume
+          story={storyData}
+          speed={ttsSpeed}
+          checkpoint={checkpoint}
+          resume={handleResume}
+          restart={handleStartOver}
+        />
+      );
     const done = checkpoint.phaseIndex;
     const total = PHASE_ORDER.length - 1; // story-complete isn't a playable step
     const percent = Math.round((done / total) * 100);
@@ -513,6 +536,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
           index={phaseIndex}
           onChange={(i: number) => {
             setWordProgress(undefined);
+            setItemProgress(undefined);
             setPreviousEarned(0);
             setRhymeAward(undefined);
             setPhaseIndex(Math.max(0, Math.min(PHASE_ORDER.length - 1, i)));

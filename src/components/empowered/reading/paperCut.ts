@@ -65,7 +65,8 @@ export const guides: PageGuide[] = [
     alt: "Dan smiles and holds his paper airplane up. Daria stands nearby.",
     phrases: [
       [0, 0],
-      [7, 2.06],
+      // The revised page uses device speech, which follows the word boundary at “Now”.
+      [8, 2.06],
     ],
     labels: [
       ["Dan", 32, 42, "left"],

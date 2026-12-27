@@ -4,8 +4,8 @@
  * A story spans several reading and activity phases.
  * After every completed phase we save a checkpoint so
  * a closed tab, dead battery, or interrupted session
- * resumes at the start of the next phase instead of
- * restarting the whole story.
+ * resumes at the next phase. Activities can also
+ * save the current item without completing a phase.
  *
  * Device-local (localStorage) by design: the common
  * failure is the same device losing the session.
@@ -13,7 +13,7 @@
  * story completion or an explicit "start over".
  * ───────────────────────────────────────────── */
 
-import type { ActivityAttempt, PhaseResult } from "@/types/story";
+import type { ActivityAttempt, ItemProgress, PhaseResult } from "@/types/story";
 
 const CHECKPOINT_PREFIX = "storypros_checkpoint";
 const CHECKPOINT_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
@@ -27,6 +27,9 @@ export interface WordProgress {
 
 export interface StoryCheckpoint {
   wordProgress?: WordProgress;
+  itemProgress?: ItemProgress;
+  /** Display only. Never credit the wallet when restoring a story. */
+  earnedSoFar?: number;
   storyId: string;
   childId: string;
   /** Index into the engine's PHASE_ORDER — the next phase to play */
@@ -50,6 +53,7 @@ export function saveCheckpoint(
   phaseResults: PhaseResult[],
   slideIndex?: number,
   wordProgress?: WordProgress,
+  progress?: Pick<StoryCheckpoint, "itemProgress" | "earnedSoFar">,
 ): void {
   try {
     const checkpoint: StoryCheckpoint = {
@@ -59,6 +63,8 @@ export function saveCheckpoint(
       phaseResults,
       slideIndex,
       wordProgress,
+      itemProgress: progress?.itemProgress,
+      earnedSoFar: progress?.earnedSoFar,
       savedAt: new Date().toISOString(),
     };
     localStorage.setItem(key(childId, storyId), JSON.stringify(checkpoint));
@@ -89,6 +95,7 @@ export function getCheckpoint(childId: string, storyId: string): StoryCheckpoint
     )
       return null;
 
+    if (!Array.isArray(checkpoint.phaseResults)) return null;
     return checkpoint;
   } catch {
     return null;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookOpen, Brain, ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { StoryPhaseProps } from "@/types/story";
 import { earnCoins } from "@/services/coins";
@@ -15,6 +15,7 @@ type Phase = "intro-retell" | "delayed-retell" | "retell-check";
 
 export function PaperCutRetell({ phase, ...props }: StoryPhaseProps & { phase: Phase }) {
   const audio = useRetellAudio();
+  const [leaving, setLeaving] = useState(false);
   const checking = phase === "retell-check";
   const TitleIcon = checking ? Brain : BookOpen;
   const { cancelRecording, stopPlayback, clear } = audio;
@@ -27,16 +28,21 @@ export function PaperCutRetell({ phase, ...props }: StoryPhaseProps & { phase: P
     };
   }, [phase, cancelRecording, stopPlayback, clear]);
 
+  function quit() {
+    audio.clear();
+    props.onClose();
+  }
+  function requestQuit() {
+    if (audio.status === "requesting") audio.cancelRecording();
+    if (!audio.clips.length && (audio.status === "requesting" || !capture(audio))) return quit();
+    audio.stopPlayback();
+    if (audio.status === "recording") audio.pause();
+    setLeaving(true);
+  }
   return (
     <div className="pc-retell">
       <header className="pc-header">
-        <button
-          aria-label="Quit story"
-          onClick={() => {
-            audio.clear();
-            props.onClose();
-          }}
-        >
+        <button aria-label="Quit story" onClick={requestQuit}>
           <X />
         </button>
         <h1>
@@ -48,11 +54,47 @@ export function PaperCutRetell({ phase, ...props }: StoryPhaseProps & { phase: P
       {phase === "intro-retell" ? (
         <Welcome {...props} audio={audio} />
       ) : checking ? (
-        <StoryCheck {...props} audio={audio} />
+        <StoryCheck {...props} audio={audio} leaving={leaving} />
       ) : (
-        <Tell {...props} audio={audio} />
+        <Tell {...props} audio={audio} leaving={leaving} />
+      )}
+      {leaving && (
+        <LeaveRecording {...props} audio={audio} stay={() => setLeaving(false)} quit={quit} />
       )}
     </div>
+  );
+}
+
+function LeaveRecording(props: Session & { stay: () => void; quit: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const line = "Leave the story? Your recording will be deleted.";
+  const prompt = usePrompt(props, line, "leave");
+  useEffect(() => {
+    const el = dialog.current;
+    if (el && !el.showModal) el.open = true;
+    else el?.showModal();
+    return () => el?.close?.();
+  }, []);
+  return (
+    <dialog
+      className="pc-leave"
+      ref={dialog}
+      aria-labelledby="pc-leave-title"
+      onCancel={props.stay}
+    >
+      <div className="pc-prompt">
+        {prompt.hear()}
+        <h2 id="pc-leave-title">{line}</h2>
+      </div>
+      <div className="pc-row">
+        <button className="pc-btn pc-primary" onClick={props.stay}>
+          Stay
+        </button>
+        <button className="pc-btn" onClick={props.quit}>
+          Leave and delete
+        </button>
+      </div>
+    </dialog>
   );
 }
 
@@ -89,8 +131,10 @@ function Tell(props: Session) {
   const [deleting, setDeleting] = useState(false);
   const recorded = audio.clips.includes(0) && !capture(audio);
   const part = hint === null ? null : parts[hint];
-  const direction = "Tell Dan’s story in your own words.";
-  const tip = "Tap a picture for a hint.";
+  const direction =
+    audio.status === "paused" ? "Recording paused." : "Tell Dan’s story in your own words.";
+  const tip =
+    audio.status === "paused" ? "Tap a picture to hear a hint." : "Tap a picture for a hint.";
   const praise = "You gave recording a try! Want to hear your story?";
   const view = deleting ? "delete" : part ? "hint" : recorded ? "listen" : "tell";
   const prompt = usePrompt(
@@ -107,6 +151,7 @@ function Tell(props: Session) {
 
   function show(i: number | null) {
     prompt.quiet();
+    if (i !== null && audio.status === "recording") audio.pause();
     setHint(i);
   }
   function check() {
@@ -150,7 +195,13 @@ function Tell(props: Session) {
   return (
     <Body view={view}>
       {hint !== null ? (
-        <Hint story={storyData} index={hint} back={() => show(null)} prompt={prompt} />
+        <Hint
+          story={storyData}
+          index={hint}
+          back={() => show(null)}
+          prompt={prompt}
+          paused={audio.status === "paused"}
+        />
       ) : (
         <>
           <div className="pc-prompt">
@@ -169,7 +220,7 @@ function Tell(props: Session) {
         </p>
       )}
       {capture(audio) ? (
-        <MicBusy audio={audio} />
+        <MicBusy audio={audio} prompt={prompt} onStop={() => setHint(null)} />
       ) : hint !== null ? (
         <div className="pc-row">
           {hint > 0 && (
