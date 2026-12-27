@@ -1,4 +1,4 @@
-export const DURATIONS = { movement: 60, game: 90, creative: 90 } as const;
+export const DURATIONS = { movement: 60, creative: 90 } as const;
 
 export const FLAGS = {
   rotateMoves: false,
@@ -27,14 +27,8 @@ export const COPY = {
   movementEarly: "Keep going!",
   movementLate: "Almost there!",
   memory: {
-    title: "Memory cards with Dan",
-    pairs: (count: number) => `Pairs: ${count}`,
-    found: "You found a pair!",
-    remember: "Great remembering!",
-    match: "Nice match!",
     cardFaceDown: (index: number) => `Card ${index + 1}, face down`,
     card: (index: number, name: string) => `Card ${index + 1}, ${name}`,
-    cardsRemain: (count: number) => `${count} cards remain`,
   },
   colouring: {
     title: "Painting with Daria",
@@ -72,7 +66,7 @@ export const CHOICE_CARDS = {
     id: "memory",
     activity: "memory",
     emoji: "🃏",
-    label: "Memory cards with Dan",
+    label: "Memory Cards with Dan",
     art: "break-dan-memory",
   },
   paint: {

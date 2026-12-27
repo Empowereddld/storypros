@@ -24,7 +24,7 @@ export function LegacyActivityStage({
     case "dance":
       return <DanceParty automatic={automatic} onDone={onDone} ttsSpeed={ttsSpeed} />;
     case "memory":
-      return <MemoryMatch guided={guided} onDone={onDone} ttsSpeed={ttsSpeed} />;
+      return <MemoryMatch automatic={automatic} onDone={onDone} ttsSpeed={ttsSpeed} />;
     case "paint":
       return <ColouringPage guided={guided} onDone={onDone} ttsSpeed={ttsSpeed} />;
   }

@@ -4,6 +4,7 @@ import { ArrowLeft, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LegacyActivityStage, type LegacyBreakId } from "./phases/brain-break/LegacyActivityStage";
 import { DanceParty } from "./phases/brain-break/activities/DanceParty";
+import { MemoryMatch } from "./phases/brain-break/activities/MemoryMatch";
 import { TicTacToe } from "./phases/brain-break/activities/TicTacToe";
 import { MovementBreak } from "./phases/brain-break/activities/MovementBreak";
 import { resolveBreakArt } from "./phases/brain-break/breakArt";
@@ -27,7 +28,7 @@ const activities: PlaygroundActivity[] = [
     move: MOVES[0],
   },
   CHOICE_CARDS.dance,
-  { ...CHOICE_CARDS.memory, seconds: 90 },
+  CHOICE_CARDS.memory,
   {
     id: "frog-hop",
     label: MOVES[1].label,
@@ -46,6 +47,7 @@ export function PlaygroundScreen() {
   if (
     selected?.id === "tictactoe" ||
     selected?.id === "jumping-jacks" ||
+    selected?.id === "memory" ||
     selected?.id === "dance"
   ) {
     const restart = () => setRound((value) => value + 1);
@@ -53,6 +55,8 @@ export function PlaygroundScreen() {
       <main className="break-playground mx-auto max-w-6xl">
         {selected.id === "jumping-jacks" ? (
           <MovementBreak key={round} move={MOVES[0]} onDone={returnToGames} onRestart={restart} />
+        ) : selected.id === "memory" ? (
+          <MemoryMatch key={round} onDone={returnToGames} onRestart={restart} />
         ) : selected.id === "dance" ? (
           <DanceParty key={round} onDone={returnToGames} onRestart={restart} />
         ) : (

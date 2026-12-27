@@ -306,8 +306,61 @@ def main():
         fit("I’m ready to keep going", "I need a break")
         joke("I’m ready to keep going")
 
+        def memory_cards():
+            game = page.locator(".dan-memory")
+            cards = game.locator('button[aria-label^="Card "]')
+            up = game.locator('button[aria-label^="Card "][aria-pressed="true"]')
+            fit("Watch Dan", "Start")
+            tap("Watch Dan")
+            tap("Show me again")
+            tap("Start")
+            fit("Help me", "I’m done")
+            expect(game.get_by_role("progressbar", name="Break time left")).to_have_count(0)
+            expect(cards).to_have_count(6)
+            pairs = {}
+            for i, card in enumerate(cards.all()):
+                expect(card).to_have_attribute("aria-label", f"Card {i + 1}, face down")
+                picture = card.locator("img").get_attribute("src")
+                pairs.setdefault(picture, []).append(i)
+            assert sorted(map(len, pairs.values())) == [2, 2, 2]
+
+            # Different pictures turn back over, leaving the same board to try again.
+            first, second, _ = pairs.values()
+            cards.nth(first[0]).tap()
+            cards.nth(second[0]).tap()
+            expect(up).to_have_count(2)
+            expect(up).to_have_count(0)
+            expect(game.get_by_text("0 of 3 pairs", exact=True)).to_be_visible()
+            for count, (a, b) in enumerate(pairs.values(), 1):
+                cards.nth(a).tap()
+                if count == 2:
+                    # Watch Dan again mid-turn. The match and first card must survive
+                    # both the example and a pause longer than the old 90-second timer.
+                    tap("Help me")
+                    fit("Show me again", "Back to cards")
+                    tap("Show me again")
+                    tap("Back to cards")
+                    page.clock.fast_forward(180_000)
+                    stage("memory", 11)
+                    expect(game.get_by_text("1 of 3 pairs", exact=True)).to_be_visible()
+                    expect(cards.nth(a)).to_have_attribute("aria-pressed", "true")
+                    expect(up).to_have_count(3)
+                cards.nth(b).tap()
+                expect(game.get_by_text(f"{count} of 3 pairs", exact=True)).to_be_visible()
+                expect(cards).to_have_count(6)
+                expect(up).to_have_count(count * 2)
+                for index in (a, b):
+                    expect(cards.nth(index)).to_have_attribute("aria-disabled", "true")
+            expect(game.get_by_text("You found all 3 pairs!", exact=True)).to_be_visible()
+            fit("Play again", "I’m done")
+            tap("Play again")
+            expect(game.get_by_text("0 of 3 pairs", exact=True)).to_be_visible()
+            expect(cards).to_have_count(6)
+            expect(up).to_have_count(0)
+            tap("I’m done")
+
         activities = {
-            "memory": "Memory cards with Dan",
+            "memory": "Memory Cards with Dan",
             "movement": "Frog hops with Ming",
             "paint": "Painting with Daria",
         }
@@ -335,32 +388,19 @@ def main():
             tap("I need a break")
             tap(name)
             stage(activity, 11)
-            fit("Start")
-            tap("Start")
-            expect(timer).to_be_visible()
-            fit("I'm done")
             if activity == "memory":
-                cards = page.locator('button[aria-label^="Card "]')
-                expect(cards).to_have_count(6)
-                pairs = {}
-                for card in cards.all():
-                    picture = card.locator("img").get_attribute("src")
-                    pairs.setdefault(picture, []).append(card.get_attribute("aria-label"))
-                assert len(pairs) == 3
-                for remaining, (a, b) in zip([4, 2, 0], pairs.values()):
-                    tap(a)
-                    expect(page.locator('button[aria-label^="Card "][aria-pressed="true"]')).to_have_count(1)
-                    tap(b)
-                    expect(cards).to_have_count(remaining)
-                tap("Play again")
-                expect(cards).to_have_count(6)
-            elif activity == "movement":
+                memory_cards()
+            else:
+                fit("Start")
+                tap("Start")
+                expect(timer).to_be_visible()
+                fit("I'm done")
+            if activity == "movement":
                 expect(page.locator(".break-play-area video, .break-play-area img")).to_be_visible()
                 # Reach the end of the minute even when only Ming's pose is available.
                 page.evaluate("() => { const now = Date.now; Date.now = () => now() + 61000 }")
-            else:
+            elif activity == "paint":
                 expect(page.locator(".guided-break canvas")).to_be_visible()
-            if activity != "movement":
                 tap("I'm done")
             stage("ready", 11)
             expect(page.get_by_role("heading", name="Ready for the joke?", exact=True)).to_be_visible()

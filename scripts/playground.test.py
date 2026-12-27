@@ -83,6 +83,28 @@ async def check_dance_and_freeze(page):
         await page.set_viewport_size({"width": 1024, "height": 768})
 
 
+async def check_memory_cards(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    game = page.locator(".dan-memory")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    await expect(button("Watch Dan")).to_be_in_viewport(ratio=1)
+    await button("Start").click()
+    await expect(game.locator('button[aria-label^="Card "]')).to_have_count(6)
+    await button("Card 1, face down").click()
+    await button("Help me").click()
+    await expect(button("Back to cards")).to_be_in_viewport(ratio=1)
+    await button("Back to cards").click()
+    await expect(game.locator('button[aria-pressed="true"][aria-label^="Card "]')).to_have_count(1)
+    await button("Restart").click()
+    await expect(button("Watch Dan")).to_be_visible()
+    await button("Start").click()
+    await expect(button("Card 1, face down")).to_be_visible()
+    await expect(button("I’m done")).to_be_in_viewport(ratio=1)
+    await button("I’m done").click()
+
+
 async def main():
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, executable_path=shutil.which('chromium'))
@@ -99,15 +121,20 @@ async def main():
         assert await page.get_by_role("button", name=re.compile("^Play ")).count() == 6
         for name in [
             "Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance & Freeze with Daria",
-            "Memory cards with Dan", "Frog hops with Ming", "Painting with Daria",
+            "Memory Cards with Dan", "Frog hops with Ming", "Painting with Daria",
         ]:
-            await page.get_by_role("button", name=f"Play {name}", exact=True).click()
+            choice = page.get_by_role("button", name=f"Play {name}", exact=True)
+            if name == "Memory Cards with Dan":
+                await expect(choice).to_contain_text("Play at your own pace")
+            await choice.click()
             if name == "Tic-tac-toe with Dan":
                 await check_tic_tac_toe(page)
             elif name == "Jumping jacks with Ming":
                 await check_jumping_jacks(page)
             elif name == "Dance & Freeze with Daria":
                 await check_dance_and_freeze(page)
+            elif name == "Memory Cards with Dan":
+                await check_memory_cards(page)
             else:
                 await page.get_by_role("button", name="Start", exact=True).click()
                 await page.get_by_role("button", name="I'm done", exact=True).click()
