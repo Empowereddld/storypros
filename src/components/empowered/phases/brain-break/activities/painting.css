@@ -1,0 +1,1538 @@
+/* The same full-height activity runs inside the story and in the public Playground. */
+.guided-break .gb-viewport[data-stage="paint"] {
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+.daria-paint {
+  --purple: #5f229d;
+  --lilac: #efe4ff;
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  container: daria-paint / size;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color-scheme: only light;
+  background: linear-gradient(155deg, #fcfbff, #f5f0ff);
+  color: #2c1a4b;
+  font: 550 16px/1.22 var(--font-sans);
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.daria-paint button {
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.daria-paint button:disabled {
+  cursor: default;
+}
+.daria-paint button:not(:disabled):active {
+  transform: translateY(2px);
+}
+.daria-paint button.outline:not(:focus-visible) {
+  outline: none;
+}
+.daria-paint button:focus-visible {
+  outline: 3px solid #176caf;
+  outline-offset: 2px;
+}
+.daria-paint .paint-bar button:focus-visible {
+  outline-color: #ffdf69;
+}
+.daria-paint img {
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.daria-paint :is(h1, h2, h3, p) {
+  margin: 0;
+}
+/* Header and controls */
+.daria-paint .paint-bar {
+  height: clamp(64px, 10cqh, 90px);
+  padding: 0 clamp(10px, 2.6cqw, 34px);
+  display: grid;
+  grid-template-columns: 1fr max-content 1fr;
+  column-gap: 8px;
+  align-items: center;
+  background: linear-gradient(110deg, #2a1a50, #4a217d);
+  color: #fff;
+  flex: none;
+}
+.daria-paint .paint-bar button,
+.daria-paint .speak,
+.daria-paint .portrait {
+  width: clamp(44px, 5.2cqw, 56px);
+  height: clamp(44px, 5.2cqw, 56px);
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.daria-paint .paint-bar button {
+  font-size: clamp(21px, 2.5cqw, 29px);
+}
+
+.daria-paint .paint-bar > button:first-child {
+  justify-self: start;
+  margin-left: -0.2em;
+}
+.daria-paint .paint-options {
+  justify-self: end;
+  display: flex;
+  gap: clamp(4px, 1.3cqw, 12px);
+}
+.daria-paint .paint-options .restart,
+.daria-paint .volumeSwitch {
+  background: #ffffff19;
+  border: 1.5px solid #ffffff53;
+}
+.daria-paint .ic {
+  width: 1.2em;
+  height: 1.2em;
+  flex-shrink: 0;
+}
+.daria-paint h1,
+.daria-paint .cue,
+.daria-paint .btn,
+.daria-paint .checkTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48em;
+}
+.daria-paint h1 {
+  font-size: clamp(22px, min(4.1cqw, 5.8cqh), 46px);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  font-weight: 820;
+}
+.daria-paint h1 .ic {
+  width: 1.06em;
+  height: 1.06em;
+}
+.daria-paint h2 {
+  font-size: clamp(29px, min(4.1cqw, 5.8cqh), 48px);
+  line-height: 1.17;
+  font-weight: 820;
+  letter-spacing: -0.035em;
+}
+.daria-paint .paint-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  outline: 0;
+  padding: clamp(14px, 2.5cqh, 30px) clamp(16px, 3.1cqw, 46px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(min-content, 1fr);
+}
+.daria-paint .paint-stage > div {
+  margin: auto;
+  width: 100%;
+  max-width: 1140px;
+}
+.daria-paint .speak {
+  color: var(--purple);
+  background: var(--lilac);
+  font-size: clamp(17px, 2cqw, 24px);
+  box-shadow: 0 3px #dac6f1;
+}
+.daria-paint .speak.on {
+  background: var(--purple);
+  color: #fff;
+}
+.daria-paint .portrait {
+  width: clamp(64px, 9.6cqh, 94px);
+  height: clamp(64px, 9.6cqh, 94px);
+  background: linear-gradient(150deg, #fff7d9, #ffe397);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px #40206318;
+  overflow: hidden;
+  position: relative;
+}
+.daria-paint .portrait img {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  width: 147%;
+  transform: translateX(-50%);
+}
+.daria-paint .btn {
+  min-height: clamp(54px, 8.4cqh, 76px);
+  border-radius: 50px;
+  padding: 10px clamp(20px, 2.7cqw, 44px);
+  font-size: clamp(18px, 2.32cqw, 27px);
+  font-weight: 755;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.daria-paint .btn.main {
+  background: linear-gradient(180deg, #7630c3, #6020a4);
+  box-shadow:
+    0 5px 0 #421471,
+    0 10px 16px #2c0a4c11;
+  color: #fff;
+}
+.daria-paint .btn.main .ic {
+  color: #ffda58;
+}
+.daria-paint .btn.text {
+  color: #62269e;
+  font-size: clamp(17px, 2cqw, 23px);
+  min-height: 46px;
+}
+.daria-paint .btn.outline {
+  color: var(--purple);
+  background: white;
+  border: 2px solid #dac4f6;
+  box-shadow: 0 4px 0 #e6dbf6;
+}
+.daria-paint .btn:disabled {
+  color: #80718c;
+  background: #f2eef7;
+  box-shadow: 0 3px #e7dff1;
+  border-color: #e6def1;
+}
+.daria-paint .btn:active:not(:disabled) {
+  box-shadow: none;
+}
+.daria-paint .stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(13px, 2.6cqh, 24px);
+}
+/* Welcome and check-in */
+.daria-paint .panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: white;
+  border: 2px solid #ecdefd;
+  border-radius: 40px;
+  padding: 4cqh 4cqw;
+  box-shadow: 0 7px #eae3f7;
+  min-height: min(74cqh, 690px);
+  gap: clamp(24px, 4cqw, 72px);
+}
+.daria-paint .hero {
+  position: relative;
+}
+.daria-paint .hero img {
+  width: 100%;
+  height: min(57cqh, 43cqw);
+  object-fit: contain;
+}
+.daria-paint .spark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.daria-paint .spark .ic {
+  position: absolute;
+  color: #ffb800;
+  font-size: clamp(18px, 3cqw, 40px);
+}
+.daria-paint .spark .ic:nth-child(1) {
+  top: 6%;
+  left: 2%;
+}
+.daria-paint .spark .ic:nth-child(2) {
+  font-size: 1.48em;
+  top: 18%;
+  left: -2%;
+  color: #a077ed;
+}
+.daria-paint .spark .ic:nth-child(3) {
+  right: -2%;
+  bottom: 16%;
+  color: #ad88f5;
+}
+.daria-paint .spark .ic:nth-child(4) {
+  right: 3%;
+  bottom: 8%;
+  font-size: 1.3em;
+}
+.daria-paint .greet {
+  display: grid;
+  gap: 5cqh;
+}
+.daria-paint .bubble {
+  position: relative;
+  padding: 4.5cqh 2.7cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fbf6ff;
+  border: 2px solid #ddc6f4;
+  border-radius: 32px;
+}
+.daria-paint .bubble:before {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: -12px;
+  width: 20px;
+  height: 20px;
+  border: solid #ddc6f4;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+  background: #fbf6ff;
+}
+.daria-paint .bubble h2 {
+  font-size: clamp(30px, 4cqw, 48px);
+}
+.daria-paint .greet .stack {
+  width: 93%;
+  margin: auto;
+  gap: 2.4cqh;
+}
+.daria-paint .cue {
+  gap: clamp(12px, 2cqw, 27px);
+  font-size: 20px;
+}
+.daria-paint .cue h2 {
+  font-size: clamp(26px, 3.65cqw, 46px);
+}
+/* Picture selection */
+.daria-paint .gallery,
+.daria-paint .paintView,
+.daria-paint .lesson,
+.daria-paint .final {
+  height: 100%;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  gap: 2.1cqh;
+  position: relative;
+}
+.daria-paint .gallery,
+.daria-paint .paintView,
+.daria-paint .final {
+  grid-template-columns: 100%;
+  max-height: 960px;
+}
+.daria-paint .final {
+  grid-template-rows: auto 1fr auto;
+  gap: 1.5cqh;
+}
+.daria-paint .gallery {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 1.9cqh;
+}
+.daria-paint .gallery .cue h2 {
+  font-size: clamp(25px, 3.35cqw, 41px);
+}
+.daria-paint .gallery .portrait {
+  width: 8.5cqh;
+  height: 8.5cqh;
+}
+.daria-paint .gallery .nextPics {
+  margin-top: 0.95cqh;
+}
+.daria-paint .modes {
+  display: flex;
+  background: white;
+  gap: 4px;
+  border: 2px solid #e1d6f3;
+  padding: 5px;
+  border-radius: 100px;
+  width: min(58cqw, 608px);
+}
+.daria-paint .styleBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: clamp(45px, 6.7cqh, 64px);
+  border-radius: 100px;
+  font-size: clamp(17px, 2.1cqw, 25px);
+  font-weight: 720;
+  color: #542091;
+  white-space: nowrap;
+}
+.daria-paint .styleBtn .ic {
+  width: 1.28em;
+  height: 1.28em;
+}
+.daria-paint .styleBtn[aria-pressed="true"] {
+  background: #6426a7;
+  color: white;
+  box-shadow: inset 0 -3px 0 #42197c;
+}
+.daria-paint .styleBtn[aria-pressed="true"] svg {
+  stroke: #45206b;
+}
+.daria-paint .styleBtn[aria-pressed="false"] svg path:first-child {
+  fill: #e8d6ff;
+}
+@media (hover: hover) {
+  .daria-paint .gallery .tile:hover {
+    border-color: #ac85dd;
+  }
+  .daria-paint .styleBtn[aria-pressed="false"]:hover {
+    background: #f8f2ff;
+  }
+}
+.daria-paint .tiles {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  min-height: 0;
+  gap: 2.05cqh 2cqw;
+  max-width: min(84cqw, 103cqh);
+}
+.daria-paint .tile {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+  background: white;
+  border: 2px solid #e5d9f5;
+  border-radius: 26px;
+  box-shadow: 0 5px 0 #e4daf1;
+  gap: 0.85cqh;
+  padding: 1.05cqh;
+}
+.daria-paint .tile span {
+  display: grid;
+  place-items: center;
+  border-radius: 17px;
+  background: #f6f1ff;
+  flex: 1;
+  position: relative;
+}
+.daria-paint .tile:nth-child(2) span {
+  background: #eaf8ff;
+}
+.daria-paint .tile:nth-child(3) span {
+  background: #fff1ed;
+}
+.daria-paint .tile:nth-child(4) span {
+  background: #e6fbf7;
+}
+.daria-paint .tile svg {
+  height: 96%;
+  width: 92%;
+  position: absolute;
+}
+.daria-paint .tile b {
+  font-weight: 735;
+  font-size: clamp(17px, 2.12cqw, 26px);
+}
+.daria-paint .nextPics {
+  font-size: clamp(17px, 2cqw, 24px);
+  min-height: clamp(50px, 7.1cqh, 71px);
+}
+/* Canvas and tools */
+.daria-paint .paper {
+  background: #fff;
+  position: relative;
+  border: 2px solid #e6d9f5;
+  border-radius: 29px;
+  box-shadow:
+    0 6px 0 #e8e0f3,
+    0 14px 22px #4d276508;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.daria-paint .paper:before,
+.daria-paint .paper:after {
+  content: "";
+  position: absolute;
+  width: 14%;
+  height: 6%;
+  max-height: 34px;
+  background: #ffde7bd9;
+  top: -1.5%;
+  left: -1%;
+  transform: rotate(-17deg);
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 1;
+}
+.daria-paint .paper:after {
+  left: auto;
+  right: -1%;
+  transform: rotate(17deg);
+}
+.daria-paint .paper > svg {
+  position: absolute;
+  width: 96%;
+  height: 95%;
+  overflow: visible;
+}
+.daria-paint .paintView {
+  grid-template-rows: auto minmax(195px, 1fr) auto auto;
+  gap: 2cqh;
+}
+.daria-paint .paintView .cue h3 {
+  font-size: clamp(20px, 2.45cqw, 32px);
+  letter-spacing: -0.02em;
+  font-weight: 690;
+}
+.daria-paint .paintView .cue br {
+  display: none;
+}
+.daria-paint .paintView .portrait {
+  width: 8.8cqh;
+  height: 8.8cqh;
+}
+.daria-paint .paintView .paper {
+  width: min(96%, 93cqh);
+  height: 100%;
+}
+.daria-paint .paintView .zoom {
+  background: #fff;
+  border: 2px solid #dfcefa;
+  color: #6125ad;
+}
+.daria-paint .paintView #sheet.big {
+  display: block;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  scrollbar-width: thin;
+  scrollbar-color: #b69fd9 #eee5ff;
+}
+.daria-paint #sheet.big:before,
+.daria-paint #sheet.big:after {
+  display: none;
+}
+.daria-paint #sheet.big > svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: max(205%, 960px);
+  height: auto;
+  aspect-ratio: 480/340;
+  overflow: hidden;
+}
+.daria-paint #sheet svg [data-part] {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.daria-paint #sheet svg [data-part]:focus-visible {
+  outline: 0;
+  stroke: #0395ee;
+  stroke-width: 8;
+}
+.daria-paint .tools,
+.daria-paint .lastTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+}
+.daria-paint .tools .btn,
+.daria-paint .lastTools .btn {
+  min-height: clamp(52px, 7.45cqh, 73px);
+  font-size: clamp(17px, 2.12cqw, 26px);
+}
+.daria-paint .swatches {
+  background: #fff;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: clamp(10px, 1.8cqw, 25px);
+  justify-items: center;
+  border-radius: 70px;
+  border: 1.5px solid #e7dafa;
+  padding: 1.3cqh 2.3cqw;
+  box-shadow: 0 4px #e7def0;
+}
+.daria-paint .dot {
+  width: clamp(47px, min(6.4cqw, 8.6cqh), 78px);
+  height: clamp(47px, min(6.4cqw, 8.6cqh), 78px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.daria-paint .dot > span {
+  background: var(--c);
+  width: 86%;
+  height: 86%;
+  display: grid;
+  place-items: center;
+  border-radius: 52% 48% 45% 55%/58% 58% 42% 42%;
+  transform: rotate(var(--rot));
+  position: relative;
+  box-shadow:
+    inset 0 -4px 2px #23053f1c,
+    inset 0 3px 3px #ffffff36;
+}
+.daria-paint .dot > span:after {
+  content: "";
+  position: absolute;
+  left: 21%;
+  top: 19%;
+  width: 26%;
+  height: 14%;
+  background: #fff9;
+  border-radius: 50%;
+  transform: rotate(-39deg);
+}
+.daria-paint .dot svg {
+  width: 49%;
+  height: 49%;
+  opacity: 0;
+  transform: rotate(calc(-1 * var(--rot)));
+  color: #291337;
+}
+.daria-paint .dot[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px #432266;
+}
+.daria-paint .dot[aria-pressed="true"] svg {
+  opacity: 1;
+}
+.daria-paint .dot[aria-pressed="true"] span:after {
+  display: none;
+}
+/* Guided demonstration */
+.daria-paint .lesson {
+  position: static;
+  height: 100%;
+  grid-template-columns: 36% 61%;
+  gap: 3cqw;
+  grid-template-rows: 1fr auto;
+  padding: 3cqh 0;
+}
+.daria-paint .coach {
+  background: #fff;
+  border: 2px solid #ebddff;
+  align-self: stretch;
+  width: 100%;
+  border-radius: 28px;
+  padding: 3cqh 1.6cqw;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  box-shadow: 0 5px #ebe2fc;
+}
+.daria-paint .pointerGirl {
+  position: absolute;
+  bottom: 0;
+  height: 68%;
+  max-width: 98%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 2px 4px #3a174828);
+}
+.daria-paint .guide .cue {
+  gap: 1.4cqw;
+  min-height: 6.8cqh;
+}
+.daria-paint .guide .cue h2 {
+  font-size: clamp(23px, 2.75cqw, 31px);
+}
+.daria-paint .guide .portrait {
+  display: none;
+}
+.daria-paint .twoSteps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2.6cqh;
+}
+.daria-paint .twoSteps span {
+  font-size: 21px;
+  background: #f1e7ff;
+  color: var(--purple);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-weight: 800;
+}
+.daria-paint .twoSteps i {
+  width: 44px;
+  height: 4px;
+  background: #dfccf5;
+}
+.daria-paint [data-beat="0"] .twoSteps span:first-child,
+.daria-paint [data-beat="1"] .twoSteps span:last-child {
+  background: #ffda58;
+  color: #422757;
+}
+.daria-paint [data-beat="2"] .twoSteps span {
+  background: #d9f7ef;
+  color: #0b7063;
+}
+.daria-paint .demoBoard {
+  grid-area: 1/2/3/3;
+  display: flex;
+  flex-direction: column;
+  gap: 3.2cqh;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+}
+.daria-paint .demoBoard .paper {
+  width: 100%;
+  flex: 1;
+}
+.daria-paint .demoBoard .dot {
+  width: max(40px, 5.35cqw);
+  height: max(40px, 5.35cqw);
+}
+.daria-paint .demoBoard .swatches {
+  gap: 1.38cqw;
+  padding: 1.45cqh 2cqw;
+}
+.daria-paint .demoButtons {
+  width: 100%;
+  gap: 1.6cqh;
+}
+.daria-paint #hand {
+  position: absolute;
+  width: 56px;
+  z-index: 3;
+  pointer-events: none;
+  margin: -5px 0 0 -6px;
+  transition:
+    left 0.74s ease-in-out,
+    top 0.74s ease-in-out;
+}
+.daria-paint #hand > svg {
+  width: 100%;
+  filter: drop-shadow(0 3px 3px #2403333b);
+  transform: rotate(-20deg);
+  transform-origin: 26% 0;
+  position: relative;
+}
+.daria-paint .target {
+  position: absolute;
+  width: 68px;
+  height: 68px;
+  left: -20px;
+  top: -26px;
+  border: 4px solid #7422b8;
+  border-radius: 50%;
+  animation: daria-paint-pulse 1.35s ease-out infinite;
+}
+.daria-paint [data-beat="2"] #hand {
+  display: none;
+}
+@keyframes daria-paint-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.42);
+  }
+}
+/* Check-in and celebration */
+.daria-paint .reviewPic {
+  height: 100%;
+  max-height: 64cqh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  overflow: hidden;
+  padding: 0 4% 5%;
+}
+.daria-paint .checkDaria {
+  position: absolute;
+  height: 108%;
+  object-fit: contain;
+  top: 1%;
+  left: 48%;
+  transform: translateX(-50%);
+  clip-path: inset(0 0 38% 0);
+}
+.daria-paint .reviewPic .paper {
+  width: 100%;
+  height: 49%;
+  margin-bottom: 3%;
+  transform: rotate(-3deg);
+}
+.daria-paint .checkTitle {
+  justify-content: flex-start;
+  gap: 1.6cqw;
+  color: #633397;
+  font-size: clamp(19px, 2.4cqw, 32px);
+  font-weight: 710;
+}
+.daria-paint .question h2 {
+  margin: 1.5cqh 0 4.2cqh;
+  max-width: 14em;
+}
+.daria-paint .cheers {
+  text-align: center;
+  position: relative;
+  padding: 0 5.45cqw;
+}
+.daria-paint .cheers .speak {
+  position: absolute;
+  right: -2cqw;
+  top: 12%;
+}
+.daria-paint .cheers p {
+  font-size: clamp(16px, 2cqw, 25px);
+  margin: 1.25cqh auto 0;
+  color: #533e6d;
+}
+.daria-paint .showcase {
+  position: relative;
+  width: min(96%, 112cqh);
+  height: 100%;
+  min-height: 220px;
+}
+.daria-paint .easel {
+  position: absolute;
+  left: 2%;
+  width: 60%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.daria-paint .easel .paper {
+  width: 100%;
+  height: 79%;
+  border-radius: 13px;
+  border: 8px solid #d09653;
+  box-shadow:
+    inset 0 0 0 3px #fff2d6,
+    0 5px 12px #3b196722;
+}
+.daria-paint .easel .paper:before {
+  width: 15%;
+  height: 9%;
+  background: linear-gradient(#efbd78, #bf7532);
+  left: 42.5%;
+  top: -5.5%;
+  transform: none;
+  border-radius: 4px;
+  box-shadow: 0 4px #875727;
+}
+.daria-paint .easel .paper:after {
+  display: none;
+}
+.daria-paint .feet:before,
+.daria-paint .feet:after {
+  content: "";
+  width: 5%;
+  height: 96%;
+  background: linear-gradient(90deg, #be743a, #f9c873);
+  position: absolute;
+  bottom: 1%;
+  left: 19%;
+  border-radius: 7px;
+  transform: rotate(11deg);
+}
+.daria-paint .feet:after {
+  left: auto;
+  right: 19%;
+  transform: rotate(-11deg);
+}
+.daria-paint .ledge {
+  width: 108%;
+  height: 4%;
+  border-radius: 5px;
+  box-shadow: 0 5px #a55f24;
+  background: linear-gradient(#ffd894, #d99340);
+  transform: translateY(-3px);
+}
+.daria-paint .proud {
+  position: absolute;
+  bottom: 2%;
+  width: 38%;
+  height: 94%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 4px 5px #47276f27);
+  right: 0;
+}
+.daria-paint .showcase .spark {
+  inset: 0 -1% 0 -3%;
+}
+.daria-paint #status {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #301855;
+  color: white;
+  border-radius: 35px;
+}
+.daria-paint #status a {
+  color: white;
+  text-decoration: underline;
+  display: block;
+  padding: 15px 23px;
+}
+/* Stack the portrait layout on phones and upright tablets. */
+@container daria-paint ((max-width: 750px) and (min-height: 511px)) or (max-aspect-ratio: 9/10) {
+  .daria-paint .paint-bar {
+    height: clamp(58px, 8.25cqh, 87px);
+    padding: 0 2.5cqw;
+  }
+  .daria-paint h1 {
+    font-size: clamp(18px, 5.6cqw, 36px);
+    gap: 1.55cqw;
+  }
+  .daria-paint .paint-stage {
+    padding: 2cqh 3.45cqw 2.65cqh;
+  }
+  .daria-paint .panel {
+    border-radius: 28px;
+    padding: 3.4cqh 4.6cqw;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    justify-content: center;
+    gap: 3.1cqh;
+  }
+  .daria-paint .panel > div {
+    width: 100%;
+  }
+  .daria-paint .hero img {
+    height: min(35.8cqh, 76cqw);
+    margin: auto;
+  }
+  .daria-paint .hero {
+    max-width: 70cqw;
+  }
+  .daria-paint .greet {
+    gap: 2.8cqh;
+  }
+  .daria-paint .bubble {
+    padding: 2.6cqh 6cqw;
+    justify-content: center;
+    gap: 5cqw;
+    border-radius: 24px;
+  }
+  .daria-paint .bubble:before {
+    left: 44%;
+    top: -12px;
+    transform: rotate(135deg);
+  }
+  .daria-paint .bubble h2 {
+    font-size: clamp(26px, 7.4cqw, 42px);
+  }
+  .daria-paint .greet .stack {
+    gap: 1.5cqh;
+  }
+  .daria-paint .btn {
+    min-height: clamp(51px, 7.2cqh, 75px);
+    font-size: clamp(17px, 5cqw, 26px);
+  }
+  .daria-paint .btn.text {
+    font-size: clamp(16px, 4.4cqw, 23px);
+    min-height: 44px;
+  }
+  .daria-paint .portrait {
+    width: clamp(49px, 15cqw, 90px);
+    height: clamp(49px, 15cqw, 90px);
+  }
+  .daria-paint .cue {
+    gap: 2.5cqw;
+    width: 100%;
+  }
+  .daria-paint .cue h2 {
+    font-size: clamp(21px, 5.9cqw, 37px);
+  }
+  .daria-paint .tiles {
+    max-width: none;
+    max-height: 133cqw;
+    gap: 2.05cqh 3cqw;
+  }
+  .daria-paint .tile {
+    border-radius: 22px;
+    padding: 1.9cqw;
+    gap: 1.1cqh;
+  }
+  .daria-paint .tile b {
+    font-size: clamp(14px, 4.11cqw, 25px);
+  }
+  .daria-paint .lesson {
+    padding: 0;
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(280px, 1fr) auto;
+    gap: 2.1cqh;
+  }
+  .daria-paint .demoBoard {
+    grid-area: auto;
+    gap: 2.15cqh;
+  }
+  .daria-paint .coach {
+    padding: 1.5cqh 2.6cqw;
+    border-radius: 24px;
+    display: flex;
+    align-items: stretch;
+  }
+  .daria-paint .guide .cue {
+    justify-content: space-between;
+    gap: 2.25cqw;
+  }
+  .daria-paint .guide .cue h2 {
+    font-size: clamp(20px, 5.5cqw, 32px);
+  }
+  .daria-paint .guide .portrait {
+    display: block;
+  }
+  .daria-paint .pointerGirl {
+    display: none;
+  }
+  .daria-paint .twoSteps {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -33%);
+    margin: 0;
+  }
+  .daria-paint .twoSteps span {
+    width: 25px;
+    height: 25px;
+    font-size: 15px;
+  }
+  .daria-paint .twoSteps i {
+    width: 27px;
+  }
+  .daria-paint .swatches,
+  .daria-paint .demoBoard .swatches {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.2cqh 6.3cqw;
+    max-width: 100%;
+    padding: 1.5cqh 6cqw;
+    border-radius: 32px;
+  }
+  .daria-paint .dot,
+  .daria-paint .demoBoard .dot {
+    width: clamp(44px, min(14cqw, 7.15cqh), 78px);
+    height: clamp(44px, min(14cqw, 7.15cqh), 78px);
+  }
+  .daria-paint .demoButtons {
+    width: 94%;
+    gap: 1cqh;
+  }
+  .daria-paint .paper,
+  .daria-paint .paintView .paper {
+    border-radius: 25px;
+    width: 100%;
+  }
+  .daria-paint .paintView {
+    gap: 2.1cqh;
+  }
+  .daria-paint .paintView .cue h3 {
+    line-height: 1.35;
+    font-size: clamp(15px, 4.34cqw, 27px);
+  }
+  .daria-paint .paintView .cue br {
+    display: block;
+  }
+  .daria-paint .paintView .cue {
+    justify-content: space-between;
+    gap: 1.7cqw;
+  }
+  .daria-paint .paintView .portrait {
+    height: clamp(50px, 15.2cqw, 82px);
+    width: clamp(50px, 15.2cqw, 82px);
+  }
+  .daria-paint .tools {
+    gap: 1.9cqw;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .daria-paint .tools .btn {
+    min-height: clamp(48px, 6.6cqh, 71px);
+    font-size: clamp(13px, 3.9cqw, 25px);
+    padding: 8px 2.1cqw;
+    gap: 1cqw;
+    flex: 1 0 auto;
+  }
+  .daria-paint .reviewPic {
+    height: 37cqh;
+    padding-bottom: 1.5cqh;
+  }
+  .daria-paint .reviewPic .paper {
+    height: 53%;
+    max-width: 54cqh;
+  }
+  .daria-paint .checkTitle {
+    justify-content: center;
+    gap: 4cqw;
+  }
+  .daria-paint .question {
+    text-align: center;
+  }
+  .daria-paint .question h2 {
+    margin: 1cqh auto 2.8cqh;
+    max-width: 10em;
+    font-size: clamp(25px, 7.15cqw, 42px);
+  }
+  .daria-paint .checkin.panel {
+    gap: 1.6cqh;
+    padding: 2cqh 5cqw 3.1cqh;
+  }
+  .daria-paint .question .stack {
+    gap: 2cqh;
+  }
+  .daria-paint .cheers {
+    padding: 0;
+    width: 100%;
+    text-align: left;
+  }
+  .daria-paint .cheers h2 {
+    width: calc(100% - 54px);
+    font-size: clamp(23px, 6.2cqw, 39px);
+  }
+  .daria-paint .cheers p {
+    width: calc(100% - 44px);
+    font-size: clamp(16px, 4.35cqw, 26px);
+    margin: 0.9cqh 0 0;
+  }
+  .daria-paint .cheers .speak {
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .daria-paint .easel {
+    height: 78%;
+    bottom: 9%;
+    left: 0;
+    width: 72%;
+  }
+  .daria-paint .easel .paper {
+    border-width: 5px;
+  }
+  .daria-paint .proud {
+    width: 38%;
+    height: 60%;
+    bottom: 10%;
+    right: -4.75%;
+  }
+  .daria-paint .showcase {
+    width: 96%;
+    max-height: 82cqw;
+  }
+  .daria-paint .showcase .spark {
+    inset: 1% 1% 3% 0;
+  }
+  .daria-paint .easel .ledge {
+    width: 104%;
+  }
+  .daria-paint .lastTools {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.8cqh;
+    width: 98%;
+  }
+  .daria-paint .lastTools .btn {
+    font-size: clamp(17px, 4.9cqw, 26px);
+    min-height: clamp(48px, 6.5cqh, 72px);
+  }
+  .daria-paint .lastTools .text {
+    grid-row: 3;
+  }
+  .daria-paint .reviewPic .checkDaria {
+    clip-path: inset(0 0 44% 0);
+  }
+  .daria-paint .gallery {
+    gap: 2.1cqh;
+  }
+  .daria-paint .gallery .cue h2 {
+    font-size: clamp(19px, 5.8cqw, 37px);
+    line-height: 1.24;
+  }
+  .daria-paint .gallery .portrait {
+    width: clamp(45px, 15cqw, 88px);
+    height: clamp(45px, 15cqw, 88px);
+  }
+  .daria-paint .modes {
+    width: min(100%, 590px);
+    padding: 4px;
+    gap: 2px;
+  }
+  .daria-paint .styleBtn {
+    font-size: clamp(14px, 4.05cqw, 25px);
+    gap: 0.35em;
+    min-height: clamp(44px, 6cqh, 64px);
+  }
+}
+@container daria-paint (max-width: 450px) and (max-height: 680px) {
+  .daria-paint .demoButtons {
+    gap: 6px;
+  }
+  .daria-paint .coach {
+    padding-top: 12px;
+  }
+  .daria-paint .swatches,
+  .daria-paint .demoBoard .swatches {
+    padding: 1.5cqh 6cqw;
+    gap: 1.6cqh 5cqw;
+  }
+  .daria-paint .btn.text {
+    padding-block: 6px;
+  }
+  .daria-paint .checkDaria {
+    height: 102%;
+  }
+  .daria-paint .reviewPic {
+    height: 35cqh;
+  }
+  .daria-paint .cheers h2 {
+    font-size: 6cqw;
+  }
+  .daria-paint .cheers p {
+    font-size: 4.2cqw;
+  }
+  .daria-paint .showcase {
+    min-height: 190px;
+  }
+}
+@container daria-paint (max-width: 345px) {
+  .daria-paint h1 {
+    font-size: 17px;
+  }
+  .daria-paint h1 .ic {
+    display: none;
+  }
+  .daria-paint .tiles {
+    gap: 14px 8px;
+  }
+  .daria-paint .coach {
+    padding-inline: 5px;
+  }
+  .daria-paint .guide .cue h2 {
+    font-size: 18px;
+  }
+  .daria-paint .tools .ic {
+    display: none;
+  }
+  .daria-paint .paintView .cue h3 {
+    font-size: 15px;
+  }
+  .daria-paint .lesson {
+    gap: 1.6cqh;
+    grid-template-rows: auto minmax(247px, 1fr) auto;
+  }
+}
+@container daria-paint (max-height: 580px) and (max-width: 450px) {
+  .daria-paint .lesson {
+    grid-template-rows: auto minmax(190px, 1fr) auto;
+  }
+  .daria-paint .welcome.panel,
+  .daria-paint .checkin.panel {
+    padding-block: 10px;
+    gap: 10px;
+  }
+  .daria-paint .reviewPic {
+    height: 31cqh;
+  }
+  .daria-paint .hero img {
+    height: 33cqh;
+  }
+  .daria-paint .guide .cue {
+    gap: 1.5cqw;
+  }
+  .daria-paint .guide .portrait {
+    width: 43px;
+    height: 43px;
+  }
+}
+/* On short landscape screens the palette sits beside the paper. */
+@container daria-paint (max-height: 510px) and (min-aspect-ratio: 1.24) {
+  .daria-paint .lesson {
+    padding-block: 1.2cqh;
+    grid-template-columns: 34% 63%;
+    gap: 1.6cqh 3cqw;
+  }
+  .daria-paint .guide .cue h2 {
+    font-size: clamp(16px, 2.45cqw, 20px);
+  }
+  .daria-paint .twoSteps {
+    display: none;
+  }
+  .daria-paint .coach {
+    padding: 6px;
+  }
+  .daria-paint .pointerGirl {
+    height: 64%;
+  }
+  .daria-paint .paintView {
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: 1fr auto;
+    gap: 2cqh 2cqw;
+  }
+  .daria-paint .paintView .swatches {
+    grid-template-columns: repeat(4, 1fr);
+    border-radius: 24px;
+  }
+  .daria-paint .paintView .cue,
+  .daria-paint .tools {
+    grid-column: 1 / -1;
+  }
+  .daria-paint .paintView .cue h3 {
+    font-size: 17px;
+  }
+  .daria-paint .paintView .paper {
+    width: 100%;
+  }
+  .daria-paint .btn,
+  .daria-paint .tools .btn,
+  .daria-paint .lastTools .btn {
+    min-height: 44px;
+    font-size: 17px;
+    padding: 8px 17px;
+  }
+  .daria-paint .showcase {
+    min-height: 122px;
+  }
+  .daria-paint .cheers p {
+    font-size: 15px;
+  }
+  .daria-paint .cheers h2 {
+    font-size: 24px;
+  }
+  .daria-paint .tiles {
+    grid-template: 1fr / repeat(4, minmax(0, 1fr));
+    max-width: none;
+  }
+  .daria-paint .tile b {
+    font-size: 16px;
+  }
+  .daria-paint .question h2 {
+    font-size: clamp(20px, 3cqw, 24px);
+  }
+  .daria-paint .gallery {
+    gap: 1.5cqh;
+  }
+  .daria-paint .gallery .cue h2 {
+    font-size: 24px;
+  }
+  .daria-paint .gallery .cue .portrait {
+    width: 42px;
+    height: 42px;
+  }
+  .daria-paint .gallery .nextPics {
+    font-size: 17px;
+    min-height: 42px;
+    padding-block: 5px;
+  }
+  .daria-paint .paint-bar {
+    height: 51px;
+  }
+  .daria-paint .paint-stage {
+    padding: 9px 2.6cqw 14px;
+  }
+  .daria-paint .guide .cue {
+    gap: 1cqw;
+  }
+  .daria-paint .demoBoard .swatches {
+    gap: 1.1cqw;
+    padding: 6px 1.35cqw;
+  }
+  .daria-paint .demoBoard .dot {
+    width: 5.53cqw;
+    height: 5.53cqw;
+  }
+  .daria-paint .bubble h2 {
+    font-size: clamp(20px, 3.6cqw, 29px);
+  }
+  .daria-paint .panel {
+    padding: 3cqh 3cqw;
+    gap: 2.6cqw;
+  }
+  .daria-paint .bubble {
+    padding: 3cqh 2.6cqw;
+  }
+  .daria-paint .greet {
+    gap: 2.6cqh;
+  }
+  .daria-paint .demoButtons .btn {
+    font-size: clamp(15px, 2.3cqw, 17px);
+    padding-inline: 6px;
+  }
+  .daria-paint .lastTools {
+    gap: 1.5cqw;
+  }
+  .daria-paint .lastTools .btn {
+    font-size: clamp(14px, 2.25cqw, 17px);
+    padding-inline: 1.5cqw;
+  }
+}
+@container daria-paint (max-width: 360px) {
+  .daria-paint .paintView .cue .portrait {
+    display: none;
+  }
+  .daria-paint .styleBtn {
+    font-size: 13.6px;
+  }
+  .daria-paint .tile b {
+    font-size: 4.23cqw;
+  }
+}
+
+@container daria-paint (max-width: 750px) and (max-height: 490px) and (min-aspect-ratio: 1.24) {
+  .daria-paint .gallery {
+    gap: 1.5cqh;
+  }
+  .daria-paint .tiles {
+    grid-template: 1fr / repeat(4, minmax(0, 1fr));
+    max-width: none;
+    gap: 1.35cqw;
+  }
+  .daria-paint .tile {
+    padding: 4px;
+  }
+  .daria-paint .tile b {
+    font-size: clamp(11px, 2.1cqw, 16px);
+  }
+  .daria-paint .gallery .cue h2 {
+    font-size: 20px;
+  }
+  .daria-paint .gallery .cue .portrait {
+    width: 42px;
+    height: 42px;
+  }
+  .daria-paint .gallery .nextPics {
+    font-size: 16px;
+    min-height: 42px;
+    padding-block: 5px;
+  }
+  .daria-paint .modes {
+    width: 70%;
+    padding: 2px;
+  }
+  .daria-paint .styleBtn {
+    min-height: 40px;
+    font-size: 17px;
+  }
+  .daria-paint .paintView {
+    grid-template-rows: auto minmax(125px, 1fr) auto;
+    grid-template-columns: 1fr auto;
+    gap: 2cqh 1cqw;
+  }
+  .daria-paint .paintView .swatches {
+    grid-template-columns: repeat(4, 1fr);
+    border-radius: 24px;
+    gap: 10px;
+    padding: 10px;
+  }
+  .daria-paint .paintView .swatches .dot {
+    width: 43px;
+    height: 43px;
+  }
+  .daria-paint .paintView .cue,
+  .daria-paint .paintView .tools {
+    grid-column: 1/-1;
+  }
+  .daria-paint .paintView .cue {
+    justify-content: center;
+  }
+  .daria-paint .paintView .cue h3 {
+    font-size: 17px;
+  }
+  .daria-paint .paintView .cue br {
+    display: none;
+  }
+  .daria-paint .paintView .cue .portrait {
+    height: 44px;
+    width: 44px;
+  }
+  .daria-paint .paintView .tools button {
+    font-size: 16px;
+    padding: 6px;
+    min-height: 46px;
+  }
+}
+
+@container daria-paint (max-width: 460px) {
+  .daria-paint .paint-bar:has(.restart) h1 {
+    font-size: clamp(16px, calc(8cqw - 10px), 23px);
+  }
+  .daria-paint .paint-bar:has(.restart) h1 .ic {
+    display: none;
+  }
+  .daria-paint .paint-options {
+    gap: 4px;
+  }
+}
+
+/* Small phones, including a story displayed inside a narrow editor frame. */
+@container daria-paint (max-width: 318px) {
+  .daria-paint .paint-bar {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 3px;
+  }
+  .daria-paint h1 {
+    text-align: center;
+  }
+  .daria-paint .styleBtn {
+    gap: 0.18em;
+    font-size: 12.5px;
+  }
+}
+@container daria-paint (max-width: 450px) and (max-height: 535px) {
+  .daria-paint .paint-bar {
+    height: 50px;
+  }
+  .daria-paint .gallery,
+  .daria-paint .paintView,
+  .daria-paint .lesson {
+    gap: 1.4cqh;
+  }
+  .daria-paint .gallery .nextPics {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+  .daria-paint .gallery .portrait,
+  .daria-paint .paintView .portrait {
+    display: none;
+  }
+  .daria-paint .gallery .cue h2 {
+    font-size: 18px;
+  }
+  .daria-paint .tile {
+    padding: 4px;
+    gap: 3px;
+  }
+  .daria-paint .paintView {
+    grid-template-rows: auto minmax(150px, 1fr) auto auto;
+  }
+  .daria-paint .reviewPic {
+    height: 24cqh;
+  }
+  .daria-paint .hero img {
+    height: 30cqh;
+  }
+  .daria-paint .showcase {
+    min-height: 142px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daria-paint #hand {
+    transition: none;
+  }
+  .daria-paint .target {
+    animation: none;
+  }
+}
+.daria-paint[data-reduce-motion] #hand {
+  transition: none;
+}
+.daria-paint[data-reduce-motion] .target {
+  animation: none;
+}

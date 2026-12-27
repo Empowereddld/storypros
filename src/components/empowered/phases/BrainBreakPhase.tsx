@@ -26,6 +26,7 @@ import { CoinReceipt } from "../CoinRewards";
 import { SongStage } from "./brain-break/SongStage";
 import { GuidedBreak } from "./brain-break/GuidedBreak";
 import { ChooseStage, type BreakChoice } from "./brain-break/ChooseStage";
+import { Painting } from "./brain-break/activities/Painting";
 import { LegacyActivityStage } from "./brain-break/LegacyActivityStage";
 import { RefocusStage } from "./brain-break/RefocusStage";
 import { MovementBreak } from "./brain-break/activities/MovementBreak";
@@ -93,6 +94,16 @@ export function BrainBreakPhase({
         ttsSpeed={ttsSpeed}
         onClose={onClose}
         onFinish={finish}
+      />
+    );
+  }
+
+  if (stage === "paint") {
+    return (
+      <Painting
+        onBack={() => setStage("choose")}
+        onDone={() => setStage("ready")}
+        ttsSpeed={ttsSpeed}
       />
     );
   }

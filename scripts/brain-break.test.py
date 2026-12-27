@@ -406,6 +406,66 @@ def main():
             expect(up).to_have_count(0)
             tap("I’m done")
 
+        def painting():
+            game = page.locator(".daria-paint")
+            wing = game.locator('#sheet [data-part="leftWing"]')
+            expect(game).to_have_attribute("data-scene", "hello")
+            fit("Watch Daria", "Let’s paint!")
+            tap("Watch Daria")
+            fit("Show me again", "Let’s paint!")
+            tap("Show me again")
+            # The demo and choosing a page do not use up painting time.
+            page.clock.fast_forward(95_000)
+            expect(game).to_have_attribute("data-scene", "demo")
+            tap("Let’s paint!")
+            fit("Big Shapes", "More Details", "Butterfly", "More pictures")
+            expect(button("Big Shapes")).to_have_attribute("aria-pressed", "true")
+            page.clock.fast_forward(95_000)
+            tap("Butterfly")
+            expect(game.get_by_role("progressbar")).to_have_count(0)
+            fit("Pictures", "Undo", "I’m done")
+            expect(button("Undo")).to_be_disabled()
+            expect(wing).to_have_attribute("fill", "#fff")
+            wing.press("Enter")
+            simple_colour = wing.get_attribute("fill")
+            assert simple_colour != "#fff"
+
+            # Both butterflies share a part name, but not paint or undo history.
+            tap("Pictures")
+            tap("More Details")
+            tap("Butterfly")
+            expect(wing).to_have_attribute("fill", "#fff")
+            expect(button("Undo")).to_be_disabled()
+            game.locator(".dot").nth(1).tap()
+            wing.press("Space")
+            detail_colour = wing.get_attribute("fill")
+            assert detail_colour not in ("#fff", simple_colour)
+            tap("Pictures")
+            tap("Big Shapes")
+            tap("Butterfly")
+            expect(wing).to_have_attribute("fill", simple_colour)
+            tap("Undo")
+            expect(wing).to_have_attribute("fill", "#fff")
+            tap("Pictures")
+            tap("More Details")
+            tap("Butterfly")
+            expect(wing).to_have_attribute("fill", detail_colour)
+
+            # Check in without completing the story phase or losing the drawing.
+            page.clock.fast_forward(91_000)
+            expect(game).to_have_attribute("data-scene", "check")
+            stage("paint", 11)
+            fit("Keep painting", "I’m done")
+            tap("Keep painting")
+            expect(wing).to_have_attribute("fill", detail_colour)
+            page.clock.fast_forward(60_000)
+            expect(game).to_have_attribute("data-scene", "paint")
+            tap("I’m done")
+            expect(game).to_have_attribute("data-scene", "end")
+            fit("Keep painting", "Save my picture", "I’m finished")
+            stage("paint", 11)
+            tap("I’m finished")
+
         activities = {
             "memory": "Memory Cards with Dan",
             "movement": "Frog hops with Ming",
@@ -440,12 +500,7 @@ def main():
             elif activity == "movement":
                 frog_hops()
             else:
-                fit("Start")
-                tap("Start")
-                expect(timer).to_be_visible()
-                fit("I'm done")
-                expect(page.locator(".guided-break canvas")).to_be_visible()
-                tap("I'm done")
+                painting()
             stage("ready", 11)
             expect(page.get_by_role("heading", name="Ready for the joke?", exact=True)).to_be_visible()
             expect(button("I said it. Let's go!")).to_have_count(0)

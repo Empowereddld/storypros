@@ -30,21 +30,6 @@ export const COPY = {
     cardFaceDown: (index: number) => `Card ${index + 1}, face down`,
     card: (index: number, name: string) => `Card ${index + 1}, ${name}`,
   },
-  colouring: {
-    title: "Painting with Daria",
-    instruction: "Pick a colour. Then tap the picture.",
-    useColour: (colour: string) => `Use colour ${colour}`,
-    nextPicture: "Next picture",
-    undo: "Undo",
-    loading: "Loading colouring picture",
-    youFilled: "You filled a spot! Lovely colour!",
-    pageLabel: (number: number) => `Colouring page ${number}`,
-    freeDrawInstruction: "Pick a color, then paint with your finger.",
-    clearPaper: "Clear paper",
-    paperLabel: "Painting paper",
-    dariaPaintingAlt: "Daria painting",
-    useColor: (color: string) => `Use color ${color}`,
-  },
 } as const;
 
 export const CHOICE_CARDS = {

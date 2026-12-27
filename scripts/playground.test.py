@@ -142,6 +142,66 @@ async def check_memory_cards(page):
     await button("I’m done").click()
 
 
+async def check_painting(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    game = page.locator(".daria-paint")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    await button("All games").click()
+    await button("Play Painting with Daria").click()
+    await button("Watch Daria").click()
+    await button("Restart").click()
+    await expect(game).to_have_attribute("data-scene", "hello")
+    await button("Let’s paint!").click()
+
+    # Starting again from the canvas gives a full painting interval.
+    await page.clock.install()
+    await button("Flower").click()
+    await page.clock.fast_forward(55_000)
+    await button("Restart").click()
+    await button("Let’s paint!").click()
+    await button("Flower").click()
+    await page.clock.fast_forward(60_000)
+    await expect(game).to_have_attribute("data-scene", "paint")
+    await button("Pictures").click()
+
+    # Both sets show the same four pictures in the same order across styles.
+    sets = [
+        ["Butterfly", "Paper airplane", "Flower", "Fish"],
+        ["Rainbow", "House", "Kite", "Sunshine"],
+    ]
+    for index, names in enumerate(sets):
+        if index:
+            await button("More pictures").click()
+        await button("Big Shapes").click()
+        tiles = game.locator(".tile")
+        await expect(tiles).to_have_text(names)
+        simple = [await tile.locator("[data-part]").count() for tile in await tiles.all()]
+        await button("More Details").click()
+        await expect(tiles).to_have_text(names)
+        detailed = [await tile.locator("[data-part]").count() for tile in await tiles.all()]
+        assert all(0 < big < more for big, more in zip(simple, detailed))
+
+    await button("First pictures").click()
+    await expect(button("More Details")).to_have_attribute("aria-pressed", "true")
+    await button("Butterfly").click()
+    heart = game.locator('#sheet [data-part="leftHeart"]')
+    await heart.click()
+    await expect(heart).not_to_have_attribute("fill", "#fff")
+    await game.locator(".zoom").click()
+    assert await game.locator("#sheet").evaluate("el => el.scrollWidth > el.clientWidth")
+    await game.locator(".zoom").click()
+    await button("I’m done").click()
+    await expect(button("Save my picture")).to_be_in_viewport(ratio=1)
+    async with page.expect_download() as saved:
+        await button("Save my picture").click()
+    download = await saved.value
+    assert download.suggested_filename == "My-Butterfly.png"
+    assert (await download.path()).read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    await button("I’m finished").click()
+
+
 async def main():
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, executable_path=shutil.which('chromium'))
@@ -161,7 +221,7 @@ async def main():
             "Memory Cards with Dan", "Frog hops with Ming", "Painting with Daria",
         ]:
             choice = page.get_by_role("button", name=f"Play {name}", exact=True)
-            if name == "Memory Cards with Dan":
+            if name in ("Memory Cards with Dan", "Painting with Daria"):
                 await expect(choice).to_contain_text("Play at your own pace")
             await choice.click()
             if name == "Tic-tac-toe with Dan":
@@ -175,8 +235,7 @@ async def main():
             elif name == "Frog hops with Ming":
                 await check_frog_hops(page)
             else:
-                await page.get_by_role("button", name="Start", exact=True).click()
-                await page.get_by_role("button", name="I'm done", exact=True).click()
+                await check_painting(page)
             await page.get_by_role("heading", name="Playground", exact=True).wait_for()
         await browser.close()
         print("PASS: all six standalone activities are accessible without login and return to the playground")

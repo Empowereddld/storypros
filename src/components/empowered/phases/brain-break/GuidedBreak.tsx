@@ -23,6 +23,7 @@ import { CoinReceipt } from "../../CoinRewards";
 import { useVillageSettings } from "../../village/useVillageSettings";
 import { ListenButton, useListen } from "../ListenButton";
 import type { BreakChoice } from "./ChooseStage";
+import { Painting } from "./activities/Painting";
 import { LegacyActivityStage } from "./LegacyActivityStage";
 import { MovementBreak } from "./activities/MovementBreak";
 import { resolveBreakArt } from "./breakArt";
@@ -263,39 +264,41 @@ export function GuidedBreak({
         }
       }}
     >
-      <header className="gb-header">
-        <button
-          type="button"
-          aria-label={
-            back === "check"
-              ? "Back to check-in"
-              : back === "ready"
-                ? "Back to ready check"
-                : back
-                  ? "Back to break choices"
-                  : "Quit story"
-          }
-          onClick={() => (back ? setStage(back) : onClose())}
-        >
-          {back ? <ArrowLeft aria-hidden /> : <X aria-hidden />}
-        </button>
-        <h1>
-          <svg viewBox="0 0 50 42" aria-hidden>
-            <path d="m2 14 45-12-12 37-15-12-6 8-1-13z" fill="#ffd246" />
-            <path d="m2 14 45-12-34 20Z" fill="#fff398" />
-            <path d="m13 22 34-20-29 22-4 11z" fill="#ee9c12" />
-          </svg>
-          Brain Break
-        </h1>
-        <button
-          type="button"
-          aria-label={stage === "dance" ? "Music and voice" : "Automatic voice prompts"}
-          aria-pressed={automatic}
-          onClick={() => setAutomatic(!automatic)}
-        >
-          {automatic ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-        </button>
-      </header>
+      {stage !== "paint" && (
+        <header className="gb-header">
+          <button
+            type="button"
+            aria-label={
+              back === "check"
+                ? "Back to check-in"
+                : back === "ready"
+                  ? "Back to ready check"
+                  : back
+                    ? "Back to break choices"
+                    : "Quit story"
+            }
+            onClick={() => (back ? setStage(back) : onClose())}
+          >
+            {back ? <ArrowLeft aria-hidden /> : <X aria-hidden />}
+          </button>
+          <h1>
+            <svg viewBox="0 0 50 42" aria-hidden>
+              <path d="m2 14 45-12-12 37-15-12-6 8-1-13z" fill="#ffd246" />
+              <path d="m2 14 45-12-34 20Z" fill="#fff398" />
+              <path d="m13 22 34-20-29 22-4 11z" fill="#ee9c12" />
+            </svg>
+            Brain Break
+          </h1>
+          <button
+            type="button"
+            aria-label={stage === "dance" ? "Music and voice" : "Automatic voice prompts"}
+            aria-pressed={automatic}
+            onClick={() => setAutomatic(!automatic)}
+          >
+            {automatic ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+          </button>
+        </header>
+      )}
       <div
         className="gb-viewport"
         ref={viewport}
@@ -410,13 +413,20 @@ export function GuidedBreak({
             guided={second}
             reduce={reduce}
           />
+        ) : stage === "paint" ? (
+          <Painting
+            automatic={automatic}
+            onAutomaticChange={setAutomatic}
+            onBack={() => setStage("pick")}
+            onDone={finishActivity}
+            ttsSpeed={ttsSpeed}
+          />
         ) : (
           <LegacyActivityStage
             id={stage}
             automatic={automatic}
             onDone={finishActivity}
             ttsSpeed={ttsSpeed}
-            guided={second}
           />
         )}
       </div>
