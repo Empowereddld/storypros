@@ -4,7 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   ChevronRight,
-  Moon,
+  MessageSquareHeart,
   Pause,
   RotateCcw,
   Sparkle,
@@ -54,9 +54,11 @@ const questions = {
   check: "What does your brain need?",
   pick: "Pick a break",
   ready: "Ready to keep going?",
-  quiet: "Take your time.",
 };
-type Stage = keyof typeof questions | BreakChoice["id"];
+const quietTitle = "Quiet Time";
+const restTitle = "Take your time.";
+const restMessage = "You can look away. We’ll wait.";
+type Stage = keyof typeof questions | "quiet" | BreakChoice["id"];
 type Voice = ReturnType<typeof useListen>;
 type Props = Pick<StoryPhaseProps, "onClose" | "ttsSpeed"> & {
   next: "story-words" | "joke";
@@ -113,32 +115,51 @@ function Answer({
 function BreakMenu({
   choices,
   onPick,
+  onRest,
   voice,
 }: {
   choices: BreakChoice[];
   onPick: (id: BreakChoice["id"]) => void;
+  onRest: () => void;
   voice: Voice;
 }) {
+  const cards = choices.map((choice) => {
+    const [name, buddy] = choice.label.split(" with ");
+    return {
+      name,
+      detail: buddy ? `with ${buddy}` : "",
+      label: choice.label,
+      narration: choice.label,
+      art: resolveBreakArt(choice.art),
+      fallback: choice.emoji,
+      choose: () => onPick(choice.id),
+    };
+  });
+  cards.push({
+    name: quietTitle,
+    detail: "Rest here",
+    label: quietTitle,
+    narration: "Quiet Time. Rest here.",
+    art: restingSun,
+    fallback: "",
+    choose: onRest,
+  });
   return (
     <div className="gb-cards">
-      {choices.map((choice) => {
-        const art = resolveBreakArt(choice.art);
-        const [name, buddy] = choice.label.split(" with ");
-        return (
-          <div className="gb-card" key={choice.id}>
-            <button type="button" onClick={() => onPick(choice.id)} aria-label={choice.label}>
-              <span className="gb-art" aria-hidden>
-                {art ? <img src={art} alt="" /> : choice.emoji}
-              </span>
-              <span>
-                {name}
-                {buddy && <small>with {buddy}</small>}
-              </span>
-            </button>
-            <Speaker voice={voice} text={choice.label} />
-          </div>
-        );
-      })}
+      {cards.map(({ name, detail, label, narration, art, fallback, choose }) => (
+        <div className="gb-card" key={label}>
+          <button type="button" onClick={choose} aria-label={label}>
+            <span className="gb-art" aria-hidden>
+              {art ? <img src={art} alt="" /> : fallback}
+            </span>
+            <span>
+              {name}
+              {detail && <small>{detail}</small>}
+            </span>
+          </button>
+          <Speaker voice={voice} text={narration} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -153,6 +174,9 @@ export function GuidedBreak({
   previousEarned,
 }: Props) {
   const second = next === "joke";
+  const nextTitle = second ? "Joke Time" : "Story Words";
+  const NextIcon = second ? MessageSquareHeart : BookOpen;
+  const restCue = `${restTitle} ${restMessage} Tap “I’m ready” to go to ${nextTitle}.`;
   const { sound, reduce } = useVillageSettings();
   const [automatic, setAutomatic] = useState(sound);
   const [stage, setStage] = useState<Stage>("check");
@@ -169,13 +193,12 @@ export function GuidedBreak({
   const pendingPrompt = useRef<number | undefined>(undefined);
   const reading = useRef(0);
   const checkIn = stage === "check" || stage === "ready";
-  const isPrompt = checkIn || stage === "pick" || stage === "quiet";
+  const isPrompt = checkIn || stage === "pick";
   const prompts = second
     ? { ...questions, check: "What do you need?", ready: "Ready for the joke?" }
     : questions;
   const prompt = guide?.text ?? (isPrompt ? prompts[stage] : "");
-  const back =
-    stage === "quiet" && second ? quietBack : stage === "pick" ? "check" : !prompt ? "pick" : null;
+  const back = stage === "quiet" ? quietBack : stage === "pick" ? "check" : checkIn ? null : "pick";
   const finishActivity = useCallback(() => setStage("ready"), []);
 
   function takeTime(from: "pick" | "ready") {
@@ -211,7 +234,7 @@ export function GuidedBreak({
   }
 
   const enter = useEffectEvent(() => {
-    if (!document.hidden && automatic && prompt && stage !== "quiet") void readPrompt();
+    if (!document.hidden && automatic && prompt) void readPrompt();
   });
 
   useEffect(() => {
@@ -287,16 +310,20 @@ export function GuidedBreak({
               <path d="m2 14 45-12-34 20Z" fill="#fff398" />
               <path d="m13 22 34-20-29 22-4 11z" fill="#ee9c12" />
             </svg>
-            Brain Break
+            {stage === "quiet" ? quietTitle : "Brain Break"}
           </h1>
-          <button
-            type="button"
-            aria-label={stage === "dance" ? "Music and voice" : "Automatic voice prompts"}
-            aria-pressed={automatic}
-            onClick={() => setAutomatic(!automatic)}
-          >
-            {automatic ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-          </button>
+          {stage === "quiet" ? (
+            <Speaker voice={voice} text={restCue} />
+          ) : (
+            <button
+              type="button"
+              aria-label={stage === "dance" ? "Music and voice" : "Automatic voice prompts"}
+              aria-pressed={automatic}
+              onClick={() => setAutomatic(!automatic)}
+            >
+              {automatic ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+            </button>
+          )}
         </header>
       )}
       <div
@@ -305,14 +332,28 @@ export function GuidedBreak({
         tabIndex={-1}
         role="group"
         aria-label={
-          stage === "check"
-            ? "Brain Break"
-            : prompt || choices.find((choice) => choice.id === stage)?.label
+          stage === "quiet"
+            ? quietTitle
+            : stage === "check"
+              ? "Brain Break"
+              : prompt || choices.find((choice) => choice.id === stage)?.label
         }
         data-stage={stage}
       >
         {stage === "check" && <CoinReceipt label="Sentences" earned={receipt} />}
-        {isPrompt ? (
+        {stage === "quiet" ? (
+          <div className="gb-rest">
+            <img src={restingSun} alt="" />
+            <h2>{restTitle}</h2>
+            <p>{restMessage}</p>
+            <button type="button" aria-describedby="gb-next-activity" onClick={onFinish}>
+              I’m ready <ArrowRight aria-hidden />
+            </button>
+            <p className="gb-next" id="gb-next-activity">
+              <NextIcon aria-hidden /> Up next · {nextTitle}
+            </p>
+          </div>
+        ) : isPrompt ? (
           <div className={stage === "pick" ? "gb-menu" : "gb-panel"}>
             {checkIn && (
               <div className="gb-characters" data-guide={guide?.name} aria-hidden>
@@ -323,7 +364,6 @@ export function GuidedBreak({
               </div>
             )}
             <div className="gb-copy">
-              {stage === "quiet" && <img className="gb-sun" src={restingSun} alt="" />}
               {stage === "check" ? (
                 <div className="gb-check">
                   <div className="gb-question" data-guide={guide?.name}>
@@ -360,17 +400,12 @@ export function GuidedBreak({
                 </div>
               )}
               {stage === "pick" ? (
-                <>
-                  <BreakMenu choices={choices} voice={voice} onPick={setStage} />
-                  {second && (
-                    <Answer
-                      icon={Moon}
-                      voice={voice}
-                      text="Quiet time"
-                      onChoose={() => takeTime("pick")}
-                    />
-                  )}
-                </>
+                <BreakMenu
+                  choices={choices}
+                  voice={voice}
+                  onPick={setStage}
+                  onRest={() => takeTime("pick")}
+                />
               ) : (
                 <>
                   <div className="gb-answers">
@@ -380,22 +415,20 @@ export function GuidedBreak({
                       text={stage === "check" ? "I’m ready to keep going" : "I’m ready"}
                       onChoose={onFinish}
                     />
-                    {checkIn && (
-                      <Answer
-                        voice={voice}
-                        icon={Pause}
-                        text={stage === "check" ? "I need a break" : "I need more time"}
-                        onChoose={() => {
-                          if (stage === "check") {
-                            setReceipt(0);
-                            setLine(intro.length);
-                            setStage("pick");
-                          } else takeTime("ready");
-                        }}
-                      />
-                    )}
+                    <Answer
+                      voice={voice}
+                      icon={Pause}
+                      text={stage === "check" ? "I need a break" : "I need more time"}
+                      onChoose={() => {
+                        if (stage === "check") {
+                          setReceipt(0);
+                          setLine(intro.length);
+                          setStage("pick");
+                        } else takeTime("ready");
+                      }}
+                    />
                   </div>
-                  {!second && stage !== "check" && (
+                  {!second && stage === "ready" && (
                     <p className="gb-next">
                       <BookOpen aria-hidden /> Up next · Story Words
                     </p>

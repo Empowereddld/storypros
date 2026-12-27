@@ -83,6 +83,37 @@ def main():
                 tap("Listen: " + text)
             page.wait_for_function("key => clips.some(src => src.includes(key))", arg=key)
 
+        def quiet_time(phase, origin):
+            destination = "Story Words" if phase == 5 else "Joke Time"
+            cue = f"Take your time. You can look away. We’ll wait. Tap “I’m ready” to go to {destination}."
+            if origin == "pick":
+                action, back = "Quiet Time", "Back to break choices"
+                hear("Quiet Time. Rest here.")
+                stage("pick", phase)
+            else:
+                action, back = "I need more time", "Back to ready check"
+            saved = checkpoint()
+            count = page.evaluate("clips.length")
+            tap(action)
+            stage("quiet", phase)
+            expect(page.get_by_role("heading", name="Quiet Time", exact=True)).to_be_visible()
+            expect(page.get_by_text("You can look away. We’ll wait.", exact=True)).to_be_visible()
+            expect(page.get_by_text(f"Up next · {destination}", exact=True)).to_be_visible()
+            rest = page.locator(".guided-break")
+            expect(rest.get_by_role("progressbar")).to_have_count(0)
+            expect(rest.get_by_role("button")).to_have_count(3)
+            fit(back, "Listen: " + cue, "I’m ready")
+            page.clock.fast_forward(180_000)
+            stage("quiet", phase)
+            assert page.evaluate("clips.length") == count
+            hear(cue)
+            assert page.evaluate("clips.length") == count + 1
+            tap(back)
+            stage(origin, phase)
+            assert checkpoint() == saved
+            tap(action)
+            stage("quiet", phase)
+
         def story_words(action):
             tap(action)
             expect(page.get_by_role("heading", name="Story Words", exact=True)).to_be_visible()
@@ -219,7 +250,7 @@ def main():
         assert len(page.evaluate("clips")) == count + 2
         hear("Pick a break")
         games = ["Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance & Freeze with Daria"]
-        fit(*games)
+        fit(*games, "Quiet Time", "Listen: Quiet Time. Rest here.")
         for name in games:
             hear(name)
             stage("pick")
@@ -231,6 +262,12 @@ def main():
         stage("check")
         expect(page.locator(".gb-check h2")).to_have_text(first[-1])
         story_words("I’m ready to keep going")
+
+        page.clock.install()
+        resume()
+        tap("I need a break")
+        quiet_time(5, "pick")
+        story_words("I’m ready")
 
         for i, name in enumerate(games):
             resume()
@@ -265,16 +302,10 @@ def main():
                 hear("I’m ready")
                 hear("I need more time")
                 fit("I’m ready", "I need more time")
-                count = page.evaluate("clips.length")
-                tap("I need more time")
-                stage("quiet")
-                page.clock.install()
-                page.clock.fast_forward(180_000)
-                stage("quiet")
-                assert page.evaluate("clips.length") == count
-                fit("I’m ready")
-                hear("Take your time.")
-                tap("Quit story")
+                quiet_time(5, "ready")
+                tap("Back to ready check")
+                stage("ready")
+                button("Quit story").press("Enter")
                 page.wait_for_url(BASE + "/library")
                 assert checkpoint()["phaseIndex"] == 5
                 page.goto(URL, wait_until="domcontentloaded")
@@ -474,20 +505,13 @@ def main():
         resume(11)
         tap("I need a break")
         stage("pick", 11)
-        fit(*activities.values(), "Quiet time")
-        for name in (*activities.values(), "Quiet time"):
+        fit(*activities.values(), "Quiet Time", "Listen: Quiet Time. Rest here.")
+        for name in activities.values():
             expect(button("Listen: " + name)).to_be_visible()
         tap(activities["memory"])
         tap("Back to break choices")
         stage("pick", 11)
-        # The whole-story progress bar stays mounted, including during quiet time.
-        timer = page.locator(".guided-break").get_by_role("progressbar")
-        tap("Quiet time")
-        stage("quiet", 11)
-        expect(timer).to_have_count(0)
-        page.clock.fast_forward(180_000)
-        stage("quiet", 11)
-        fit("I’m ready")
+        quiet_time(11, "pick")
         joke("I’m ready")
 
         for activity, name in activities.items():
@@ -506,10 +530,7 @@ def main():
             expect(button("I said it. Let's go!")).to_have_count(0)
             fit("I’m ready", "I need more time")
             if activity == "paint":
-                tap("I need more time")
-                stage("quiet", 11)
-                page.clock.fast_forward(180_000)
-                stage("quiet", 11)
+                quiet_time(11, "ready")
             joke("I’m ready")
 
         assert not errors, errors
