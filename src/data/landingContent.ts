@@ -20,32 +20,6 @@ export const PARENT_PROBLEM = {
 };
 
 export const STORY_TITLE = "Dan and the Paper Cut";
-export const STORY_ID = "dan-and-the-paper-cut";
-
-// The pictures and questions follow the three steps of the walkthrough.
-export const PATHWAY = [
-  {
-    title: "Read & Understand",
-    body: "Read or listen to a short story, learn key words, and notice important details.",
-    image: "slide-03.webp",
-    alt: "Dan looks down at his finger as he folds paper with Daria.",
-    question: "What happened to Dan’s finger?",
-  },
-  {
-    title: "Retell with Support",
-    body: "Use visuals, prompts, and choices to organize the story and share it in your own words.",
-    image: "slide-05.webp",
-    alt: "Dan asks Daria’s dad for a bandage.",
-    question: "What happened after Dan got the paper cut?",
-  },
-  {
-    title: "Connect to Real Life",
-    body: "Link the story to feelings, experiences, and everyday situations so language feels meaningful.",
-    image: "slide-06.webp",
-    alt: "Dan and Daria go outside to fly a paper plane.",
-    question: "Have you ever made a paper plane?",
-  },
-];
 
 export const SKILLS = [
   {
