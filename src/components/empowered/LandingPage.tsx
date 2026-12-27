@@ -38,7 +38,7 @@ import {
   WAITLIST_URL,
 } from "@/data/landingContent";
 import wordmark from "@/assets/landing/wordmark.webp";
-import reading from "@/assets/landing/dan-daria-reading-together.webp";
+import comprehension from "@/assets/landing/dan-daria-comprehension.webp";
 import afterSchool from "@/assets/landing/daria-and-dad.webp";
 import circle from "@/assets/landing/community-circle.webp";
 import learningIcons from "@/assets/landing/learning-icons.svg";
@@ -137,12 +137,12 @@ function Introduction() {
             </h1>
             <p className={styles.lead}>{HERO.subheading}</p>
           </div>
-          <div className={styles.reading}>
+          <div className={styles.heroArt}>
             <img
-              src={reading}
-              width={1080}
-              height={744}
-              alt="Daria holds up a yellow paper plane as she and Dan share a book."
+              src={comprehension}
+              width={1536}
+              height={1024}
+              alt="Dan and Daria explore a comprehension question from Dan and the Paper Cut on a tablet."
               fetchPriority="high"
             />
             <svg viewBox="0 0 76 72" aria-hidden="true">

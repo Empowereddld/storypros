@@ -255,17 +255,17 @@ body:has(.page),
   font-size: 1.12em;
   letter-spacing: -0.017em;
 }
-.reading {
+.heroArt {
   grid-column: 2;
   grid-row: 1/3;
   position: relative;
   width: 105%;
   margin-right: -5%;
 }
-.reading::before {
+.heroArt::before {
   content: "";
   position: absolute;
-  bottom: 9%;
+  bottom: 7%;
   left: 5%;
   width: 90%;
   height: 14%;
@@ -273,16 +273,16 @@ body:has(.page),
   border-radius: 50%;
   filter: blur(1rem);
 }
-.reading img {
+.heroArt img {
   width: 100%;
   position: relative;
   filter: drop-shadow(0 0.6rem 0.45rem #10072030);
 }
-.reading svg {
+.heroArt svg {
   position: absolute;
-  width: 9%;
-  right: -2%;
-  top: 9.5%;
+  width: 6.5%;
+  right: -5.5%;
+  top: 19%;
   color: var(--gold);
   transform: rotate(6deg);
 }
@@ -1561,14 +1561,10 @@ body:has(.page),
     text-wrap: balance;
     margin: 1.18em auto 0;
   }
-  .reading {
+  .heroArt {
     width: 99%;
     max-width: 26rem;
     margin: 1.55rem 0 0;
-  }
-  .reading svg {
-    width: 8%;
-    right: 1%;
   }
   .offer {
     margin-top: 1.46em;
