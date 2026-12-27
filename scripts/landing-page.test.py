@@ -1,6 +1,7 @@
 """Smoke-test the public page on local Vite. No sign-ins, form submissions or remote requests."""
 import shutil
 import sys
+from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,6 +18,44 @@ def local_only(route):
     ):
         return route.continue_()
     route.abort()
+
+
+def check_sharing(browser):
+    # Link scrapers need the initial HTML, without running the app or signing in.
+    page = browser.new_page(java_script_enabled=False, service_workers="block")
+    page.route("**/*", local_only)
+    title = "Story Pros | Supporting Language Through Stories"
+    description = (
+        "Help your child learn new words, understand stories and practise retelling through "
+        "interactive activities. Designed for ages 5–12, with DLD in mind."
+    )
+    image = "https://storypros.lovable.app/story-pros-dan-daria-ipad.jpg"
+    for path in ["/", "/landingpage"]:
+        assert page.goto(BASE + path, wait_until="domcontentloaded").ok
+        assert page.title() == title
+        for key, value in {
+            "description": description,
+            "og:title": title,
+            "og:description": description,
+            "og:image": image,
+            "og:image:width": "1200",
+            "og:image:height": "630",
+            "twitter:card": "summary_large_image",
+            "twitter:title": title,
+            "twitter:description": description,
+            "twitter:image": image,
+        }.items():
+            attr = "property" if key.startswith("og:") else "name"
+            tag = page.locator(f'head meta[{attr}="{key}"]')
+            assert tag.count() == 1 and tag.get_attribute("content") == value, (path, key)
+        assert page.locator('link[rel="icon"][href="/favicon.ico"]').count() == 1
+        assert page.locator('link[rel="apple-touch-icon"]').get_attribute("href") == "/story-pros-icon.png"
+    for path, kind in [(urlsplit(image).path, "image/jpeg"), ("/story-pros-icon.png", "image/png"),
+                       ("/favicon.ico", "image/")]:
+        asset = page.request.get(BASE + path, max_redirects=0)
+        assert asset.ok and asset.headers["content-type"].startswith(kind), path
+    page.close()
+    print("Passed both link previews without JavaScript")
 
 
 def check_page(browser, path, width):
@@ -138,6 +177,7 @@ def check_page(browser, path, width):
 if __name__ == "__main__":
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+        check_sharing(browser)
         check_page(browser, "/", 1366)
         check_page(browser, "/landingpage", 390)
         browser.close()

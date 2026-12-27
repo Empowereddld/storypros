@@ -7,22 +7,7 @@ import { hasSeenIntro } from "@/lib/introSeen";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Story Pros | Stories, Words and Storytelling" },
-      {
-        name: "description",
-        content:
-          "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria.",
-      },
-      { property: "og:title", content: "Story Pros | Stories, Words and Storytelling" },
-      {
-        property: "og:description",
-        content:
-          "Explore child-friendly stories, new words, and storytelling activities with Dan and Daria.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    meta: [{ property: "og:url", content: "https://storypros.lovable.app/" }],
   }),
   component: Index,
 });

@@ -5,7 +5,12 @@ import { NotFoundState } from "@/components/empowered/StateScreens";
 import { AdminQuickNav } from "@/components/empowered/AdminQuickNav";
 
 import appCss from "../styles.css?url";
-import appIcon from "@/assets/story-pros-icon.png";
+
+const title = "Story Pros | Supporting Language Through Stories";
+const description =
+  "Help your child learn new words, understand stories and practise retelling through interactive activities. Designed for ages 5–12, with DLD in mind.";
+const shareImage = "https://storypros.lovable.app/story-pros-dan-daria-ipad.jpg";
+const imageAlt = "Dan and Daria explore a Story Pros comprehension question together on an iPad.";
 
 function NotFoundComponent() {
   const navigate = useNavigate();
@@ -22,43 +27,29 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "EmpoweredDLD · Words take flight" },
-      {
-        name: "description",
-        content:
-          "Evidence-based reading adventures designed by speech-language pathologists for kids with Developmental Language Disorder.",
-      },
-      { name: "author", content: "EmpoweredDLD" },
-      { property: "og:title", content: "EmpoweredDLD · Words take flight" },
-      {
-        property: "og:description",
-        content:
-          "Evidence-based reading adventures designed by speech-language pathologists for kids with Developmental Language Disorder.",
-      },
+      { title },
+      { name: "description", content: description },
+      { name: "author", content: "Empowered DLD" },
+      { property: "og:site_name", content: "Story Pros" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "EmpoweredDLD · Words take flight" },
-      {
-        name: "twitter:description",
-        content:
-          "Evidence-based reading adventures designed by speech-language pathologists for kids with Developmental Language Disorder.",
-      },
-      {
-        property: "og:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0d202b3b-9b6d-473e-bca4-033b5ae466a0/id-preview-1b4e8886--3cc1090b-e5f1-426f-9234-1408a01f8435.lovable.app-1779147773726.png",
-      },
-      {
-        name: "twitter:image",
-        content:
-          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/0d202b3b-9b6d-473e-bca4-033b5ae466a0/id-preview-1b4e8886--3cc1090b-e5f1-426f-9234-1408a01f8435.lovable.app-1779147773726.png",
-      },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:image", content: shareImage },
+      { property: "og:image:type", content: "image/jpeg" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: imageAlt },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: title },
+      { name: "twitter:description", content: description },
+      { name: "twitter:image", content: shareImage },
+      { name: "twitter:image:alt", content: imageAlt },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/png", href: appIcon },
-      { rel: "apple-touch-icon", href: appIcon },
+      { rel: "icon", href: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64" },
+      { rel: "icon", type: "image/png", href: "/story-pros-icon.png", sizes: "180x180" },
+      { rel: "apple-touch-icon", href: "/story-pros-icon.png", sizes: "180x180" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
