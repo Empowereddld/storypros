@@ -58,6 +58,31 @@ async def check_jumping_jacks(page):
         await page.set_viewport_size({"width": 1024, "height": 768})
 
 
+async def check_dance_and_freeze(page):
+    def button(name):
+        return page.get_by_role("button", name=name, exact=True)
+
+    daria = page.locator(".daria-dance")
+    await page.set_viewport_size({"width": 390, "height": 844})
+    await page.emulate_media(reduced_motion="reduce")
+    try:
+        await button("Watch Daria").click()
+        await button("Restart").click()
+        await expect(button("Watch Daria")).to_be_in_viewport(ratio=1)
+        await button("Watch Daria").click()
+        await button("Skip demo").click()
+        await button("Start").click()
+        await expect(daria).to_have_attribute("data-scene", "round1")
+        await expect(button("I’m done")).to_be_in_viewport(ratio=1)
+        assert await daria.evaluate("el => [...el.querySelectorAll('video')].every(v => v.paused)")
+        await button("I’m done").click()
+        await expect(daria).to_have_attribute("data-scene", "stretch")
+        await button("Skip stretch").click()
+    finally:
+        await page.emulate_media(reduced_motion="no-preference")
+        await page.set_viewport_size({"width": 1024, "height": 768})
+
+
 async def main():
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(headless=True, executable_path=shutil.which('chromium'))
@@ -73,7 +98,7 @@ async def main():
         assert page.url.endswith("/playground"), "Signed-out visitors must not be redirected to login"
         assert await page.get_by_role("button", name=re.compile("^Play ")).count() == 6
         for name in [
-            "Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance party with Daria",
+            "Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance & Freeze with Daria",
             "Memory cards with Dan", "Frog hops with Ming", "Painting with Daria",
         ]:
             await page.get_by_role("button", name=f"Play {name}", exact=True).click()
@@ -81,6 +106,8 @@ async def main():
                 await check_tic_tac_toe(page)
             elif name == "Jumping jacks with Ming":
                 await check_jumping_jacks(page)
+            elif name == "Dance & Freeze with Daria":
+                await check_dance_and_freeze(page)
             else:
                 await page.get_by_role("button", name="Start", exact=True).click()
                 await page.get_by_role("button", name="I'm done", exact=True).click()

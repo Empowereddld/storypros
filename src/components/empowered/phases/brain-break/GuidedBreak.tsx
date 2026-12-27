@@ -289,7 +289,7 @@ export function GuidedBreak({
         </h1>
         <button
           type="button"
-          aria-label="Automatic voice prompts"
+          aria-label={stage === "dance" ? "Music and voice" : "Automatic voice prompts"}
           aria-pressed={automatic}
           onClick={() => setAutomatic(!automatic)}
         >

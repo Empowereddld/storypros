@@ -6,12 +6,14 @@ import "./activity-header.css";
 export function ActivityHeader({
   title,
   enabled,
+  soundLabel = "Automatic voice prompts",
   onToggle,
   onDone,
   onRestart,
 }: {
   title: string;
   enabled: boolean;
+  soundLabel?: string;
   onToggle: () => void;
   onDone: () => void;
   onRestart?: () => void;
@@ -31,12 +33,7 @@ export function ActivityHeader({
           <span>Restart</span>
         </button>
       )}
-      <button
-        type="button"
-        aria-label="Automatic voice prompts"
-        aria-pressed={enabled}
-        onClick={onToggle}
-      >
+      <button type="button" aria-label={soundLabel} aria-pressed={enabled} onClick={onToggle}>
         {enabled ? <Volume2 /> : <VolumeX />}
       </button>
     </div>

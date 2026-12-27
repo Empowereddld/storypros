@@ -1,0 +1,552 @@
+.guided-break .gb-viewport:has(> .daria-dance) {
+  padding: 0 0 env(safe-area-inset-bottom);
+}
+.daria-dance {
+  --df-purple: #6728a7;
+  --df-tone: var(--df-purple);
+  --df-halo: linear-gradient(150deg, #f4ecff, #ded0ff);
+  color-scheme: only light;
+  background: linear-gradient(165deg, #fff 8%, #f7f4ff 96%);
+  color: #2d1c4d;
+  font: 500 16px/1.25 var(--font-sans);
+  text-align: center;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  height: clamp(470px, 90dvh, 780px);
+}
+.gb-viewport > .daria-dance,
+.break-playground > .daria-dance {
+  height: 100%;
+}
+.df-area {
+  container: daria / size;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  outline: 0;
+}
+.df-area > div {
+  flex: none;
+  margin: auto;
+}
+.df-area h2 {
+  font-size: clamp(26px, 4cqw, 41px);
+  font-weight: 830;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  line-height: 1.13;
+}
+.df-area p {
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+}
+.df-welcome,
+.df-invite,
+.df-speech,
+.df-choice,
+.df-cards,
+.df-cards figcaption,
+.df-btn,
+.df-actions,
+.df-title,
+.df-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.df-invite,
+.df-speech,
+.df-choice,
+.df-field {
+  flex-direction: column;
+}
+.df-actions,
+.df-title {
+  gap: clamp(9px, 2cqw, 16px);
+}
+.df-actions {
+  width: min(92%, 500px);
+}
+.daria-dance button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.daria-dance button:focus-visible {
+  outline: 3px solid #1954cc;
+  outline-offset: 3px;
+}
+.df-btn {
+  min-height: clamp(48px, 9cqh, 64px);
+  border-radius: 60px;
+  padding: 0 8px;
+  line-height: 1.12;
+  gap: 0.4em;
+  font-size: clamp(18px, 2.4cqw, 23px);
+  letter-spacing: -0.025em;
+  font-weight: 775;
+  border: 2px solid #cfb5f1;
+  box-shadow: 0 4px #e4d8f4;
+  color: var(--df-purple);
+  background: white;
+}
+.df-btn svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 2.7;
+}
+.df-actions .df-btn {
+  flex: 1;
+}
+.df-btn:active {
+  transform: translateY(2px);
+}
+.df-primary {
+  background: linear-gradient(#762fc3, #60239d);
+  border-color: #6423a8;
+  box-shadow: 0 5px #421771;
+  color: white;
+}
+.df-primary svg {
+  color: #ffdc4d;
+}
+.df-link {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  font-size: clamp(17px, 2.3cqw, 21px);
+}
+
+/* Welcome */
+.df-welcome {
+  gap: clamp(16px, 4cqw, 42px);
+  width: 94%;
+  padding: 12px 0 17px;
+}
+.df-portrait {
+  position: relative;
+  isolation: isolate;
+  width: min(42cqw, 74cqh, 415px);
+  aspect-ratio: 415/462;
+}
+.df-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 6% 1% 0;
+  background: linear-gradient(150deg, #fff6c9, #ffe5a5);
+  border-radius: 52%;
+  z-index: -1;
+}
+.df-portrait div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 48% 52% / 0 0 26% 28%;
+}
+.df-portrait img {
+  width: 100%;
+  height: 141%;
+  object-fit: contain;
+  object-position: 50% 0;
+}
+.df-portrait > svg {
+  position: absolute;
+  width: 14%;
+  height: auto;
+  top: 32%;
+  left: 2%;
+  color: #8d48d5;
+  transform: rotate(-16deg);
+}
+.df-portrait > svg + svg {
+  width: 11%;
+  top: 8%;
+  left: 84%;
+  color: #de7555;
+  transform: rotate(9deg);
+}
+.df-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.df-stars svg {
+  position: absolute;
+  left: 7%;
+  top: 12%;
+  width: 10%;
+  height: auto;
+  color: #ffb411;
+  fill: currentColor;
+  stroke-width: 1;
+}
+.df-stars svg + svg {
+  left: 1%;
+  top: 25%;
+  width: 5.5%;
+  color: #ad7af8;
+}
+.df-stars svg + svg + svg {
+  left: 85%;
+  top: 61%;
+  width: 7%;
+  color: #9a72ec;
+}
+.df-invite {
+  gap: clamp(14px, 4cqh, 30px);
+  width: min(45cqw, 424px);
+}
+.df-invite .df-btn {
+  width: 90%;
+}
+.df-speech {
+  position: relative;
+  width: 100%;
+  background: white;
+  border-radius: 30px;
+  padding: clamp(12px, 4cqh, 30px) 13px;
+  gap: clamp(8px, 3cqh, 19px);
+  border: 2px solid #e2cff9;
+  box-shadow: 0 6px #e9def8;
+}
+.df-speech::before {
+  content: "";
+  position: absolute;
+  top: 45%;
+  left: -14px;
+  width: 23px;
+  height: 23px;
+  border: solid #e2cff9;
+  border-width: 2px 0 0 2px;
+  background: white;
+  transform: rotate(-45deg);
+}
+.df-speech h2 {
+  font-size: clamp(23px, 4cqw, 42px);
+}
+.df-speech strong {
+  font-weight: 840;
+  color: var(--df-purple);
+}
+.df-speech p {
+  font-size: clamp(18px, 2.5cqw, 26px);
+  font-weight: 630;
+  color: #58416e;
+}
+
+/* The two picture cues remain available until the child starts. */
+.df-choice {
+  width: min(92%, 850px);
+  gap: clamp(10px, 3cqh, 23px);
+  padding: 12px 0 18px;
+}
+.df-cards {
+  width: 100%;
+  gap: clamp(10px, 2cqw, 22px);
+}
+.df-cards figure {
+  flex: 1;
+  min-width: 0;
+  background: white;
+  border: 2px solid #e5d9f5;
+  box-shadow: 0 5px #ede7f8;
+  border-radius: clamp(18px, 4cqw, 29px);
+  overflow: hidden;
+}
+.df-cards img {
+  height: clamp(104px, 40cqh, 277px);
+  width: 100%;
+  object-fit: contain;
+  background: linear-gradient(134deg, #f9f5ff, #e9defe);
+  padding: 7px;
+}
+.df-cards figcaption {
+  padding: clamp(8px, 2cqh, 14px) 0;
+  color: #371d59;
+  gap: 0.4em;
+  font-size: clamp(19px, 3cqw, 28px);
+  letter-spacing: -0.04em;
+  font-weight: 820;
+}
+.df-cards svg,
+.df-title > svg {
+  background: var(--df-tone);
+  color: white;
+  padding: 0.28em;
+  border-radius: 50%;
+  width: 1.51em;
+  height: 1.51em;
+  flex: none;
+}
+.df-cards figure:last-child img {
+  background: linear-gradient(134deg, #fff2e7, #ffded2);
+}
+.df-choice p {
+  font-size: clamp(17px, 2.3cqw, 23px);
+  color: #57426a;
+  font-weight: 540;
+}
+.df-choice strong {
+  font-weight: 745;
+  color: #342050;
+}
+.df-choice .df-actions {
+  width: min(100%, 625px);
+}
+
+/* One stable position for Daria, including during freezes and pauses. */
+.df-field {
+  width: 100%;
+  background: #fff;
+  height: 100%;
+  min-height: 238px;
+  gap: clamp(4px, 1.2cqh, 9px);
+  padding: clamp(7px, 2.75cqh, 22px) 0 clamp(12px, 4cqh, 32px);
+}
+.df-field[data-tone="freeze"],
+.df-cards figure:last-child {
+  --df-tone: #c84933;
+  --df-halo: linear-gradient(155deg, #fff3e7, #ffdac9);
+}
+.df-field:is([data-tone="pause"], [data-tone="stretch"]) {
+  --df-tone: #037574;
+  --df-halo: linear-gradient(155deg, #edfaf9, #c6f2f0);
+}
+.df-field .df-title {
+  min-height: clamp(44px, 10.5cqh, 75px);
+  width: 93%;
+  font-size: clamp(25px, min(7cqw, 6.3cqh), 43px);
+}
+.df-field .df-title h2 {
+  font-size: clamp(32px, min(9cqw, 8cqh), 57px);
+}
+.df-field .df-title[data-long] h2 {
+  font-size: clamp(22px, min(4cqw, 7cqh), 39px);
+}
+.df-studio {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  container: studio / size;
+  overflow: hidden;
+}
+.df-studio::before {
+  content: "";
+  width: min(86cqh, 80cqw);
+  aspect-ratio: 1;
+  position: absolute;
+  border-radius: 50%;
+  background: var(--df-halo);
+  z-index: -2;
+}
+.df-studio::after {
+  content: "";
+  width: min(48cqh, 50cqw);
+  height: 5%;
+  position: absolute;
+  top: calc(50% + min(45cqh, 50cqw));
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #32135724, transparent 68%);
+}
+.df-studio > :is(video, img) {
+  position: absolute;
+  object-fit: contain;
+  width: 95%;
+  height: min(95cqh, 110cqw);
+}
+.df-studio > video,
+.df-studio .df-still {
+  width: min(100cqh, 116cqw);
+  max-width: none;
+  height: min(100cqh, 116cqw);
+}
+.df-studio > video {
+  mix-blend-mode: multiply;
+}
+.df-studio .df-stars {
+  inset: auto;
+  width: min(108cqh, 100cqw);
+  height: min(100cqh, 105cqw);
+  z-index: -1;
+}
+.df-studio .df-stars svg {
+  width: 7.2%;
+  top: 23%;
+  color: var(--df-tone);
+}
+.df-studio .df-stars svg + svg {
+  width: 4%;
+  color: #ffb411;
+  top: 16%;
+  left: 13%;
+}
+.df-studio .df-stars svg + svg + svg {
+  width: 5.5%;
+  color: #ffbc11;
+  left: 86%;
+  top: 64%;
+}
+.df-rounds {
+  display: flex;
+  gap: 7px;
+  width: clamp(172px, 49cqw, 239px);
+  margin: 0 0 min(2cqh, 15px);
+}
+.df-rounds span {
+  height: clamp(7px, 1.5cqh, 10px);
+  flex: 1;
+  background: #e7def6;
+  border-radius: 99px;
+}
+.df-rounds span[data-progress="now"] {
+  background: #6b2aa9;
+}
+.df-rounds span[data-progress="past"] {
+  background: #986cc8;
+}
+.df-field[data-tone="stretch"] .df-stars {
+  opacity: 0.38;
+}
+.df-field[data-tone="stretch"] .df-studio::before {
+  box-shadow: 0 0 0 12px #edfafa;
+}
+
+@container daria (max-width:620px) and (min-height:420px) {
+  .df-btn {
+    min-height: clamp(48px, 7.2cqh, 56px);
+    font-size: clamp(16px, 4.85cqw, 20px);
+    padding: 0 6px;
+  }
+  .df-welcome {
+    flex-direction: column;
+    gap: clamp(14px, 3cqh, 26px);
+  }
+  .df-portrait {
+    width: min(74cqw, 36cqh, 300px);
+  }
+  .df-invite {
+    width: min(96%, 384px);
+    gap: clamp(12px, 3cqh, 24px);
+  }
+  .df-invite .df-btn {
+    width: 100%;
+  }
+  .df-speech {
+    padding: clamp(10px, 2.3cqh, 20px) 10px;
+    gap: clamp(7px, 1.6cqh, 13px);
+    border-radius: 24px;
+  }
+  .df-speech h2 {
+    font-size: clamp(23px, 8.1cqw, 33px);
+  }
+  .df-speech::before {
+    left: calc(50% - 10px);
+    top: -11px;
+    width: 19px;
+    height: 19px;
+    transform: rotate(45deg);
+  }
+  .df-choice {
+    width: min(91%, 430px);
+    gap: clamp(13px, 3.1cqh, 25px);
+  }
+  .df-choice h2 {
+    font-size: clamp(27px, 8cqw, 34px);
+  }
+  .df-choice p {
+    font-size: clamp(17px, 5.25cqw, 21px);
+    line-height: 1.35;
+  }
+  .df-choice p strong {
+    display: block;
+  }
+  .df-choice .df-actions {
+    flex-direction: column-reverse;
+    gap: clamp(10px, 2cqh, 16px);
+  }
+  .df-choice .df-btn {
+    width: 100%;
+    flex: none;
+  }
+  .df-cards figcaption {
+    font-size: clamp(18px, 5.3cqw, 22px);
+  }
+  .df-cards img {
+    height: clamp(100px, 28cqh, 224px);
+    padding: 5px;
+  }
+  .df-field {
+    padding-top: min(4cqh, 32px);
+  }
+  .df-field .df-title {
+    font-size: clamp(28px, 9cqw, 36px);
+  }
+  .df-field .df-title h2 {
+    font-size: clamp(36px, 11.5cqw, 46px);
+  }
+  .df-field .df-title[data-long] h2 {
+    font-size: clamp(22px, 7.1cqw, 28px);
+    text-align: left;
+  }
+  .df-field[data-tone="stretch"] .df-title h2 {
+    font-size: clamp(24px, 8cqw, 32px);
+    text-align: center;
+  }
+  .df-field[data-tone="stretch"] .df-btn {
+    font-size: clamp(15px, 4.45cqw, 18px);
+  }
+}
+@container daria (max-height:419px) {
+  .df-welcome,
+  .df-choice {
+    padding: 4px 0 10px;
+  }
+  .df-portrait {
+    width: min(38cqw, 70cqh);
+  }
+  .df-speech {
+    padding: 7px;
+    gap: 4px;
+  }
+  .df-speech h2 {
+    font-size: clamp(19px, 8cqh, 28px);
+  }
+  .df-choice {
+    gap: 7px;
+  }
+  .df-cards {
+    max-width: 470px;
+  }
+  .df-cards figure {
+    position: relative;
+  }
+  .df-cards img {
+    height: clamp(78px, 37cqh, 138px);
+    object-position: 8% 50%;
+    padding: 3px;
+  }
+  .df-cards figcaption {
+    position: absolute;
+    right: 5%;
+    top: 0;
+    height: 100%;
+    font-size: clamp(16px, 3cqw, 20px);
+    flex-direction: column;
+  }
+  .df-choice .df-btn {
+    font-size: 17px;
+    min-height: 44px;
+  }
+  .df-rounds {
+    margin: 0;
+  }
+}

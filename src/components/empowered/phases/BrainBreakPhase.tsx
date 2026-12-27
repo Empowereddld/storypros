@@ -8,8 +8,8 @@
  *   • a quick break, from a set that depends on
  *     where in the story the check-in happens:
  *       "breaks" (after sequencing): tic-tac-toe
- *         with Dan, jumping jacks with Ming, dance
- *         party with Daria
+ *         with Dan, jumping jacks with Ming,
+ *         Dance & Freeze with Daria
  *       "games" (after sentences): memory cards
  *         with Dan, frog hops with Ming, painting
  *         with Daria

@@ -141,6 +141,46 @@ def main():
             expect(button("Continue")).to_have_count(0)
             tap("Skip this breath")
 
+        def dance_and_freeze():
+            daria = page.locator(".daria-dance")
+            stage("dance")
+            fit("Watch Daria")
+            tap("Watch Daria")
+            tap("Skip demo")
+            fit("Show me again", "Start")
+            tap("Show me again")
+            expect(daria).to_have_attribute("data-scene", "demo")
+            page.clock.fast_forward(16_000)
+            expect(daria).to_have_attribute("data-scene", "choice")
+            tap("Start")
+            fit("Pause", "I’m done")
+            video = daria.locator("video")
+            assert video.evaluate("v => v.muted && v.loop && v.playsInline && !!v.poster")
+            # A playing event alone doesn't prove playback advances. Check actual
+            # media time even when the local server lacks HTTP Range support.
+            page.wait_for_function("""() => {
+                const game = document.querySelector(".daria-dance");
+                return game.querySelector("video")?.currentTime > 0.4 &&
+                       game.querySelector("audio")?.currentTime > 0.4;
+            }""", timeout=6000)
+            tap("Pause")
+            assert daria.evaluate("el => [...el.querySelectorAll('audio,video')].every(m => m.paused)")
+            page.clock.fast_forward(60_000)
+            expect(daria).to_have_attribute("data-scene", "round1")
+            tap("Resume")
+            for number in (1, 2, 3):
+                expect(daria).to_have_attribute("data-scene", f"round{number}")
+                expect(daria.get_by_text("Dance!", exact=True)).to_be_visible()
+                page.clock.fast_forward(9_800)
+                expect(daria.get_by_text("Freeze!", exact=True)).to_be_visible()
+                page.clock.fast_forward(4_400)
+            expect(daria).to_have_attribute("data-scene", "stretch")
+            expect(button("Skip stretch")).to_be_visible()
+            page.clock.fast_forward(20_000)
+            fit("Continue", "Stretch again")
+            stage("dance")
+            tap("Continue")
+
         page.goto(BASE + "/login", wait_until="domcontentloaded")
         button("Admin shortcuts").wait_for()
         page.evaluate("""() => {
@@ -178,7 +218,7 @@ def main():
         stage("pick")
         assert len(page.evaluate("clips")) == count + 2
         hear("Pick a break")
-        games = ["Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance party with Daria"]
+        games = ["Tic-tac-toe with Dan", "Jumping jacks with Ming", "Dance & Freeze with Daria"]
         fit(*games)
         for name in games:
             hear(name)
@@ -218,14 +258,7 @@ def main():
             elif i == 1:
                 jumping_jacks()
             else:
-                fit("Start")
-                tap("Start")
-                stage("dance")
-                fit("I'm done")
-                video = page.locator(".guided-break video")
-                assert video.get_attribute("src").endswith("daria_dancing.mp4")
-                assert video.evaluate("v => v.muted && v.loop && !!v.poster")
-                tap("I'm done")
+                dance_and_freeze()
             stage("ready")
             hear("Ready to keep going?", manual=False)
             if i == 0:

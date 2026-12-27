@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Play, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LegacyActivityStage, type LegacyBreakId } from "./phases/brain-break/LegacyActivityStage";
+import { DanceParty } from "./phases/brain-break/activities/DanceParty";
 import { TicTacToe } from "./phases/brain-break/activities/TicTacToe";
 import { MovementBreak } from "./phases/brain-break/activities/MovementBreak";
 import { resolveBreakArt } from "./phases/brain-break/breakArt";
@@ -25,7 +26,7 @@ const activities: PlaygroundActivity[] = [
     seconds: 60,
     move: MOVES[0],
   },
-  { ...CHOICE_CARDS.dance, seconds: 90 },
+  CHOICE_CARDS.dance,
   { ...CHOICE_CARDS.memory, seconds: 90 },
   {
     id: "frog-hop",
@@ -42,12 +43,18 @@ export function PlaygroundScreen() {
   const [round, setRound] = useState(0);
   const returnToGames = useCallback(() => setSelected(null), []);
 
-  if (selected?.id === "tictactoe" || selected?.id === "jumping-jacks") {
+  if (
+    selected?.id === "tictactoe" ||
+    selected?.id === "jumping-jacks" ||
+    selected?.id === "dance"
+  ) {
     const restart = () => setRound((value) => value + 1);
     return (
       <main className="break-playground mx-auto max-w-6xl">
         {selected.id === "jumping-jacks" ? (
           <MovementBreak key={round} move={MOVES[0]} onDone={returnToGames} onRestart={restart} />
+        ) : selected.id === "dance" ? (
+          <DanceParty key={round} onDone={returnToGames} onRestart={restart} />
         ) : (
           <TicTacToe key={round} onDone={returnToGames} onRestart={restart} />
         )}

@@ -26,7 +26,6 @@ export const COPY = {
   genericCheers: ["You're doing great!", "Nice work!", "Keep it up!"],
   movementEarly: "Keep going!",
   movementLate: "Almost there!",
-  danceHalfway: "You're halfway there! Keep dancing!",
   memory: {
     title: "Memory cards with Dan",
     pairs: (count: number) => `Pairs: ${count}`,
@@ -66,7 +65,7 @@ export const CHOICE_CARDS = {
     id: "dance",
     activity: "dance",
     emoji: "💃",
-    label: "Dance party with Daria",
+    label: "Dance & Freeze with Daria",
     art: "break-daria-dance",
   },
   memory: {
@@ -100,7 +99,6 @@ export const MOVES = [
   { id: "run-on-spot", label: "Run on the spot with Ming", emoji: "🏃" },
 ] as const;
 
-export const DANCE_SONG_URL: string | null = null;
 export const CHECK_IN_SONG_URL: string | null = null;
 
 export type Move = (typeof MOVES)[number];

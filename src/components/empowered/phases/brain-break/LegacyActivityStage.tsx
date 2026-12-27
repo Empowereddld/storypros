@@ -22,7 +22,7 @@ export function LegacyActivityStage({
     case "tictactoe":
       return <TicTacToe onDone={onDone} ttsSpeed={ttsSpeed} automatic={automatic} />;
     case "dance":
-      return <DanceParty onDone={onDone} ttsSpeed={ttsSpeed} />;
+      return <DanceParty automatic={automatic} onDone={onDone} ttsSpeed={ttsSpeed} />;
     case "memory":
       return <MemoryMatch guided={guided} onDone={onDone} ttsSpeed={ttsSpeed} />;
     case "paint":
