@@ -97,7 +97,8 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   }, [entering, onStart, reduce]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Settings can close before its Escape event reaches the portal.
+      if (e.defaultPrevented || open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       if (e.key === "Escape") {
         if (!entering) {
           onBack();

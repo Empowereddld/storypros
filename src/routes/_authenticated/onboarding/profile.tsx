@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { DataFormScreen } from "@/components/empowered/DataFormScreen";
 import { submitFamilyAnswers } from "@/services/familyReport";
-import { saveStoryClues } from "@/services/storyClues";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/onboarding/profile")({
@@ -38,8 +37,6 @@ function OnboardingProfilePage() {
 
   return (
     <DataFormScreen
-      step={2}
-      totalSteps={3}
       submitting={submitting}
       error={error}
       reportUnconfirmed={reportUnconfirmed}
@@ -61,10 +58,9 @@ function OnboardingProfilePage() {
             children.find(
               (child) => child.name === values.childName && child.age === values.childAge,
             );
-          const child = saved || (await addChild(values.childName, values.childAge));
           if (saved) setActiveChild(saved);
+          else await addChild(values.childName, values.childAge);
           setProfileSaved(true);
-          saveStoryClues(child.id, values.storyClues);
           if (answers && !profile.isWorkspace && !reported.current) {
             // Fresh random retry token for this form only. Never derive it from a user or child.
             try {
@@ -83,9 +79,7 @@ function OnboardingProfilePage() {
           }
           setReportUnconfirmed(false);
           if (!(await markOnboarded())) {
-            setError(
-              "Your child’s profile was saved. Check your connection and press Continue again.",
-            );
+            setError("Your child’s profile was saved. Check your connection and try again.");
             return;
           }
           await navigate({ to: "/home", replace: true });

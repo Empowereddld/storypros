@@ -7,13 +7,11 @@ import { CommunityTitle, ProfileLayout } from "./onboarding/ProfileLayout";
 import { COUNTRIES, DIAGNOSES, toggleDiagnosis, type DiagnosisChoice } from "./onboarding/choices";
 import { CheckOption, MultiSelectQuestion, RequiredMark } from "./onboarding/MultiSelectQuestion";
 import { SourceQuestion, type Discovery } from "./onboarding/SourceQuestion";
-import { StoryCluesSetup } from "./onboarding/StoryCluesSetup";
 import styles from "./onboarding/Profile.module.css";
 
 export interface OnboardingFormValues {
   childName: string;
   childAge: number;
-  storyClues: boolean;
 }
 
 interface DataFormScreenProps {
@@ -21,8 +19,6 @@ interface DataFormScreenProps {
   reportUnconfirmed: boolean;
   profileSaved: boolean;
   onBack: () => void;
-  step: number;
-  totalSteps: number;
   submitting: boolean;
   error: string | null;
 }
@@ -36,8 +32,6 @@ export function DataFormScreen({
   reportUnconfirmed,
   profileSaved,
   onBack,
-  step,
-  totalSteps,
   submitting,
   error,
 }: DataFormScreenProps) {
@@ -45,8 +39,6 @@ export function DataFormScreen({
   const [age, setAge] = useState<number | null>(null);
   const [country, setCountry] = useState("");
   const [discovery, setDiscovery] = useState<Discovery>({ sources: [], detail: "" });
-  const [showClues, setShowClues] = useState(false);
-  const [storyClues, setStoryClues] = useState(false);
   const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
   const [attempted, setAttempted] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -76,12 +68,8 @@ export function DataFormScreen({
       });
       return;
     }
-    setShowClues(true);
-  }
-
-  if (showClues && age !== null) {
-    const profile = { childName: name.trim(), childAge: age, storyClues };
-    const answers = sharing
+    const profile = { childName: name.trim(), childAge: age };
+    const answers = share
       ? {
           country,
           age,
@@ -90,27 +78,11 @@ export function DataFormScreen({
           other,
         }
       : null;
-    return (
-      <ProfileLayout
-        onBack={() => setShowClues(false)}
-        busy={submitting || profileSaved}
-        step={step + 1}
-        totalSteps={totalSteps}
-      >
-        <StoryCluesSetup
-          enabled={storyClues}
-          onChange={setStoryClues}
-          submitting={submitting}
-          error={error}
-          onContinue={() => void onSubmit(profile, answers)}
-          onSkipRetry={reportUnconfirmed ? () => void onSubmit(profile, null) : undefined}
-        />
-      </ProfileLayout>
-    );
+    void onSubmit(profile, answers);
   }
 
   return (
-    <ProfileLayout onBack={onBack} busy={submitting} step={step} totalSteps={totalSteps}>
+    <ProfileLayout onBack={onBack} busy={submitting || profileSaved}>
       <form
         className={styles.card}
         aria-label="Child’s profile"
@@ -120,7 +92,7 @@ export function DataFormScreen({
         onSubmit={(event) => event.preventDefault()}
         aria-busy={submitting}
       >
-        <fieldset disabled={submitting}>
+        <fieldset disabled={submitting || profileSaved}>
           <p className={styles.requiredNote}>
             <RequiredMark /> Enter a name and age to set up your child’s profile.
           </p>
@@ -258,22 +230,33 @@ export function DataFormScreen({
               invalidOther={attempted && sharing && invalidOther}
             />
           </section>
-          <button
-            className={styles.go}
-            type="button"
-            onClick={(event) => advance(event.currentTarget.form!, true)}
-            disabled={submitting}
-          >
-            Share &amp; continue <ArrowRight className={styles.line} aria-hidden="true" />
-          </button>
+        </fieldset>
+        {error && (
+          <p className={styles.failure} role="alert">
+            {error}
+          </p>
+        )}
+        <button
+          className={styles.go}
+          type="button"
+          onClick={(event) =>
+            advance(event.currentTarget.form!, !profileSaved || reportUnconfirmed)
+          }
+          disabled={submitting}
+        >
+          {submitting ? "Saving…" : profileSaved ? "Try again" : "Share & continue"}
+          <ArrowRight className={styles.line} aria-hidden="true" />
+        </button>
+        {(!profileSaved || reportUnconfirmed) && (
           <button
             className={styles.skip}
             type="button"
             onClick={(event) => advance(event.currentTarget.form!, false)}
+            disabled={submitting}
           >
-            Continue without sharing
+            {reportUnconfirmed ? "Finish without retrying" : "Continue without sharing"}
           </button>
-        </fieldset>
+        )}
         <p className={styles.assurance}>
           Your child can enjoy Story Pros either way. No diagnosis is needed.
         </p>

@@ -51,7 +51,7 @@ def main():
         country = page.locator("#country")
         choose = page.locator("#choose")
         submit = page.get_by_role("button", name="Share & continue", exact=True)
-        finish = page.get_by_role("button", name="Continue", exact=True)
+        toggle_clues = page.get_by_role("switch", name="Story Clues")
         expect(page.get_by_text("saves your child’s age and the next three answers", exact=False)).to_be_visible()
         expect(page.get_by_role("button", name="Continue without sharing")).to_be_visible()
         expect(name).to_be_visible()
@@ -79,7 +79,7 @@ def main():
         expect(country).to_be_focused()
         country.select_option("CA")
         submit.click()
-        expect(page.get_by_text("Step 2 of 3")).to_be_visible()
+        expect(page.get_by_text("Step 2 of 2")).to_be_visible()
         expect(page.get_by_text("Before discovering", exact=False)).to_have_count(0)
         expect(choose).to_be_focused()
         expect(page.get_by_role("alert")).to_have_count(2)
@@ -143,21 +143,7 @@ def main():
         options.get_by_role("button", name="Done").click()
         expect(sources).to_contain_text("Private Facebook group")
         expect(page.get_by_role("alert")).to_have_count(0)
-        submit.click()  # The write-in is optional.
-        expect(page.get_by_text("Step 3 of 3")).to_be_visible()
-        toggle_clues = page.get_by_role("switch", name="Story Clues")
-        expect(toggle_clues).to_have_attribute("aria-checked", "false")
-        sample = page.locator("#clues-example")
-        expect(sample.get_by_text("Mom", exact=True)).to_have_count(1)
-        toggle_clues.click()
-        expect(sample.get_by_text("Mom", exact=True)).to_have_count(2)
-        expect(sample.locator("[style*=background-image]")).to_have_count(2)
-        for width, height in [(320, 568), (820, 1180), (1440, 900), (390, 844)]:
-            page.set_viewport_size({"width": width, "height": height})
-            assert page.evaluate("document.body.scrollWidth <= innerWidth")
-            expect(sample.get_by_role("img")).to_be_visible()
-        back = page.get_by_role("button", name="Back to the family questions")
-        back.click()
+        expect(toggle_clues).to_have_count(0)
         expect(country).to_have_value("CA")
         expect(name).to_have_value(" Test Reader ")
         expect(choose).to_have_text("Prefer not to answer")
@@ -170,15 +156,10 @@ def main():
         submit.click()
         expect(detail).to_be_focused()
         expect(page.get_by_role("alert")).to_contain_text("contact details")
-        detail.fill("sample workshop")
-        submit.click()
-        expect(toggle_clues).to_have_attribute("aria-checked", "true")
-        back.click()
-        expect(detail).to_have_value("sample workshop")
-        submit.click()
+        detail.fill("")
         assert page.evaluate("JSON.parse(localStorage.storypros_workspace_session).onboarding")
-        print("PASS  Multiple sources, optional write-in, exclusive unsure, back and Story Clues preview")
-        finish.click()
+        print("PASS  Multiple sources, optional write-in and exclusive unsure")
+        submit.click()
         expect(page).to_have_url(BASE + "/home")
         expect(page.get_by_role("heading", name="Hi, Test!")).to_be_visible()
         assert page.evaluate("""() => {
@@ -186,18 +167,34 @@ def main():
             return session.onboarding === false && !!localStorage.getItem("storypros_active_child");
         }""")
         assert page.evaluate("""() => {
-            const id = localStorage.storypros_active_child;
             const saved = JSON.stringify([localStorage, sessionStorage]);
-            return localStorage.getItem("storypros_clues_" + id) === "true"
-              && !saved.includes("sample workshop") && !saved.includes("Private Facebook group");
+            return !saved.includes("sample workshop") && !saved.includes("Private Facebook group");
         }""")
         page.get_by_role("button", name="Settings", exact=True).click()
         expect(toggle_clues).to_have_attribute("aria-checked", "true")
         toggle_clues.click()
         expect(toggle_clues).to_have_attribute("aria-checked", "false")
+        assert page.evaluate('localStorage.getItem("storypros_clues_" + localStorage.storypros_active_child)') == "false"
+        page.keyboard.press("Escape")
+        page.get_by_role("button", name="Settings", exact=True).click()
+        expect(toggle_clues).to_have_attribute("aria-checked", "false")
+        print("PASS  Sharing goes straight to Home. Story Clues starts on and can be switched off")
+
+        # Begin a separate sample profile on the same device. No family answers are needed.
+        page.evaluate("""localStorage.setItem("storypros_workspace_session",
+            JSON.stringify({role: "parent", onboarding: true}))""")
+        page.set_viewport_size({"width": 1024, "height": 768})
+        page.goto(PROFILE, wait_until="domcontentloaded")
+        name.fill("Alex")
+        page.get_by_role("radio", name="7 years old").check()
+        page.get_by_role("button", name="Continue without sharing").click()
+        expect(page).to_have_url(BASE + "/home")
+        expect(page.get_by_role("heading", name="Hi, Alex!")).to_be_visible()
+        page.get_by_role("button", name="Settings", exact=True).click()
+        expect(toggle_clues).to_have_attribute("aria-checked", "true")
         assert not writes, writes
         assert not errors, errors
-        print("PASS  Profile completed without a diagnosis or network writes")
+        print("PASS  Skipping sharing goes straight to Home. Each child has a separate preference")
         browser.close()
 
 

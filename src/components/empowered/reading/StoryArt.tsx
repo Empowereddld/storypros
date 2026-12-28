@@ -8,16 +8,14 @@ export function StoryArt({
   image,
   guide,
   enabled,
-  preview = false,
 }: {
   image: string;
   guide: PageGuide;
   enabled: boolean;
-  preview?: boolean;
 }) {
   return (
     <div
-      className={cn(styles.frame, preview && styles.preview)}
+      className={styles.frame}
       style={{ "--phone-ratio": guide.phoneRatio ?? 1.2 } as CSSProperties}
     >
       <div className={styles.art}>

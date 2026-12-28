@@ -31,15 +31,6 @@
     aspect-ratio: var(--phone-ratio);
   }
 }
-.preview {
-  width: 100%;
-  aspect-ratio: 16/9;
-  box-shadow:
-    0 0 0 1px #ffdf86,
-    0 0 0 4px #46306c,
-    0 0 0 5px #ffdc89,
-    0 0 16px #9970ef88;
-}
 .art {
   position: absolute;
   top: 50%;
@@ -72,9 +63,6 @@
   .tag {
     font-size: clamp(12px, 4cqw, 18px);
   }
-}
-.preview .tag {
-  font-size: clamp(12px, 5.3cqw, 22px);
 }
 .tag::after {
   content: "";

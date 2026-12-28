@@ -8,9 +8,10 @@ const eventName = "storypros:clues";
 export function readStoryClues(childId: string) {
   if (inMemory.has(childId)) return inMemory.get(childId)!;
   try {
-    return window.localStorage.getItem(key(childId)) === "true";
+    // Start with support on. Only an explicit opt-out hides clues.
+    return window.localStorage.getItem(key(childId)) !== "false";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -38,6 +39,6 @@ export function useStoryClues(childId: string) {
   return useSyncExternalStore(
     subscribe,
     () => readStoryClues(childId),
-    () => false,
+    () => true,
   );
 }

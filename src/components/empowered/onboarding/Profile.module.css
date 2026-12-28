@@ -132,18 +132,6 @@
 .step i[aria-current] {
   opacity: 1;
 }
-.step i[aria-current] ~ i {
-  opacity: 0.16;
-}
-.finalStep {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 16px clamp(12px, 3.5vw, 34px) 36px;
-}
-.page h1:focus {
-  outline: none;
-}
 .content {
   flex: 1;
   width: min(1140px, 100% - 92px);
@@ -1255,6 +1243,6 @@
   text-underline-offset: 0.2em;
 }
 
-.card fieldset + .assurance {
+.skip + .assurance {
   margin-top: 6px;
 }

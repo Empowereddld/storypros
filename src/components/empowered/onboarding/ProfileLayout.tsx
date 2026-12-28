@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import logo from "@/assets/story-pros-logo.png";
 import reading from "@/assets/dan-daria-reading.webp";
@@ -8,21 +8,9 @@ type Props = {
   children: ReactNode;
   onBack: () => void;
   busy: boolean;
-  step: number;
-  totalSteps: number;
 };
 
-export function ProfileLayout({ children, onBack, busy, step, totalSteps }: Props) {
-  const lastStep = step === totalSteps;
-  const main = useRef<HTMLElement>(null);
-  const previousStep = useRef(step);
-  useEffect(() => {
-    if (previousStep.current === step) return;
-    previousStep.current = step;
-    main.current?.querySelector("h1")?.focus({ preventScroll: true });
-    window.scrollTo(0, 0);
-  }, [step]);
-
+export function ProfileLayout({ children, onBack, busy }: Props) {
   return (
     <div className={styles.page}>
       <svg className={styles.defs} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -98,25 +86,22 @@ export function ProfileLayout({ children, onBack, busy, step, totalSteps }: Prop
           onClick={onBack}
           className={styles.back}
           type="button"
-          aria-label={lastStep ? "Back to the family questions" : "Back to the welcome screen"}
+          aria-label="Back to the welcome screen"
           disabled={busy}
         >
           <ChevronLeft className={styles.line} aria-hidden="true" />
         </button>
         <img alt="Story Pros" className={styles.brand} src={logo} width={880} height={317} />
-        <div className={styles.step} aria-live="polite">
-          <span>
-            Step {step} of {totalSteps}
-          </span>
+        <div className={styles.step}>
+          <span>Step 2 of 2</span>
           <div aria-hidden="true">
-            {Array.from({ length: totalSteps }, (_, index) => (
-              <i key={index} aria-current={index + 1 === step ? "step" : undefined} />
-            ))}
+            <i />
+            <i aria-current="step" />
           </div>
         </div>
       </header>
-      <main ref={main} className={lastStep ? styles.finalStep : styles.content}>
-        {!lastStep && <ProfileHero />}
+      <main className={styles.content}>
+        <ProfileHero />
         {children}
       </main>
     </div>
@@ -126,7 +111,7 @@ export function ProfileLayout({ children, onBack, busy, step, totalSteps }: Prop
 function ProfileHero() {
   return (
     <section className={styles.hero} aria-labelledby="heading">
-      <h1 id="heading" tabIndex={-1}>
+      <h1 id="heading">
         Let’s get <span className={styles.know}>to know</span>{" "}
         <span className={styles.accent}>
           your child!
