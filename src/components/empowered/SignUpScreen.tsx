@@ -94,16 +94,21 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
         <AuthBackdrop />
         <div className="relative z-10 flex min-h-full flex-col items-center px-5 py-8 sm:px-6">
           <StoryProsLogo layout="row" size="lg" />
-          <div className="mt-8 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card p-8 text-center shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] sm:p-10">
-            <h1 className="font-display text-3xl font-extrabold leading-tight text-primary">
+          <div className="mt-8 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card px-5 py-8 text-center shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] sm:p-10">
+            <h1 className="font-display text-[clamp(1.5rem,8vw,1.875rem)] font-extrabold leading-tight text-primary">
               Check your email
             </h1>
-            <p className="mt-3 text-base font-medium text-ink-soft">
-              We sent a link to <span className="font-bold text-ink">{sentTo}</span>. Tap it to
-              finish creating your account, then come back and log in.
+            <p className="mt-4 text-base font-medium text-ink-soft">
+              We sent a link to
+              <bdi className="block font-bold text-ink [overflow-wrap:anywhere]">{sentTo}</bdi>
             </p>
-            <p className="mt-3 text-sm text-ink-soft">
-              Can't find it? Check your spam or junk folder.
+            <p className="mt-5 text-balance text-base font-medium text-ink-soft">
+              Tap the link to finish signing up.
+              <span className="block">Then come back and log in.</span>
+            </p>
+            <p className="mt-5 text-balance text-sm text-ink-soft">
+              Can’t find it?
+              <span className="block">Check your spam or junk folder.</span>
             </p>
             <button
               type="button"
