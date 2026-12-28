@@ -126,6 +126,14 @@
   width: 1.2em;
   height: 1.2em;
 }
+.start[data-profile="true"] {
+  width: min(100%, max(16rem, calc(321 * var(--u))));
+  font-size: max(1rem, calc(18 * var(--u)));
+  gap: calc(12 * var(--u));
+}
+.start[data-profile="true"] svg {
+  color: #ffdc53;
+}
 .start:hover {
   filter: brightness(1.06);
 }
@@ -152,6 +160,10 @@
   width: min(100%, max(210px, calc(300 * var(--u))));
   font-size: max(1rem, calc(20 * var(--u)));
   margin-top: calc(43 * var(--u));
+}
+.scene[data-layout="wide"] .start[data-profile="true"] {
+  width: min(100%, max(16rem, calc(355 * var(--u))));
+  margin-top: calc(32 * var(--u));
 }
 
 @media (prefers-reduced-motion: no-preference) {

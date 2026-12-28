@@ -12,9 +12,10 @@ type Phase = "loading" | "playing" | "ready" | "fallback";
 interface WelcomeScreenProps {
   onComplete: () => void;
   loading: boolean;
+  needsProfile: boolean;
 }
 
-export function WelcomeScreen({ onComplete, loading }: WelcomeScreenProps) {
+export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScreenProps) {
   const [phase, setPhase] = useState<Phase>("loading");
   const scene = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -147,10 +148,12 @@ export function WelcomeScreen({ onComplete, loading }: WelcomeScreenProps) {
           ref={start}
           type="button"
           className={styles.start}
+          data-profile={needsProfile}
           onClick={onComplete}
           disabled={playing || loading}
         >
-          Let’s Get Started! <ArrowRight aria-hidden="true" strokeWidth={2.8} />
+          {needsProfile ? "Set up my child’s profile" : "Let’s Get Started!"}
+          <ArrowRight aria-hidden="true" strokeWidth={2.8} />
         </button>
       </div>
     </main>

@@ -44,7 +44,7 @@ def main():
         page.evaluate("""localStorage.setItem("storypros_workspace_session",
             JSON.stringify({role: "parent", onboarding: true}))""")
         page.goto(BASE + "/intro", wait_until="domcontentloaded")
-        start = page.get_by_role("button", name="Let’s Get Started!")
+        start = page.get_by_role("button", name="Set up my child’s profile", exact=True)
         start.click()
         expect(page).to_have_url(PROFILE)
         name = page.locator("#nickname")

@@ -27,11 +27,12 @@ export const Route = createFileRoute("/intro")({
 function IntroPage() {
   const navigate = useNavigate();
   const { user, profile, loading } = useAuth();
+  const needsProfile = Boolean(user && profile && !profile.onboarded);
 
   // Keep the existing destinations for families opening the welcome directly.
   const next = () => {
     markIntroSeen();
-    if (user && profile && !profile.onboarded) {
+    if (needsProfile) {
       navigate({ to: "/onboarding/profile" });
     } else if (user) {
       navigate({ to: "/home" });
@@ -42,7 +43,7 @@ function IntroPage() {
 
   return (
     <PhoneFrame variant="app">
-      <WelcomeScreen onComplete={next} loading={loading} />
+      <WelcomeScreen onComplete={next} loading={loading} needsProfile={needsProfile} />
     </PhoneFrame>
   );
 }
