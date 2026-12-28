@@ -6,7 +6,6 @@ import { AdminQuickNav } from "@/components/empowered/AdminQuickNav";
 
 import appCss from "../styles.css?url";
 
-const title = "Story Pros | Supporting Language Through Stories";
 const description =
   "Help your child learn new words, understand stories and practise retelling through interactive activities. Designed for ages 5–12, with DLD in mind.";
 const shareImage = "https://storypros.lovable.app/story-pros-dan-daria-ipad.jpg";
@@ -27,12 +26,13 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title },
+      // Keep the site title explicit for Lovable’s publish preview.
+      { title: "Story Pros | Supporting Language Through Stories" },
       { name: "description", content: description },
       { name: "author", content: "Empowered DLD" },
       { property: "og:site_name", content: "Story Pros" },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: title },
+      { property: "og:title", content: "Story Pros | Supporting Language Through Stories" },
       { property: "og:description", content: description },
       { property: "og:image", content: shareImage },
       { property: "og:image:type", content: "image/jpeg" },
@@ -40,7 +40,7 @@ export const Route = createRootRoute({
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: imageAlt },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: title },
+      { name: "twitter:title", content: "Story Pros | Supporting Language Through Stories" },
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: shareImage },
       { name: "twitter:image:alt", content: imageAlt },

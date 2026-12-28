@@ -32,7 +32,7 @@ def check_sharing(browser):
     image = "https://storypros.lovable.app/story-pros-dan-daria-ipad.jpg"
     for path in ["/", "/landingpage"]:
         assert page.goto(BASE + path, wait_until="domcontentloaded").ok
-        assert page.title() == title
+        assert page.locator("head title").count() == 1 and page.title() == title
         for key, value in {
             "description": description,
             "og:title": title,
