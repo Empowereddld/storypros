@@ -104,6 +104,14 @@ function FreeStory({ className = "" }: { className?: string }) {
   );
 }
 
+function FreeStoryOffer() {
+  return (
+    <p>
+      Includes <strong>{STORY_TITLE}</strong> and all its activities. No card needed.
+    </p>
+  );
+}
+
 function Wave({ fill = "band" }: { fill?: "band" | "canvas" | "crest" }) {
   return (
     <svg
@@ -157,9 +165,9 @@ function Introduction() {
           </div>
           <div className={styles.offer}>
             <FreeStory />
-            <p>{HERO.offer}</p>
+            <FreeStoryOffer />
             <a className={styles.seeHow} href="#how-it-works">
-              See how it works <ArrowDown aria-hidden="true" />
+              {HERO.preview} <ArrowDown aria-hidden="true" />
             </a>
           </div>
         </section>
@@ -303,7 +311,7 @@ function Skills() {
         </ul>
         <div className={styles.offer}>
           <FreeStory />
-          <p>{HERO.offer}</p>
+          <FreeStoryOffer />
         </div>
       </div>
     </section>

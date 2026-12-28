@@ -79,6 +79,12 @@ def check_page(browser, path, width):
 
     visit()
     expect(page.locator("main section")).to_have_count(11)
+    expect(page.locator("#landing-heading")).to_have_text(
+        "Supporting language skills through interactive stories"
+    )
+    expect(page.locator("main section").first).to_contain_text(
+        "Includes Dan and the Paper Cut and all its activities. No card needed."
+    )
     expect(page.locator("main section").first).to_contain_text("For kids ages 5–12")
     expect(page.get_by_text("No diagnosis needed", exact=True)).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
@@ -125,7 +131,7 @@ def check_page(browser, path, width):
     expect(circle.locator("p")).to_be_hidden()
 
     link("Back to the top").click()
-    link("See how it works").click()
+    link("Watch the 50-second preview").click()
     expect(page.locator("#peek-heading")).to_be_in_viewport()
     preview = page.locator("#how-it-works")
     for label in ("Explore three scenes", "Read & Understand", "Retell with Support", "Connect to Real Life"):
@@ -152,8 +158,8 @@ def check_page(browser, path, width):
     expect(page.locator("#skills-list")).to_contain_text("Dan needed a bandage because he cut his finger.")
     button("Back to skills").click()
     expect(page.locator("#skills-list")).to_contain_text("Self-monitoring")
-    expect(link("Try Story Pros for Free")).to_have_count(3)
-    for action in link("Try Story Pros for Free").all() + [link("Start the Free Story")]:
+    expect(link("Create a free parent account")).to_have_count(3)
+    for action in link("Create a free parent account").all() + [link("Start the Free Story")]:
         expect(action).to_have_attribute("href", "/signup")
 
     link("Log in").click()
@@ -162,9 +168,36 @@ def check_page(browser, path, width):
     expect(page.locator("#login-email")).to_be_visible()
     expect(page.locator("body")).not_to_have_css("background-color", purple)
     visit()
-    link("Try Story Pros for Free").first.click()
+    link("Create a free parent account").first.click()
     expect(page).to_have_url(BASE + "/signup")
+    expect(page.get_by_role("heading", name="Create your free parent account")).to_be_visible()
+    expect(page.get_by_text("Use your own name and email. You’ll add your child’s details later.")).to_be_visible()
     expect(page.get_by_text("Dan and the Paper Cut", exact=True)).to_be_visible()
+    google = button("Continue with Google")
+    expect(google).to_be_in_viewport()
+    name = page.get_by_label("Your name", exact=True)
+    email = page.get_by_label("Your email", exact=True)
+    password = page.get_by_label("Create a password", exact=True)
+    expect(name).to_be_visible()
+    expect(page.get_by_text("At least 6 characters", exact=True)).to_be_visible()
+    expect(password).to_have_attribute("aria-describedby", "signup-password-hint")
+    expect(button("Create free account")).to_be_disabled()
+    expect(link("Terms")).to_have_attribute("href", "/terms")
+    expect(link("Privacy Policy")).to_have_attribute("href", "/privacy")
+    google.focus()
+    page.keyboard.press("Tab")
+    expect(name).to_be_focused()
+    name.fill("Example")
+    email.fill("parent@example.test")
+    password.fill("short")
+    expect(page.locator("form label")).to_have_text(["Your name", "Your email", "Create a password"])
+    button("Show password").click()
+    expect(password).to_have_attribute("type", "text")
+    button("Hide password").click()
+    expect(password).to_have_attribute("type", "password")
+    expect(button("Create free account")).to_be_enabled()
+    button("Already have an account? Log in").click()
+    expect(page).to_have_url(BASE + "/login")
     visit()
     link("Try the Playground").click()
     expect(page).to_have_url(BASE + "/playground")

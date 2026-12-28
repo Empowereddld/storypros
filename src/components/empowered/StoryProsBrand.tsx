@@ -160,6 +160,7 @@ export function IconInput({
   value,
   onChange,
   placeholder,
+  describedBy,
   autoComplete,
   revealable = false,
   disabled = false,
@@ -171,6 +172,7 @@ export function IconInput({
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  describedBy?: string;
   autoComplete?: string;
   /** show a password reveal eye toggle */
   revealable?: boolean;
@@ -191,6 +193,7 @@ export function IconInput({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        aria-describedby={describedBy}
         autoComplete={autoComplete}
         disabled={disabled}
         className={cn(
@@ -210,7 +213,6 @@ export function IconInput({
           {show ? <EyeOffIcon /> : <EyeIcon />}
         </button>
       )}
-
     </div>
   );
 }

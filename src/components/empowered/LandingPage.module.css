@@ -249,9 +249,10 @@ body:has(.page),
 .hero h1 span {
   white-space: nowrap;
 }
-.lead {
+.hero .lead {
   margin-top: 1.4em;
-  max-width: 21.35em;
+  max-width: 24em;
+  text-wrap: balance;
   font-size: 1.12em;
   letter-spacing: -0.017em;
 }
@@ -296,6 +297,18 @@ body:has(.page),
 }
 .offer p {
   margin-top: 1.2em;
+  text-wrap: balance;
+}
+.hero .offer p {
+  max-width: 27em;
+}
+.offer strong {
+  font-weight: 600;
+}
+.offer .action,
+.invitation .action {
+  gap: 0.65em;
+  padding-inline: 1.32em;
 }
 .seeHow {
   font-size: var(--small);
@@ -1497,12 +1510,12 @@ body:has(.page),
     display: flex;
     flex-direction: column;
     text-align: center;
-    padding: 1.86rem 0 1.6rem;
+    padding: 1.375rem 0 1.6rem;
   }
   .hero .eyebrow {
     gap: 0.54em;
     letter-spacing: 0.055em;
-    margin-bottom: 1.45em;
+    margin-bottom: 0.875rem;
   }
   .heroCopy,
   .offer {
@@ -1513,22 +1526,28 @@ body:has(.page),
   }
   .hero .lead {
     font-size: clamp(1rem, 4vw, 1.13rem);
-    text-wrap: balance;
-    margin: 1.18em auto 0;
+    line-height: 1.45;
+    margin: 1.0625rem auto 0;
   }
   .heroArt {
     width: 99%;
     max-width: 26rem;
-    margin: 1.55rem 0 0;
+    margin: 1.0625rem 0 0;
   }
   .offer {
-    margin-top: 1.46em;
+    margin-top: 1.125rem;
   }
   .offer p {
-    max-width: 22em;
     line-height: 1.5;
-    margin: 1.15em auto 0;
-    text-wrap: balance;
+    margin: 0.8125rem auto 0;
+  }
+  .hero .offer p {
+    max-width: 24em;
+  }
+  .page .offer .action,
+  .page .invitation .action {
+    padding-inline: 0.5625rem;
+    font-size: clamp(0.875rem, 4.35vw, 1.0625rem);
   }
   .credit {
     font-size: 0.815rem;
@@ -1929,6 +1948,35 @@ body:has(.page),
   .flight {
     right: -7%;
     bottom: -0.5em;
+  }
+}
+@media (max-width: 47.99rem) and (max-height: 45rem) {
+  .hero {
+    padding-top: 0.625rem;
+  }
+  .hero .eyebrow {
+    margin-bottom: 0.625rem;
+  }
+  .hero .lead {
+    margin-top: 0.8125rem;
+  }
+  .heroArt {
+    max-width: 44dvh;
+    margin-top: 0.9375rem;
+  }
+  .hero .offer {
+    margin-top: 0.875rem;
+  }
+}
+@media (max-width: 22.49rem) {
+  .hero h1 {
+    font-size: 8.65vw;
+  }
+  .hero .lead {
+    font-size: 0.9375rem;
+  }
+  .heroArt {
+    max-width: 39dvh;
   }
 }
 @media (pointer: coarse) {

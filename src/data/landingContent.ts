@@ -4,10 +4,10 @@ export const PRICE = "$7.99";
 
 export const HERO = {
   eyebrow: "For kids ages 5–12",
-  heading: "Improving language skills through",
-  subheading: "Stories are an ideal way to gain new vocabulary and grammar skills!",
-  action: "Try Story Pros for Free",
-  offer: "A free account includes the first story and all its activities.",
+  heading: "Supporting language skills through",
+  subheading: "Your child can listen to a story, learn new words and retell it with pictures.",
+  action: "Create a free parent account",
+  preview: "Watch the 50-second preview",
 };
 
 export const PARENT_PROBLEM = {

@@ -5,6 +5,7 @@
  * (Child profile is created later in onboarding.)
  * ───────────────────────────────────────────── */
 
+import { BookOpen } from "lucide-react";
 import { useState } from "react";
 import { AuthStatusCard } from "./AuthStatusCard";
 import { TactileButton } from "./TactileButton";
@@ -23,7 +24,9 @@ import { cn } from "@/lib/utils";
 import { FEATURES } from "@/config/features";
 import { resolveStoryImage } from "@/services/storyImages";
 import firstStory from "../../../content/story-01-dan-and-the-paper-cut.json";
+import styles from "./SignUpScreen.module.css";
 
+const MIN_PASSWORD_LENGTH = 6;
 const firstStoryCover = resolveStoryImage(firstStory.id, firstStory.slides[0]?.image);
 
 interface SignUpScreenProps {
@@ -49,15 +52,17 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState("");
   const busy = loading || googleLoading;
 
   async function handleGoogle() {
     if (busy) return;
     setError("");
+    setGoogleError("");
     setGoogleLoading(true);
     const result = await signInWithGoogle();
     if (result.error) {
-      setError(result.error);
+      setGoogleError(result.error);
       setGoogleLoading(false);
     }
   }
@@ -65,8 +70,9 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy || !email.trim() || !password || !displayName.trim()) return;
-    if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+    setGoogleError("");
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       return;
     }
     setLoading(true);
@@ -112,36 +118,44 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
     );
   }
 
-  const nameLabel = accountRole === "parent" ? "Parent name" : "Your name";
+  const isParent = accountRole === "parent";
 
   return (
     <div className="relative flex min-h-full flex-col bg-gradient-to-br from-cream-deep via-cream to-sky/40">
       <AuthBackdrop />
-      <div className="relative z-10 my-auto flex flex-col items-center px-5 py-[18px] sm:px-6 sm:py-8 lg:py-5">
-        <StoryProsLogo layout="row" size="lg" />
-
-        <div className="mt-3.5 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card px-5 py-6 shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] min-[401px]:px-6 sm:mt-6 lg:grid lg:max-w-[1016px] lg:grid-cols-2 lg:gap-x-12 lg:p-10">
-          <h1 className="text-center font-display text-[clamp(1.375rem,5.5vw,1.8125rem)] font-extrabold leading-tight tracking-[-0.5px] text-primary lg:col-start-2">
-            Create your free account
-          </h1>
-
-          <figure className="mt-3.5 text-center lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:my-auto">
-            {firstStoryCover && (
-              <img
-                src={firstStoryCover}
-                alt="Dan and his mom walking together"
-                className="mb-3 aspect-[9/4] w-full rounded-[21px] object-cover object-[center_30%] lg:mb-6 lg:aspect-[5/4] lg:rounded-xl"
-              />
+      <div className={styles.page}>
+        <StoryProsLogo layout="row" size="lg" className={styles.logo} />
+        <div
+          className={cn(
+            styles.card,
+            "border border-primary/10 bg-card shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)]",
+          )}
+        >
+          <div className="text-center">
+            <h1 className="text-balance font-display font-extrabold text-primary">
+              {isParent ? "Create your free parent account" : "Create your free account"}
+            </h1>
+            {isParent && (
+              <p className={styles.guide}>
+                Use your own name and email. You’ll add your child’s details later.
+              </p>
             )}
-            <figcaption className="sm:text-balance text-sm font-medium text-ink-soft lg:text-base">
-              <strong className="mb-1.5 block text-[17px] font-extrabold text-ink lg:text-2xl">
-                {firstStory.title}
-              </strong>
-              Enjoy our first story and all its activities with your child as often as you like.
+          </div>
+
+          <figure className={styles.story}>
+            {firstStoryCover && (
+              <img src={firstStoryCover} alt="Dan and his mom walking together" />
+            )}
+            <figcaption className="font-medium text-ink-soft">
+              <span className={styles.caption}>
+                <BookOpen aria-hidden="true" /> Your first story
+              </span>
+              <strong>{firstStory.title}</strong>
+              <span>Read or listen. Try all the activities for free.</span>
             </figcaption>
           </figure>
 
-          <div className="min-w-0 lg:col-start-2">
+          <div className="min-w-0">
             {/* Role selector — hidden while SLP/teacher accounts are off;
                 every signup is a parent account */}
             {FEATURES.slp && (
@@ -164,65 +178,89 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4 lg:mt-6">
-              <label className="sr-only" htmlFor="signup-name">
-                {nameLabel}
-              </label>
-              <IconInput
-                id="signup-name"
-                icon={<UserIcon />}
-                value={displayName}
-                onChange={setDisplayName}
-                placeholder={nameLabel}
-                autoComplete="name"
+            <button
+              type="button"
+              onClick={handleGoogle}
+              disabled={busy}
+              className={cn(
+                styles.google,
+                "flex w-full items-center justify-center gap-2 rounded-2xl bg-card font-bold transition-colors hover:bg-accent/40 disabled:opacity-50",
+              )}
+            >
+              <GoogleMark />
+              {googleLoading ? "Opening Google…" : "Continue with Google"}
+            </button>
+            {googleError && (
+              <AuthStatusCard
+                className="mt-3"
+                tone="error"
+                title="Almost there"
+                message={googleError}
               />
-              <label className="sr-only" htmlFor="signup-email">
-                Email
-              </label>
-              <IconInput
-                id="signup-email"
-                icon={<MailIcon />}
-                type="email"
-                value={email}
-                onChange={setEmail}
-                placeholder="Email"
-                autoComplete="email"
-              />
-              <label className="sr-only" htmlFor="signup-password">
-                Create password
-              </label>
-              <IconInput
-                id="signup-password"
-                icon={<LockIcon />}
-                revealable
-                value={password}
-                onChange={setPassword}
-                placeholder="Create password"
-                autoComplete="new-password"
-              />
+            )}
+
+            <div className={styles.divider}>or use your email</div>
+
+            <form onSubmit={handleSubmit} className={styles.form}>
+              <div>
+                <label htmlFor="signup-name">Your name</label>
+                <IconInput
+                  id="signup-name"
+                  icon={<UserIcon />}
+                  value={displayName}
+                  onChange={setDisplayName}
+                  autoComplete="name"
+                />
+              </div>
+              <div>
+                <label htmlFor="signup-email">Your email</label>
+                <IconInput
+                  id="signup-email"
+                  icon={<MailIcon />}
+                  type="email"
+                  value={email}
+                  onChange={setEmail}
+                  autoComplete="email"
+                />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-1">
+                  <label htmlFor="signup-password">Create a password</label>
+                  <span id="signup-password-hint" className={styles.hint}>
+                    At least {MIN_PASSWORD_LENGTH} characters
+                  </span>
+                </div>
+                <IconInput
+                  id="signup-password"
+                  icon={<LockIcon />}
+                  revealable
+                  describedBy="signup-password-hint"
+                  value={password}
+                  onChange={setPassword}
+                  autoComplete="new-password"
+                />
+              </div>
 
               {error && <AuthStatusCard tone="error" title="Almost there" message={error} />}
 
-              {busy && (
+              {loading && (
                 <AuthStatusCard
                   tone="loading"
-                  title={googleLoading ? "Opening secure sign-up" : "Creating your account"}
+                  title="Creating your account"
                   message="We are setting up your grown-up account."
                 />
               )}
 
-              <div className="pt-1">
-                <TactileButton
-                  type="submit"
-                  className="max-[359px]:px-3 max-[359px]:text-base"
-                  disabled={busy || !email.trim() || !password || !displayName.trim()}
-                >
-                  {loading ? "Creating account…" : "Create free account"}
-                </TactileButton>
-              </div>
+              <TactileButton
+                type="submit"
+                className={styles.submit}
+                disabled={busy || !email.trim() || !password || !displayName.trim()}
+              >
+                {loading ? "Creating account…" : "Create free account"}
+              </TactileButton>
             </form>
 
-            <p className="mt-4 text-center text-[11px] font-semibold leading-relaxed text-ink-soft">
+            <p className={cn(styles.terms, "text-balance text-center text-xs text-ink-soft")}>
               By creating an account you agree to our{" "}
               <a
                 href="/terms"
@@ -244,34 +282,13 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
               .
             </p>
 
-            {/* Divider */}
-            <div className="my-6 flex items-center gap-3">
-              <div className="h-px flex-1 bg-primary/15" />
-              <span className="text-xs font-bold uppercase tracking-wider text-ink-soft/70">
-                or
-              </span>
-              <div className="h-px flex-1 bg-primary/15" />
-            </div>
-
             <button
               type="button"
-              onClick={handleGoogle}
-              disabled={busy}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-primary/20 bg-card text-sm font-bold text-ink transition-colors hover:border-primary/40 disabled:opacity-50"
+              onClick={onSignIn}
+              className={cn(styles.login, "w-full text-center text-sm text-ink-soft")}
             >
-              <GoogleMark />
-              {googleLoading ? "Opening Google…" : "Continue with Google"}
+              Already have an account? <span className="font-bold text-primary">Log in</span>
             </button>
-
-            <div className="mt-8 text-center">
-              <button
-                type="button"
-                onClick={onSignIn}
-                className="w-full text-center text-sm font-semibold text-ink-soft"
-              >
-                Already have an account? <span className="font-bold text-primary">Log in</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>
