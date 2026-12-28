@@ -137,7 +137,9 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
             </h1>
             {isParent && (
               <p className={styles.guide}>
-                Use your own name and email. You’ll add your child’s details later.
+                Use your own name and email.
+                <br />
+                You’ll add your child’s details later.
               </p>
             )}
           </div>
@@ -151,7 +153,7 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
                 <BookOpen aria-hidden="true" /> Your first story
               </span>
               <strong>{firstStory.title}</strong>
-              <span>Read or listen. Try all the activities for free.</span>
+              <span>Try all the activities for free.</span>
             </figcaption>
           </figure>
 

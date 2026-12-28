@@ -171,8 +171,14 @@ def check_page(browser, path, width):
     link("Create a free parent account").first.click()
     expect(page).to_have_url(BASE + "/signup")
     expect(page.get_by_role("heading", name="Create your free parent account")).to_be_visible()
-    expect(page.get_by_text("Use your own name and email. You’ll add your child’s details later.")).to_be_visible()
+    guide = page.get_by_text("Use your own name and email.")
+    expect(guide).to_be_visible()
+    assert guide.inner_text().splitlines() == [
+        "Use your own name and email.",
+        "You’ll add your child’s details later.",
+    ]
     expect(page.get_by_text("Dan and the Paper Cut", exact=True)).to_be_visible()
+    expect(page.get_by_text("Try all the activities for free.", exact=True)).to_be_visible()
     google = button("Continue with Google")
     expect(google).to_be_in_viewport()
     name = page.get_by_label("Your name", exact=True)
