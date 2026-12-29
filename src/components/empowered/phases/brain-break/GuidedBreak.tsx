@@ -13,6 +13,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { CharacterReaction } from "@/components/empowered/village/character/CharacterReaction";
 import dan from "@/assets/child-avatar.png";
 import daria from "@/assets/daria-pointing.webp";
 import thinking from "@/assets/dan-daria-thinking.webp";
@@ -343,7 +344,10 @@ export function GuidedBreak({
         {stage === "check" && <CoinReceipt label="Sentences" earned={receipt} />}
         {stage === "quiet" ? (
           <div className="gb-rest">
-            <img src={restingSun} alt="" />
+            <div className="gb-rest-art" aria-hidden>
+              <CharacterReaction moment="calm" className="gb-rest-avatar" />
+              <img src={restingSun} alt="" width="340" height="185" />
+            </div>
             <h2>{restTitle}</h2>
             <p>{restMessage}</p>
             <button type="button" aria-describedby="gb-next-activity" onClick={onFinish}>

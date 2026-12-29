@@ -30,7 +30,9 @@ import { useLongPressSpeak } from "./SpeakButton";
 import { StoryVillage, type Place } from "./village/StoryVillage";
 import { ReadingDashboard } from "./village/ReadingDashboard";
 import { getOutfit } from "@/services/shop";
-import { drawAvatar } from "./village/avatar";
+import { CharacterCreator } from "./village/character/Creator";
+import { CharacterModel } from "./village/character/CharacterModel";
+import { saveCharacter, useCharacter, useDressedCharacter } from "./village/character/profile";
 import { useChildProgressUpdates, useVillageSettings } from "./village/useVillageSettings";
 import { VillageOptions } from "./village/VillageOptions";
 import "./village/Village.css";
@@ -72,28 +74,6 @@ function NavButton({
   );
 }
 
-function AvatarPortrait({ childId }: { childId: string }) {
-  const outfit = getOutfit(childId);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(1, 0, 0, 1, 160, 404);
-    ctx.clearRect(-160, -404, 320, 440);
-    drawAvatar(ctx, outfit, 1.88, 0, 0, 0);
-  }, [outfit]);
-  return (
-    <canvas
-      aria-label="Your Village avatar"
-      role="img"
-      className="mx-auto w-40"
-      ref={canvas}
-      width={320}
-      height={440}
-    />
-  );
-}
-
 interface HomeDashboardScreenProps {
   childName: string;
   dashboard: boolean;
@@ -118,6 +98,10 @@ export function HomeDashboardScreen({
 }: HomeDashboardScreenProps) {
   const { activeChild, children } = useAuth();
   const childId = activeChild?.id ?? children[0]?.id ?? "";
+  const character = useCharacter(childId);
+  const dressed = useDressedCharacter(childId);
+  const [editorFor, setEditorFor] = useState<string | null>(null);
+  const create = !!childId && ((!dashboard && !character) || editorFor === childId);
   const firstName = childName.trim().split(/\s+/)[0] || "Story Pro";
   const [panel, setPanel] = useState<Panel | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -132,7 +116,7 @@ export function HomeDashboardScreen({
     setPanel(null);
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, [dashboard, childId]);
+  }, [dashboard, childId, create]);
   function show(which: Panel) {
     if (!panel) opener.current = document.activeElement as HTMLElement | null;
     setPanel(which);
@@ -160,6 +144,24 @@ export function HomeDashboardScreen({
         show(name);
     }
   }
+  if (create)
+    return (
+      <CharacterCreator
+        key={childId}
+        name={firstName}
+        initial={character}
+        sound={sound}
+        reduce={reduce}
+        onSave={(look) => {
+          saveCharacter(childId, look);
+          setEditorFor(null);
+        }}
+        onExit={() => {
+          setEditorFor(null);
+          if (!character) onNavigate("settings");
+        }}
+      />
+    );
   const current = dashboard ? "My Progress" : "Village";
   const grown = <GrownUpsButton village onEnter={() => onNavigate("settings")} />;
   const item = (name: LinkName) => (
@@ -253,6 +255,7 @@ export function HomeDashboardScreen({
                 <StoryVillage
                   key={childId}
                   outfit={getOutfit(childId)}
+                  look={dressed}
                   onVisit={open}
                   sound={sound}
                   reduce={reduce}
@@ -316,10 +319,28 @@ export function HomeDashboardScreen({
               <>
                 {panel === "My Avatar" ? (
                   <>
-                    <AvatarPortrait childId={childId} />
+                    {dressed && (
+                      <div
+                        role="img"
+                        aria-label="Your Village avatar"
+                        className="mx-auto h-52 w-40"
+                      >
+                        <CharacterModel look={dressed} reduce={reduce} moment="welcome" />
+                      </div>
+                    )}
                     <DialogDescription className="text-center text-lg font-bold">
                       {firstName}
                     </DialogDescription>
+                    <button
+                      type="button"
+                      className="min-h-12 rounded-full bg-[#f2ebff] px-6 font-bold text-[#532085]"
+                      onClick={() => {
+                        setPanel(null);
+                        setEditorFor(childId);
+                      }}
+                    >
+                      {character ? "Change my look" : "Create my character"}
+                    </button>
                     <button
                       type="button"
                       className="min-h-12 rounded-full bg-[#ffe395] px-6 font-bold text-[#342254]"

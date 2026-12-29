@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { CharacterReaction } from "@/components/empowered/village/character/CharacterReaction";
 import celebrate from "@/assets/dan-daria-celebrate.webp";
 import { CoinIcon } from "../../StoryProsUi";
 import type { useListen } from "../ListenButton";
@@ -42,6 +43,7 @@ export function PaperCutCelebration({
       <section className={s.ending}>
         <div className={s.party}>
           <img src={celebrate} alt="Dan and Daria cheering" />
+          <CharacterReaction moment="cheer" className={s.celebrant} />
         </div>
         <div className={s.cheers}>
           <h1 ref={heading} tabIndex={-1}>

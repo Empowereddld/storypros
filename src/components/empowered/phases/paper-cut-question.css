@@ -275,6 +275,10 @@
 .qt-reflection {
   margin-bottom: clamp(12px, 2.6cqh, 28px);
 }
+.qt-thinker {
+  flex: none;
+  width: clamp(46px, min(13cqw, 10cqh), 86px);
+}
 .qt-thought {
   text-align: center;
   outline: none;

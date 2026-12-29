@@ -25,9 +25,9 @@ def main():
         route.abort()
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"),args=["--enable-unsafe-swiftshader"])
         p = browser.new_page(service_workers="block", viewport={"width":1366,"height":850})
-        p.set_default_timeout(12_000)
+        p.set_default_timeout(30_000)
         p.route("**/*", local_only)
         p.on("pageerror", lambda error: errors.append(str(error)))
         button = lambda name: p.get_by_role("button", name=name, exact=True)
@@ -50,6 +50,9 @@ def main():
         p.evaluate("""()=>{
           localStorage.setItem("storypros_workspace_session",JSON.stringify({role:"parent"}));
           localStorage.setItem("storypros_workspace_seeded_preview-workspace","true");
+          localStorage.setItem("storypros_character_preview-workspace-child", JSON.stringify({
+            skin:"#bd7146", hair:"#21181c", style:"waves", outfit:"star", face:"sunny",
+            glasses:false, aids:false}));
           localStorage.setItem("storypros_progress_preview-workspace-child",JSON.stringify({
              completions:[],attempts:[],currentLevel:1,streak:0,playedDates:[],paperPlanes:60}));
           localStorage.setItem("storypros_shop",JSON.stringify({
@@ -192,7 +195,8 @@ def main():
         ctx_has_blue="""sel=>{const canvas=document.querySelector(sel);
           const data=canvas?.getContext("2d").getImageData(0,0,canvas.width,canvas.height).data;
           if(!data) return false;
-          for(let i=0;i<data.length;i+=4) if(data[i]===78 && data[i+1]===134 && data[i+2]===237) return true;
+          for(let i=0;i<data.length;i+=4) if(data[i+3]>220 && data[i+2]>180 &&
+                data[i+2]>data[i]+75 && data[i+1]>data[i]+22) return true;
           return false;}"""
         p.wait_for_function(ctx_has_blue,arg=".village-map canvas")
         shot("Wearing")

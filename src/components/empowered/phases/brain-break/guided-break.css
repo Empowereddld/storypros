@@ -340,7 +340,7 @@
 .gb-card .gb-speaker { position: absolute; right: 14px; top: 14px; }
 .gb-card .gb-speaker > span { width: 48px; height: 48px; }
 
-/* Quiet Time is still and untimed. Only the header speaker reads the cue. */
+/* Quiet Time stays untimed. Only the header speaker reads the cue. */
 .gb-header .gb-speaker > span { background: transparent; color: white; width: 100%; height: 100%; }
 .gb-header .gb-speaker[aria-pressed="true"] > span { outline-color: #ffdf69; }
 .gb-rest {
@@ -357,7 +357,39 @@
   border-radius: 38px;
   padding: min(5cqh,40px) 10px;
 }
-.gb-rest img { width: min(64cqw,46cqh,346px); }
+/* Reserve the same space for the resting sun and the optional single breath. */
+.gb-rest-art {
+  width: min(64cqw,46cqh,346px);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.gb-rest-art img { width: 100%; height: auto; }
+.gb-rest-art .gb-rest-avatar {
+  position: absolute;
+  width: 51%;
+  box-shadow: 0 0 0 4px white;
+}
+.gb-rest-avatar[data-ready] + img { visibility: hidden; }
+.gb-rest-art:has(.gb-rest-avatar[data-ready])::before {
+  content: "";
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  background: #ece3ff;
+  border: 2px solid white;
+  border-radius: 50%;
+  transform: scale(.9);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guided-break:not([data-reduce-motion]) .gb-rest-art:has(.gb-rest-avatar[data-ready])::before {
+    animation: gb-breath 6.5s ease-in-out;
+  }
+}
+@keyframes gb-breath {
+  0%, 7%, 86%, 100% { transform: scale(.9); }
+  39% { transform: scale(1); }
+}
 .gb-rest h2 {
   margin: 22px 0 8px;
   font-size: clamp(28px,4.2cqw,42px);
@@ -404,7 +436,7 @@
   .gb-card .gb-speaker { top: 50%; right: 10px; transform: translateY(-50%); }
   .gb-card .gb-speaker > span { width: 44px; height: 44px; }
   .gb-rest { border-radius: 25px; padding: min(5.5cqh,48px) 10px; }
-  .gb-rest img { width: min(66cqw,33cqh,246px); }
+  .gb-rest-art { width: min(66cqw,33cqh,246px); }
   .gb-rest h2 { font-size: clamp(27px,8cqw,31px); margin: min(3.4cqh,28px) 0 10px; }
   .gb-rest h2 + p { font-size: clamp(17px,4.9cqw,19px); }
   .gb-rest button { font-size: 22px; min-height: 60px; margin-top: min(4.2cqh,34px); }
@@ -431,7 +463,7 @@
     justify-items: center;
     padding-block: 14px;
   }
-  .gb-rest img { grid-row: 1 / 5; width: 94%; }
+  .gb-rest-art { grid-row: 1 / 5; width: 94%; }
   .gb-rest h2 { margin: 0 0 6px; }
   .gb-rest button { min-height: 52px; margin-top: 16px; }
   .gb-rest .gb-next { margin-top: 18px; }

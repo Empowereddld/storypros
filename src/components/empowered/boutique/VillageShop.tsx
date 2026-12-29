@@ -1,3 +1,5 @@
+import { starterShirt } from "../village/character/shirts";
+import type { CharacterLook } from "../village/character/profile";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -35,6 +37,7 @@ import {
 import { getPaperPlanes } from "@/services/progress";
 import { getOutfit, isOwned } from "@/services/shop";
 import { useChildProgressUpdates, useVillageSettings } from "../village/useVillageSettings";
+import { useCharacter } from "../village/character/profile";
 import { Actor } from "./Actor";
 import { ProductVisual } from "./ProductVisual";
 import room from "./shop.webp";
@@ -73,10 +76,12 @@ function Price({ amount }: { amount: number }) {
 
 function ProductArt({
   item,
+  look,
   outfit,
   large = false,
 }: {
   item: Product;
+  look?: CharacterLook;
   outfit: Outfit;
   large?: boolean;
 }) {
@@ -84,6 +89,7 @@ function ProductArt({
   if (removable.includes(item.id) && !large) return <CircleSlash className="remove-icon" />;
   return (
     <Actor
+      look={look}
       outfit={{ ...outfit, [item.slot]: item.id }}
       cropped={large && !actionSlots.includes(item.slot) ? undefined : item.slot}
       calm
@@ -108,6 +114,12 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   const doneButton = useRef<HTMLButtonElement>(null);
   const stop = useCallback(() => setMove(""), []);
   const outfit = getOutfit(childId);
+  const character = useCharacter(childId);
+  function productName(product: Product) {
+    return product.id === "sun" && character && character.outfit !== "star"
+      ? (starterShirt(character.outfit)?.[1] ?? product.name)
+      : product.name;
+  }
   const coins = childId ? getPaperPlanes() : 0;
   const closet = page === "My clothes";
   const collectibles = page === "Planes";
@@ -196,21 +208,22 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
             style={{ backgroundImage: "url(" + room + ")" }}
           >
             <span role="status" className="sr-only">
-              {item?.name}
+              {item && productName(item)}
               {canUndo ? ", no coins spent" : ""}
             </span>
             {item && "category" in item ? (
               <>
                 <div className="fitting-label">{item.name}</div>
                 <div className="showcase">
-                  <ProductArt item={item} outfit={outfit} large />
+                  <ProductArt look={character} item={item} outfit={outfit} large />
                 </div>
                 <p className="detail">{item.unlockCondition || item.description}</p>
               </>
             ) : (
               <>
                 <Actor
-                  key={playback}
+                  playback={playback}
+                  look={character}
                   outfit={preview}
                   calm={reduce}
                   move={move}
@@ -305,9 +318,9 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
                     onClick={() => tryOn(product)}
                   >
                     <span className="swatch" style={{ backgroundColor: color }}>
-                      <ProductArt item={product} outfit={outfit} />
+                      <ProductArt look={character} item={product} outfit={outfit} />
                     </span>
-                    <strong>{product.name}</strong>
+                    <strong>{productName(product)}</strong>
                     {current ? (
                       <small className="on">
                         <Check />
@@ -434,7 +447,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
             }}
           >
             <div className="confirm-art">
-              <ProductArt item={item} outfit={outfit} large />
+              <ProductArt look={character} item={item} outfit={outfit} large />
             </div>
             <DialogTitle>Buy {item.name}?</DialogTitle>
             <DialogDescription>

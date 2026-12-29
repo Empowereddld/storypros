@@ -1,3 +1,4 @@
+import type { CharacterLook } from "./character/profile";
 import { avatar, type Outfit } from "@/services/outfit";
 import { person } from "../boutique/paint";
 
@@ -10,6 +11,7 @@ export function drawAvatar(
   walk: number,
   face: number,
   back = false,
+  look?: CharacterLook,
 ) {
-  person(c, avatar(outfit), 0, 0, scale, t ? outfit.Moves : "", t, 0, walk, face, back);
+  person(c, avatar(outfit, look), 0, 0, scale, t ? outfit.Moves : "", t, 0, walk, face, back);
 }

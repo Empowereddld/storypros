@@ -1,3 +1,4 @@
+import { starterShirt, type StarterShirt } from "../village/character/shirts";
 import { FINAL_ITEM, byId, hairColours, skins, type Avatar } from "@/services/outfit";
 import { pens, pi, sin, cos } from "../village/pens";
 import { eyes, hairBack, hairTop, storyWings } from "./customArt";
@@ -18,6 +19,9 @@ import {
   hasHood,
 } from "./wardrobeArt";
 export { pens, pi, sin, cos };
+function topColour(id: string, starter?: StarterShirt) {
+  return (id === "sun" ? starterShirt(starter)?.[2] : undefined) ?? byId[id].color;
+}
 export function person(
   c: CanvasRenderingContext2D,
   save: Avatar,
@@ -35,11 +39,11 @@ export function person(
   const { Tops: top, Shoes: shoe, Hats: hat, Extras: extra } = save.equipped;
   if (!pose && !walk) clock = 0;
   const coat = top === "plum" || isFlight(top),
-    hair = hairColours[save.hair],
-    light = skins[save.skin],
+    hair = save.look?.hair ?? hairColours[save.hair],
+    light = save.look?.skin ?? skins[save.skin],
     skin = "#4b1e2790",
     shine = "#ffffff28",
-    shirt = byId[top].color,
+    shirt = topColour(top, save.look?.outfit),
     seam = top === "white" ? "#83778d60" : "#41184775";
   const story = save.build === 2,
     tall = save.build === 1;
@@ -243,7 +247,7 @@ export function person(
     end();
   }
   transform(0, 0, 0, 1, torso);
-  shirtFront(c, top, extra, back);
+  shirtFront(c, top, extra, back, save.look?.outfit);
   if (extra === FINAL_ITEM) {
     p("M-18 -26 Q0 -10 18 -26", null, "#b76720", 3);
     p("M-18 -27 Q0 -11 18 -27", null, "#ffe47b", 2);
@@ -301,10 +305,13 @@ export function person(
   c.restore();
 
   for (const i of [-1, 1]) {
+    if (save.look?.aids) oval(i * 38, 3, 6, 10, "#854fda");
     oval(i * 34, 5, 8, 10, skin);
     oval(i * 35, 5, 5, 6, light);
   }
-  if (back) {
+  if (back && save.style === 4) {
+    box(-33, -29, 66, 61, 27, light, skin, 2);
+  } else if (back) {
     // Face the doorway during the short walk into a building or a book.
     oval(0, -8, 37, 36, hair);
     box(-35, -25, 70, 52, 23, hair);
@@ -431,13 +438,19 @@ export function person(
 }
 
 // Reuse the outfit details on a standalone garment in the catalogue.
-function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, back: boolean) {
+export function shirtFront(
+  c: CanvasRenderingContext2D,
+  top: string,
+  extra: string,
+  back: boolean,
+  starter?: StarterShirt,
+) {
   const { p, oval, box, glint } = pens(c);
   if (isDress(top)) {
     dress(c, top);
     return;
   }
-  const shirt = byId[top].color;
+  const shirt = topColour(top, starter);
   const seam = top === "white" ? "#83778d60" : "#41184775";
   const coat = top === "plum";
   const satin = c.createLinearGradient(-21, 0, 21, 0);
@@ -467,7 +480,11 @@ function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, bac
       top === "white" ? "#e8e6ee" : "#fff9dfc9",
       top === "white" ? 1.5 : 3,
     );
-    if (top === "sun" || top === "star") {
+    if (top === "sun" && starter === "berry") {
+      p("M0 -5 Q-16 -15 -9 -21 Q-4 -25 0 -19 Q4 -25 9 -21 Q16 -15 0 -5Z", "#fff2df");
+    } else if (top === "sun" && starter === "ocean") {
+      for (const y of [-19, -12, -5]) box(-18, y, 36, 3, 1, "#a1f1ce");
+    } else if (top === "sun" || top === "star") {
       p(
         "M0 -23 L3 -17 L10 -16 L5 -11 L6 -5 L0 -8 L-6 -5 L-5 -11 L-10 -16 L-3 -17Z",
         "#fff7ca",
@@ -505,11 +522,11 @@ function shirtFront(c: CanvasRenderingContext2D, top: string, extra: string, bac
   }
 }
 
-export function showTop(c: CanvasRenderingContext2D, id: string) {
+export function showTop(c: CanvasRenderingContext2D, id: string, starter?: StarterShirt) {
   const { transform, end, p, grad } = pens(c);
   const { width, height } = c.canvas;
   const s = Math.min(width / 86, height / 63);
-  const color = byId[id].color;
+  const color = topColour(id, starter);
   const long = ["plum", "coral", "space"].includes(id) || longSleeves(id);
   const seam = "#3f235756";
   if (isDress(id)) {
@@ -553,7 +570,7 @@ export function showTop(c: CanvasRenderingContext2D, id: string) {
     end();
   }
   transform(0, 0, 0, 1, 1.26);
-  shirtFront(c, id, "bare", false);
+  shirtFront(c, id, "bare", false, starter);
   p("M-10 -31 Q0 -34 10 -31 Q0 -23 -10 -31Z", "#42255235");
   end();
   end();

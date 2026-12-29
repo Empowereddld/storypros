@@ -1,3 +1,4 @@
+import type { CharacterLook } from "./character/profile";
 import type { Outfit } from "@/services/outfit";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Armchair, BookOpen, Heart, Send, Store } from "lucide-react";
@@ -39,6 +40,7 @@ function Sign({ index, go }: { index: number; go: () => void }) {
 
 interface VillageProps {
   outfit: Outfit;
+  look?: CharacterLook;
   onVisit: (place: Place) => void;
   reduce: boolean;
   sound: boolean;
@@ -52,7 +54,7 @@ const moves: Record<string, [number, number]> = {
   ArrowRight: [0.083, 0],
 };
 
-export function StoryVillage({ onVisit, reduce, sound, paused, outfit }: VillageProps) {
+export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: VillageProps) {
   const tall = useMedia("(max-aspect-ratio:9/10)");
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<ReturnType<typeof mountVillage> | null>(null);
@@ -68,6 +70,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit }: Village
     if (!el || !ctx) return;
     const controls = mountVillage(el, ctx, {
       outfit,
+      character: look,
       tall,
       reduce,
       sound: () => live.current.sound,
@@ -80,7 +83,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit }: Village
       controls.destroy();
       api.current = null;
     };
-  }, [tall, reduce, outfit]);
+  }, [tall, reduce, outfit, look]);
   useEffect(() => {
     if (paused) api.current?.cancel();
   }, [paused]);

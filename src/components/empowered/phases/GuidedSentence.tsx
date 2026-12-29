@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Brain, ChevronRight, CircleCheck, Lightbulb, Undo2, X } from "lucide-react";
+import { CharacterReaction } from "@/components/empowered/village/character/CharacterReaction";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { SentenceFrame, StoryPhaseProps } from "@/types/story";
 import { AudioButton } from "../AudioButton";
@@ -225,6 +226,9 @@ export function GuidedSentence({
             ) : checking ? (
               <>
                 <h2 tabIndex={-1}>
+                  {storyId === PAPER_CUT && (
+                    <CharacterReaction moment="think" className="gs-thinker" />
+                  )}
                   <Brain /> Brain Check
                 </h2>
                 <div className="gs-prompt">

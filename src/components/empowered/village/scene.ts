@@ -1,4 +1,7 @@
 import type { Outfit } from "@/services/outfit";
+import { plan, type Route } from "./character/paths.js";
+import type { CharacterLook } from "./character/profile";
+import { mapCharacter } from "./character/mapCharacter";
 import { trail } from "../boutique/trails";
 import { drawAvatar } from "./avatar";
 import { playSound, stopSound } from "./sound";
@@ -201,11 +204,13 @@ interface Trip {
   ms: number;
   steps: number;
   path: ReturnType<typeof route>;
+  route3d?: Route;
   dest?: number;
   wave?: boolean;
 }
 interface Options {
   outfit: Outfit;
+  character?: CharacterLook;
   tall: boolean;
   reduce: boolean;
   sound: () => boolean;
@@ -216,16 +221,29 @@ interface Options {
 export function mountVillage(
   el: HTMLCanvasElement,
   c: CanvasRenderingContext2D,
-  { tall, reduce, sound, onTravel, onEnter, outfit }: Options,
+  { tall, reduce, sound, onTravel, onEnter, outfit, character }: Options,
 ) {
   let w = 0,
     h = 0,
     raf = 0,
     travel: Trip | null = null;
-  const base = tall ? [0.5, 0.956] : [0.5, 0.924];
+  // The Village has larger, tappable signs than the artwork. Start below
+  // the two bottom labels, clear of the character's head on narrow phones.
+  const home = character
+    ? plan(tall, [0.5, tall ? 0.932 : 0.864], [0.5, tall ? 0.932 : 0.864]).sample(0)
+    : undefined;
+  let position = home;
+  const model = character
+    ? mapCharacter(character, tall, () => {
+        if (!travel && w && h) paint();
+      })
+    : undefined;
+  const base = home ? [home.x, home.y] : tall ? [0.5, 0.956] : [0.5, 0.924];
   const limits = tall ? [0.243, 0.695, 0.95, 0.969] : [0.38, 0.605, 0.915, 0.934];
+  if (home) limits[2] = tall ? 0.927 : 0.855;
   let [x, y] = base;
   const scale = () => min((h * (tall ? 0.213 : 0.34)) / 195, w / (tall ? 348 : 211));
+  const scaleForPose = () => (position ? (h * position.height) / 195 : scale());
   function paint({
     stride = 0,
     look = 0,
@@ -240,13 +258,25 @@ export function mountVillage(
     if (travel?.dest != null) light(c, doors[+tall][travel.dest], w, h, door, travel.dest === 1);
     c.save();
     c.globalAlpha = alpha;
-    const k = scale() * lerp(1, tall ? 0.57 : 0.62, p);
+    const k = position ? scaleForPose() : scale() * lerp(1, tall ? 0.57 : 0.62, p);
     c.translate(x * w, y * h);
     if (travel && !travel.wave && !reduce && outfit.Trails !== "plain") {
       const [fromX, fromY] = travel.path.at(0);
       trail(c, outfit.Trails, 0, -k * 7, (fromX - x) * w, (fromY - y) * h, k * 0.82);
     }
-    drawAvatar(c, outfit, k, wave, stride, look, back);
+    if (
+      !position ||
+      !model?.paint(
+        c,
+        h,
+        position,
+        reduce || !travel ? 0 : (performance.now() - travel.began) / 1000,
+        wave,
+        outfit.Moves,
+      )
+    ) {
+      drawAvatar(c, outfit, k, wave || (position?.wave ? 0.38 : 0), stride, look, back, character);
+    }
     c.restore();
     if (veil > 0) {
       c.save();
@@ -262,11 +292,28 @@ export function mountVillage(
       raf = requestAnimationFrame(step);
       return;
     }
-    const { began, ms, path, steps, dest, wave } = travel;
+    const { began, ms, path, steps, dest, wave, route3d } = travel;
     const t = clamp((now - began) / ms),
       enter = dest != null;
     if (wave) paint({ wave: t });
-    else {
+    else if (route3d) {
+      // Finish the turn, wave once at the doorway, then open the destination.
+      const walkMs = enter ? ms - arrivalMs : ms;
+      const elapsed = now - began;
+      const pose = route3d.sample(route3d.duration * clamp(elapsed / walkMs));
+      const greeting = enter ? clamp((elapsed - walkMs) / arrivalMs) : 0;
+      const wave = ease(clamp(greeting * 3.5)) * ease(clamp((1 - greeting) * 3.5));
+      position = { ...pose, wave };
+      x = pose.x;
+      y = pose.y;
+      paint({
+        stride: sin(pose.phase) * pose.walk,
+        look: sin(pose.yaw),
+        back: cos(pose.yaw) < 0,
+        door: enter ? (elapsed - walkMs + 120) / 340 : 0,
+        veil: ease(clamp((greeting - 0.83) / 0.17)),
+      });
+    } else {
       const t0 = enter ? clamp(t / 0.883) : t;
       const p = t0 - (sin(2 * PI * t0) / (2 * PI)) * 0.41;
       const [prev] = path.at(p - 0.048),
@@ -290,6 +337,7 @@ export function mountVillage(
     }
     travel = null;
     if (enter) {
+      position = home;
       [x, y] = base;
       onTravel(false);
       onEnter(dest);
@@ -302,10 +350,16 @@ export function mountVillage(
     travel = null;
   }
   function cancel() {
-    if (travel?.dest == null) return;
+    if (!travel) return;
+    const entering = travel.dest != null;
     stop();
-    [x, y] = base;
-    onTravel(false);
+    if (entering) {
+      position = home;
+      [x, y] = base;
+      onTravel(false);
+    } else if (position) {
+      position = plan(tall, [x, y], [x, y]).sample(0);
+    }
     paint();
   }
   function walk(mx: number, my: number, wave = false) {
@@ -317,6 +371,7 @@ export function mountVillage(
       if (!wave) {
         x = nx;
         y = ny;
+        if (position) position = plan(tall, [x, y], [x, y]).sample(0);
       }
       paint();
       return;
@@ -329,8 +384,17 @@ export function mountVillage(
       w,
       h,
     );
+    const route3d = position && !wave ? plan(tall, [x, y], [nx, ny]) : undefined;
+    if (position && wave) position = plan(tall, [x, y], [x, y]).sample(0);
     travel = {
-      ms: wave ? 1130 : clamp(path.len / (scale() * 0.3), 310, 1100),
+      route3d,
+      ms: wave
+        ? position
+          ? 1600
+          : 1130
+        : route3d
+          ? clamp(route3d.duration * 880, 310, 1250)
+          : clamp(path.len / (scale() * 0.3), 310, 1100),
       began: performance.now(),
       steps: max(1, Math.round(path.len / (scale() * 73))),
       path,
@@ -338,11 +402,18 @@ export function mountVillage(
     };
     raf = requestAnimationFrame(step);
   }
+  const arrivalMs = 790;
   function enter(dest: number) {
     if (travel?.dest != null || !w) return;
     stop();
-    const ms = reduce ? 0 : lengths[+tall][dest];
-    if (sound()) playSound(dest === 1 ? "portal" : "door", ms * 0.000684);
+    const route3d = position && !reduce ? plan(tall, [x, y], dest) : undefined;
+    const ms = reduce
+      ? 0
+      : route3d
+        ? clamp(route3d.duration * 710, 950, 2550) + arrivalMs
+        : lengths[+tall][dest];
+    if (sound())
+      playSound(dest === 1 ? "portal" : "door", route3d ? (ms - arrivalMs) / 1000 : ms * 0.000684);
     if (!ms) {
       onEnter(dest);
       return;
@@ -350,6 +421,7 @@ export function mountVillage(
     const path = route([[x, y], ...routes[+tall][dest]], w, h);
     travel = {
       ms,
+      route3d,
       path,
       steps: clamp(Math.round(path.len / (scale() * 76)), 2, 4),
       began: performance.now(),
@@ -383,11 +455,12 @@ export function mountVillage(
       const r = el.getBoundingClientRect(),
         u = cx - r.x,
         v = cy - r.y,
-        s = scale();
+        s = scaleForPose();
       walk(u / w, v / h, Math.abs(u - w * x) < 50 * s && v > y * h - 202 * s && v < y * h + 10 * s);
     },
     destroy() {
       stop();
+      model?.dispose();
       ob.disconnect();
       window.removeEventListener("keydown", key);
     },

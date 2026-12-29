@@ -16,6 +16,7 @@ import { getStoryChoices, storyAction } from "@/services/continueStory";
 import { useChildProgressUpdates, useVillageSettings } from "./village/useVillageSettings";
 import { VillageOptions } from "./village/VillageOptions";
 import { playSound, stopSound } from "./village/sound";
+import { useDressedCharacter } from "./village/character/profile";
 import { PortalAvatar, WALK_MS } from "./portal/PortalAvatar";
 import { Gold, Rim } from "./portal/PortalArt";
 import { StoryDoor } from "./portal/StoryDoor";
@@ -38,6 +39,7 @@ export function LibraryScreen(props: LibraryScreenProps) {
 function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childId: string }) {
   useChildProgressUpdates();
   const settings = useVillageSettings();
+  const look = useDressedCharacter(childId);
   const { sound, toggleSound, reduce } = settings;
   const [open, setOpen] = useState(false);
   const [entering, setEntering] = useState<string | null>(null);
@@ -236,7 +238,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
                 (newest ? "New story available." : "")}
             </span>
           )}
-          <PortalAvatar outfit={getOutfit(childId)} walking={!!entering && !reduce} />
+          <PortalAvatar look={look} outfit={getOutfit(childId)} walking={!!entering && !reduce} />
         </section>
       </div>
     </main>

@@ -10,6 +10,7 @@ import {
   Volume2,
   X,
 } from "lucide-react";
+import { CharacterReaction } from "@/components/empowered/village/character/CharacterReaction";
 import { saveStoryClues } from "@/services/storyClues";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { ComprehensionQuestion } from "@/types/story";
@@ -248,6 +249,7 @@ export function PaperCutQuestion({
           <div className="qt-stage" data-step={focused ? stage : undefined}>
             {focused && (
               <div className="qt-reflection">
+                {checking && <CharacterReaction moment="think" className="qt-thinker" />}
                 <div className="qt-thought" tabIndex={-1} role="status">
                   <h3>
                     {checking ? (

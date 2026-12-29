@@ -1,12 +1,33 @@
 import type { Outfit } from "@/services/outfit";
 import { useLayoutEffect, useRef } from "react";
+import type { CharacterLook } from "../village/character/profile";
+import { mapCharacter } from "../village/character/mapCharacter";
 import { drawAvatar } from "../village/avatar";
 
 export const WALK_MS = 1020;
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
-export function PortalAvatar({ walking, outfit }: { walking: boolean; outfit: Outfit }) {
+interface PortalAvatarProps {
+  walking: boolean;
+  outfit: Outfit;
+  look?: CharacterLook;
+}
+
+export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const model = useRef<ReturnType<typeof mapCharacter> | null>(null);
+  const redraw = useRef<(() => void) | null>(null);
+  // Keep the same WebGL context from the still pose through the short
+  // entry animation. Reading never waits for the 3D module to load.
+  useLayoutEffect(() => {
+    if (!look) return;
+    const player = mapCharacter(look, false, () => redraw.current?.());
+    model.current = player;
+    return () => {
+      model.current = null;
+      player.dispose();
+    };
+  }, [look]);
   useLayoutEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
@@ -39,15 +60,21 @@ export function PortalAvatar({ walking, outfit }: { walking: boolean; outfit: Ou
       ctx.save();
       ctx.translate(w * 0.5, h * (feet - progress * (feet - 0.515)));
       ctx.globalAlpha = 1 - clamp((t - 0.65) / 0.17);
-      drawAvatar(
-        ctx,
-        outfit,
-        scale * (1 - progress * 0.4),
-        0,
-        Math.sin(progress * 6 * Math.PI),
-        0,
-        t > 0.045,
-      );
+      const size = scale * (1 - progress * 0.4);
+      const phase = progress * 6 * Math.PI;
+      const turn = clamp(t / 0.2);
+      const pose = {
+        x: 0.5,
+        y: feet - progress * (feet - 0.515),
+        height: (size * 194) / h,
+        yaw: Math.PI * turn * turn * (3 - 2 * turn),
+        phase,
+        walk: Math.min(clamp(t / 0.16), clamp((0.87 - t) / 0.14)),
+        wave: 0,
+      };
+      if (!model.current?.paint(ctx, h, pose, (t * WALK_MS) / 1000)) {
+        drawAvatar(ctx, outfit, size, 0, Math.sin(phase), 0, t > 0.045, look);
+      }
       ctx.restore();
       if (!walking) return;
       const glow = clamp((t - 0.47) / 0.36);
@@ -68,6 +95,10 @@ export function PortalAvatar({ walking, outfit }: { walking: boolean; outfit: Ou
       }
       if (t < 1) frame = requestAnimationFrame(paint);
     };
+    redraw.current = () => {
+      cancelAnimationFrame(frame);
+      paint(performance.now());
+    };
     const observer = new ResizeObserver(() => {
       const ratio = Math.min(devicePixelRatio, 2);
       w = canvas.clientWidth;
@@ -75,14 +106,14 @@ export function PortalAvatar({ walking, outfit }: { walking: boolean; outfit: Ou
       canvas.width = w * ratio;
       canvas.height = h * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      cancelAnimationFrame(frame);
-      paint(performance.now());
+      redraw.current?.();
     });
     observer.observe(canvas);
     return () => {
+      redraw.current = null;
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [walking, outfit]);
+  }, [walking, outfit, look]);
   return <canvas ref={ref} className="player" aria-hidden />;
 }

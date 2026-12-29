@@ -508,6 +508,10 @@
   gap: 13px;
   margin: 0 0 clamp(14px, 2.25cqw, 22px);
 }
+.paper-cut-order .ps-thinker {
+  flex: none;
+  width: clamp(44px, min(13cqw, 9dvh), 76px);
+}
 .paper-cut-order .ps-review {
   text-align: center;
 }

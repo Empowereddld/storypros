@@ -12,6 +12,7 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { CharacterReaction } from "@/components/empowered/village/character/CharacterReaction";
 import daria from "@/assets/daria-waving.webp";
 import { awardSequencing } from "@/services/coins";
 import { CoinPill, CoinReceipt } from "../../CoinRewards";
@@ -288,6 +289,7 @@ export function PaperCutOrder({
                     ) : (
                       <h3 className="ps-what">Which of these happened first?</h3>
                     )}
+                    {review && <CharacterReaction moment="think" className="ps-thinker" />}
                   </div>
                   {cue && (
                     <div className="ps-hint">

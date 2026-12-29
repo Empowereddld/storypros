@@ -249,6 +249,13 @@
   justify-content: center;
   text-wrap: balance;
 }
+.gs-thinker {
+  flex: none;
+  width: clamp(44px, min(14cqw, 9cqh), 76px);
+}
+.gs-work[data-panel] .gs-thinker[data-ready] + svg {
+  display: none;
+}
 .gs-work[data-panel] h2 svg {
   width: 1.35em;
   height: 1.35em;

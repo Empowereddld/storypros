@@ -170,6 +170,12 @@ def main():
             const saved = JSON.stringify([localStorage, sessionStorage]);
             return !saved.includes("sample workshop") && !saved.includes("Private Facebook group");
         }""")
+        def create_character():
+            for action in ("Create my character", "Fair rose", "Next", "Bright", "Next",
+                           "No hair", "Next", "Next", "Gold star", "Done", "Enter Story Village"):
+                page.get_by_role("button", name=action, exact=True).click()
+            expect(page.get_by_role("region", name="Story Village")).to_be_visible()
+        create_character()
         page.get_by_role("button", name="Settings", exact=True).click()
         expect(toggle_clues).to_have_attribute("aria-checked", "true")
         toggle_clues.click()
@@ -190,6 +196,7 @@ def main():
         page.get_by_role("button", name="Continue without sharing").click()
         expect(page).to_have_url(BASE + "/home")
         expect(page.get_by_role("heading", name="Hi, Alex!")).to_be_visible()
+        create_character()
         page.get_by_role("button", name="Settings", exact=True).click()
         expect(toggle_clues).to_have_attribute("aria-checked", "true")
         assert not writes, writes

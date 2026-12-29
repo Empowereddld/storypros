@@ -7,6 +7,8 @@ import {
   type Outfit,
   type Slot,
 } from "@/services/outfit";
+import { mapCharacter } from "../village/character/mapCharacter";
+import type { CharacterLook } from "../village/character/profile";
 import { person, showTop } from "./paint";
 import { drawAccessory } from "./accessoryArt";
 import { trail } from "./trails";
@@ -23,6 +25,8 @@ const sample: Record<string, number> = {
 
 type Props = {
   outfit: Outfit;
+  look?: CharacterLook;
+  playback?: number;
   calm?: boolean;
   move?: string;
   cropped?: Slot;
@@ -32,13 +36,41 @@ type Props = {
 
 // Static product pictures and the live fitting room share the same canvas art.
 // A tap on an action plays it once. The small item pictures stay still.
-export function Actor({ outfit, calm = false, move = "", cropped, stage, onRest }: Props) {
+export function Actor({
+  outfit,
+  look,
+  playback,
+  calm = false,
+  move = "",
+  cropped,
+  stage,
+  onRest,
+}: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const model = useRef<ReturnType<typeof mapCharacter> | null>(null);
+  const refresh = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    if (stage && look) {
+      const dressed = { ...look, equipped: outfit };
+      if (model.current) model.current.replace(dressed);
+      else model.current = mapCharacter(dressed, false, () => refresh.current());
+    } else {
+      model.current?.dispose();
+      model.current = null;
+    }
+  }, [outfit, stage, look]);
+  useLayoutEffect(
+    () => () => {
+      model.current?.dispose();
+      model.current = null;
+    },
+    [],
+  );
   useLayoutEffect(() => {
     const el = ref.current!;
     const ctx = el.getContext("2d");
     if (!ctx) return;
-    const player = avatar(outfit);
+    const player = avatar(outfit, look);
     const start = performance.now();
     let frame = 0;
     const draw = (now: number) => {
@@ -53,8 +85,31 @@ export function Actor({ outfit, calm = false, move = "", cropped, stage, onRest 
       // Align the feet to the centre of the gold pedestal in shop.webp.
       const k = Math.min(w / (outfit.Extras === FINAL_ITEM ? 215 : 161), h / (stage ? 287 : 234));
       const feet = h * (stage ? 0.796 : 0.95);
+      const renderCharacter = (x: number, phase = 0, yaw = 0) => {
+        if (!model.current) return false;
+        ctx.save();
+        ctx.translate(x, feet);
+        const painted = model.current.paint(
+          ctx,
+          h,
+          {
+            x: 0,
+            y: 0,
+            height: (k * 194) / h,
+            yaw,
+            phase,
+            wave: 0,
+            walk: !calm && move === TRAIL_DEMO && action.active ? 1 : 0,
+          },
+          calm ? 0 : elapsed / 1000,
+          t,
+          move,
+        );
+        ctx.restore();
+        return painted;
+      };
       if (cropped === "Tops") {
-        showTop(ctx, outfit.Tops);
+        showTop(ctx, outfit.Tops, look?.outfit);
       } else if (cropped === "Trails" && outfit.Trails !== "plain") {
         const span = Math.min(w * 0.73, h * 1.52);
         trail(ctx, outfit.Trails, (w + span) / 2, h / 2 + span * 0.14, -span, 0, span / 176, true);
@@ -77,19 +132,20 @@ export function Actor({ outfit, calm = false, move = "", cropped, stage, onRest 
         ctx.globalAlpha = calm ? 1 : Math.min(1, Math.abs(turn) * 4, (1 - t) * 10);
         trail(ctx, outfit.Trails, x, feet - k * 12, back, 0, Math.min(k * 1.3, extent / 102));
         ctx.globalAlpha = 1;
-        person(
-          ctx,
-          player,
-          x,
-          feet,
-          k,
-          "",
-          0,
-          calm ? 0 : now / 1000,
-          calm ? 0 : Math.sin(phase * 8) * Math.abs(turn),
-          calm ? 0 : -turn,
-        );
-      } else {
+        if (!renderCharacter(x, phase * 8, calm ? 0 : -turn * 1.36))
+          person(
+            ctx,
+            player,
+            x,
+            feet,
+            k,
+            "",
+            0,
+            calm ? 0 : now / 1000,
+            calm ? 0 : Math.sin(phase * 8) * Math.abs(turn),
+            calm ? 0 : -turn,
+          );
+      } else if (!renderCharacter(w / 2)) {
         person(ctx, player, w / 2, feet, k, action.active ? move : "", t, calm ? 0 : now / 1000);
       }
       if (action.active) frame = requestAnimationFrame(draw);
@@ -102,14 +158,16 @@ export function Actor({ outfit, calm = false, move = "", cropped, stage, onRest 
       cancelAnimationFrame(frame);
       draw(performance.now());
     };
+    refresh.current = resize;
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      refresh.current = () => {};
     };
-  }, [outfit, calm, move, cropped, stage, onRest]);
+  }, [outfit, look, playback, calm, move, cropped, stage, onRest]);
   return (
     <canvas
       ref={ref}

@@ -31,7 +31,7 @@ def main():
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
-            executable_path=shutil.which("chromium"), args=["--disable-background-networking"]
+            executable_path=shutil.which("chromium"), args=["--disable-background-networking", "--enable-unsafe-swiftshader"]
         )
         page = browser.new_page(
             viewport={"width": 1440, "height": 900}, service_workers="block"
@@ -46,7 +46,11 @@ def main():
         def home():
             page.goto(HOME, wait_until="domcontentloaded")
             expect(page.get_by_role("heading", name="Hi, Ava!")).to_be_visible()
-            page.wait_for_function("document.querySelector('canvas')?.width > 300")
+            page.wait_for_function("""() => {
+              const el=document.querySelector('.village-map canvas');
+              return el?.width>300 && el.getContext('2d').getImageData(0,0,el.width,el.height)
+                .data.some((v,i)=>i%4===3 && v>100);
+            }""")
 
         page.goto(HOME, wait_until="domcontentloaded")
         expect(page).to_have_url(BASE + "/login")
@@ -55,6 +59,11 @@ def main():
         page.evaluate("""() => {
           localStorage.setItem('storypros_workspace_session', JSON.stringify({role:'parent'}));
           localStorage.setItem('storypros_workspace_seeded_preview-workspace', 'true');
+          // Returning reader. The first visit is covered in character-journey.test.py.
+          localStorage.setItem('storypros_character_preview-workspace-child', JSON.stringify({
+            skin:'#bd7146',hair:'#21181c',style:'waves',face:'sunny',
+            outfit:'star',glasses:false,aids:false
+          }));
         }""")
         home()
         village = page.get_by_role("region", name="Story Village")

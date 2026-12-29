@@ -1,0 +1,664 @@
+.sp-creator {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 470px;
+  height: 100vh;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background:
+    radial-gradient(ellipse 75% 91% at 38% 68%, #fff8d8 0, transparent 61%),
+    linear-gradient(160deg, #ede5ff, #fbf5ff 48%, #ffe6dd 93%);
+  font-family: var(--font-sans);
+  color: #2e1c50;
+  line-height: 1.24;
+  text-align: center;
+  --cc-pad: clamp(16px, 3.4vw, 48px);
+}
+.sp-creator .sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+}
+.sp-creator .backdrop {
+  width: 100%;
+  height: 100%;
+}
+.sp-creator .trail {
+  position: absolute;
+  top: 16%;
+  left: -1%;
+  width: min(16%, 240px);
+  transform: rotate(-12deg);
+}
+.sp-creator .spark {
+  position: absolute;
+  filter: drop-shadow(0 2px 0 #fffc);
+  pointer-events: none;
+}
+.sp-creator img {
+  pointer-events: none;
+  user-select: none;
+}
+.sp-creator button {
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sp-creator button:focus-visible {
+  outline: 4px solid #5a1a9b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #ffe279;
+}
+.sp-creator button:active:not(:disabled) {
+  translate: 0 2px;
+}
+.sp-creator button[class^="cc-"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 740;
+  gap: 0.5em;
+}
+.sp-creator header {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  justify-items: center;
+  height: clamp(70px, 13dvh, 118px);
+  padding-inline: 4.5vw;
+}
+.sp-creator header img {
+  height: clamp(40px, 8.15dvh, 90px);
+}
+.sp-creator header .cc-circle {
+  justify-self: start;
+}
+.sp-creator.cc-studio header {
+  background: #ffffffde;
+  border-bottom: 2px solid #e6ddf5;
+}
+.sp-creator .cc-circle {
+  border-radius: 50%;
+  width: clamp(44px, 6.7dvh, 64px);
+  aspect-ratio: 1;
+  color: #6425b5;
+  background: white;
+  box-shadow:
+    0 3px #e2d5f5,
+    0 5px 12px #3010590e;
+  border: 1px solid #e5d9f7;
+}
+.sp-creator .cc-circle svg {
+  width: 50%;
+  height: 50%;
+  stroke-width: 2.6;
+}
+.sp-creator .cc-cancel {
+  justify-self: end;
+  color: #6526ae;
+  font-size: clamp(14px, 2.4dvh, 22px);
+  min-height: 44px;
+  min-width: 44px;
+}
+.sp-creator .cc-steps {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  align-items: center;
+  width: clamp(225px, 32vw, 420px);
+  font-size: clamp(18px, min(3vw, 3.2dvh), 32px);
+  letter-spacing: -0.03em;
+  color: #4c2385;
+  gap: 8px;
+}
+.sp-creator .cc-steps strong {
+  font-weight: 800;
+}
+.sp-creator .cc-steps span {
+  font-size: 0.77em;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #6c5387;
+}
+.sp-creator .cc-steps div {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 6px;
+}
+.sp-creator .cc-steps i {
+  flex: 1;
+  border-radius: 16px;
+  height: clamp(6px, 1.1dvh, 10px);
+  background: #e8dff7;
+}
+.sp-creator .cc-steps .cc-filled {
+  background: #8339d5;
+}
+.sp-creator .cc-body {
+  flex: 1;
+  margin: auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 45% 55%;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  width: min(91%, 1220px);
+  padding: 2.6dvh 0 4.6dvh;
+}
+.sp-creator .cc-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-self: end;
+  width: 98%;
+  min-width: 0;
+  gap: 2.75dvh;
+  padding: 4dvh var(--cc-pad);
+  background: white;
+  border: 2px solid #e9e0f7;
+  border-radius: clamp(24px, 3vw, 45px);
+  box-shadow:
+    0 5px #4f268e16,
+    0 16px 36px #45237812;
+}
+.sp-creator .cc-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(6px, 1.2vw, 16px);
+  max-width: 100%;
+  position: relative;
+}
+.sp-creator h1 {
+  font-size: clamp(21px, min(3.25vw, 4.8dvh), 42px);
+  font-weight: 810;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  overflow-wrap: anywhere;
+  outline: none;
+  text-wrap: balance;
+}
+.sp-creator p {
+  font-size: clamp(16px, min(2.1vw, 3dvh), 27px);
+  font-weight: 550;
+  color: #473361;
+}
+.sp-creator .cc-primary,
+.sp-creator .cc-change {
+  min-height: clamp(48px, 8dvh, 80px);
+  border-radius: 99px;
+  font-size: clamp(17px, min(2.15vw, 3.1dvh), 28px);
+  letter-spacing: -0.015em;
+  width: min(100%, 410px);
+}
+.sp-creator .cc-primary {
+  background: linear-gradient(#7631cc, #5a1eaa);
+  color: white;
+  box-shadow:
+    0 5px #43147b,
+    0 8px 13px #521f9d20;
+}
+.sp-creator .cc-primary svg {
+  width: 1.17em;
+  height: 1.17em;
+  color: #ffdc4b;
+  stroke-width: 2.7;
+}
+.sp-creator .cc-primary:disabled {
+  background: #ede6f5;
+  color: #736784;
+  box-shadow: 0 4px #d4c6e6;
+  cursor: default;
+}
+.sp-creator .cc-primary:disabled svg {
+  color: inherit;
+}
+.sp-creator .cc-change {
+  color: #6227a7;
+  border: 2px solid #e3d6f4;
+  min-height: clamp(44px, 6.6dvh, 74px);
+  font-size: clamp(16px, 2.4dvh, 24px);
+}
+.sp-creator .cc-hosts {
+  position: relative;
+  height: 97%;
+  min-height: 0;
+}
+.sp-creator .cc-hosts img {
+  width: 96%;
+  height: 100%;
+  object-position: 50% 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 9px #3d1b5124);
+}
+.sp-creator.cc-welcome h1 {
+  color: #5e21a6;
+  font-size: clamp(28px, min(4.48vw, 5.8dvh), 60px);
+}
+.sp-creator.cc-welcome p {
+  font-size: clamp(18px, min(2.35vw, 3.2dvh), 30px);
+}
+.sp-creator.cc-welcome .cc-card:before {
+  content: "";
+  position: absolute;
+  width: 4.6dvh;
+  aspect-ratio: 1;
+  left: 0;
+  top: 27%;
+  border-radius: 5px;
+  transform: translateX(-50%) rotate(45deg);
+  background: white;
+  box-shadow: -2px 2px #e9e0f7;
+}
+.sp-creator.cc-welcome .cc-primary,
+.sp-creator .cc-change {
+  width: min(100%, 465px);
+}
+.sp-creator.cc-welcome .cc-primary {
+  margin: 1dvh 0;
+}
+.sp-creator.cc-ready .cc-card {
+  gap: 1dvh;
+  padding-block: 2.6dvh;
+}
+.sp-creator.cc-ready h1 {
+  font-size: clamp(26px, min(4vw, 5.45dvh), 56px);
+}
+.sp-creator .cc-spot,
+.sp-creator .cc-halo {
+  position: relative;
+  border-radius: 50%;
+  background: linear-gradient(150deg, #fff7d9, #ffecaa 74%, #ffe59c);
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 7px #fff9;
+}
+.sp-creator .cc-spot {
+  height: min(35dvh, 32vw);
+  margin-block: 1dvh;
+}
+.sp-creator .cc-preview {
+  position: relative;
+  container-type: size;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 98%;
+}
+.sp-creator .cc-halo {
+  position: absolute;
+  width: min(89cqw, 85cqh);
+  z-index: -1;
+  background: linear-gradient(169deg, #ffec96, #ffe8b6 70%, #fff5cc);
+}
+.sp-creator .cc-guide {
+  position: absolute;
+  max-width: 88%;
+  height: 94%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 7px #44275f1f);
+}
+.sp-creator .cc-portrait {
+  position: absolute;
+  border-radius: 50%;
+  overflow: hidden;
+  width: min(89cqw, 85cqh);
+  aspect-ratio: 1;
+}
+.sp-creator .cc-figure {
+  position: absolute;
+  top: 0;
+  height: 94%;
+  width: 94%;
+  filter: drop-shadow(0 8px 4px #49226819);
+}
+.sp-creator .cc-podium {
+  position: absolute;
+  bottom: 0;
+  width: min(76cqw, 69cqh);
+  height: 13%;
+  border-radius: 50%;
+  background: linear-gradient(#fff, #f7f1ff);
+  box-shadow:
+    0 1.2dvh #ceb9ff,
+    0 1.85dvh #ad8bea,
+    0 2.65dvh 12px #46267726;
+  z-index: -1;
+}
+.sp-creator .cc-turn {
+  position: absolute;
+  left: 2%;
+  bottom: 21%;
+}
+.sp-creator .cc-right {
+  left: auto;
+  right: 2%;
+}
+.sp-creator .cc-choice {
+  position: absolute;
+  top: calc(50% + min(44.5cqw, 42.5cqh));
+  transform: translateY(-60%);
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: clamp(14px, 2.5dvh, 25px);
+  color: #432060;
+  background: white;
+  border: 2px solid #eadffc;
+  border-radius: 99px;
+  font-weight: 740;
+  padding: 0.34em 1.05em 0.34em 0.62em;
+  box-shadow: 0 4px #49257215;
+}
+.sp-creator .cc-choice svg {
+  background: #7032b3;
+  border-radius: 50%;
+  color: white;
+  width: 1.25em;
+  height: 1.25em;
+  padding: 0.18em;
+  stroke-width: 3;
+}
+.sp-creator .cc-options {
+  display: grid;
+  width: min(100%, 60dvh);
+  gap: clamp(10px, 1.4vw, 18px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sp-creator .cc-option {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 44px;
+  background: #fcfaff;
+  border: 2px solid #ddcfef;
+  border-radius: 22%;
+  box-shadow: 0 4px #ece7f6;
+  color: #431c76;
+}
+.sp-creator .cc-option[aria-pressed="true"] {
+  background: #f2eafa;
+  border-color: #7430b7;
+  box-shadow:
+    0 0 0 2px #7430b7,
+    0 6px #e3d3f8;
+}
+.sp-creator .cc-option img {
+  width: 96%;
+  object-fit: contain;
+  position: absolute;
+}
+.sp-creator .cc-option b {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -6px;
+  top: -7px;
+  background: #7032b3;
+  border-radius: 50%;
+  color: white;
+  box-shadow: 0 2px 5px #4c1e6a3d;
+  border: 2px solid white;
+  width: clamp(23px, 30%, 36px);
+  aspect-ratio: 1;
+}
+.sp-creator .cc-option b svg {
+  width: 73%;
+  height: 73%;
+  stroke-width: 3.7;
+}
+.sp-creator .cc-swatch {
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  border: 1px solid #552a303b;
+  box-shadow:
+    inset 0 3px #ffffff42,
+    inset 0 -5px #49341920,
+    0 2px 2px #451f7215;
+}
+.sp-creator.cc-hair .cc-options {
+  width: min(100%, 47dvh);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sp-creator:is(.cc-face, .cc-outfit) .cc-options {
+  width: min(100%, 38dvh);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sp-creator.cc-extras .cc-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 46dvh);
+}
+.sp-creator:is(.cc-extras, .cc-outfit) .cc-option {
+  flex-direction: column;
+  border-radius: 18px;
+  font-size: clamp(13px, min(1.7vw, 2.35dvh), 24px);
+  letter-spacing: -0.025em;
+  gap: 0.2em;
+}
+.sp-creator.cc-outfit .cc-option > svg {
+  width: 72%;
+  height: 62%;
+}
+.sp-creator.cc-extras .cc-option > svg {
+  width: 48%;
+  height: 48%;
+  color: #532f7f;
+}
+.sp-creator.cc-extras .cc-option:last-child > svg {
+  color: #128283;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .sp-creator {
+    min-height: 530px;
+  }
+  .sp-creator header {
+    height: clamp(60px, 9.9dvh, 105px);
+    padding-inline: 4vw;
+  }
+  .sp-creator header img {
+    height: clamp(34px, min(6dvh, 12.6vw), 68px);
+  }
+  .sp-creator .cc-circle {
+    width: clamp(44px, 5.2dvh, 54px);
+  }
+  .sp-creator.cc-studio header {
+    grid-template-columns: auto 1fr auto;
+    gap: 4vw;
+  }
+  .sp-creator .cc-steps {
+    width: min(100%, 420px);
+    font-size: clamp(15px, 4.35vw, 24px);
+    gap: 7px 4px;
+  }
+  .sp-creator .cc-cancel {
+    font-size: clamp(13px, 3.65vw, 22px);
+  }
+  .sp-creator .cc-body {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 1.3dvh 4vw 3.5dvh;
+    gap: 2dvh;
+  }
+  .sp-creator .cc-hosts {
+    width: 100%;
+    flex: 1;
+    height: auto;
+    overflow: hidden;
+  }
+  .sp-creator .cc-hosts img {
+    width: 100%;
+    object-position: 50% 77%;
+  }
+  .sp-creator .cc-card {
+    flex: none;
+    width: min(100%, 630px);
+    gap: 1.85dvh;
+    padding: 2.3dvh 4.6vw 2.6dvh;
+  }
+  .sp-creator h1 {
+    font-size: clamp(19px, min(5.8vw, 3.5dvh), 38px);
+  }
+  .sp-creator .cc-primary {
+    font-size: clamp(16px, min(2.35dvh, 4.8vw), 26px);
+    min-height: clamp(48px, 6.7dvh, 74px);
+  }
+  .sp-creator .cc-change {
+    font-size: clamp(16px, 2.08dvh, 23px);
+    min-height: clamp(44px, 5.8dvh, 66px);
+  }
+  .sp-creator .trail {
+    top: 12%;
+    width: 25%;
+  }
+  .sp-creator.cc-welcome .trail {
+    width: 17vw;
+    top: 12%;
+  }
+  .sp-creator.cc-welcome .cc-card:before {
+    display: none;
+  }
+  .sp-creator.cc-welcome h1 {
+    font-size: clamp(25px, min(7.85vw, 4.3dvh), 48px);
+  }
+  .sp-creator.cc-welcome p {
+    font-size: clamp(16px, min(2.55dvh, 4.8vw), 24px);
+  }
+  .sp-creator.cc-ready .cc-spot {
+    height: min(26dvh, 56vw);
+    margin-block: 0.5dvh;
+  }
+  .sp-creator.cc-ready .cc-hosts img {
+    height: 133%;
+    object-position: 50% top;
+  }
+  .sp-creator.cc-ready .cc-hosts {
+    margin-bottom: -2.5dvh;
+  }
+  .sp-creator .cc-preview {
+    flex: 1;
+    height: auto;
+    min-height: 150px;
+  }
+  .sp-creator .cc-podium {
+    width: min(60%, 31dvh);
+    box-shadow:
+      0 0.9dvh #ceb9ff,
+      0 1.4dvh #ad8bea,
+      0 2dvh 10px #46267726;
+  }
+  .sp-creator .cc-options {
+    width: min(100%, 46dvh);
+  }
+  .sp-creator.cc-hair .cc-options {
+    width: min(100%, 35dvh);
+  }
+  .sp-creator:is(.cc-face, .cc-outfit) .cc-options {
+    width: min(100%, 31dvh);
+  }
+  .sp-creator:is(.cc-outfit, .cc-extras) .cc-option {
+    font-size: clamp(13px, min(4vw, 2.15dvh), 21px);
+  }
+  .sp-creator.cc-extras p {
+    font-size: clamp(15px, min(4.2vw, 2.2dvh), 23px);
+  }
+}
+@media (max-height: 670px) and (orientation: portrait) {
+  .sp-creator .cc-card {
+    gap: 1.4dvh;
+    padding-block: 1.6dvh 2.2dvh;
+  }
+  .sp-creator.cc-ready .cc-card {
+    padding-block: 1.8dvh;
+  }
+  .sp-creator.cc-ready .cc-spot {
+    height: 23dvh;
+  }
+  .sp-creator .cc-choice {
+    font-size: 14px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .sp-creator {
+    min-height: 320px;
+  }
+  .sp-creator header {
+    height: 54px;
+  }
+  .sp-creator .cc-body {
+    padding-block: 1.5dvh 3.2dvh;
+  }
+  .sp-creator.cc-ready .cc-body {
+    padding-block: 0;
+  }
+  .sp-creator .cc-card,
+  .sp-creator.cc-ready .cc-card {
+    gap: 1.3dvh;
+    padding-block: 2dvh;
+  }
+  .sp-creator.cc-ready .cc-spot {
+    height: 24dvh;
+  }
+  .sp-creator .cc-primary,
+  .sp-creator .cc-change {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .sp-creator .cc-options {
+    gap: 8px;
+  }
+  .sp-creator .cc-steps {
+    gap: 4px;
+  }
+  .sp-creator .cc-heading h1 {
+    font-size: 20px;
+  }
+}
+.sp-creator .cc-grown {
+  justify-self: start;
+  gap: 6px;
+  padding: 6px 12px;
+  border-color: #e1d3fa;
+  color: #583386;
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.sp-creator .cc-grown svg {
+  width: 25px;
+  height: 25px;
+}
+.sp-creator .cc-grown small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 580;
+  margin-top: 2px;
+}
+@media (max-width: 550px) {
+  .sp-creator .cc-grown {
+    font-size: clamp(10px, 2.85vw, 12px);
+    padding: 4px 5px;
+  }
+  .sp-creator .cc-grown svg {
+    display: none;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .sp-creator.cc-ready .cc-card {
+    gap: 2px;
+    padding-block: 4px;
+  }
+  .sp-creator.cc-ready .cc-spot {
+    height: 21dvh;
+  }
+}
