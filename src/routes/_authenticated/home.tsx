@@ -1,9 +1,12 @@
-import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
+import { RoomLoading } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { HomeDashboardScreen } from "@/components/empowered/HomeDashboardScreen";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  pendingComponent: RoomLoading,
+  pendingMs: 220,
+  pendingMinMs: 0,
   validateSearch: (search: Record<string, unknown>): { view?: "dashboard" } =>
     search.view === "dashboard" ? { view: "dashboard" } : {},
   head: () => ({
@@ -38,7 +41,7 @@ function HomePage() {
       onNavigate={(dest, storyId) => {
         switch (dest) {
           case "story":
-            if (storyId) enterRoom(() => navigate({ to: "/story/$storyId", params: { storyId } }));
+            if (storyId) navigate({ to: "/story/$storyId", params: { storyId } });
             break;
           case "map":
             navigate({ to: "/map" });
@@ -50,19 +53,19 @@ function HomePage() {
             navigate({ to: "/settings" });
             break;
           case "shop":
-            enterRoom(() => navigate({ to: "/shop" }));
+            navigate({ to: "/shop" });
             break;
           case "dashboard":
-            enterRoom(() => navigate({ to: "/home", search: { view: "dashboard" } }));
+            navigate({ to: "/home", search: { view: "dashboard" } });
             break;
           case "feedback":
             navigate({ to: "/review" });
             break;
           case "library":
-            enterRoom(() => navigate({ to: "/library" }));
+            navigate({ to: "/library" });
             break;
           case "home":
-            enterRoom(() => navigate({ to: "/home", search: {} }));
+            navigate({ to: "/home", search: {} });
             break;
         }
       }}

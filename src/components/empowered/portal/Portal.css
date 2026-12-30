@@ -210,6 +210,7 @@
   min-width: 0;
   container-type: size;
   isolation: isolate;
+  background: radial-gradient(ellipse at 50% 32%, #57318b, #1d1342 72%);
 }
 .story-portal .ceiling,
 .story-portal .player {
@@ -222,7 +223,7 @@
 .story-portal .ceiling {
   z-index: -1;
 }
-.story-portal .portrait {
+.story-portal .ceiling[hidden] {
   display: none;
 }
 .story-portal .door {
@@ -394,12 +395,6 @@
   }
 }
 @container (max-aspect-ratio: 59/50) {
-  .story-portal .wide {
-    display: none;
-  }
-  .story-portal .portrait {
-    display: block;
-  }
   .story-portal .mainDoor {
     --width: min(74cqw, 53cqh);
     --height: min(45.5cqh, 93cqw);

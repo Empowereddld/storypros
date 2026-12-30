@@ -28,6 +28,7 @@ import {
 import { GrownUpsButton } from "./GrownUpsButton";
 import { useLongPressSpeak } from "./SpeakButton";
 import { RoomLoading } from "./village/RoomLoading";
+import { useWarmRooms } from "./village/roomArt";
 import { useRoomEntrance } from "./village/useRoomEntrance";
 import { StoryVillage, type Place } from "./village/StoryVillage";
 import { ReadingDashboard } from "./village/ReadingDashboard";
@@ -104,6 +105,7 @@ export function HomeDashboardScreen({
   const dressed = useDressedCharacter(childId);
   const [editorFor, setEditorFor] = useState<string | null>(null);
   const create = !!childId && ((!dashboard && !character) || editorFor === childId);
+  useWarmRooms(childId, !create);
   const firstName = childName.trim().split(/\s+/)[0] || "Story Pro";
   const [panel, setPanel] = useState<Panel | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -396,7 +398,7 @@ function VillageFrame({
   return (
     <>
       <RoomLoading reduce={reduce} ready={ready} />
-      <div ref={root} inert={!ready} className="contents">
+      <div ref={root} data-village-frame="" inert={!ready} className="contents">
         {children(onPaint)}
       </div>
     </>

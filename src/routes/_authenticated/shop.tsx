@@ -1,8 +1,11 @@
-import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
+import { RoomLoading } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CollectibleShopScreen } from "@/components/empowered/CollectibleShopScreen";
 
 export const Route = createFileRoute("/_authenticated/shop")({
+  pendingComponent: RoomLoading,
+  pendingMs: 220,
+  pendingMinMs: 0,
   head: () => ({
     meta: [
       { title: "Village Shop | Story Pros" },
@@ -26,5 +29,5 @@ export const Route = createFileRoute("/_authenticated/shop")({
 
 function ShopPage() {
   const navigate = useNavigate();
-  return <CollectibleShopScreen onClose={() => enterRoom(() => navigate({ to: "/home" }))} />;
+  return <CollectibleShopScreen onClose={() => navigate({ to: "/home" })} />;
 }

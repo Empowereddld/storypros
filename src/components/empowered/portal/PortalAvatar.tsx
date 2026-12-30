@@ -105,6 +105,12 @@ export function PortalAvatar({ walking, outfit, look, onPaint }: PortalAvatarPro
     };
     const resize = () => {
       const ratio = Math.min(devicePixelRatio, 2);
+      if (
+        w === canvas.clientWidth &&
+        h === canvas.clientHeight &&
+        canvas.width === Math.floor(w * ratio)
+      )
+        return;
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       canvas.width = w * ratio;

@@ -24,8 +24,7 @@ import { PortalAvatar, WALK_MS } from "./portal/PortalAvatar";
 import { Gold, Rim } from "./portal/PortalArt";
 import { StoryDoor } from "./portal/StoryDoor";
 import { useStorySwipe } from "./portal/useStorySwipe";
-import hall from "./portal/hall.webp";
-import portrait from "./portal/hall-portrait.webp";
+import { hallImage } from "./village/roomArt";
 import "./portal/Portal.css";
 
 interface LibraryScreenProps {
@@ -46,6 +45,12 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   const settings = useVillageSettings();
   const look = useDressedCharacter(childId);
   const { sound, toggleSound, reduce } = settings;
+  const [ceiling, setCeiling] = useState(hallImage);
+  useLayoutEffect(() => {
+    const resize = () => setCeiling(hallImage());
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
   const [open, setOpen] = useState(false);
   const [entering, setEntering] = useState<string | null>(null);
   const [selection, select] = useState<{ id: string; step: number }>();
@@ -67,6 +72,14 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   const only = total <= 1;
   const ready = entrance.ready && !entering && !open;
   const selected = choices.find((item) => item.story.id === selection?.id) ?? current;
+  const selectedId = selected?.story.id;
+  useEffect(() => {
+    if (!entrance.ready || !selectedId) return;
+    // Prepare the reader code only. Never start a reading session or touch a checkpoint here.
+    void router
+      .preloadRoute({ to: "/story/$storyId", params: { storyId: selectedId } })
+      .catch(() => {});
+  }, [entrance.ready, router, selectedId]);
   const index = selected ? choices.indexOf(selected) : 0;
   const at = (delta: number) => choices[(((index + delta) % total) + total) % total];
   function turn(direction: number) {
@@ -126,10 +139,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
     if (!ready) return;
     if (sound) playSound("portal", reduce ? 0 : 0.49);
     if (reduce) onStart(id);
-    else {
-      void router.preloadRoute({ to: "/story/$storyId", params: { storyId: id } }).catch(() => {});
-      setEntering(id);
-    }
+    else setEntering(id);
   }
   const content = (
     <main
@@ -190,8 +200,18 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
           ref={stage}
           {...swipe}
         >
-          <img className="ceiling wide" alt="" draggable="false" src={hall} />
-          <img className="ceiling portrait" alt="" draggable="false" src={portrait} />
+          <img
+            className="ceiling"
+            alt=""
+            draggable="false"
+            src={ceiling}
+            key={ceiling}
+            onError={(event) => {
+              event.currentTarget.hidden = true;
+            }}
+            data-room-art=""
+            fetchPriority="high"
+          />
           {!only && (
             <button
               className="change prev"

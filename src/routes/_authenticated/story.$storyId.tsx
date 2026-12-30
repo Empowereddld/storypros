@@ -1,4 +1,4 @@
-import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
+import { RoomLoading } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { StoryEngine } from "@/components/empowered/phases";
@@ -8,6 +8,9 @@ import { canAccessStory } from "@/services/subscription";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/story/$storyId")({
+  pendingComponent: RoomLoading,
+  pendingMs: 220,
+  pendingMinMs: 0,
   head: ({ params }) => {
     const story = getStory(params.storyId);
     const title = `${story?.title ?? "Story"} | Story Pros`;
@@ -41,7 +44,7 @@ function StoryPage() {
     return <RedirectOnce to="/paywall" search={{ storyId }} />;
   }
 
-  const finish = () => enterRoom(() => navigate({ to: "/library", replace: true }));
+  const finish = () => navigate({ to: "/library", replace: true });
 
   return (
     <StoryErrorBoundary onReset={finish} context="story-engine">

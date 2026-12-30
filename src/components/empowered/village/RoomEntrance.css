@@ -3,31 +3,42 @@
   inset: 0;
   z-index: 120;
   display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse at center, #fff 0%, #f5efff 62%, #ede3ff 100%);
-}
-.room-loading[aria-hidden="true"] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: radial-gradient(ellipse at center, #49257b, #28164d 70%);
+  color: #fff;
+  font:
+    650 clamp(16px, 2.4vmin, 22px) var(--font-sans),
+    sans-serif;
 }
 .room-loading svg {
-  width: clamp(72px, 12vmin, 112px);
+  --primary: #d4baff;
+  --secondary: #ffdf60;
+  --secondary-deep: #ffbf31;
+  width: clamp(78px, 12vmin, 112px);
   height: auto;
-  filter: drop-shadow(0 6px 8px #55249814);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .room-loading:not(.still)[aria-hidden="true"] {
-    transition:
-      opacity 160ms ease-out,
-      visibility 0s 160ms;
+  .room-loading:not(.still) svg {
+    animation: room-breathe 1.6s ease-in-out infinite;
   }
-  .room-loading[data-room-loading]:not(.still) svg {
-    animation: room-breathe 1.6s ease-in-out 0.25s infinite;
+  /* Settle into the new room without covering it or fading through white. */
+  :is(.story-portal, .village-shop):not(.calm, [inert]),
+  [data-village-frame]:not([inert]) > .story-village:not(.reduced) {
+    animation: room-arrive 180ms ease-out;
+  }
+}
+@keyframes room-arrive {
+  from {
+    filter: brightness(0.87);
+  }
+  to {
+    filter: brightness(1);
   }
 }
 @keyframes room-breathe {
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
   }
 }

@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { BookOpen } from "lucide-react";
 import { resolveStoryImage } from "@/services/storyImages";
 import { storyAction, type ContinueInfo } from "@/services/continueStory";
@@ -28,6 +28,7 @@ interface DoorProps {
 export function StoryDoor({ choice, offset, only, fresh, onChoose }: DoorProps) {
   const { story, status } = choice;
   const cover = resolveStoryImage(story.id, story.slides[0]?.image);
+  const [unavailable, setUnavailable] = useState<string>();
   const main = offset === 0;
   const side = Math.abs(offset) === 1;
   const title = story.title.replaceAll("'", "’");
@@ -53,10 +54,13 @@ export function StoryDoor({ choice, offset, only, fresh, onChoose }: DoorProps) 
     >
       <span className="entrance">
         <span className="view">
-          {cover ? (
+          {cover && cover !== unavailable ? (
             <img
+              data-room-art={main ? "" : undefined}
+              fetchPriority={main ? "high" : "low"}
               draggable="false"
               src={cover}
+              onError={() => setUnavailable(cover)}
               alt=""
               style={{ objectPosition: (focalPoint[story.id] ?? 50) + "% center" }}
             />

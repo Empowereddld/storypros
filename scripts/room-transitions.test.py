@@ -10,8 +10,17 @@ expect.set_options(timeout=25_000)
 
 
 def check(browser, width, height, door, path, back, x, y):
-    errors, held = [], []
+    errors, held, pictures = [], [], []
     page = browser.new_page(viewport=dict(width=width, height=height), service_workers="block")
+    page.add_init_script("""(() => {
+      window.roomContexts = new Set();
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+        const result = get.call(this, type, ...args);
+        if (type === "webgl2" && result) roomContexts.add(result);
+        return result;
+      };
+    })()""")
     page.on("pageerror", lambda error: errors.append(str(error)))
 
     def local_only(route):
@@ -19,6 +28,8 @@ def check(browser, width, height, door, path, back, x, y):
         url = urlsplit(req.url).path
         if req.method != "GET" or not req.url.startswith(BASE + "/") or url.startswith(("/api/", "/_server")):
             return route.abort()
+        if req.resource_type == "image":
+            pictures.append(url.rsplit("/", 1)[-1])
         if not held and req.resource_type == "image" and url.endswith(("/village.webp", "/village-portrait.webp")):
             held.append(route)  # Delay only the actual painting, never its JS import.
             return
@@ -54,6 +65,11 @@ def check(browser, width, height, door, path, back, x, y):
         !!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('[data-room-loading]');
     }"""), "Exposed a partially loaded village"
     held[0].continue_()
+    page.wait_for_function("() => !document.querySelector('[data-room-loading]')")
+    hall = "hall-portrait.webp" if width < height else "hall.webp"
+    assert {hall, "shop.webp", "slide-01.webp"} <= set(pictures), pictures
+    assert len({img for img in pictures if img.startswith("hall")}) == 1
+    count = page.evaluate("roomContexts.size")
     village = page.get_by_role("region", name="Story Village")
     village.get_by_role("button", name=door, exact=True).click()
     expect(page).to_have_url(BASE + path)
@@ -69,9 +85,65 @@ def check(browser, width, height, door, path, back, x, y):
     assert page.evaluate("""()=> document.querySelector('.village-map .painting').naturalWidth > 0
       && opaque(document.querySelector('.village-map canvas'), .5, .94)
       && !document.querySelector('[data-room-loading]')"""), "Incomplete village on return"
+    assert page.evaluate("roomContexts.size") == count, "A room recreated the avatar renderer"
     assert not errors, errors
     page.close()
     print("PASS  Delayed painting, door handoff and return", door, width, height)
+
+
+def slow_portal(browser):
+    # Withhold the route module, then a different book. The route gets feedback,
+    # but a secondary illustration must never delay the main book or back button.
+    module, hidden, errors = [], [], []
+    page = browser.new_page(viewport=dict(width=390, height=844), reduced_motion="reduce",
+                            service_workers="block")
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def local_only(route):
+        req = route.request
+        url = urlsplit(req.url).path
+        if req.method != "GET" or not req.url.startswith(BASE + "/") or url.startswith(("/api/", "/_server")):
+            return route.abort()
+        if url.endswith("/LibraryScreen.tsx") and not module:
+            module.append(route)
+            return
+        if req.resource_type == "image" and "dan-joins-the-game/slide-01" in url and not hidden:
+            hidden.append(route)
+            return
+        route.continue_()
+
+    page.route("**/*", local_only)
+    page.goto(BASE + "/login", wait_until="domcontentloaded")
+    page.evaluate("""() => {
+      const childId = 'preview-workspace-child';
+      localStorage.storypros_workspace_session = JSON.stringify({role:'parent'});
+      localStorage['storypros_workspace_seeded_preview-workspace'] = 'true';
+      localStorage.storypros_subscriptions = JSON.stringify({children:{[childId]:{childId,tier:'premium'}}});
+      localStorage.storypros_village_sound = 'false';
+    }""")
+    page.goto(BASE + "/home?view=dashboard", wait_until="domcontentloaded")
+    portal = page.get_by_role("button", name="Story Portal", exact=True)
+    if not portal.is_visible():
+        page.get_by_role("button", name="Menu", exact=True).click()
+    portal.filter(visible=True).first.click()
+    expect(page).to_have_url(BASE + "/library")
+    loading = page.locator("[data-room-loading]")
+    expect(loading).to_have_text("Loading Story Pros…")
+    expect(loading.locator("svg")).to_have_css("animation-name", "none")
+    assert module
+    module[0].continue_()
+    main = page.locator(".story-portal:not([inert]) .mainDoor")
+    expect(main).to_be_enabled()
+    expect(loading).to_have_count(0)
+    assert hidden, "Secondary image was not delayed"
+    hidden[0].abort()
+    main.click()
+    expect(page.locator("[data-read-along]")).to_be_visible()
+    page.get_by_role("button", name="Quit story", exact=True).click()
+    expect(main).to_be_enabled()
+    assert not errors, errors
+    page.close()
+    print("PASS  Delayed portal, failed secondary cover, reduced motion and reader round trip")
 
 
 if __name__ == "__main__":
@@ -80,4 +152,5 @@ if __name__ == "__main__":
                                      args=["--enable-unsafe-swiftshader"])
         check(browser, 390, 844, "Story Portal", "/library", "Back to Village", .5, .272)
         check(browser, 1024, 768, "Shop", "/shop", "Village", .228, .378)
+        slow_portal(browser)
         browser.close()

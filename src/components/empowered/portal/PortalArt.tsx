@@ -282,10 +282,10 @@ export function Rim() {
         <filter
           id="portal-lightEdge"
           colorInterpolationFilters="sRGB"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
+          x="22%"
+          y="55%"
+          width="56%"
+          height="45%"
         >
           <feComponentTransfer in="SourceAlpha" result="body">
             <feFuncA type="linear" slope="6" intercept="-3.6" />

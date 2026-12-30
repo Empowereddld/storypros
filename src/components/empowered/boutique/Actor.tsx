@@ -166,7 +166,14 @@ export function Actor({
     };
     refresh.current = resize;
     resize();
-    const observer = new ResizeObserver(resize);
+    const observer = new ResizeObserver(() => {
+      const ratio = Math.min(2.5, window.devicePixelRatio || 1);
+      if (
+        el.width !== Math.round(el.clientWidth * ratio) ||
+        el.height !== Math.round(el.clientHeight * ratio)
+      )
+        resize();
+    });
     observer.observe(el);
     return () => {
       cancelAnimationFrame(frame);

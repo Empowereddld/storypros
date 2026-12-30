@@ -1,8 +1,11 @@
-import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
+import { RoomLoading } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LibraryScreen } from "@/components/empowered/LibraryScreen";
 
 export const Route = createFileRoute("/_authenticated/library")({
+  pendingComponent: RoomLoading,
+  pendingMs: 220,
+  pendingMinMs: 0,
   head: () => {
     const title = "Story Portal | Story Pros";
     const description = "Choose a story with Dan, Daria, and their friends.";
@@ -24,10 +27,8 @@ function LibraryPage() {
   const navigate = useNavigate();
   return (
     <LibraryScreen
-      onBack={() => enterRoom(() => navigate({ to: "/home" }))}
-      onStart={(storyId) =>
-        enterRoom(() => navigate({ to: "/story/$storyId", params: { storyId } }))
-      }
+      onBack={() => navigate({ to: "/home" })}
+      onStart={(storyId) => navigate({ to: "/story/$storyId", params: { storyId } })}
     />
   );
 }

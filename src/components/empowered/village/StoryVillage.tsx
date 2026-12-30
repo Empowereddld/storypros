@@ -5,10 +5,6 @@ import { Armchair, BookOpen, Heart, Send, Store } from "lucide-react";
 import { useLongPressSpeak } from "../SpeakButton";
 import { useMedia } from "./useMedia";
 import { mountVillage } from "./scene";
-import { useRouter } from "@tanstack/react-router";
-import shop from "../boutique/shop.webp";
-import hall from "../portal/hall.webp";
-import hallPortrait from "../portal/hall-portrait.webp";
 import wide from "./village.webp";
 import portrait from "./village-portrait.webp";
 
@@ -68,7 +64,6 @@ export function StoryVillage({
   outfit,
   look,
 }: VillageProps) {
-  const router = useRouter();
   const tall = useMedia("(max-aspect-ratio:9/10)");
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<ReturnType<typeof mountVillage> | null>(null);
@@ -112,6 +107,7 @@ export function StoryVillage({
       <div className={"scene mapscene" + (walking ? " travelling" : "")} aria-busy={walking}>
         <img
           className="painting"
+          data-room-art=""
           draggable={false}
           alt=""
           src={tall ? portrait : wide}
@@ -137,20 +133,6 @@ export function StoryVillage({
             key={index}
             index={index}
             go={() => {
-              // Use the walk to warm just the chosen room, without changing pages.
-              if (!reduce && (index === 0 || index === 1)) {
-                const image = new Image();
-                image.src =
-                  index === 0
-                    ? shop
-                    : window.matchMedia("(max-aspect-ratio: 59/50)").matches
-                      ? hallPortrait
-                      : hall;
-                void image.decode?.().catch(() => {});
-                void router
-                  .preloadRoute({ to: index === 0 ? "/shop" : "/library" })
-                  .catch(() => {});
-              }
               if (api.current) api.current.enter(index);
               else onVisit(buildings[index].label);
             }}
