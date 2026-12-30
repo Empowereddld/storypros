@@ -1,3 +1,4 @@
+import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LibraryScreen } from "@/components/empowered/LibraryScreen";
 
@@ -23,8 +24,10 @@ function LibraryPage() {
   const navigate = useNavigate();
   return (
     <LibraryScreen
-      onBack={() => navigate({ to: "/home" })}
-      onStart={(storyId) => navigate({ to: "/story/$storyId", params: { storyId } })}
+      onBack={() => enterRoom(() => navigate({ to: "/home" }))}
+      onStart={(storyId) =>
+        enterRoom(() => navigate({ to: "/story/$storyId", params: { storyId } }))
+      }
     />
   );
 }

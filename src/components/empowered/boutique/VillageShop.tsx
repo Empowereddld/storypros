@@ -38,6 +38,8 @@ import { getPaperPlanes } from "@/services/progress";
 import { getOutfit, isOwned } from "@/services/shop";
 import { useChildProgressUpdates, useVillageSettings } from "../village/useVillageSettings";
 import { useCharacter } from "../village/character/profile";
+import { RoomLoading } from "../village/RoomLoading";
+import { useRoomEntrance } from "../village/useRoomEntrance";
 import { Actor } from "./Actor";
 import { ProductVisual } from "./ProductVisual";
 import room from "./shop.webp";
@@ -100,6 +102,7 @@ function ProductArt({
 export function VillageShop({ childId, onClose }: { childId: string; onClose: () => void }) {
   useChildProgressUpdates();
   const { reduce } = useVillageSettings();
+  const entrance = useRoomEntrance<HTMLElement>(true, room);
   const [page, setPage] = useState<Page>("Shop");
   const [section, setSection] = useState(sections[0]);
   const [sheet, setSheet] = useState(0);
@@ -185,8 +188,12 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
     }
   }
 
-  return (
-    <main className={"village-shop" + (reduce ? " calm" : "")}>
+  const content = (
+    <main
+      ref={entrance.root}
+      inert={!entrance.ready}
+      className={"village-shop" + (reduce ? " calm" : "")}
+    >
       <div className="shop-wrap">
         <header className="shop-header">
           <button className="back" onClick={onClose} disabled={pending}>
@@ -222,6 +229,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
             ) : (
               <>
                 <Actor
+                  onPaint={entrance.onPaint}
                   playback={playback}
                   look={character}
                   outfit={preview}
@@ -477,5 +485,11 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
         </Dialog>
       )}
     </main>
+  );
+  return (
+    <>
+      <RoomLoading reduce={reduce} ready={entrance.ready} />
+      {content}
+    </>
   );
 }

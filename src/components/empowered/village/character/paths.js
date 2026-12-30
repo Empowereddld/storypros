@@ -18,7 +18,7 @@ const between = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
 
 // Shared nodes let a journey between two doors follow the shortest garden
 // path, with no walk to the bottom of the square and back up the same road.
-function waypoints(portrait, from, to, original) {
+function waypoints(portrait, from, to) {
   const square = portrait ? [0.5, 0.855] : [0.5, 0.864];
   const hub = portrait ? [0.496, 0.757] : [0.5, 0.762];
   const lane = [
@@ -86,16 +86,6 @@ function waypoints(portrait, from, to, original) {
   function path(i) {
     if (i === -1) return [hub, square];
     const d = places[i];
-    // Stop just beside the steps. The door and the child's face both stay visible.
-    if (!original) {
-      if (i === 3) return [hub, ...roads[i].slice(0, -1), portrait ? [0.345, 0.708] : [0.24, 0.78]];
-      if (i === 4)
-        return [hub, ...roads[i].slice(0, -1), portrait ? [0.641, 0.712] : [0.761, 0.775]];
-      if (i === 0)
-        return [hub, ...roads[i].slice(0, -1), portrait ? [0.242, 0.505] : [0.176, 0.403]];
-      if (i === 2)
-        return [hub, ...roads[i].slice(0, -1), portrait ? [0.72, 0.513] : [0.756, 0.406]];
-    }
     return [hub, ...roads[i], portrait ? [d.px, d.py] : [d.x, d.y]];
   }
   const a = path(from),
@@ -154,7 +144,7 @@ export function plan(portrait, from, to, original = false) {
   // between two points. Keep the same gait and scale as the named routes.
   const points = Array.isArray(to)
     ? [from, to]
-    : waypoints(portrait, Array.isArray(from) ? -1 : from, to, original);
+    : waypoints(portrait, Array.isArray(from) ? -1 : from, to);
   if (Array.isArray(from)) points[0] = from;
   if (points.length === 2 && points[0][0] === points[1][0] && points[0][1] === points[1][1])
     points.pop();
@@ -208,7 +198,9 @@ export function plan(portrait, from, to, original = false) {
     const prev = heading[i - 1] || 0;
     heading.push(prev + wrap(angle - prev));
   }
-  const finish = heading.at(-1) + wrap(-heading.at(-1));
+  // Face the child after free walking, and face into the doorway on arrival.
+  const facing = Array.isArray(to) || to === -1 ? 0 : PI;
+  const finish = heading.at(-1) + wrap(facing - heading.at(-1));
   const turnIn = 0.14 + (0.265 * Math.abs(heading[0])) / PI;
   const turnOut = 0.16 + (0.28 * Math.abs(heading.at(-1) - finish)) / PI;
   const rate = mix(1.36, 1.64, smooth((length - 1.5) / 3.7));

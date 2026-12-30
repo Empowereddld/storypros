@@ -1,4 +1,5 @@
-import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
+import { RoomLoading } from "@/components/empowered/village/RoomLoading";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { useEffect } from "react";
 import { DesktopNav } from "@/components/empowered/AppChrome";
@@ -12,13 +13,16 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AuthenticatedLayout() {
   const { user, profile, loading } = useAuth();
-  const location = useLocation();
+  // The requested URL can change while the old scene is still on screen.
+  // Match the layout to the mounted outlet so pending routes cannot reset it.
+  const path = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? "" });
 
   useEffect(() => {
     processExpiredSubscriptions();
   }, []);
 
   if (loading) {
+    if (/^\/(home|library|shop)\/?$/.test(path)) return <RoomLoading />;
     return (
       <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
         <div
@@ -33,7 +37,6 @@ function AuthenticatedLayout() {
     return <RedirectOnce to="/login" />;
   }
 
-  const path = location.pathname;
   const isHome = path === "/home" || path === "/home/";
   const isProfileSetup = path === "/onboarding/profile" || path === "/onboarding/profile/";
   const role = profile?.role;
@@ -79,7 +82,7 @@ function AuthenticatedLayout() {
 
       <div className="relative flex-1 overflow-y-auto no-scrollbar">
         <div className="relative mx-auto h-full w-full lg:max-w-5xl has-[[data-read-along]]:max-w-none">
-          <div key={path} className="h-full animate-slide-up">
+          <div key={path} className={isStory ? "h-full" : "h-full animate-slide-up"}>
             <Outlet />
           </div>
         </div>

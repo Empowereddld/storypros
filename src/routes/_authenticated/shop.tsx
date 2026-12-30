@@ -1,3 +1,4 @@
+import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { CollectibleShopScreen } from "@/components/empowered/CollectibleShopScreen";
 
@@ -25,5 +26,5 @@ export const Route = createFileRoute("/_authenticated/shop")({
 
 function ShopPage() {
   const navigate = useNavigate();
-  return <CollectibleShopScreen onClose={() => navigate({ to: "/home" })} />;
+  return <CollectibleShopScreen onClose={() => enterRoom(() => navigate({ to: "/home" }))} />;
 }

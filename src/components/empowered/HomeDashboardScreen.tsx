@@ -27,6 +27,8 @@ import {
 } from "@/components/ui/dialog";
 import { GrownUpsButton } from "./GrownUpsButton";
 import { useLongPressSpeak } from "./SpeakButton";
+import { RoomLoading } from "./village/RoomLoading";
+import { useRoomEntrance } from "./village/useRoomEntrance";
 import { StoryVillage, type Place } from "./village/StoryVillage";
 import { ReadingDashboard } from "./village/ReadingDashboard";
 import { getOutfit } from "@/services/shop";
@@ -114,7 +116,6 @@ export function HomeDashboardScreen({
 
   useEffect(() => {
     setPanel(null);
-    title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [dashboard, childId, create]);
   function show(which: Panel) {
@@ -169,7 +170,7 @@ export function HomeDashboardScreen({
   );
   const nav = <nav aria-label="Places">{villageLinks.map(item)}</nav>;
 
-  return (
+  const renderVillage = (onPaint: () => void) => (
     <div
       className={
         "story-village " + (dashboard ? "onDashboard" : "onHome") + (reduce ? " reduced" : "")
@@ -256,6 +257,7 @@ export function HomeDashboardScreen({
                   key={childId}
                   outfit={getOutfit(childId)}
                   look={dressed}
+                  onPaint={onPaint}
                   onVisit={open}
                   sound={sound}
                   reduce={reduce}
@@ -363,6 +365,41 @@ export function HomeDashboardScreen({
         )}
       </Dialog>
     </div>
+  );
+  return (
+    <VillageFrame
+      key={dashboard ? "progress" : childId}
+      dashboard={dashboard}
+      reduce={reduce}
+      title={title}
+    >
+      {renderVillage}
+    </VillageFrame>
+  );
+}
+
+function VillageFrame({
+  dashboard,
+  reduce,
+  title,
+  children,
+}: {
+  title: React.RefObject<HTMLHeadingElement | null>;
+  dashboard: boolean;
+  reduce: boolean;
+  children: (onPaint: () => void) => React.ReactNode;
+}) {
+  const { root, onPaint, ready } = useRoomEntrance<HTMLDivElement>(!dashboard);
+  useEffect(() => {
+    if (ready) title.current?.focus({ preventScroll: true });
+  }, [ready, title]);
+  return (
+    <>
+      <RoomLoading reduce={reduce} ready={ready} />
+      <div ref={root} inert={!ready} className="contents">
+        {children(onPaint)}
+      </div>
+    </>
   );
 }
 function FlightPath() {

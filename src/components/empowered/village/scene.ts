@@ -214,6 +214,7 @@ interface Options {
   tall: boolean;
   reduce: boolean;
   sound: () => boolean;
+  onReady: () => void;
   onTravel: (walking: boolean) => void;
   onEnter: (index: number) => void;
 }
@@ -221,12 +222,15 @@ interface Options {
 export function mountVillage(
   el: HTMLCanvasElement,
   c: CanvasRenderingContext2D,
-  { tall, reduce, sound, onTravel, onEnter, outfit, character }: Options,
+  { tall, reduce, sound, onReady, onTravel, onEnter, outfit, character }: Options,
 ) {
   let w = 0,
     h = 0,
     raf = 0,
     travel: Trip | null = null;
+  let painted = false;
+  let arrived = false;
+  let recovery: number | undefined;
   // The Village has larger, tappable signs than the artwork. Start below
   // the two bottom labels, clear of the character's head on narrow phones.
   const home = character
@@ -235,7 +239,7 @@ export function mountVillage(
   let position = home;
   const model = character
     ? mapCharacter(character, tall, () => {
-        if (!travel && w && h) paint();
+        if ((!travel || arrived) && w && h) paint();
       })
     : undefined;
   const base = home ? [home.x, home.y] : tall ? [0.5, 0.956] : [0.5, 0.924];
@@ -248,16 +252,13 @@ export function mountVillage(
     stride = 0,
     look = 0,
     wave = 0,
-    back = false,
-    p = 0,
-    alpha = 1,
-    door = 0,
-    veil = 0,
+    back = arrived,
+    p = arrived ? 1 : 0,
+    door = arrived ? 1 : 0,
   } = {}) {
     c.clearRect(0, 0, w, h);
     if (travel?.dest != null) light(c, doors[+tall][travel.dest], w, h, door, travel.dest === 1);
     c.save();
-    c.globalAlpha = alpha;
     const k = position ? scaleForPose() : scale() * lerp(1, tall ? 0.57 : 0.62, p);
     c.translate(x * w, y * h);
     if (travel && !travel.wave && !reduce && outfit.Trails !== "plain") {
@@ -278,12 +279,9 @@ export function mountVillage(
       drawAvatar(c, outfit, k, wave || (position?.wave ? 0.38 : 0), stride, look, back, character);
     }
     c.restore();
-    if (veil > 0) {
-      c.save();
-      c.globalAlpha = 0.88 * veil;
-      c.fillStyle = "#fff6e3";
-      c.fillRect(0, 0, w, h);
-      c.restore();
+    if (!painted && w && h && !model?.isLoading()) {
+      painted = true;
+      onReady();
     }
   }
   function step(now: number) {
@@ -297,21 +295,17 @@ export function mountVillage(
       enter = dest != null;
     if (wave) paint({ wave: t });
     else if (route3d) {
-      // Finish the turn, wave once at the doorway, then open the destination.
       const walkMs = enter ? ms - arrivalMs : ms;
       const elapsed = now - began;
       const pose = route3d.sample(route3d.duration * clamp(elapsed / walkMs));
-      const greeting = enter ? clamp((elapsed - walkMs) / arrivalMs) : 0;
-      const wave = ease(clamp(greeting * 3.5)) * ease(clamp((1 - greeting) * 3.5));
-      position = { ...pose, wave };
+      position = pose;
       x = pose.x;
       y = pose.y;
       paint({
         stride: sin(pose.phase) * pose.walk,
         look: sin(pose.yaw),
         back: cos(pose.yaw) < 0,
-        door: enter ? (elapsed - walkMs + 120) / 340 : 0,
-        veil: ease(clamp((greeting - 0.83) / 0.17)),
+        door: enter ? (elapsed - walkMs + 200) / (200 + arrivalMs) : 0,
       });
     } else {
       const t0 = enter ? clamp(t / 0.883) : t;
@@ -326,41 +320,45 @@ export function mountVillage(
         look: clamp((next - prev) * 14, -1, 1) * min(1, 7 * p, 7 - 7 * p),
         back: enter && t > 0.067,
         p: enter ? p : 0,
-        alpha: enter ? 1 - ease(clamp((t - 0.828) / 0.149)) : 1,
         door: enter ? (t - 0.641) / 0.242 : 0,
-        veil: enter ? ease(clamp((t - 0.881) / 0.119)) : 0,
       });
     }
     if (t < 1) {
       raf = requestAnimationFrame(step);
       return;
     }
-    travel = null;
     if (enter) {
-      position = home;
-      [x, y] = base;
-      onTravel(false);
+      // Leave the final door frame and signs untouched while the router loads.
+      // The shop and portal unmount the map. Other doors open a dialog over it.
+      arrived = true;
+      if (dest === 0 || dest === 1) recovery = window.setTimeout(resume, 12_000);
       onEnter(dest);
+      return;
     }
+    travel = null;
     paint();
   }
   function stop() {
     cancelAnimationFrame(raf);
-    if (travel?.dest != null) stopSound();
+    window.clearTimeout(recovery);
+    if (travel?.dest != null && !arrived) stopSound();
     travel = null;
+    arrived = false;
   }
-  function cancel() {
+  function returnToClearing() {
     if (!travel) return;
     const entering = travel.dest != null;
+    if (entering) [x, y] = travel.path.at(0);
     stop();
-    if (entering) {
-      position = home;
-      [x, y] = base;
-      onTravel(false);
-    } else if (position) {
-      position = plan(tall, [x, y], [x, y]).sample(0);
-    }
+    if (position) position = plan(tall, [x, y], [x, y]).sample(0);
+    if (entering) onTravel(false);
     paint();
+  }
+  function cancel() {
+    if (!arrived) returnToClearing();
+  }
+  function resume() {
+    if (arrived) returnToClearing();
   }
   function walk(mx: number, my: number, wave = false) {
     if (travel?.dest != null || !w) return;
@@ -402,7 +400,7 @@ export function mountVillage(
     };
     raf = requestAnimationFrame(step);
   }
-  const arrivalMs = 790;
+  const arrivalMs = 120;
   function enter(dest: number) {
     if (travel?.dest != null || !w) return;
     stop();
@@ -430,16 +428,19 @@ export function mountVillage(
     onTravel(true);
     raf = requestAnimationFrame(step);
   }
-  const ob = new ResizeObserver(() => {
+  function resize() {
     const d = min(2, devicePixelRatio || 1);
     w = el.clientWidth;
     h = el.clientHeight;
     if (!w || !h) return;
+    if (painted && el.width === Math.round(w * d) && el.height === Math.round(h * d)) return;
     el.width = Math.round(w * d);
     el.height = Math.round(h * d);
     c.setTransform(d, 0, 0, d, 0, 0);
     paint();
-  });
+  }
+  resize();
+  const ob = new ResizeObserver(resize);
   ob.observe(el);
 
   const key = (e: KeyboardEvent) => {
@@ -449,6 +450,7 @@ export function mountVillage(
   return {
     enter,
     cancel,
+    resume,
     step: (u: number, v: number) => walk(x + u, y + v),
     wave: () => walk(x, y, true),
     tap(cx: number, cy: number) {

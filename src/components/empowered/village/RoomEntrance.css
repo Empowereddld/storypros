@@ -1,0 +1,33 @@
+.room-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #fff 0%, #f5efff 62%, #ede3ff 100%);
+}
+.room-loading[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.room-loading svg {
+  width: clamp(72px, 12vmin, 112px);
+  height: auto;
+  filter: drop-shadow(0 6px 8px #55249814);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room-loading:not(.still)[aria-hidden="true"] {
+    transition:
+      opacity 160ms ease-out,
+      visibility 0s 160ms;
+  }
+  .room-loading[data-room-loading]:not(.still) svg {
+    animation: room-breathe 1.6s ease-in-out 0.25s infinite;
+  }
+}
+@keyframes room-breathe {
+  50% {
+    transform: translateY(-4px);
+  }
+}

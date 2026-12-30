@@ -1,3 +1,4 @@
+import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { StoryEngine } from "@/components/empowered/phases";
@@ -40,7 +41,7 @@ function StoryPage() {
     return <RedirectOnce to="/paywall" search={{ storyId }} />;
   }
 
-  const finish = () => navigate({ to: "/library", replace: true });
+  const finish = () => enterRoom(() => navigate({ to: "/library", replace: true }));
 
   return (
     <StoryErrorBoundary onReset={finish} context="story-engine">

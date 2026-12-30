@@ -32,6 +32,7 @@ type Props = {
   cropped?: Slot;
   stage?: boolean;
   onRest?: () => void;
+  onPaint?: () => void;
 };
 
 // Static product pictures and the live fitting room share the same canvas art.
@@ -45,6 +46,7 @@ export function Actor({
   cropped,
   stage,
   onRest,
+  onPaint,
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const model = useRef<ReturnType<typeof mapCharacter> | null>(null);
@@ -69,7 +71,10 @@ export function Actor({
   useLayoutEffect(() => {
     const el = ref.current!;
     const ctx = el.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {
+      onPaint?.();
+      return;
+    }
     const player = avatar(outfit, look);
     const start = performance.now();
     let frame = 0;
@@ -148,6 +153,7 @@ export function Actor({
       } else if (!renderCharacter(w / 2)) {
         person(ctx, player, w / 2, feet, k, action.active ? move : "", t, calm ? 0 : now / 1000);
       }
+      if (!model.current?.isLoading()) onPaint?.();
       if (action.active) frame = requestAnimationFrame(draw);
       else if (move) onRest?.();
     };
@@ -167,7 +173,7 @@ export function Actor({
       observer.disconnect();
       refresh.current = () => {};
     };
-  }, [outfit, look, playback, calm, move, cropped, stage, onRest]);
+  }, [outfit, look, playback, calm, move, cropped, stage, onRest, onPaint]);
   return (
     <canvas
       ref={ref}

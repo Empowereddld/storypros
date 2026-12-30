@@ -5,6 +5,10 @@ import { Armchair, BookOpen, Heart, Send, Store } from "lucide-react";
 import { useLongPressSpeak } from "../SpeakButton";
 import { useMedia } from "./useMedia";
 import { mountVillage } from "./scene";
+import { useRouter } from "@tanstack/react-router";
+import shop from "../boutique/shop.webp";
+import hall from "../portal/hall.webp";
+import hallPortrait from "../portal/hall-portrait.webp";
 import wide from "./village.webp";
 import portrait from "./village-portrait.webp";
 
@@ -42,6 +46,7 @@ interface VillageProps {
   outfit: Outfit;
   look?: CharacterLook;
   onVisit: (place: Place) => void;
+  onPaint: () => void;
   reduce: boolean;
   sound: boolean;
   paused: boolean;
@@ -54,7 +59,16 @@ const moves: Record<string, [number, number]> = {
   ArrowRight: [0.083, 0],
 };
 
-export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: VillageProps) {
+export function StoryVillage({
+  onVisit,
+  onPaint,
+  reduce,
+  sound,
+  paused,
+  outfit,
+  look,
+}: VillageProps) {
+  const router = useRouter();
   const tall = useMedia("(max-aspect-ratio:9/10)");
   const canvas = useRef<HTMLCanvasElement>(null);
   const api = useRef<ReturnType<typeof mountVillage> | null>(null);
@@ -67,7 +81,10 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: V
   useLayoutEffect(() => {
     const el = canvas.current;
     const ctx = el?.getContext("2d");
-    if (!el || !ctx) return;
+    if (!el || !ctx) {
+      onPaint();
+      return;
+    }
     const controls = mountVillage(el, ctx, {
       outfit,
       character: look,
@@ -75,6 +92,7 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: V
       reduce,
       sound: () => live.current.sound,
       onTravel: setWalking,
+      onReady: onPaint,
       onEnter: (index) => live.current.onVisit(buildings[index].label),
     });
     api.current = controls;
@@ -83,9 +101,10 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: V
       controls.destroy();
       api.current = null;
     };
-  }, [tall, reduce, outfit, look]);
+  }, [tall, reduce, outfit, look, onPaint]);
   useEffect(() => {
     if (paused) api.current?.cancel();
+    else api.current?.resume();
   }, [paused]);
 
   return (
@@ -118,6 +137,20 @@ export function StoryVillage({ onVisit, reduce, sound, paused, outfit, look }: V
             key={index}
             index={index}
             go={() => {
+              // Use the walk to warm just the chosen room, without changing pages.
+              if (!reduce && (index === 0 || index === 1)) {
+                const image = new Image();
+                image.src =
+                  index === 0
+                    ? shop
+                    : window.matchMedia("(max-aspect-ratio: 59/50)").matches
+                      ? hallPortrait
+                      : hall;
+                void image.decode?.().catch(() => {});
+                void router
+                  .preloadRoute({ to: index === 0 ? "/shop" : "/library" })
+                  .catch(() => {});
+              }
               if (api.current) api.current.enter(index);
               else onVisit(buildings[index].label);
             }}

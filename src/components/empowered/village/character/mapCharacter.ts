@@ -8,12 +8,11 @@ export function mapCharacter(look: CharacterLook, tall: boolean, redraw: () => v
   let stage: ReturnType<typeof import("./stage.js").stage> | undefined;
   let disposed = false;
   let loading = true;
-  // Avoid flashing the old illustration before a cached model paints.
-  // On a slow connection keep the 2D avatar available while it loads.
+  // A late 3D import must not replace a visible fallback midway through the walk.
   const wait = window.setTimeout(() => {
     loading = false;
     if (!disposed && !stage) redraw();
-  }, 340);
+  }, 4000);
   function release() {
     const current = stage;
     stage = undefined;
@@ -28,7 +27,7 @@ export function mapCharacter(look: CharacterLook, tall: boolean, redraw: () => v
   canvas.addEventListener("webglcontextlost", lost);
   void import("./stage.js")
     .then((module) => {
-      if (disposed) return;
+      if (disposed || !loading) return;
       stage = module.stage(canvas);
       stage.replace(look);
       window.clearTimeout(wait);
@@ -38,6 +37,7 @@ export function mapCharacter(look: CharacterLook, tall: boolean, redraw: () => v
     .catch(lost);
 
   return {
+    isLoading: () => loading,
     // Try on a different item without rebuilding the WebGL context and shaders.
     replace(next: CharacterLook) {
       if (disposed || next === look) return;

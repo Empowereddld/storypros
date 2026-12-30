@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { getOutfit } from "@/services/shop";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -17,6 +18,8 @@ import { useChildProgressUpdates, useVillageSettings } from "./village/useVillag
 import { VillageOptions } from "./village/VillageOptions";
 import { playSound, stopSound } from "./village/sound";
 import { useDressedCharacter } from "./village/character/profile";
+import { RoomLoading } from "./village/RoomLoading";
+import { useRoomEntrance } from "./village/useRoomEntrance";
 import { PortalAvatar, WALK_MS } from "./portal/PortalAvatar";
 import { Gold, Rim } from "./portal/PortalArt";
 import { StoryDoor } from "./portal/StoryDoor";
@@ -38,6 +41,8 @@ export function LibraryScreen(props: LibraryScreenProps) {
 
 function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childId: string }) {
   useChildProgressUpdates();
+  const entrance = useRoomEntrance<HTMLElement>();
+  const router = useRouter();
   const settings = useVillageSettings();
   const look = useDressedCharacter(childId);
   const { sound, toggleSound, reduce } = settings;
@@ -60,7 +65,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   const coins = getPaperPlanes();
   const total = choices.length;
   const only = total <= 1;
-  const ready = !entering && !open;
+  const ready = entrance.ready && !entering && !open;
   const selected = choices.find((item) => item.story.id === selection?.id) ?? current;
   const index = selected ? choices.indexOf(selected) : 0;
   const at = (delta: number) => choices[(((index + delta) % total) + total) % total];
@@ -81,9 +86,10 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   // Even a single door should ignore a drag rather than launch the story.
   const swipe = useStorySwipe(ready, reduce || only, turn);
   useLayoutEffect(() => {
+    if (!entrance.ready) return;
     title.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
-  }, []);
+  }, [entrance.ready]);
   useLayoutEffect(() => {
     if (restoreFocus.current) {
       stage.current?.querySelector<HTMLButtonElement>(".mainDoor")?.focus({ preventScroll: true });
@@ -120,10 +126,17 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
     if (!ready) return;
     if (sound) playSound("portal", reduce ? 0 : 0.49);
     if (reduce) onStart(id);
-    else setEntering(id);
+    else {
+      void router.preloadRoute({ to: "/story/$storyId", params: { storyId: id } }).catch(() => {});
+      setEntering(id);
+    }
   }
-  return (
-    <main className={"story-portal" + (reduce ? " calm" : "")}>
+  const content = (
+    <main
+      ref={entrance.root}
+      inert={!entrance.ready}
+      className={"story-portal" + (reduce ? " calm" : "")}
+    >
       <Gold />
       <Rim />
       <header className="bar">
@@ -238,9 +251,20 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
                 (newest ? "New story available." : "")}
             </span>
           )}
-          <PortalAvatar look={look} outfit={getOutfit(childId)} walking={!!entering && !reduce} />
+          <PortalAvatar
+            onPaint={entrance.onPaint}
+            look={look}
+            outfit={getOutfit(childId)}
+            walking={!!entering && !reduce}
+          />
         </section>
       </div>
     </main>
+  );
+  return (
+    <>
+      <RoomLoading reduce={reduce} ready={entrance.ready} />
+      {content}
+    </>
   );
 }

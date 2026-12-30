@@ -895,7 +895,7 @@
 }
 .story-village .scene {
   width: 100%;
-  background: #f0dec4;
+  background: linear-gradient(#dfd0ff, #f2edff);
   position: relative;
   overflow: hidden;
   isolation: isolate;

@@ -9,11 +9,12 @@ const clamp = (t: number) => Math.max(0, Math.min(1, t));
 
 interface PortalAvatarProps {
   walking: boolean;
+  onPaint: () => void;
   outfit: Outfit;
   look?: CharacterLook;
 }
 
-export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
+export function PortalAvatar({ walking, outfit, look, onPaint }: PortalAvatarProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const model = useRef<ReturnType<typeof mapCharacter> | null>(null);
   const redraw = useRef<(() => void) | null>(null);
@@ -31,7 +32,10 @@ export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
   useLayoutEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    if (!canvas || !ctx) {
+      onPaint();
+      return;
+    }
 
     const start = performance.now();
     let w = 0,
@@ -76,7 +80,10 @@ export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
         drawAvatar(ctx, outfit, size, 0, Math.sin(phase), 0, t > 0.045, look);
       }
       ctx.restore();
-      if (!walking) return;
+      if (!walking) {
+        if (!model.current?.isLoading()) onPaint();
+        return;
+      }
       const glow = clamp((t - 0.47) / 0.36);
       if (glow > 0) {
         ctx.save();
@@ -88,9 +95,6 @@ export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
         ctx.globalAlpha = glow;
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        ctx.globalAlpha = clamp((t - 0.73) / 0.27);
-        ctx.fillStyle = "#fffaeb";
-        ctx.fillRect(0, 0, w, h);
         ctx.restore();
       }
       if (t < 1) frame = requestAnimationFrame(paint);
@@ -99,7 +103,7 @@ export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
       cancelAnimationFrame(frame);
       paint(performance.now());
     };
-    const observer = new ResizeObserver(() => {
+    const resize = () => {
       const ratio = Math.min(devicePixelRatio, 2);
       w = canvas.clientWidth;
       h = canvas.clientHeight;
@@ -107,13 +111,15 @@ export function PortalAvatar({ walking, outfit, look }: PortalAvatarProps) {
       canvas.height = h * ratio;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       redraw.current?.();
-    });
+    };
+    resize();
+    const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     return () => {
       redraw.current = null;
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [walking, outfit, look]);
+  }, [walking, outfit, look, onPaint]);
   return <canvas ref={ref} className="player" aria-hidden />;
 }

@@ -1,3 +1,4 @@
+import { enterRoom } from "@/components/empowered/village/useRoomEntrance";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { HomeDashboardScreen } from "@/components/empowered/HomeDashboardScreen";
 import { useAuth } from "@/contexts/AuthContext";
@@ -37,7 +38,7 @@ function HomePage() {
       onNavigate={(dest, storyId) => {
         switch (dest) {
           case "story":
-            if (storyId) navigate({ to: "/story/$storyId", params: { storyId } });
+            if (storyId) enterRoom(() => navigate({ to: "/story/$storyId", params: { storyId } }));
             break;
           case "map":
             navigate({ to: "/map" });
@@ -49,19 +50,19 @@ function HomePage() {
             navigate({ to: "/settings" });
             break;
           case "shop":
-            navigate({ to: "/shop" });
+            enterRoom(() => navigate({ to: "/shop" }));
             break;
           case "dashboard":
-            navigate({ to: "/home", search: { view: "dashboard" } });
+            enterRoom(() => navigate({ to: "/home", search: { view: "dashboard" } }));
             break;
           case "feedback":
             navigate({ to: "/review" });
             break;
           case "library":
-            navigate({ to: "/library" });
+            enterRoom(() => navigate({ to: "/library" }));
             break;
           case "home":
-            navigate({ to: "/home", search: {} });
+            enterRoom(() => navigate({ to: "/home", search: {} }));
             break;
         }
       }}
