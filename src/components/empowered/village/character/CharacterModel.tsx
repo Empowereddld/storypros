@@ -102,14 +102,16 @@ export function CharacterModel({
       );
       ctx!.restore();
     }
-    function redraw() {
+    // Named apart from the `redraw` ref: a local `redraw` would shadow it, and
+    // new choices would then never reach the canvas.
+    function repaint() {
       cancelAnimationFrame(frame);
       previous = -1;
       if (rig || failed) paint(performance.now());
     }
     redraw.current = () => {
       start = performance.now();
-      redraw();
+      repaint();
     };
     const observer = new ResizeObserver(() => {
       const ratio = Math.min(
@@ -119,13 +121,13 @@ export function CharacterModel({
       );
       canvas.width = Math.round(canvas.clientWidth * ratio);
       canvas.height = Math.round(canvas.clientHeight * ratio);
-      redraw();
+      repaint();
     });
     observer.observe(canvas);
     const lost = () => {
       if (!closed && !failed) {
         fallback();
-        redraw();
+        repaint();
       }
     };
     source.addEventListener("webglcontextlost", lost);
