@@ -264,6 +264,11 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   function next() {
     go(visible[index + 1]?.[0] ?? "ready");
   }
+  // Fetch the 3D character while the child reads the greeting, so the first
+  // tap on a skin tone shows the character instead of an empty circle.
+  useEffect(() => {
+    void import("./stage.js").catch(() => {});
+  }, []);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -341,7 +346,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   }
   return (
     <main className={`sp-creator cc-studio cc-${screen}`}>
-      <Sky />
+      <Sky starY={13} />
       <header>
         {backButton}
         <div className="cc-steps">
@@ -368,7 +373,9 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
           <div className="cc-halo">
             <Stars />
           </div>
-          {!draft.face ? (
+          {/* Daria points the way until the first tap, then the child sees
+              every choice, starting with skin tone, on their own character. */}
+          {!draft.skin ? (
             <img className="cc-guide" src={daria} alt="Daria" />
           ) : (
             <>

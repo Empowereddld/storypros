@@ -130,16 +130,93 @@ export function makeFace(parent, look) {
   const skin = c(look.skin);
   const hairTone = c(look.hair);
   const faceType = look.face || "bright";
-  const [openness, tilt, separation, arch, smileWidth, fullness, roundness] = {
-    bright: [1, 0.008, 0.191, 0.036, 0.163, 1, 1],
-    gentle: [0.846, 0.016, 0.192, 0.024, 0.149, 0.83, 1.025],
-    soft: [0.917, 0.002, 0.184, 0.029, 0.168, 0.96, 0.98],
-    sunny: [0.966, 0.014, 0.198, 0.047, 0.171, 1.02, 0.96],
+  // Each face must read as a different person at thumbnail size, so the
+  // four differ in eye shape, brows, mouth, cheeks and head width together.
+  const {
+    openness,
+    tilt,
+    separation,
+    eyeSize,
+    lashes,
+    arch,
+    slant,
+    browWidth,
+    smileWidth,
+    fullness,
+    roundness,
+    blush,
+    freckles,
+  } = {
+    // Big round eyes and an open smile.
+    bright: {
+      openness: 1,
+      tilt: 0.008,
+      separation: 0.191,
+      eyeSize: 1,
+      lashes: 1,
+      arch: 0.036,
+      slant: 0.022,
+      browWidth: 1,
+      smileWidth: 0.163,
+      fullness: 1,
+      roundness: 1,
+      blush: 0,
+      freckles: false,
+    },
+    // Calm almond eyes with long lashes, thin brows, rosy cheeks, closed smile.
+    gentle: {
+      openness: 0.74,
+      tilt: 0.012,
+      separation: 0.194,
+      eyeSize: 1.04,
+      lashes: 1.9,
+      arch: 0.02,
+      slant: 0.034,
+      browWidth: 0.62,
+      smileWidth: 0.142,
+      fullness: 0.36,
+      roundness: 1.01,
+      blush: 0.6,
+      freckles: false,
+    },
+    // Round cheeks, small wide-set eyes, freckles and a little smile.
+    soft: {
+      openness: 1.04,
+      tilt: -0.006,
+      separation: 0.212,
+      eyeSize: 0.8,
+      lashes: 0.8,
+      arch: 0.016,
+      slant: 0.004,
+      browWidth: 0.9,
+      smileWidth: 0.112,
+      fullness: 0.6,
+      roundness: 1.075,
+      blush: 0.3,
+      freckles: true,
+    },
+    // Upturned eyes, bold high brows and the biggest grin.
+    sunny: {
+      openness: 0.9,
+      tilt: 0.02,
+      separation: 0.196,
+      eyeSize: 1.1,
+      lashes: 1.2,
+      arch: 0.056,
+      slant: 0.036,
+      browWidth: 1.25,
+      smileWidth: 0.205,
+      fullness: 1.18,
+      roundness: 0.955,
+      blush: 0.2,
+      freckles: false,
+    },
   }[faceType];
   face.scale.set(1.026 * roundness, 1, 1);
   const dark = skin.clone().multiply(c("#8f4724"));
   const warm = skin.clone().multiply(c("#cc724d"));
   const tone = skinMat(skin);
+  const rosy = c("#f0606c").lerp(skin, 0.42);
   const bright = new T.MeshBasicMaterial({ color: "#fffdf9" });
   const base = skinMat("#ffffff", {
     vertexColors: true,
@@ -178,6 +255,8 @@ export function makeFace(parent, look) {
         colour.lerp(dark, 0.23 * sat((-y - 0.354) * 5));
         colour.multiplyScalar(1 + 0.18 * gaussian(x, y + 0.12, 0.055, 0.02));
         colour.lerp(c("#b26a40").multiply(skin), 0.18 * sat((a - 0.36) * 6));
+        if (blush)
+          colour.lerp(rosy, 0.6 * blush * gaussian(a - 0.305, y + 0.172, 0.085, 0.058));
       }
       return [x, y, z, colour];
     },
@@ -262,6 +341,7 @@ export function makeFace(parent, look) {
     const X = separation;
     group.position.set(X * s, -0.026, shape(X, -0.026) - 0.007);
     group.rotation.y = s * 0.349;
+    group.scale.set(eyeSize, eyeSize, 1);
     // Domed white of eye, shaped by upper and lower eyelids.
     const eyeCurve = (q, t) => {
       const r = sqrt(max(0, 1 - q * q)),
@@ -291,7 +371,7 @@ export function makeFace(parent, look) {
       group,
       lash,
       points(1),
-      (t) => 0.001 + (0.009 + 0.004 * (s > 0 ? t : 1 - t)) * pow(sin(t * PI), 0.6),
+      (t) => 0.001 + lashes * (0.009 + 0.004 * (s > 0 ? t : 1 - t)) * pow(sin(t * PI), 0.6),
       36,
     );
     const lower = line(
@@ -339,9 +419,12 @@ export function makeFace(parent, look) {
         const baseline = tilt * s * q;
         const edge = baseline + 1.07 * 0.121 * r * openness;
         const line = baseline - 0.01 + arch * (1 - q * q);
-        const ox = X * s + x * cos(group.rotation.y);
+        // The eye group is scaled in x and y, so measure the face in head units.
+        const ox = X * s + eyeSize * x * cos(group.rotation.y);
         const faceZ =
-          shape(ox, line + group.position.y) - group.position.z + x * sin(group.rotation.y);
+          shape(ox, eyeSize * line + group.position.y) -
+          group.position.z +
+          eyeSize * x * sin(group.rotation.y);
         return [
           x,
           line + (isLash ? y - edge : 0),
@@ -373,14 +456,14 @@ export function makeFace(parent, look) {
     const browPts = Array.from({ length: 11 }, (_, i) => {
       let t = i / 10,
         x = 0.077 + 0.219 * t,
-        y = 0.168 + arch * sin(t * PI) - 0.022 * t + 0.005 * s - (fringe ? 0.017 : 0);
+        y = 0.168 + arch * sin(t * PI) - slant * t + 0.005 * s - (fringe ? 0.017 : 0);
       return [s * x, y, shape(x, y) + 0.01];
     });
     const brow = line(
       face,
       browMat,
       browPts,
-      (t) => 0.002 + 0.021 * pow(sin(PI * t), 0.42) * (1.3 - 0.72 * t),
+      (t) => 0.002 + browWidth * 0.021 * pow(sin(PI * t), 0.42) * (1.3 - 0.72 * t),
     );
     const browShift = (rise, bend) => (x, y, z) => {
       const t = sat((abs(x) - 0.077) / 0.219);
@@ -490,6 +573,22 @@ export function makeFace(parent, look) {
       cheer: mouthTarget(1.23, 0.026, 0.038, 0.181, 0.002),
       joy: mouthTarget(1.1, 0.011, 0.037, 0.131, 0.011),
     });
+  }
+  if (freckles) {
+    const dot = skinMat(skin.clone().multiply(c("#b06a48")), { roughness: 0.8 });
+    const spots = [
+      [0.2, -0.128, 1],
+      [0.262, -0.15, 0.8],
+      [0.318, -0.126, 1],
+      [0.232, -0.176, 0.9],
+      [0.296, -0.184, 0.75],
+      [0.354, -0.162, 0.8],
+      [0, -0.062, 0.8],
+      [0.052, -0.084, 0.7],
+    ];
+    for (const [x, y, k] of spots)
+      for (const s of x ? [-1, 1] : [1])
+        oval(face, dot, s * x, y, shape(x, y) - 0.001, 0.0115 * k, 0.0095 * k, 0.004);
   }
   if (look.style !== "bare") face.add(makeHair(look));
   let previous = null;
