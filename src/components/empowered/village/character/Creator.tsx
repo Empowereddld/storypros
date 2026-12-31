@@ -120,32 +120,7 @@ type Props = {
   sound: boolean;
 };
 
-function Star({
-  x,
-  y,
-  c = "#ffbe25",
-  size = 26,
-}: {
-  x: number;
-  y: number;
-  c?: string;
-  size?: number | string;
-}) {
-  return (
-    <svg
-      aria-hidden="true"
-      className="spark"
-      viewBox="0 0 40 46"
-      style={{ left: x + "%", top: y + "%", width: size }}
-    >
-      <path
-        d="M18 2Q20 -2 22 2Q25 18 38 21Q42 23 38 25Q24 27 22 44Q20 48 18 44Q16 28 2 25Q-2 23 2 21Q16 18 18 2"
-        fill={c}
-      />
-    </svg>
-  );
-}
-function Sky({ starY = 36, stars = true, airplane = true }: { starY?: number; stars?: boolean; airplane?: boolean }) {
+function Sky() {
   return (
     <div className="sky" aria-hidden="true">
       <svg className="backdrop" viewBox="0 0 1200 710" preserveAspectRatio="none">
@@ -163,38 +138,9 @@ function Sky({ starY = 36, stars = true, airplane = true }: { starY?: number; st
         <path d="M0 608 Q350 523 742 616 T1200 583V710H0" fill="#ede7ff" />
         <path d="M0 675Q312 588 634 656 T1200 613V710H0" fill="#fff9ff" opacity=".85" />
       </svg>
-      {airplane && <svg viewBox="0 0 208 104" className="trail">
-        <path
-          d="M10 82 C65 74 69 1 97 30 C126 63 28 73 27 50 C26 32 83 73 161 26"
-          stroke="#966bcc"
-          fill="none"
-          strokeWidth="2.4"
-          strokeDasharray="6 6"
-          strokeLinecap="round"
-        />
-        <path fill="#fdc728" d="M139 15L201 1 167 43 162 29 151 38 154 25Z" />
-        <path d="M151 38 154 25 201 1 162 29Z" fill="#e48e05" />
-        <path fill="#fff494" d="M139 15L201 1 154 25Z" />
-      </svg>}
-      {stars && <>
-        <Star x={92} y={starY} />
-        <Star x={7} y={46} c="#a27bea" size={19} />
-        <Star x={82} y={7} c="#a27bea" size={16} />
-      </>}
     </div>
   );
 }
-function Stars() {
-  return (
-    <>
-      <Star x={8} y={24} size={"9%"} />
-      <Star x={86} y={20} size={"6%"} c="#a47aea" />
-      <Star x={79} y={65} size={"9%"} />
-      <Star x={11} y={62} size={"5%"} c="#bc98ff" />
-    </>
-  );
-}
-
 function Shirt({ colour, id }: { colour: string; id: CharacterLook["outfit"] }) {
   return (
     <svg viewBox="0 0 100 84" aria-hidden="true">
@@ -343,7 +289,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   if (intro || ready) {
     return (
       <main className={`sp-creator cc-welcome${ready ? " cc-ready" : " cc-greeting"}`}>
-        <Sky starY={ready ? 36 : 19} stars={!intro} airplane={!intro} />
+        <Sky />
         <header>
           {intro ? <span aria-hidden="true" /> : backButton}
           <img alt="Story Pros" src={logo} />
@@ -355,7 +301,6 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
         </header>
         <div className="cc-body">
           <div className="cc-hosts">
-            {ready && <Stars />}
             <img alt="Dan and Daria" src={ready ? cheers : hosts} />
           </div>
           <section className="cc-card">
@@ -363,7 +308,6 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
             <p>{ready ? "Your character is ready!" : "We’re Dan and Daria."}</p>
             {ready && (
               <div className="cc-spot">
-                <Stars />
                 <CharacterModel look={look} reduce={reduce} moment="welcome" />
               </div>
             )}
@@ -394,7 +338,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   }
   return (
     <main className={`sp-creator cc-studio cc-${screen}`}>
-      <Sky starY={13} />
+      <Sky />
       <header>
         {backButton}
         <div className="cc-steps">
@@ -418,9 +362,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
       </header>
       <div className="cc-body">
         <div className="cc-preview">
-          <div className="cc-halo">
-            <Stars />
-          </div>
+          <div className="cc-halo" />
           {/* Daria points the way until the first tap, then the child sees
               every choice, starting with skin tone, on their own character. */}
           {!draft.skin ? (
