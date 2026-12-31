@@ -15,8 +15,7 @@ export interface OnboardingFormValues {
 }
 
 interface DataFormScreenProps {
-  onSubmit: (values: OnboardingFormValues, answers: FamilyAnswers | null) => Promise<void>;
-  reportUnconfirmed: boolean;
+  onSubmit: (values: OnboardingFormValues, answers: FamilyAnswers) => Promise<void>;
   profileSaved: boolean;
   onBack: () => void;
   submitting: boolean;
@@ -29,7 +28,6 @@ function errorAttributes(show: boolean, id: string) {
 
 export function DataFormScreen({
   onSubmit,
-  reportUnconfirmed,
   profileSaved,
   onBack,
   submitting,
@@ -41,7 +39,6 @@ export function DataFormScreen({
   const [discovery, setDiscovery] = useState<Discovery>({ sources: [], detail: "" });
   const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
   const [attempted, setAttempted] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const other = discovery.detail.trim();
   const namePart = name.trim().toLowerCase().split(/\s+/)[0];
   const invalidOther =
@@ -52,13 +49,12 @@ export function DataFormScreen({
         .split(/[^\p{L}\p{M}]+/u)
         .includes(namePart));
 
-  function advance(form: HTMLFormElement, share: boolean) {
+  function advance(form: HTMLFormElement) {
     if (submitting) return;
-    setSharing(share);
     if (
       !name.trim() ||
       age === null ||
-      (share && (!country || !discovery.sources.length || !diagnoses.length || invalidOther))
+      !country || !discovery.sources.length || !diagnoses.length || invalidOther
     ) {
       setAttempted(true);
       requestAnimationFrame(() => {
@@ -69,15 +65,13 @@ export function DataFormScreen({
       return;
     }
     const profile = { childName: name.trim(), childAge: age };
-    const answers = share
-      ? {
-          country,
-          age,
-          diagnoses: diagnoses.map((id) => DIAGNOSES[id]),
-          sources: discovery.sources,
-          other,
-        }
-      : null;
+    const answers = {
+      country,
+      age,
+      diagnoses: diagnoses.map((id) => DIAGNOSES[id]),
+      sources: discovery.sources,
+      other,
+    };
     void onSubmit(profile, answers);
   }
 
@@ -153,17 +147,8 @@ export function DataFormScreen({
           <section className={styles.community} aria-labelledby="community-title">
             <CommunityTitle />
             <p className={styles.notice}>
-              If you choose to share, Empowered DLD saves your child’s age and the next three
-              answers in a private Excel file when you finish setup. The report excludes names and
-              stays separate from your child’s profile.{" "}
-              <a
-                className={styles.privacy}
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Privacy<span className="sr-only"> (opens in a new tab)</span>
-              </a>
+              Names are not saved with this information. Your answers help us serve our community
+              better.
             </p>
             <div className={styles.question}>
               <label className={styles.label} htmlFor="country">
@@ -179,7 +164,7 @@ export function DataFormScreen({
                   className={country ? styles.filled : undefined}
                   value={country}
                   onChange={(event) => setCountry(event.target.value)}
-                  {...errorAttributes(attempted && sharing && !country, "country-error")}
+                  {...errorAttributes(attempted && !country, "country-error")}
                 >
                   <option value="">Choose a country</option>
                   {COUNTRIES.map(({ code, label }) => (
@@ -190,7 +175,7 @@ export function DataFormScreen({
                 </select>
                 <ChevronDown className={cn(styles.line, styles.down)} aria-hidden="true" />
               </div>
-              {attempted && sharing && !country && (
+              {attempted && !country && (
                 <p className={styles.error} role="alert" id="country-error">
                   Choose your country.
                 </p>
@@ -208,7 +193,7 @@ export function DataFormScreen({
               }
               hint="Required. Choose at least one response. You can select “Prefer not to answer”."
               error={
-                attempted && sharing && !diagnoses.length
+                attempted && !diagnoses.length
                   ? "Choose an answer or select “Prefer not to answer”."
                   : undefined
               }
@@ -226,8 +211,8 @@ export function DataFormScreen({
             <SourceQuestion
               value={discovery}
               onChange={setDiscovery}
-              invalid={attempted && sharing && discovery.sources.length === 0}
-              invalidOther={attempted && sharing && invalidOther}
+              invalid={attempted && discovery.sources.length === 0}
+              invalidOther={attempted && invalidOther}
             />
           </section>
         </fieldset>
@@ -239,26 +224,14 @@ export function DataFormScreen({
         <button
           className={styles.go}
           type="button"
-          onClick={(event) =>
-            advance(event.currentTarget.form!, !profileSaved || reportUnconfirmed)
-          }
+          onClick={(event) => advance(event.currentTarget.form!)}
           disabled={submitting}
         >
           {submitting ? "Saving…" : profileSaved ? "Try again" : "Share & continue"}
           <ArrowRight className={styles.line} aria-hidden="true" />
         </button>
-        {(!profileSaved || reportUnconfirmed) && (
-          <button
-            className={styles.skip}
-            type="button"
-            onClick={(event) => advance(event.currentTarget.form!, false)}
-            disabled={submitting}
-          >
-            {reportUnconfirmed ? "Finish without retrying" : "Continue without sharing"}
-          </button>
-        )}
         <p className={styles.assurance}>
-          Your child can enjoy Story Pros either way. No diagnosis is needed.
+          No diagnosis is needed. You can choose “Prefer not to answer”.
         </p>
       </form>
     </ProfileLayout>

@@ -31,8 +31,8 @@ function PrivacyPage() {
         <p>
           Story Pros is made by {LEGAL.businessName}, based in Canada, for children ages 5 to 12 and
           the adults who care for them. A parent or guardian manages each account. Your child’s
-          profile includes their first name or nickname, age and learning activity. You can also
-          choose to share your child’s age in years and three family answers with Empowered DLD. We
+          profile includes their first name or nickname, age and learning activity. To finish setup,
+          you share your child’s age in years and three family answers with Empowered DLD. We
           keep this report separate from your account and your child’s profile. We never sell or
           rent your information or show ads.
         </p>
@@ -51,12 +51,12 @@ function PrivacyPage() {
           precise location.
         </p>
         <p>
-          During setup, you can tell us your country, which diagnoses apply to your child and how
+          During setup, you tell us your country, which diagnoses apply to your child and how
           you heard about Story Pros. This includes any details you type under “Other”. Please leave
           out names, contact details and other identifying information. You can choose “Prefer not
-          to answer” for the diagnosis question. If you choose “Continue without sharing”, your
-          child’s age still goes on their profile, and we send nothing to the family report. Either
-          way, your child has the same access to Story Pros.
+          to answer” for the diagnosis question. Sharing these answers is required to finish setup.
+          Names are not saved with these answers; your child’s name or nickname is saved separately
+          on their profile.
         </p>
         <p>
           Your Story Clues setting is saved in this browser for each child. You can change it in
@@ -81,6 +81,29 @@ function PrivacyPage() {
         <p>
           Automatically: basic technical data needed to run the service, such as browser type and
           error reports. We do not use advertising trackers.
+        </p>
+      </LegalSection>
+
+      <LegalSection heading="Visits to our site">
+        <p>
+          Lovable’s visitor analytics uses no cookies, stores nothing on your device, does not keep
+          IP addresses and does not identify visitors. Lovable collects this data for us.{" "}
+          <a href="https://lovable.dev/privacy">Lovable’s privacy policy</a> explains how it handles it.
+        </p>
+        <p>
+          It records pages visited, where visitors came from, their country, browser, operating
+          system and device type, how long they stay, how fast pages load, errors, and clicks on
+          buttons and links. Detailed data is kept for 90 days and daily summaries for a year.
+        </p>
+        <p>
+          We record clicks and other actions for every visitor, unless your browser sends a Global
+          Privacy Control signal. We count basic visit statistics for every visitor: pages visited,
+          time on page, page speed and errors. This uses no cookies and doesn’t identify you.
+        </p>
+        <p>
+          Our hosting provider sets one strictly necessary cookie. It makes sure every page you
+          load comes from the same version of the site. It holds no information about you and
+          expires within 7 days.
         </p>
       </LegalSection>
 
@@ -123,10 +146,10 @@ function PrivacyPage() {
 
       <LegalSection heading="Children's privacy">
         <p>
-          A parent or guardian sets up the child’s profile and decides whether to share family
-          answers. Children cannot create accounts, enter contact information, chat with anyone, or
+          A parent or guardian sets up the child’s profile and shares family answers to finish setup.
+          Children cannot create accounts, enter contact information, chat with anyone, or
           make purchases. The parent’s creation of a child profile gives permission to store
-          information needed for the app. Sharing family answers is a separate choice. For families
+          information needed for the app. Family answers are shared by pressing “Share &amp; continue”. For families
           in the United States, we operate consistent with COPPA. For Canadian families, we handle
           personal information in accordance with PIPEDA. Families anywhere can ask us to review,
           correct or delete the information linked to their account at any time by contacting{" "}

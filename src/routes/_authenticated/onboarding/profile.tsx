@@ -30,7 +30,6 @@ function OnboardingProfilePage() {
   const saving = useRef(false);
   const receipt = useRef<string | null>(null);
   const reported = useRef(false);
-  const [reportUnconfirmed, setReportUnconfirmed] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +38,6 @@ function OnboardingProfilePage() {
     <DataFormScreen
       submitting={submitting}
       error={error}
-      reportUnconfirmed={reportUnconfirmed}
       profileSaved={profileSaved}
       onBack={() => navigate({ to: "/intro" })}
       onSubmit={async (values, answers) => {
@@ -61,7 +59,7 @@ function OnboardingProfilePage() {
           if (saved) setActiveChild(saved);
           else await addChild(values.childName, values.childAge);
           setProfileSaved(true);
-          if (answers && !profile.isWorkspace && !reported.current) {
+          if (!profile.isWorkspace && !reported.current) {
             // Fresh random retry token for this form only. Never derive it from a user or child.
             try {
               receipt.current ??= crypto.randomUUID();
@@ -70,14 +68,12 @@ function OnboardingProfilePage() {
               // Never log a response payload, even on timeout.
             }
             if (!reported.current) {
-              setReportUnconfirmed(true);
               setError(
-                "Your child’s profile was saved. We couldn’t confirm whether your family answers went through.",
+                "Your child’s profile was saved. We couldn’t confirm whether your family answers went through. Please try again to finish setup.",
               );
               return;
             }
           }
-          setReportUnconfirmed(false);
           if (!(await markOnboarded())) {
             setError("Your child’s profile was saved. Check your connection and try again.");
             return;

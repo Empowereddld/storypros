@@ -5,7 +5,6 @@ dummy local URL. Pass the dev server's port as the first argument if not 8080.
 The editor workspace uses sample data. Block all network writes and off-site reads.
 """
 
-import shutil
 import sys
 from urllib.parse import urlsplit
 
@@ -29,9 +28,7 @@ def main():
         route.abort()
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
-            executable_path=shutil.which("chromium"), args=["--disable-background-networking"]
-        )
+        browser = playwright.chromium.launch(headless=True)
         page = browser.new_page(
             viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block"
         )
@@ -52,14 +49,13 @@ def main():
         choose = page.locator("#choose")
         submit = page.get_by_role("button", name="Share & continue", exact=True)
         toggle_clues = page.get_by_role("switch", name="Story Clues")
-        expect(page.get_by_text("saves your child’s age and the next three answers", exact=False)).to_be_visible()
-        expect(page.get_by_role("button", name="Continue without sharing")).to_be_visible()
+        expect(page.get_by_text("Names are not saved with this information.", exact=False)).to_be_visible()
+        expect(page.get_by_role("button", name="Continue without sharing")).to_have_count(0)
         expect(name).to_be_visible()
         page.get_by_role("button", name="Back to the welcome screen").click()
         expect(page).to_have_url(BASE + "/intro")
         start.click()
         expect(page).to_have_url(PROFILE)
-        expect(page.get_by_role("link", name="Privacy")).to_have_attribute("href", "/privacy")
         print("PASS  Welcome, child setup and back navigation")
 
         for width, height in [(320, 568), (820, 1180), (1440, 900), (390, 844)]:
@@ -186,22 +182,21 @@ def main():
         expect(toggle_clues).to_have_attribute("aria-checked", "false")
         print("PASS  Sharing goes straight to Home. Story Clues starts on and can be switched off")
 
-        # Begin a separate sample profile on the same device. No family answers are needed.
+        # A name and age alone must not allow a new family to finish setup.
         page.evaluate("""localStorage.setItem("storypros_workspace_session",
             JSON.stringify({role: "parent", onboarding: true}))""")
         page.set_viewport_size({"width": 1024, "height": 768})
         page.goto(PROFILE, wait_until="domcontentloaded")
         name.fill("Alex")
         page.get_by_role("radio", name="7 years old").check()
-        page.get_by_role("button", name="Continue without sharing").click()
-        expect(page).to_have_url(BASE + "/home")
-        expect(page.get_by_role("heading", name="Hi, Alex!")).to_be_visible()
-        create_character()
-        page.get_by_role("button", name="Settings", exact=True).click()
-        expect(toggle_clues).to_have_attribute("aria-checked", "true")
+        page.get_by_role("button", name="Share & continue", exact=True).click()
+        expect(page).to_have_url(PROFILE)
+        expect(page.get_by_role("alert")).to_have_count(3)
+        expect(country).to_be_focused()
+        assert page.evaluate("JSON.parse(localStorage.storypros_workspace_session).onboarding")
         assert not writes, writes
         assert not errors, errors
-        print("PASS  Skipping sharing goes straight to Home. Each child has a separate preference")
+        print("PASS  Name and age alone cannot bypass required sharing")
         browser.close()
 
 
