@@ -143,7 +143,6 @@ function Introduction() {
                 interactive <em>stories</em>
               </span>
             </h1>
-            <p className={styles.lead}>{HERO.subheading}</p>
           </div>
           <div className={styles.heroArt}>
             <img

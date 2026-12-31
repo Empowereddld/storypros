@@ -5,7 +5,6 @@ export const PRICE = "$7.99";
 export const HERO = {
   eyebrow: "For kids ages 5–12",
   heading: "Supporting language skills through",
-  subheading: "Your child can listen to a story, learn new words and retell it with pictures.",
   action: "Create a free parent account",
   preview: "Watch the 50-second preview",
 };
