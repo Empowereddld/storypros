@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import logo from "@/assets/story-pros-logo.png";
-import comprehension from "@/assets/landing/dan-daria-comprehension.webp";
+import tablet from "@/assets/dan-daria-tablet.webp";
 import styles from "./Profile.module.css";
 
 type Props = {
@@ -15,12 +15,6 @@ export function ProfileLayout({ children, onBack, busy }: Props) {
     <div className={styles.page}>
       <svg className={styles.defs} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
-          <symbol id="setup-star" viewBox="0 0 36 36">
-            <path
-              fill="currentColor"
-              d="M18.9 1.5c1.9-.1 3.5 8.2 5 10.1 1 1.2 10.4.5 10.8 2.5.4 1.8-7.2 6.7-7.5 8.4-.3 1.6 3.2 10.3 1.6 11.1-1.8.9-8.9-5.1-10.9-5.2-2.2 0-9.5 5.4-11 4.5-1.6-1 2-9.2 1.9-10.8-.2-1.6-7.9-7.2-7.3-8.9.6-1.8 9.5-1 10.8-2.1 1.6-1.4 4.7-9.5 6.6-9.6Z"
-            />
-          </symbol>
           <symbol id="setup-twinkle" viewBox="0 0 30 30">
             <path
               d="M15 0 C18 0 16 11 26 13 C31 14 31 16 26 17 C16 19 18 30 15 30 C12 30 14 19 4 17 C-1 16 -1 14 4 13 C14 11 12 0 15 0Z"
@@ -128,24 +122,9 @@ function ProfileHero() {
       </h1>
       <div className={styles.art}>
         <div className={styles.halo}></div>
-        <svg aria-hidden="true" className={styles.spark + " " + styles.s1}>
-          <use href="#setup-star" />
-        </svg>
-        <svg aria-hidden="true" className={styles.spark + " " + styles.s2}>
-          <use href="#setup-twinkle" />
-        </svg>
-        <svg aria-hidden="true" className={styles.spark + " " + styles.s3}>
-          <use href="#setup-twinkle" />
-        </svg>
-        <svg aria-hidden="true" className={styles.spark + " " + styles.s4}>
-          <use href="#setup-star" />
-        </svg>
-        <svg aria-hidden="true" className={styles.spark + " " + styles.s5}>
-          <use href="#setup-twinkle" />
-        </svg>
         <div className={styles.shadow}></div>
         <img
-          src={comprehension}
+          src={tablet}
           width={1536}
           height={1024}
           alt="Dan and Daria looking at a Story Pros question on a tablet."

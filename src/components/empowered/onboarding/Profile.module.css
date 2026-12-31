@@ -204,44 +204,6 @@
   background: radial-gradient(closest-side, #8864bd4d, #a389ce4a 45%, transparent 100%);
   filter: blur(3px);
 }
-.spark {
-  position: absolute;
-  aspect-ratio: 1;
-  overflow: visible;
-  pointer-events: none;
-}
-.s1 {
-  width: 8%;
-  top: 0;
-  left: -2%;
-  color: #ffc400;
-  transform: rotate(-14deg);
-}
-.s2 {
-  width: 5.4%;
-  top: 29%;
-  left: -5.9%;
-  color: #9b69df;
-}
-.s3 {
-  width: 3.7%;
-  top: 15%;
-  left: -3.5%;
-  color: #ffb900;
-}
-.s4 {
-  width: 6.8%;
-  right: -5.5%;
-  top: 54%;
-  color: #ffbc00;
-  transform: rotate(12deg);
-}
-.s5 {
-  width: 5.8%;
-  right: -3%;
-  top: 10%;
-  color: #8952d4;
-}
 .card {
   position: relative;
   z-index: 3;
