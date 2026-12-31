@@ -349,14 +349,6 @@ function CommunityCircle() {
             height={1122}
             alt="A child waves to a group of children on a video call. A yellow paper plane rests on the table."
           />
-          <svg aria-hidden="true" viewBox="0 0 119 101" fill="none">
-            <path
-              d="M115 6C99 31 75 42 66 64c-2-14-7-31-21-28C29 40 47 68 66 80c14-14 31-35 21-41C77 32 66 54 66 69c0 21-33 30-60 16"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeWidth="3.5"
-            />
-          </svg>
         </div>
         <div className={styles.circleText}>
           <h3>{COMMUNITY.title}</h3>
