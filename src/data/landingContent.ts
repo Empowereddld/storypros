@@ -25,40 +25,31 @@ export const SKILLS = [
     icon: "words",
     skill: "Vocabulary",
     detail: "Deepen understanding of key story words.",
-    example: "A bandage is a strip that covers and protects a cut.",
-    highlights: ["bandage"],
   },
   {
     icon: "listen",
     skill: "Comprehension",
     detail: "Understand key details and ideas.",
-    example: "Why did Dan need a bandage on his finger?",
   },
   {
     icon: "build",
     skill: "Sentence building",
     detail: "Practise putting ideas into complex sentences.",
-    example: "Dan needed a bandage because he cut his finger.",
-    highlights: ["because"],
   },
   {
     icon: "tell",
     skill: "Storytelling",
     detail: "Organize and retell what happened.",
-    example: "First Dan folded a piece of paper. What happened next?",
   },
   {
     icon: "sound",
     skill: "Sound awareness",
     detail: "Notice rhymes and beginning sounds.",
-    example: "Can you hear the same sound at the start of paper and plane?",
-    highlights: ["paper", "plane"],
   },
   {
     icon: "check",
     skill: "Self-monitoring",
     detail: "Pause, check understanding, and try again.",
-    example: "“Wait. Did I say how Dan hurt his finger? Let me check.”",
   },
 ];
 

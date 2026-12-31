@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
@@ -17,6 +17,7 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Minus,
   Play,
   Plus,
   Search,
@@ -97,9 +98,9 @@ function Header() {
   );
 }
 
-function FreeStory({ className = "" }: { className?: string }) {
+function FreeStory() {
   return (
-    <Link to="/signup" className={styles.action + " " + className}>
+    <Link to="/signup" className={styles.action + " " + styles.goldButton}>
       {HERO.action} <ArrowRight aria-hidden="true" />
     </Link>
   );
@@ -155,7 +156,7 @@ function Introduction() {
             </h1>
           </div>
           <div className={styles.offer}>
-            <FreeStory className={styles.goldButton} />
+            <FreeStory />
             <FreeStoryOffer />
           </div>
           <div className={styles.heroPreview}>
@@ -211,7 +212,6 @@ function AfterSchool() {
             height={784}
             alt="Still wearing her school backpack, Daria tells her dad about her day. He kneels down to listen."
           />
-          <Heart aria-hidden="true" />
         </div>
         <div className={styles.parentText}>
           <p>{PARENT_PROBLEM.challenge}</p>
@@ -272,46 +272,14 @@ function WhyStories() {
   );
 }
 
-function SkillExample({ text, highlights }: { text: string; highlights?: string[] }) {
-  if (!highlights) return text;
-  return text
-    .split(/(\b\w+\b)/)
-    .map((word, index) => (highlights.includes(word) ? <strong key={index}>{word}</strong> : word));
-}
-
 function Skills() {
-  const [examples, setExamples] = useState(false);
   return (
     <section className={styles.skills} id="what-they-learn" aria-labelledby="skills-heading">
       <div className={styles.wrap}>
-        <div className={styles.skillsHeader}>
-          <div>
-            <h2 id="skills-heading">What children practise</h2>
-            <p aria-live="polite">
-              {examples
-                ? "Examples inspired by " + STORY_TITLE + "."
-                : "Language skills woven into every story."}
-            </p>
-          </div>
-          <button
-            type="button"
-            className={styles.examples}
-            aria-controls="skills-list"
-            onClick={() => setExamples(!examples)}
-          >
-            {examples ? (
-              <>
-                <ArrowRight aria-hidden="true" className={styles.reverse} /> Back to skills
-              </>
-            ) : (
-              <>
-                <BookOpen aria-hidden="true" /> See examples
-              </>
-            )}
-          </button>
-        </div>
+        <h2 id="skills-heading">What children practise</h2>
+        <p>Language skills woven into every story.</p>
         <ul id="skills-list" className={styles.skillsList}>
-          {SKILLS.map(({ icon, skill, detail, example, highlights }) => (
+          {SKILLS.map(({ icon, skill, detail }) => (
             <li key={icon}>
               <span>
                 <svg viewBox="0 0 80 80" aria-hidden="true">
@@ -320,7 +288,7 @@ function Skills() {
               </span>
               <div>
                 <h3>{skill}</h3>
-                <p>{examples ? <SkillExample text={example} highlights={highlights} /> : detail}</p>
+                <p>{detail}</p>
               </div>
             </li>
           ))}
@@ -345,47 +313,51 @@ function CommunityCircle() {
   return (
     <section className={styles.community} id="community" aria-labelledby="community-heading">
       <div className={styles.wrap}>
-        <div className={styles.circleHeading}>
-          <p className={styles.eyebrow}>
-            <Heart aria-hidden="true" />
-            {COMMUNITY.eyebrow}
-          </p>
-          <h2 id="community-heading">
-            More than an app.
-            <br />
-            <span>
-              A <em>community</em> too.
-            </span>
-          </h2>
+        <div className={styles.circleInfo}>
+          <div className={styles.circleHeading}>
+            <p className={styles.eyebrow}>
+              <Heart aria-hidden="true" />
+              {COMMUNITY.eyebrow}
+            </p>
+            <h2 id="community-heading">
+              More than an app.
+              <br />
+              <span>
+                A <em>community</em> too.
+              </span>
+            </h2>
+          </div>
+          <div className={styles.circleText}>
+            <h3>{COMMUNITY.title}</h3>
+            <p>{COMMUNITY.body}</p>
+            <p>{COMMUNITY.close}</p>
+          </div>
+          <a href="#membership" className={styles.action}>
+            {COMMUNITY.cta} <ArrowRight aria-hidden="true" />
+          </a>
         </div>
-        <div className={styles.circlePhoto}>
-          <img
-            src={circle}
-            loading="lazy"
-            width={1402}
-            height={1122}
-            alt="A child waves to a group of children on a video call. A yellow paper plane rests on the table."
-          />
+        <div className={styles.circleSchedule}>
+          <div className={styles.circlePhoto}>
+            <img
+              src={circle}
+              loading="lazy"
+              width={1402}
+              height={1122}
+              alt="A child waves to a group of children on a video call. A yellow paper plane rests on the table."
+            />
+          </div>
+          <div className={styles.circleDetails}>
+            <ul>
+              {circleDetails.map(({ Icon, label }) => (
+                <li key={label}>
+                  <Icon aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
+            <p>{COMMUNITY.note}</p>
+          </div>
         </div>
-        <div className={styles.circleText}>
-          <h3>{COMMUNITY.title}</h3>
-          <p>{COMMUNITY.body}</p>
-          <p>{COMMUNITY.close}</p>
-        </div>
-        <div className={styles.circleDetails}>
-          <ul>
-            {circleDetails.map(({ Icon, label }) => (
-              <li key={label}>
-                <Icon aria-hidden="true" />
-                {label}
-              </li>
-            ))}
-          </ul>
-          <p>{COMMUNITY.note}</p>
-        </div>
-        <a href="#membership" className={styles.action}>
-          {COMMUNITY.cta} <ArrowRight aria-hidden="true" />
-        </a>
       </div>
       <Wave fill="canvas" />
     </section>
@@ -449,11 +421,16 @@ function GoodFit() {
     <section className={styles.fit} id="designed-for" aria-labelledby="fit-heading">
       <div className={styles.wrap}>
         <h2 id="fit-heading">
-          Could Story Pros be a<br />
+          Could Story Pros be a{" "}
           <span>
             <em>good fit</em> for your child?
           </span>
         </h2>
+        <p className={styles.fitNote}>
+          We created Story Pros with children who have{" "}
+          <strong>Developmental Language Disorder (DLD)</strong> in mind. The same supports may also
+          help children with related language needs.
+        </p>
         <div className={styles.signs}>
           <h3>Story Pros may be helpful for children who…</h3>
           <ul>
@@ -467,11 +444,6 @@ function GoodFit() {
             ))}
           </ul>
         </div>
-        <p className={styles.fitNote}>
-          We created Story Pros with children who have{" "}
-          <strong>Developmental Language Disorder (DLD)</strong> in mind. The same supports may also
-          help children with related language needs.
-        </p>
         <div className={styles.thinking} aria-hidden="true">
           <img loading="lazy" src={thinking} alt="" width={719} height={1100} />
           <svg viewBox="0 0 94 90" fill="none">
@@ -575,7 +547,7 @@ function Membership() {
         </h2>
         <div className={styles.plans}>
           <Plan>
-            <Link to="/signup" className={styles.action}>
+            <Link to="/signup" className={styles.action + " " + styles.goldButton}>
               Start the Free Story <ArrowRight aria-hidden="true" />
             </Link>
             <Link className={styles.playground} to="/playground">
@@ -614,8 +586,9 @@ function Questions() {
           {FAQS.map(({ q, a }, index) => (
             <details key={q} open={index === 0}>
               <summary>
-                {q}
+                <span>{q}</span>
                 <Plus aria-hidden="true" />
+                <Minus aria-hidden="true" />
               </summary>
               <p>{a}</p>
             </details>
@@ -639,7 +612,7 @@ function Invitation() {
           <p>
             A free account includes <strong>{STORY_TITLE}</strong> and all its activities.
           </p>
-          <FreeStory className={styles.goldButton} />
+          <FreeStory />
         </div>
         <div className={styles.highFive}>
           <img

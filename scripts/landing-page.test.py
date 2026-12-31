@@ -58,6 +58,27 @@ def check_sharing(browser):
     print("Passed both link previews without JavaScript")
 
 
+def check_content_layout(page):
+    # The page clips decorative artwork. Check actual text and controls, since the
+    # document's scrollWidth alone won't detect content cut off by that clipping.
+    issues = page.locator(
+        ":is(main section, footer) :is(h2,h3,p,li,figcaption,a,summary,button)"
+    ).evaluate_all("""nodes => {
+        const issues = [];
+        for (const node of nodes) {
+            const {left, right, width, height} = node.getBoundingClientRect();
+            if (!width || !height) continue;
+            const label = node.getAttribute('aria-label') || node.innerText.slice(0, 48);
+            if (left < -1 || right > innerWidth + 1 || node.scrollWidth > node.clientWidth + 2)
+                issues.push(['horizontal overflow', label]);
+            if (node.matches('a,summary,button') && Math.min(width, height) < 43.5)
+                issues.push(['small target', label, width, height]);
+        }
+        return issues;
+    }""")
+    assert not issues, (page.viewport_size, issues)
+
+
 def check_hero_layout(page):
     # Exercise the transitions between phone, landscape, tablet and desktop layouts.
     original = page.viewport_size
@@ -80,6 +101,7 @@ def check_hero_layout(page):
             box = action.bounding_box()
             assert box["height"] >= 44 and 0 <= box["x"] <= width - box["width"], (width, box)
         expect(hero.locator('a[href="/signup"]')).to_be_in_viewport(ratio=1)
+        check_content_layout(page)
     page.set_viewport_size(original)
 
 
@@ -153,6 +175,14 @@ def check_page(browser, path, width):
 
     link("Explore Membership").click()
     expect(page.locator("#membership-heading")).to_be_in_viewport()
+    plans = page.locator("#membership article")
+    expect(plans).to_have_count(2)
+    free = plans.filter(has=page.get_by_role("heading", name="Free play", exact=True))
+    paid = plans.filter(has=page.get_by_role("heading", name="Full membership", exact=True))
+    expect(free.get_by_role("link")).to_have_count(2)
+    expect(free.get_by_role("link", name="Start the Free Story")).to_have_attribute("href", "/signup")
+    expect(free.get_by_role("link", name="Try the Playground")).to_have_attribute("href", "/playground")
+    expect(paid.get_by_role("link")).to_have_accessible_name("Join the Waitlist")
     expect(link("Join the Waitlist")).to_have_attribute("href", "https://www.empowereddld.com/storypros")
     expect(link("Privacy Policy")).to_have_attribute("href", "/privacy")
     expect(link("Terms of Service")).to_have_attribute("href", "/terms")
@@ -161,6 +191,7 @@ def check_page(browser, path, width):
     circle.locator("summary").click()
     expect(circle.locator("p")).to_contain_text("Camesha and Jinean")
     expect(circle.locator("p")).to_contain_text("Speaking is always optional")
+    check_content_layout(page)
     circle.locator("summary").click()
     expect(circle.locator("p")).to_be_hidden()
 
@@ -187,11 +218,26 @@ def check_page(browser, path, width):
     film.evaluate("v => v.pause()")
     assert film.evaluate("v => v.paused")
 
-    button("See examples").click()
-    expect(page.locator("#skills-list li")).to_have_count(6)
-    expect(page.locator("#skills-list")).to_contain_text("Dan needed a bandage because he cut his finger.")
-    button("Back to skills").click()
-    expect(page.locator("#skills-list")).to_contain_text("Self-monitoring")
+    equation = page.locator("#why-stories figure")
+    expect(equation.locator("figcaption")).to_have_text("Think of it like a math formula")
+    expect(equation.locator("li")).to_have_text(["Character", "Place", "Problem", "Feeling", "Action", "Result"])
+    expect(equation.locator("p")).to_have_text("A Complete Story")
+    skills = page.locator("#what-they-learn")
+    expect(skills.locator("button")).to_have_count(0)
+    expect(skills.locator("#skills-list h3")).to_have_text([
+        "Vocabulary", "Comprehension", "Sentence building", "Storytelling", "Sound awareness", "Self-monitoring",
+    ])
+    expect(skills.locator("#skills-list li p")).to_have_count(6)
+    expect(skills.get_by_role("link")).to_have_accessible_name("Create a free parent account")
+    check_content_layout(page)
+    if width >= 768:
+        original = page.viewport_size
+        larger = page.add_style_tag(content="html { font-size: 150% }")
+        for size in (320, 390, 768, 844, 1024, 1366):
+            page.set_viewport_size({**original, "width": size})
+            check_content_layout(page)
+        larger.evaluate("node => node.remove()")
+        page.set_viewport_size(original)
     expect(link("Create a free parent account")).to_have_count(3)
     for action in link("Create a free parent account").all() + [link("Start the Free Story")]:
         expect(action).to_have_attribute("href", "/signup")
