@@ -338,7 +338,7 @@ function torsoMesh(parent, mat, look, col, trim) {
       trim,
       () => 0.79,
     );
-  if (!striped && !shirtColour(look)) {
+  if (!striped && !shirtColour(look) && !["yellow", "green"].includes(look.outfit)) {
     const outline = new T.Shape();
     if (look.outfit === "berry") {
       outline.moveTo(0, -0.162);
@@ -632,6 +632,8 @@ function lowerLeg(node, mat, rolled) {
 }
 
 const palette = {
+  yellow: ["#ffb814", "#ffb814"],
+  green: ["#389b65", "#389b65"],
   star: ["#ffb300", "#fffae6"],
   berry: ["#fb5360", "#fff2df"],
   ocean: ["#107575", "#a1f1ce"],

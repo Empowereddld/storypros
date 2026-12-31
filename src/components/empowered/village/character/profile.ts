@@ -33,7 +33,7 @@ export const defaultLook: CharacterLook = {
   hair: hairColours[0],
   style: "bare",
   face: "bright",
-  outfit: "star",
+  outfit: "yellow",
   glasses: false,
   aids: false,
 };
@@ -55,7 +55,9 @@ function read(id: string) {
 function parse(raw: string | null): CharacterLook | undefined {
   if (!raw) return;
   try {
-    const { skin, hair, style, face, outfit, glasses, aids } = JSON.parse(raw);
+    const { skin, hair, style, face, outfit: savedOutfit, glasses, aids } = JSON.parse(raw);
+    const outfit = savedOutfit === "ocean" ? "green"
+      : ["star", "berry", "violet"].includes(savedOutfit) ? "yellow" : savedOutfit;
     if (
       skinTones.includes(skin) &&
       hairColours.includes(hair) &&

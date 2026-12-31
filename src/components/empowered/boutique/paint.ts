@@ -480,11 +480,7 @@ export function shirtFront(
       top === "white" ? "#e8e6ee" : "#fff9dfc9",
       top === "white" ? 1.5 : 3,
     );
-    if (top === "sun" && starter === "berry") {
-      p("M0 -5 Q-16 -15 -9 -21 Q-4 -25 0 -19 Q4 -25 9 -21 Q16 -15 0 -5Z", "#fff2df");
-    } else if (top === "sun" && starter === "ocean") {
-      for (const y of [-19, -12, -5]) box(-18, y, 36, 3, 1, "#a1f1ce");
-    } else if (top === "sun" || top === "star") {
+    if ((top === "sun" && !starter) || top === "star") {
       p(
         "M0 -23 L3 -17 L10 -16 L5 -11 L6 -5 L0 -8 L-6 -5 L-5 -11 L-10 -16 L-3 -17Z",
         "#fff7ca",

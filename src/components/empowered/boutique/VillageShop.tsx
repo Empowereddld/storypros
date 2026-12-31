@@ -119,7 +119,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   const outfit = getOutfit(childId);
   const character = useCharacter(childId);
   function productName(product: Product) {
-    return product.id === "sun" && character && character.outfit !== "star"
+    return product.id === "sun" && character
       ? (starterShirt(character.outfit)?.[1] ?? product.name)
       : product.name;
   }

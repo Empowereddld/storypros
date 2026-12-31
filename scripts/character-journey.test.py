@@ -92,13 +92,16 @@ def exercise(browser, width, height):
     tap('Glasses')
     check_pixels('.cc-preview canvas')
     tap('Next')
-    tap('Heart')
+    expect(button('Yellow')).to_be_visible()
+    expect(button('Green')).to_be_visible()
+    expect(page.locator('.cc-outfit .cc-option')).to_have_count(2)
+    tap('Green')
     tap('Done')
     check_pixels('.cc-spot canvas')
     tap("Enter Story Village")
     check_pixels('.village-map canvas')
     saved=page.evaluate('k=>JSON.parse(localStorage.getItem(k))',KEY)
-    assert saved == dict(skin='#ecdac0',face='gentle',style='bob',hair='#48231a',glasses=True,aids=False,outfit='berry'),saved
+    assert saved == dict(skin='#ecdac0',face='gentle',style='bob',hair='#48231a',glasses=True,aids=False,outfit='green'),saved
     page.reload(wait_until="domcontentloaded")
     check_pixels('.village-map canvas')
     tap('My Avatar')

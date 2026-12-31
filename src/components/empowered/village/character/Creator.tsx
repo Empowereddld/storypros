@@ -8,10 +8,8 @@ import {
   ChevronRight,
   Ear,
   Glasses,
-  Heart,
   RotateCcw,
   RotateCw,
-  Star as ShirtStar,
   WandSparkles,
 } from "lucide-react";
 import { SpeakButton } from "../../SpeakButton";
@@ -141,27 +139,13 @@ function Sky() {
     </div>
   );
 }
-function Shirt({ colour, id }: { colour: string; id: CharacterLook["outfit"] }) {
+function Shirt({ colour }: { colour: string }) {
   return (
     <svg viewBox="0 0 100 84" aria-hidden="true">
       <path
         fill={colour}
         d="M34 4Q50 18 66 4L83 10Q86 11 88 15L98 33L78 43L74 37V78Q50 82 26 78V37L22 43L2 33L12 14Q14 11 17 10Z"
       />
-      {id === "ocean" ? (
-        <path fill="#a1f1ce" d="M26 24h48v8H26zm0 18h48v8H26zm0 18h48v8H26z" />
-      ) : id === "berry" ? (
-        <Heart x="32" y="24" width="36" height="36" fill="#fff2c2" stroke="none" />
-      ) : (
-        <ShirtStar
-          x="32"
-          y="24"
-          width="36"
-          height="36"
-          fill={id === "star" ? "#fffade" : "#ffdb55"}
-          stroke="none"
-        />
-      )}
     </svg>
   );
 }
@@ -444,7 +428,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
                   chosen={draft.outfit === id}
                   pick={() => change({ outfit: id })}
                 >
-                  <Shirt id={id} colour={colour} />
+                  <Shirt colour={colour} />
                   {label}
                 </Choice>
               ))}
