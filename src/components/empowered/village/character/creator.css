@@ -40,6 +40,10 @@
   filter: drop-shadow(0 2px 0 #fffc);
   pointer-events: none;
 }
+.sp-creator.cc-welcome:not(.cc-ready) .trail {
+  left: 3%;
+  transform: none;
+}
 .sp-creator img {
   pointer-events: none;
   user-select: none;

@@ -146,7 +146,7 @@ function Star({
     </svg>
   );
 }
-function Sky({ starY = 36 }: { starY?: number }) {
+function Sky({ starY = 36, stars = true }: { starY?: number; stars?: boolean }) {
   return (
     <div className="sky" aria-hidden="true">
       <svg className="backdrop" viewBox="0 0 1200 710" preserveAspectRatio="none">
@@ -166,7 +166,7 @@ function Sky({ starY = 36 }: { starY?: number }) {
       </svg>
       <svg viewBox="0 0 208 104" className="trail">
         <path
-          d="M-10 82 C65 74 69 1 97 30 C126 63 28 73 27 50 C26 32 83 73 161 26"
+          d="M10 82 C65 74 69 1 97 30 C126 63 28 73 27 50 C26 32 83 73 161 26"
           stroke="#966bcc"
           fill="none"
           strokeWidth="2.4"
@@ -177,9 +177,11 @@ function Sky({ starY = 36 }: { starY?: number }) {
         <path d="M151 38 154 25 201 1 162 29Z" fill="#e48e05" />
         <path fill="#fff494" d="M139 15L201 1 154 25Z" />
       </svg>
-      <Star x={92} y={starY} />
-      <Star x={7} y={46} c="#a27bea" size={19} />
-      <Star x={82} y={7} c="#a27bea" size={16} />
+      {stars && <>
+        <Star x={92} y={starY} />
+        <Star x={7} y={46} c="#a27bea" size={19} />
+        <Star x={82} y={7} c="#a27bea" size={16} />
+      </>}
     </div>
   );
 }
@@ -342,7 +344,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   if (intro || ready) {
     return (
       <main className={`sp-creator cc-welcome${ready ? " cc-ready" : ""}`}>
-        <Sky starY={ready ? 36 : 19} />
+        <Sky starY={ready ? 36 : 19} stars={!intro} />
         <header>
           {intro ? <GrownUpsButton village className="cc-grown" onEnter={onExit} /> : backButton}
           <img alt="Story Pros" src={logo} />
@@ -354,7 +356,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
         </header>
         <div className="cc-body">
           <div className="cc-hosts">
-            <Stars />
+            {ready && <Stars />}
             <img alt="Dan and Daria" src={ready ? cheers : hosts} />
           </div>
           <section className="cc-card">
