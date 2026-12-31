@@ -1,12 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { warmImage } from "./roomArt";
 
-// Gate only the first frame. Menu pictures and neighbouring books are optional.
-// A warm room can become interactive before the very first browser paint.
+// Reveal the prepared room only after its loading-logo flight finishes.
+// Menu pictures and neighbouring books remain optional.
 export function useRoomEntrance<T extends HTMLElement>(needsAvatar = true, background?: string) {
   const root = useRef<T>(null);
   const [art, setArt] = useState(false);
   const [avatar, setAvatar] = useState(!needsAvatar);
+  const [flight, setFlight] = useState(false);
+  const onFlightComplete = useCallback(() => setFlight(true), []);
   const onPaint = useCallback(() => setAvatar(true), []);
   useLayoutEffect(() => {
     const host = root.current;
@@ -45,5 +47,5 @@ export function useRoomEntrance<T extends HTMLElement>(needsAvatar = true, backg
     const limit = window.setTimeout(onPaint, 4500);
     return () => window.clearTimeout(limit);
   }, [avatar, onPaint]);
-  return { root, onPaint, ready: art && avatar };
+  return { root, onPaint, onFlightComplete, ready: art && avatar && flight };
 }

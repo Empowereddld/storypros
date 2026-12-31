@@ -149,6 +149,8 @@ export function HomeDashboardScreen({
   }
   if (create)
     return (
+      <VillageFrame title={title} dashboard reduce={reduce}>
+        {() => (
       <CharacterCreator
         key={childId}
         name={firstName}
@@ -164,6 +166,8 @@ export function HomeDashboardScreen({
           if (!character) onNavigate("settings");
         }}
       />
+        )}
+      </VillageFrame>
     );
   const current = dashboard ? "My Progress" : "Village";
   const grown = <GrownUpsButton village onEnter={() => onNavigate("settings")} />;
@@ -391,13 +395,13 @@ function VillageFrame({
   reduce: boolean;
   children: (onPaint: () => void) => React.ReactNode;
 }) {
-  const { root, onPaint, ready } = useRoomEntrance<HTMLDivElement>(!dashboard);
+  const { root, onPaint, onFlightComplete, ready } = useRoomEntrance<HTMLDivElement>(!dashboard);
   useEffect(() => {
     if (ready) title.current?.focus({ preventScroll: true });
   }, [ready, title]);
   return (
     <>
-      <RoomLoading reduce={reduce} ready={ready} />
+      <RoomLoading reduce={reduce} ready={ready} onComplete={onFlightComplete} />
       <div ref={root} data-village-frame="" inert={!ready} className="contents">
         {children(onPaint)}
       </div>

@@ -10,7 +10,7 @@ import "./RoomEntrance.css";
 let started: number | undefined;
 let reset = 0;
 
-function Flight({ reduce }: { reduce?: boolean }) {
+function Flight({ reduce, onComplete }: { reduce?: boolean; onComplete?: () => void }) {
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const still = useMedia("(prefers-reduced-motion: reduce)") || reduce;
@@ -21,6 +21,7 @@ function Flight({ reduce }: { reduce?: boolean }) {
     function showLogo() {
       if (brand.naturalWidth) brand.hidden = false;
       surface.hidden = true;
+      onComplete?.();
     }
     let raf = 0;
     let draw: ReturnType<typeof createFlight> | undefined;
@@ -45,6 +46,7 @@ function Flight({ reduce }: { reduce?: boolean }) {
       draw(t);
       surface.hidden = false;
       if (t < 2.34) raf = requestAnimationFrame(frame);
+      else onComplete?.();
     }
     const play = () => {
       if (still) return showLogo();
@@ -52,14 +54,16 @@ function Flight({ reduce }: { reduce?: boolean }) {
     };
     if (brand.complete) play();
     else brand.addEventListener("load", play);
+    brand.addEventListener("error", showLogo);
     return () => {
       brand.removeEventListener("load", play);
+      brand.removeEventListener("error", showLogo);
       cancelAnimationFrame(raf);
       reset = requestAnimationFrame(() => {
         started = undefined;
       });
     };
-  }, [still]);
+  }, [still, onComplete]);
 
   return (
     <div data-room-loading="" className="room-loading" role="status">
@@ -71,7 +75,7 @@ function Flight({ reduce }: { reduce?: boolean }) {
   );
 }
 
-export function RoomLoading({ reduce, ready = false }: { reduce?: boolean; ready?: boolean }) {
+export function RoomLoading({ reduce, ready = false, onComplete }: { reduce?: boolean; ready?: boolean; onComplete?: () => void }) {
   if (ready) return null;
   // Router pending screens mount before the destination has read its settings.
   if (reduce === undefined && typeof window !== "undefined") {
@@ -81,5 +85,5 @@ export function RoomLoading({ reduce, ready = false }: { reduce?: boolean; ready
       // CSS still respects the device's motion setting.
     }
   }
-  return <Flight reduce={reduce} />;
+  return <Flight reduce={reduce} onComplete={onComplete} />;
 }

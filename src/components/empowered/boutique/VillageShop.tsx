@@ -488,7 +488,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   );
   return (
     <>
-      <RoomLoading reduce={reduce} ready={entrance.ready} />
+      <RoomLoading reduce={reduce} ready={entrance.ready} onComplete={entrance.onFlightComplete} />
       {content}
     </>
   );

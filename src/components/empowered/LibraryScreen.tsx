@@ -283,7 +283,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   );
   return (
     <>
-      <RoomLoading reduce={reduce} ready={entrance.ready} />
+      <RoomLoading reduce={reduce} ready={entrance.ready} onComplete={entrance.onFlightComplete} />
       {content}
     </>
   );
