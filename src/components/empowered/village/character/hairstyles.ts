@@ -1,0 +1,21 @@
+// Saved 3D style names and their corresponding 2D artwork on devices without WebGL.
+export const drawnStyle = {
+  puffs: 0,
+  long: 17,
+  braids: 5,
+  side: 7,
+  curls: 9,
+  bare: 4,
+  bun: 16,
+  ringlets: 6,
+  bob: 3,
+  locs: 18,
+  buzz: 12,
+  fringe: 19,
+  ponytail: 15,
+  cornrows: 20,
+  waves: 21,
+  fade: 8,
+  twists: 11,
+  highfade: 13,
+} as const;

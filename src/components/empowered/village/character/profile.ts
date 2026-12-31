@@ -1,3 +1,4 @@
+import { drawnStyle } from "./hairstyles";
 import { starterShirt, type StarterShirt } from "./shirts";
 import { useMemo, useSyncExternalStore } from "react";
 import { getOutfit } from "@/services/shop";
@@ -14,13 +15,13 @@ export const skinTones = [
   "#633623",
 ];
 export const hairColours = ["#21181c", "#48231a", "#6b331e", "#b84e1c", "#edb957", "#713cb9"];
-const styles = ["waves", "curls", "bob", "fringe", "puffs", "side", "ringlets", "bare"] as const;
+const styles = Object.keys(drawnStyle);
 
 const faces = ["bright", "gentle", "soft", "sunny"] as const;
 export type CharacterLook = {
   skin: string;
   hair: string;
-  style: (typeof styles)[number];
+  style: keyof typeof drawnStyle;
   face: (typeof faces)[number];
   outfit: StarterShirt;
   glasses: boolean;

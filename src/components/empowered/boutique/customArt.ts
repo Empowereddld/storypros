@@ -1,14 +1,13 @@
+import { braidBack, braidTop } from "./braids";
+import { longBack, longTop } from "./longHair";
 import { pens, cos, sin } from "../village/pens";
 import { irisColours } from "@/services/outfit";
 
 // Styles are fixed to the scalp. Back layers live to the sides of the neck.
 export function hairBack(c: CanvasRenderingContext2D, id: number, col: string) {
   const { p, box, oval, transform, end } = pens(c);
-  if (id === 15) {
-    oval(23, -33, 11, 9, "#ffbc52");
-    p("M25 -35 C59 -49 50 16 60 29 Q39 34 33 8 Q26 -14 25 -35", col);
-    p("M34 -29 Q46 -21 48 9", null, "#fff5d840", 3);
-  }
+  if (id === 20) return braidBack(c, id, col);
+  if (id === 15 || id === 21) return longBack(c, id, col);
   if (id === 16) {
     oval(0, -45, 22, 18, col);
     oval(-4, -48, 17, 13, col);
@@ -35,7 +34,9 @@ export function hairBack(c: CanvasRenderingContext2D, id: number, col: string) {
     }
 }
 
-export function hairTop(c: CanvasRenderingContext2D, id: number, col: string) {
+export function hairTop(c: CanvasRenderingContext2D, id: number, col: string, skin: string) {
+  if (id === 20 || id === 11) return braidTop(c, id, col, skin);
+  if (id === 15 || id === 21) return longTop(c, id, col);
   const { transform, end, p, oval, box, grad } = pens(c);
   const shine = "#fff4df40";
   if (id === 8 || id === 12 || id === 13) {
@@ -80,18 +81,6 @@ export function hairTop(c: CanvasRenderingContext2D, id: number, col: string) {
       shine,
       3.4,
     );
-  } else if (id === 11) {
-    for (let j = 0; j < 10; j++) {
-      transform(-32 + 7 * j, -36 - 6 * sin(j * 0.35), 0.12 - 0.12 * (j % 4));
-      const L = 16 + 8 * cos(j * 2);
-      box(-4, -2, 9, L + 7, 4.5, col, "#2212244d", 1.5);
-      for (let k = 0; k < L; k += 6) {
-        transform(0, k);
-        p("M-2 0L2 3", null, shine, 1.5);
-        end();
-      }
-      end();
-    }
   } else if (id === 14) {
     p("M-35 -4 Q-43 -45 5 -46 Q22 -49 18 -31 Q-13 -12 -32 -12Z", col);
     p("M20 -32 Q22 -39 18 -42 M-26 -17 Q0 -28 10 -36 M-29 -23 Q-8 -36 2 -36", null, shine, 2.8);

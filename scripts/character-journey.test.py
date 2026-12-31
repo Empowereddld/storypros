@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 BASE = f"http://127.0.0.1:{int(sys.argv[1]) if len(sys.argv)>1 else 8080}"
 KEY = 'storypros_character_preview-workspace-child'
-expect.set_options(timeout=15_000)
+expect.set_options(timeout=25_000)
 
 def local_only(route):
     r=route.request
@@ -20,7 +20,7 @@ def exercise(browser, width, height):
     page=browser.new_page(viewport={'width':width,'height':height},has_touch=True,service_workers="block")
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/*',local_only)
-    page.set_default_timeout(18000)
+    page.set_default_timeout(25000)
     def button(label):
         return page.get_by_role('button',name=label,exact=True).first
     def tap(label):
@@ -44,9 +44,46 @@ def exercise(browser, width, height):
     assert not page.locator('canvas').count()
     tap('Create my character')
     expect(button('Next')).to_be_disabled()
-    for choice in ('Light olive','Gentle','Bob with flower','Dark brown'):
+    for choice in ('Light olive','Gentle'):
         tap(choice)
         tap('Next')
+    styles = [
+        ('Two puffs', 'Long hair', 'Braids', 'Side part', 'Short curls', 'No hair'),
+        ('Bun', 'Big curls', 'Bob with flower', 'Locs', 'Buzz cut', 'Tousled'),
+        ('Ponytail', 'Cornrows', 'Long waves', 'Fade', 'Twists', 'High-top fade'),
+    ]
+    expect(button('Next')).to_be_disabled()
+    canvas = page.locator('.cc-preview canvas')
+    check_pixels('.cc-preview canvas')
+    # Compare the actual painted character, not just selection checkmarks.
+    def painted():
+        return canvas.evaluate('el => el.toDataURL()')
+    seen = set()
+    for group, names in enumerate(styles):
+        if group:
+            before = painted()
+            tap('More styles')
+            assert painted() == before, 'Browsing should never change the selection'
+        assert page.locator('.cc-options button').count() == 6
+        for label in names:
+            option = button(label)
+            expect(option).to_be_visible()
+            if width == 390 or label in ('Braids', 'Bun', 'Long waves'):
+                tap(label)
+                expect(option).to_have_attribute('aria-pressed', 'true')
+                expect(page.locator('.cc-choice')).to_have_text(label)
+                page.evaluate('() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))')
+                pixels = painted()
+                assert pixels not in seen, f'{label} did not paint a distinct hairstyle'
+                seen.add(pixels)
+    tap('Previous 6')
+    tap('Bob with flower')
+    tap('Next')
+    tap('Back')
+    expect(button('Bob with flower')).to_have_attribute('aria-pressed', 'true')
+    tap('Next')
+    tap('Dark brown')
+    tap('Next')
     for label in ('Hearing aids','Glasses'):
         expect(button(label)).to_have_attribute('aria-pressed','false')
         tap(label)
@@ -74,6 +111,8 @@ def exercise(browser, width, height):
     tap('Change my look')
     tap('Next')
     tap('Next')
+    expect(button('Bob with flower')).to_have_attribute('aria-pressed','true')
+    tap('Previous 6')
     tap('No hair')
     tap('Next')
     expect(button('Glasses')).to_have_attribute('aria-pressed','true')

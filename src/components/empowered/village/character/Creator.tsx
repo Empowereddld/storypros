@@ -27,14 +27,24 @@ import bright from "./bright.webp";
 import gentle from "./gentle.webp";
 import soft from "./soft.webp";
 import sunny from "./sunny.webp";
-import waves from "./waves.webp";
-import bob from "./bob.webp";
 import puffs from "./puffs.webp";
-import ringlets from "./ringlets.webp";
-import fringe from "./fringe.webp";
+import long from "./long.webp";
+import braids from "./braids.webp";
 import side from "./side.webp";
 import curls from "./curls.webp";
 import bare from "./bare.webp";
+import bun from "./bun.webp";
+import ringlets from "./ringlets.webp";
+import bob from "./bob.webp";
+import locs from "./locs.webp";
+import buzz from "./buzz.webp";
+import fringe from "./fringe.webp";
+import ponytail from "./ponytail.webp";
+import cornrows from "./cornrows.webp";
+import waves from "./waves.webp";
+import fade from "./fade.webp";
+import twists from "./twists.webp";
+import highfade from "./highfade.webp";
 import "./creator.css";
 
 const skinNames = [
@@ -55,16 +65,39 @@ const faces = [
   ["sunny", "Sunny", sunny],
 ] as const;
 // Keep related silhouettes together in each row, without gender labels.
-const hairstyles = [
-  ["puffs", "Two puffs", puffs],
-  ["waves", "Waves", waves],
-  ["bob", "Bob with flower", bob],
-  ["ringlets", "Loose curls", ringlets],
-  ["side", "Side part", side],
-  ["fringe", "Fringe", fringe],
-  ["curls", "Short curls", curls],
-  ["bare", "No hair", bare],
-] as const;
+const hairstylePages = [
+  [
+    ["puffs", "Two puffs", puffs],
+    ["long", "Long hair", long],
+    ["braids", "Braids", braids],
+    ["side", "Side part", side],
+    ["curls", "Short curls", curls],
+    ["bare", "No hair", bare],
+  ],
+  [
+    ["bun", "Bun", bun],
+    ["ringlets", "Big curls", ringlets],
+    ["bob", "Bob with flower", bob],
+    ["locs", "Locs", locs],
+    ["buzz", "Buzz cut", buzz],
+    ["fringe", "Tousled", fringe],
+  ],
+  [
+    ["ponytail", "Ponytail", ponytail],
+    ["cornrows", "Cornrows", cornrows],
+    ["waves", "Long waves", waves],
+    ["fade", "Fade", fade],
+    ["twists", "Twists", twists],
+    ["highfade", "High-top fade", highfade],
+  ],
+] as const satisfies readonly (readonly [CharacterLook["style"], string, string][])[];
+const hairstyles = hairstylePages.flat();
+function pageFor(style: CharacterLook["style"] | undefined) {
+  return Math.max(
+    0,
+    hairstylePages.findIndex((page) => page.some(([id]) => id === style)),
+  );
+}
 const extras = [
   ["glasses", "Glasses", Glasses],
   ["aids", "Hearing aids", Ear],
@@ -219,8 +252,19 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   // Preview defaults are never treated as the child's choices.
   const [draft, setDraft] = useState<Partial<CharacterLook>>(initial ?? {});
   const [screen, setScreen] = useState<Step | "greet" | "ready">(initial ? "skin" : "greet");
-  const [yaw, setYaw] = useState(0);
+  const [hairPage, setHairPage] = useState(() => pageFor(initial?.style));
   const heading = useRef<HTMLHeadingElement>(null);
+  function browse(page: number) {
+    setHairPage(page);
+    // Move keyboard focus to the newly visible set when a paging control disappears.
+    requestAnimationFrame(() => {
+      heading.current
+        ?.closest("section")
+        ?.querySelector<HTMLElement>(".cc-option")
+        ?.focus({ preventScroll: true });
+    });
+  }
+  const [yaw, setYaw] = useState(0);
   const look = useMemo(() => ({ ...defaultLook, ...draft }), [draft]);
   const visible = steps.filter(([id]) => id !== "hair" || draft.style !== "bare");
   const index = visible.findIndex(([id]) => id === screen);
@@ -237,9 +281,11 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
       ? initial
         ? "Your character is ready. Tap Save my look."
         : "You did it! Your character is ready. Let’s go to Story Village!"
-      : screen === "extras"
-        ? `${question} ${extraHint} Tap Next when you’re ready.`
-        : `${question}. Tap the one you like, then tap ${nextLabel}.`;
+      : screen === "style"
+        ? "Tap a hairstyle to try it. Tap Next when you like your hair."
+        : screen === "extras"
+          ? `${question} ${extraHint} Tap Next when you’re ready.`
+          : `${question}. Tap the one you like, then tap ${nextLabel}.`;
   const closeUp = screen !== "outfit" && screen !== "skin";
   const choiceName =
     screen === "style"
@@ -252,6 +298,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
     setYaw(0);
   }
   function go(step: typeof screen) {
+    if (step === "style") setHairPage(pageFor(draft.style));
     setScreen(step);
     setYaw(0);
   }
@@ -424,7 +471,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
                 </Choice>
               ))}
             {(screen === "face" || screen === "style") &&
-              (screen === "face" ? faces : hairstyles).map(([id, label, art]) => (
+              (screen === "face" ? faces : hairstylePages[hairPage]).map(([id, label, art]) => (
                 <Choice
                   key={id}
                   label={label}
@@ -459,6 +506,33 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
                 </Choice>
               ))}
           </div>
+          {screen === "style" && (
+            <div className="cc-browse" role="group" aria-label="Browse hairstyles">
+              {hairPage > 0 && (
+                <button
+                  type="button"
+                  key="previous"
+                  className="cc-more"
+                  onClick={() => browse(hairPage - 1)}
+                >
+                  <ChevronLeft aria-hidden /> Previous 6
+                </button>
+              )}
+              {hairPage < hairstylePages.length - 1 && (
+                <button
+                  type="button"
+                  key="more"
+                  className="cc-more"
+                  onClick={() => browse(hairPage + 1)}
+                >
+                  More styles <ChevronRight aria-hidden />
+                </button>
+              )}
+              <span className="sr-only" role="status">
+                Hairstyles, set {hairPage + 1} of {hairstylePages.length}
+              </span>
+            </div>
+          )}
           <button
             type="button"
             className="cc-primary"

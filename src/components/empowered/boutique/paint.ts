@@ -356,9 +356,9 @@ export function person(
       oval(0, 21, 3.8, 1.7, "#ff8490");
     }
     end();
-    if (save.style >= 8) hairTop(c, save.style, hair);
+    if (save.style >= 8) hairTop(c, save.style, hair, light);
     else if (save.style === 7) fringe(c, hair);
-    else if (save.style === 0 || save.style === 1 || save.style === 6) {
+    else if (save.style === 0 || save.style === 6) {
       for (let i = 0; i < 6; i++) {
         const X = -30 + i * 12,
           Y = -20 - 8 * sin(i * 0.628) - (save.style === 6 ? 4 : 0);

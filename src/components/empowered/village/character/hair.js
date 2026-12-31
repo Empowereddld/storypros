@@ -1,4 +1,6 @@
 import * as T from "three";
+import { braidedStyles } from "./braidedStyles.js";
+import { longStyles } from "./longStyles.js";
 
 const { sin, cos, pow, PI, acos, sqrt, max, min } = Math;
 const tau = PI * 2;
@@ -9,8 +11,10 @@ const V = (x, y, z) => new T.Vector3(x, y, z);
 export function makeHair(look) {
   const model = new T.Group();
   model.name = "Hair";
-  if (!["waves", "curls", "puffs", "side", "ringlets", "bob", "fringe"].includes(look.style))
-    return model;
+  if (look.style === "bare") return model;
+  const fade = look.style === "fade" || look.style === "highfade";
+  const clip = fade || look.style === "buzz";
+  const taper = clip && new T.Color(look.skin).lerp(new T.Color(look.hair), 0.27);
   const base = new T.Color(look.hair);
   const rich = base.clone().lerp(new T.Color(0xffcf9e), 0.01);
   const positions = [],
@@ -38,6 +42,7 @@ export function makeHair(look) {
   // Variable hairline, with gently shaped temples, a nape and side part.
   function edge(t) {
     const f = max(0, cos(t));
+    if (clip) return 0.028 + 0.266 * pow(f, 0.9) - 0.31 * max(0, -cos(t));
     return (
       0.026 +
       (cropped ? 0.292 : puffs ? 0.302 : 0.32) * pow(f, 1.4) -
@@ -65,9 +70,13 @@ export function makeHair(look) {
         1 - 0.011 * fall + (puffs ? 0.006 : 0.003) * sin(33 * t + phi * 2) * sin(phi),
       );
       if (i === ny) p.multiplyScalar(0.909);
+      // A close cut transitions gradually from temples to crown.
+      const tone = clip
+        ? base.clone().lerp(taper, pow(f, fade ? 3 : 7) * (0.94 - 0.79 * max(0, cos(t))))
+        : base;
       vertex(
         p,
-        base,
+        tone,
         (puffs || cropped ? 1 : 0.71) * (1 - 0.4 * fall + 0.081 * sin(t * 47)),
         t * 1.8,
         f,
@@ -110,6 +119,9 @@ export function makeHair(look) {
       if (i) ring(off - m - 1, m);
     }
   }
+  const tools = { style: look.style, lock, scalp, edge, V, rnd, base };
+  longStyles(tools);
+  braidedStyles(tools);
   if (look.style === "bob" || look.style === "fringe") {
     const bob = look.style === "bob";
     // Shape one continuous crown. The fibre direction follows the comb from
@@ -613,6 +625,92 @@ export function makeHair(look) {
       path.push([a.x, a.y, a.z, radius]);
     }
     lock(path, bright, normal, 1.03, count, m);
+  }
+  if (look.style === "buzz") {
+    // Small tufts break up the highlight of the very short, even cut.
+    for (let j = 0; j < 29; j++) {
+      const n = Math.ceil((j + 1) * 2.8);
+      for (let i = 0; i < n; i++) {
+        const t = (tau * (i + 0.45 * (j % 2) + 0.24 * rnd())) / n;
+        const p = ((j + 0.5) / 29) * acos(edge(t) / 0.583);
+        const point = scalp(t, p);
+        const tip = point.clone().multiplyScalar(1.02 + 0.016 * rnd());
+        lock(
+          [
+            [point.x, point.y - 0.002, point.z, 0.011],
+            [tip.x, tip.y, tip.z, 0.002],
+          ],
+          0.73 + 0.85 * rnd(),
+          V(0, 0, 1),
+          1,
+          2,
+          4,
+        );
+      }
+    }
+  }
+  if (look.style === "fade") {
+    // Low ridges ripple across the crown and wrap down behind the ears.
+    for (let k = 0; k < 9; k++) {
+      const sweep = [];
+      for (let i = 0; i <= 18; i++) {
+        const t = (i / 18 - 0.5) * 3.05;
+        const p = 0.84 - k * 0.181 + 0.054 * sin(6 * t + k * 0.5);
+        sweep.push([
+          0.584 * sin(t),
+          0.611 * cos(p) * cos(t),
+          0.58 * sin(p) * cos(t),
+          0.062 * pow(cos(t), 1.1),
+        ]);
+      }
+      lock(sweep, 1.1, V(0, cos(0.84 - k * 0.181), sin(0.84 - k * 0.181)), 0.82, 40, 10);
+    }
+    // An angled line parts the hair just above the temple.
+    lock(
+      [
+        [0.303, 0.23, 0.424, 0.001],
+        [0.339, 0.325, 0.36, 0.014],
+        [0.373, 0.409, 0.261, 0.014],
+        [0.41, 0.463, 0.17, 0.01],
+        [0.418, 0.47, 0.055, 0.001],
+      ],
+      1.12,
+      V(0, 0, 1),
+      1,
+      16,
+      8,
+      taper,
+    );
+  }
+  if (look.style === "highfade") {
+    // Round the corners of the flat top. Short, dense coils soften the outline.
+    const profile = [
+      [0.17, 0.424],
+      [0.32, 0.52],
+      [0.61, 0.517],
+      [0.68, 0.497],
+      [0.72, 0.43],
+      [0.72, 0.23],
+      [0.72, 0],
+    ];
+    for (const [i, [y, radius]] of profile.entries()) {
+      for (let j = 0; j <= nx; j++) {
+        const t = (tau * j) / nx,
+          r = radius * (1 + 0.008 * sin(12 * t));
+        vertex(V(r * sin(t), y, r * cos(t)), rich, 0.94 + 0.16 * sin(t * 20), t * 2, i / 6);
+      }
+      if (i) ring(positions.length / 3 - 2 * (nx + 1), nx);
+    }
+    for (let k = 0; k < 7; k++) {
+      const r = [0.482, 0.509, 0.51, 0.48, 0.39, 0.246, 0.1][k];
+      const count = Math.round(69 * r);
+      for (let j = 0; j < count; j++) {
+        const t = (tau * (j + 0.36 * k)) / count;
+        const y = [0.338, 0.446, 0.557, 0.663, 0.719, 0.719, 0.719][k] + 0.021 * rnd();
+        const N = V(sin(t), k > 3 ? 10 : k === 3 ? 0.65 : 0.02, cos(t)).normalize();
+        coil(V(r * sin(t), y, r * cos(t)), N, 0.062 + 0.017 * rnd(), 1.12 + 0.23 * rnd(), 14, 7);
+      }
+    }
   }
   if (look.style === "ringlets") {
     // Overlapping loose whorls around the temples and the back of the head.

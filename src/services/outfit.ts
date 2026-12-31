@@ -1,3 +1,4 @@
+import { drawnStyle } from "@/components/empowered/village/character/hairstyles";
 import type { CharacterLook } from "@/components/empowered/village/character/profile";
 
 export const skins = ["#da9059", "#ffdaaf", "#8d4d31", "#faaf77", "#633623", "#bd7146"];
@@ -106,16 +107,6 @@ export const startingOutfit: Outfit = {
   Trails: "plain",
 };
 const drawnEyes = { bright: 0, gentle: 1, soft: 4, sunny: 2 };
-const drawnStyle = {
-  puffs: 0,
-  bob: 3,
-  side: 7,
-  fringe: 19,
-  ringlets: 6,
-  waves: 17,
-  curls: 9,
-  bare: 4,
-};
 export function avatar(equipped: Outfit, look?: CharacterLook) {
   return {
     build: 1,

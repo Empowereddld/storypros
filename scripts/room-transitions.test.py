@@ -58,6 +58,13 @@ def check(browser, width, height, door, path, back, x, y):
         return data.some((v,i)=>i%4===3 && v>245);
       };
     }""")
+    # The loader should paint the welcome animation while the room is pending.
+    loading = page.locator("[data-room-loading]")
+    expect(loading.locator(".sr-only")).to_have_text("Loading Story Pros…")
+    page.wait_for_function("""() => {
+      const canvas = document.querySelector('[data-room-loading] canvas');
+      return canvas && opaque(canvas, .5, .5);
+    }""")
     page.wait_for_function("() => opaque(departure, .5, .94)")
     assert held and page.evaluate("""() => {
       const img=document.querySelector('.village-map .painting');
@@ -128,8 +135,9 @@ def slow_portal(browser):
     portal.filter(visible=True).first.click()
     expect(page).to_have_url(BASE + "/library")
     loading = page.locator("[data-room-loading]")
-    expect(loading).to_have_text("Loading Story Pros…")
-    expect(loading.locator("svg")).to_have_css("animation-name", "none")
+    expect(loading.locator(".sr-only")).to_have_text("Loading Story Pros…")
+    expect(loading.locator('img[src*="story-pros-logo"]')).to_be_visible()
+    expect(loading.locator("canvas")).to_be_hidden()
     assert module
     module[0].continue_()
     main = page.locator(".story-portal:not([inert]) .mainDoor")
