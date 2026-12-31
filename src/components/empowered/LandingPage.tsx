@@ -17,6 +17,7 @@ import {
   MapPin,
   Menu,
   MessageCircle,
+  Play,
   Plus,
   Search,
   TriangleAlert,
@@ -140,39 +141,55 @@ function Introduction() {
             <h1 id="landing-heading">
               {HERO.heading}{" "}
               <span>
-                interactive <em>stories</em>
+                interactive{" "}
+                <em>
+                  stories
+                  <svg aria-hidden="true" viewBox="0 0 196 14" preserveAspectRatio="none">
+                    <path
+                      d="M2 9C52 0 139 -3 193 6Q198 8 192 10C126 5 57 9 5 14Q-1 14 2 9Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </em>
               </span>
             </h1>
           </div>
-          <div className={styles.heroArt}>
-            <img
-              src={comprehension}
-              width={1536}
-              height={1024}
-              alt="Dan and Daria explore a comprehension question from Dan and the Paper Cut on a tablet."
-              fetchPriority="high"
-            />
-            <svg viewBox="0 0 76 72" aria-hidden="true">
-              <path
-                d="M10 35Q10 30 11 12M27 40Q32 25 42 14M40 55Q54 47 68 46"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
           <div className={styles.offer}>
-            <FreeStory />
+            <FreeStory className={styles.goldButton} />
             <FreeStoryOffer />
+          </div>
+          <div className={styles.heroPreview}>
+            <div className={styles.heroArt}>
+              <img
+                src={comprehension}
+                width={1536}
+                height={1024}
+                alt="Dan and Daria explore a comprehension question from Dan and the Paper Cut on a tablet."
+                fetchPriority="high"
+              />
+              <svg viewBox="0 0 76 72" aria-hidden="true">
+                <path
+                  d="M10 35Q10 30 11 12M27 40Q32 25 42 14M40 55Q54 47 68 46"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
             <a className={styles.seeHow} href="#how-it-works">
+              <span>
+                <Play aria-hidden="true" fill="currentColor" />
+              </span>
               {HERO.preview} <ArrowDown aria-hidden="true" />
             </a>
           </div>
         </section>
         <p className={styles.credit}>
-          Created by <strong>Empowered DLD</strong> with input from speech-language pathologists,
-          educators, researchers and families.
+          <span>
+            Created by <strong>Empowered DLD</strong>
+          </span>{" "}
+          with input from speech-language pathologists, educators, researchers and families.
         </p>
       </div>
       <Wave />

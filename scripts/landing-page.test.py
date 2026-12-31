@@ -58,6 +58,31 @@ def check_sharing(browser):
     print("Passed both link previews without JavaScript")
 
 
+def check_hero_layout(page):
+    # Exercise the transitions between phone, landscape, tablet and desktop layouts.
+    original = page.viewport_size
+    hero = page.locator("section[aria-labelledby='landing-heading']")
+    hero.locator("img").evaluate("image => image.decode()")
+    page.evaluate("document.fonts.ready")
+    for width, height in [(320, 568), (390, 844), (667, 375), (844, 390), (768, 1024),
+                          (1024, 768), (1366, 768)]:
+        page.set_viewport_size({"width": width, "height": height})
+        heading = hero.locator("h1")
+        title = heading.bounding_box()
+        image = hero.locator("img").bounding_box()
+        gap = max(image["x"] - title["x"] - title["width"], image["y"] - title["y"] - title["height"])
+        assert gap >= 16, (width, "art too close to the heading", gap)
+        assert heading.evaluate("""el => {
+            const style = getComputedStyle(el);
+            return parseFloat(style.lineHeight) >= 1.2 * parseFloat(style.fontSize);
+        }"""), (width, "tight headline")
+        for action in hero.get_by_role("link").all():
+            box = action.bounding_box()
+            assert box["height"] >= 44 and 0 <= box["x"] <= width - box["width"], (width, box)
+        expect(hero.locator('a[href="/signup"]')).to_be_in_viewport(ratio=1)
+    page.set_viewport_size(original)
+
+
 def check_page(browser, path, width):
     page = browser.new_page(
         viewport={"width": width, "height": 850}, has_touch=width < 768, service_workers="block"
@@ -76,8 +101,17 @@ def check_page(browser, path, width):
     def visit():
         page.goto(BASE + path, wait_until="domcontentloaded", timeout=60_000)
         expect(page.locator("#landing-heading")).to_be_visible()
+        # The local shortcut mounts after hydration. Wait before following a client-side link.
+        expect(button("Admin shortcuts")).to_be_attached()
 
     visit()
+    admin = button("Admin shortcuts")
+    expect(button("Open main dashboard")).to_be_hidden()
+    admin.click()
+    for label in ["Open main dashboard", "Stories", "Kids Home"]:
+        expect(button(label)).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(button("Open main dashboard")).to_be_hidden()
     expect(page.locator("main section")).to_have_count(11)
     expect(page.locator("#landing-heading")).to_have_text(
         "Supporting language skills through interactive stories"
@@ -86,6 +120,8 @@ def check_page(browser, path, width):
         "Includes Dan and the Paper Cut and all its activities. No card needed."
     )
     expect(page.locator("main section").first).to_contain_text("For kids ages 5–12")
+    if width >= 768:
+        check_hero_layout(page)
     expect(page.get_by_text("No diagnosis needed", exact=True)).to_have_count(0)
     assert page.evaluate("document.documentElement.scrollWidth === innerWidth")
     assert page.evaluate("""Array.from(document.querySelectorAll('main a[href^="#"], footer a[href^="#"]'))
@@ -96,8 +132,6 @@ def check_page(browser, path, width):
         trigger = page.locator("header summary")
         trigger.tap()
         expect(menu).to_be_visible()
-        # The local editor shortcut appears once React is ready for keyboard events.
-        expect(button("Admin shortcuts")).to_be_attached()
         page.keyboard.press("Escape")
         expect(menu).to_have_count(0)
         trigger.tap()
@@ -166,6 +200,7 @@ def check_page(browser, path, width):
     expect(page).to_have_url(BASE + "/login")
     expect(page.get_by_role("heading", name="Welcome back")).to_be_visible()
     expect(page.locator("#login-email")).to_be_visible()
+    expect(button("Open main dashboard")).to_be_visible()
     expect(page.locator("body")).not_to_have_css("background-color", purple)
     visit()
     link("Create a free parent account").first.click()

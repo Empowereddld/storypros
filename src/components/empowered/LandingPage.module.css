@@ -37,10 +37,6 @@ body:has(.page),
   letter-spacing: -0.043em;
   text-wrap: balance;
 }
-.page h1 {
-  font-size: clamp(2.12rem, 4.1vw, 3.24rem);
-  letter-spacing: -0.05em;
-}
 .page h2 {
   font-size: clamp(1.94rem, 3.65vw, 2.94rem);
 }
@@ -177,7 +173,17 @@ body:has(.page),
   color: var(--landing-canvas);
 }
 .intro {
-  background: radial-gradient(ellipse at 79% 57%, #493046, transparent 43%), var(--landing-canvas);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: min(100svh, 75vw, 60rem);
+  background: var(--landing-canvas);
+}
+.intro .wrap {
+  width: min(88%, 76rem);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 .header {
   width: 100%;
@@ -185,7 +191,7 @@ body:has(.page),
   position: relative;
   align-items: center;
   justify-content: space-between;
-  min-height: clamp(5.25rem, 9vw, 6.9rem);
+  min-height: clamp(5.75rem, 8.5vw, 7rem);
   z-index: 3;
 }
 .logo {
@@ -195,15 +201,16 @@ body:has(.page),
 .header nav {
   display: flex;
   align-items: center;
-  gap: clamp(1rem, 2.5vw, 2.1rem);
+  gap: clamp(1.25rem, 2.7vw, 2.5rem);
 }
 .header nav a {
   display: flex;
   align-items: center;
   min-height: 44px;
-  font-size: clamp(0.9rem, 1.4vw, 1.05rem);
-  font-weight: 550;
-  letter-spacing: -0.015em;
+  font-size: clamp(0.9rem, 1.26vw, 1.025rem);
+  color: #f1eafa;
+  font-weight: 500;
+  letter-spacing: 0;
 }
 .header nav a:hover,
 .footer nav a:hover,
@@ -214,93 +221,119 @@ body:has(.page),
 }
 .login {
   order: 2;
+  font-size: clamp(0.94rem, 1.22vw, 1.03rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #efe5ff;
+  border-color: #af92de;
+  gap: 0.6em;
+  padding: 0.68em 1.45em;
 }
 .mobileNav {
   display: none;
   color: var(--lavender);
 }
+
+/* Pair the story with the preview and keep the account details with the sign-up link. */
 .hero {
   display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 48fr) minmax(0, 47fr);
+  column-gap: 5%;
+  align-content: center;
   align-items: center;
-  grid-template-columns: 48% 52%;
-  padding: clamp(2.5rem, 5.25vw, 4.5rem) 0 clamp(2.8rem, 4.9vw, 4rem);
+  padding-block: clamp(3rem, 8svh, 6rem);
+  isolation: isolate;
 }
 .heroCopy {
-  grid-column: 1;
-  grid-row: 1;
+  align-self: end;
 }
 .hero .eyebrow {
-  letter-spacing: 0.085em;
-  margin-bottom: 1.6em;
-  flex-wrap: wrap;
+  font-size: clamp(0.78rem, 1.1vw, 0.91rem);
+  letter-spacing: 0.11em;
+  font-weight: 600;
+  gap: 0.75em;
+  margin-bottom: clamp(1.25rem, 1.8vw, 1.75rem);
 }
-.hero .eyebrow span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7em;
+.hero .eyebrow svg {
+  color: var(--gold);
+  stroke-width: 2;
 }
-.hero .eyebrow span::before {
-  content: "";
-  width: 0.36em;
-  height: 0.36em;
-  border-radius: 50%;
-  background: var(--lavender);
+.hero h1 {
+  font-size: clamp(2rem, 3.76vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 .hero h1 span {
-  white-space: nowrap;
+  display: block;
 }
-.hero .lead {
-  margin-top: 1.4em;
-  max-width: 24em;
-  text-wrap: balance;
-  font-size: 1.12em;
-  letter-spacing: -0.017em;
+.hero em::after {
+  content: none;
+}
+.hero em svg {
+  position: absolute;
+  top: 100%;
+  left: -2%;
+  width: 104%;
+  height: 0.19em;
+  color: var(--gold);
+}
+.heroPreview {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 2.4vw, 2rem);
 }
 .heroArt {
-  grid-column: 2;
-  grid-row: 1/3;
   position: relative;
-  width: 105%;
-  margin-right: -5%;
+  width: 100%;
 }
-.heroArt::before {
+.heroArt::before,
+.heroArt::after {
   content: "";
   position: absolute;
-  bottom: 7%;
-  left: 5%;
-  width: 90%;
-  height: 14%;
-  background: #180b207a;
+  pointer-events: none;
+  z-index: -1;
+}
+.heroArt::before {
+  inset: -40% -37%;
+  background:
+    radial-gradient(ellipse at 62% 56%, #c265823d, transparent 50%),
+    radial-gradient(closest-side, #593b87 0%, #3d285dc7 48%, transparent);
+}
+.heroArt::after {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10%;
   border-radius: 50%;
-  filter: blur(1rem);
+  background: #130c26aa;
+  filter: blur(0.9rem);
 }
 .heroArt img {
   width: 100%;
-  position: relative;
-  filter: drop-shadow(0 0.6rem 0.45rem #10072030);
+  filter: drop-shadow(0 0.5rem 0.5rem #11052630);
 }
 .heroArt svg {
   position: absolute;
-  width: 6.5%;
-  right: -5.5%;
-  top: 19%;
+  width: 6%;
+  right: -4.5%;
+  top: 18%;
   color: var(--gold);
   transform: rotate(6deg);
 }
 .offer {
   margin-top: 1.65em;
 }
-.offer p,
-.credit {
+.offer p {
   font-size: clamp(0.84rem, 1.24vw, 0.97rem);
   line-height: 1.55;
-}
-.offer p {
   margin-top: 1.2em;
   text-wrap: balance;
-}
-.hero .offer p {
-  max-width: 27em;
 }
 .offer strong {
   font-weight: 600;
@@ -310,20 +343,83 @@ body:has(.page),
   gap: 0.65em;
   padding-inline: 1.32em;
 }
+.hero .offer {
+  grid-column: 1;
+  align-self: start;
+  margin-top: clamp(2.5rem, 3.8vw, 3.5rem);
+}
+.hero .action {
+  padding: 0.96em 1.56em;
+  font-size: clamp(1rem, 1.48vw, 1.21rem);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  gap: 0.94em;
+}
+.hero .action svg {
+  stroke-width: 2.7;
+}
+.hero .offer p {
+  max-width: 23em;
+  font-size: clamp(0.925rem, 1.26vw, 1.035rem);
+  letter-spacing: 0;
+  line-height: 1.65;
+  margin-top: 1.38em;
+}
 .seeHow {
-  font-size: var(--small);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(0.92rem, 1.28vw, 1.0625rem);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #e9d9ff;
+  gap: 0.74em;
+}
+.seeHow span {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  flex: none;
+  background: #d5b6ff1a;
   color: var(--lavender);
-  gap: 0.42em;
-  margin-top: 0.27rem;
+  border: 1px solid #c79dff99;
+  border-radius: 50%;
+}
+.page .seeHow span svg {
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.14em;
 }
 .page .credit {
   text-align: center;
   text-wrap: balance;
-  padding-bottom: 0.7em;
+  font-size: clamp(0.875rem, 1.12vw, 0.97rem);
+  color: #ccc1de;
+  letter-spacing: 0;
+  line-height: 1.65;
+  padding: 1.6rem 0 0.85rem;
+  border-top: 1px solid #e2cdff26;
 }
-.credit strong {
-  white-space: nowrap;
+.seeHow:is(:hover, :focus-visible) span {
+  color: var(--landing-canvas);
+  background: var(--lavender);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .hero .action,
+  .hero .action svg,
+  .seeHow span,
+  .login {
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .hero .action:is(:hover, :focus-visible) svg {
+    transform: translateX(0.2em);
+  }
+}
+
 .parent {
   background: var(--band);
   padding: calc(var(--space) * 0.78) 0 var(--space);
@@ -1296,24 +1392,12 @@ body:has(.page),
   .page {
     --space: 3.6rem;
   }
-  .wrap {
+  .wrap,
+  .intro .wrap {
     width: 91%;
-  }
-  .hero .eyebrow {
-    font-size: 0.69rem;
-    letter-spacing: 0.05em;
-  }
-  .hero h1 {
-    font-size: 4.24vw;
   }
   .parent h2 {
     font-size: 3.35vw;
-  }
-  .hero .lead {
-    font-size: 1.035em;
-  }
-  .hero .offer p {
-    font-size: 0.82rem;
   }
   .plan {
     padding: 1.36em;
@@ -1376,7 +1460,7 @@ body:has(.page),
     bottom: 4%;
   }
 }
-@media (max-width: 56rem) {
+@container (max-width: 56rem) {
   .header {
     min-height: 4.9rem;
     gap: 0.65rem;
@@ -1425,12 +1509,11 @@ body:has(.page),
   .header nav a + a {
     border-top: 1px solid var(--rule);
   }
+}
+@media (max-width: 56rem) {
   .faq .wrap {
     grid-template-columns: 32% 64%;
     column-gap: 4%;
-  }
-  .hero .eyebrow {
-    gap: 0.46em;
   }
   .parent .wrap,
   .community .wrap,
@@ -1502,38 +1585,6 @@ body:has(.page),
   .login {
     padding-inline: 1.18em;
   }
-  .intro {
-    background:
-      radial-gradient(ellipse at 60% 54%, #493046, transparent 42%), var(--landing-canvas);
-  }
-  .hero {
-    display: flex;
-    flex-direction: column;
-    text-align: center;
-    padding: 1.375rem 0 1.6rem;
-  }
-  .hero .eyebrow {
-    gap: 0.54em;
-    letter-spacing: 0.055em;
-    margin-bottom: 0.875rem;
-  }
-  .heroCopy,
-  .offer {
-    width: 100%;
-  }
-  .hero h1 {
-    font-size: clamp(1.86rem, 8.4vw, 2.8rem);
-  }
-  .hero .lead {
-    font-size: clamp(1rem, 4vw, 1.13rem);
-    line-height: 1.45;
-    margin: 1.0625rem auto 0;
-  }
-  .heroArt {
-    width: 99%;
-    max-width: 26rem;
-    margin: 1.0625rem 0 0;
-  }
   .offer {
     margin-top: 1.125rem;
   }
@@ -1541,16 +1592,10 @@ body:has(.page),
     line-height: 1.5;
     margin: 0.8125rem auto 0;
   }
-  .hero .offer p {
-    max-width: 24em;
-  }
   .page .offer .action,
   .page .invitation .action {
     padding-inline: 0.5625rem;
     font-size: clamp(0.875rem, 4.35vw, 1.0625rem);
-  }
-  .credit {
-    font-size: 0.815rem;
   }
   .page .parent .wrap,
   .why .wrap,
@@ -1897,13 +1942,6 @@ body:has(.page),
   }
 }
 @media (max-width: 23.5rem) {
-  .hero .eyebrow {
-    gap: 0.46em;
-    letter-spacing: 0.03em;
-  }
-  .hero .eyebrow svg {
-    display: none;
-  }
   .login {
     padding: 0.62em 0.87em;
     font-size: 0.89rem;
@@ -1927,14 +1965,8 @@ body:has(.page),
     font-size: 1rem;
     padding-inline: 1.1rem;
   }
-  .hero h1 {
-    font-size: 8.48vw;
-  }
   .fit h2 {
     font-size: 7.45vw;
-  }
-  .hero .eyebrow span {
-    gap: 0.46em;
   }
   .equation figcaption {
     letter-spacing: 0.05em;
@@ -1950,33 +1982,162 @@ body:has(.page),
     bottom: -0.5em;
   }
 }
-@media (max-width: 47.99rem) and (max-height: 45rem) {
+/* Keep the image beside the heading when a phone turns sideways. */
+@media (min-width: 40rem) and (max-height: 36rem) {
+  .page .intro .wrap {
+    width: min(91%, 76rem);
+  }
+  .header {
+    min-height: 4.25rem;
+  }
   .hero {
-    padding-top: 0.625rem;
+    padding-block: 1.25rem;
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 3.76vw, 3.25rem);
   }
   .hero .eyebrow {
-    margin-bottom: 0.625rem;
-  }
-  .hero .lead {
-    margin-top: 0.8125rem;
-  }
-  .heroArt {
-    max-width: 44dvh;
-    margin-top: 0.9375rem;
+    margin-bottom: 0.875rem;
   }
   .hero .offer {
-    margin-top: 0.875rem;
+    margin-top: 1.875rem;
+  }
+  .page .hero .action {
+    font-size: clamp(0.875rem, 2vw, 1rem);
+    gap: 0.65em;
+    text-wrap: balance;
+  }
+  .hero .offer p {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+  .heroPreview {
+    gap: 0.875rem;
+  }
+  .hero .seeHow {
+    font-size: 0.875rem;
+    gap: 0.5em;
   }
 }
-@media (max-width: 22.49rem) {
-  .hero h1 {
-    font-size: 8.65vw;
+/* Stack the hero on portrait tablets and phones. */
+@media (max-width: 39.99rem), (max-width: 56rem) and (min-height: 36.01rem) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    padding: clamp(2rem, 4.4svh, 3.5rem) 0 clamp(2.25rem, 4svh, 3.25rem);
   }
-  .hero .lead {
-    font-size: 0.9375rem;
+  .heroPreview {
+    display: contents;
+  }
+  .heroCopy,
+  .hero .offer {
+    width: 100%;
+  }
+  .hero .eyebrow {
+    justify-content: center;
+    margin-bottom: 1.1rem;
+  }
+  .hero h1 {
+    font-size: min(14.5vw, clamp(1.6rem, 7.8vw, 2.8rem));
+  }
+  .hero h1 span {
+    display: inline;
   }
   .heroArt {
-    max-width: 39dvh;
+    width: min(90%, 48svh, 30rem);
+    margin: 2rem auto 0;
+  }
+  .hero .offer {
+    order: 1;
+    margin-top: 1.5rem;
+  }
+  .hero .offer p {
+    margin: 1.25rem auto 0;
+    max-width: 21em;
+  }
+  .hero .seeHow {
+    order: 2;
+    margin-top: 1rem;
+  }
+  .page .credit {
+    padding: 1.35rem 0 0.75rem;
+  }
+  .credit span {
+    display: block;
+    margin-bottom: 0.25em;
+  }
+  @media (max-width: 47.99rem) {
+    .hero {
+      padding-block: clamp(1.25rem, 3.5svh, 2.25rem) 2rem;
+    }
+    .hero .eyebrow {
+      font-size: clamp(0.73rem, 3.12vw, 0.83rem);
+      margin-bottom: 1rem;
+    }
+    .hero h1 span {
+      display: block;
+    }
+    .heroArt {
+      width: min(94%, 44svh, 24rem);
+      margin-top: 1.85rem;
+    }
+    .hero .offer {
+      margin-top: 1.2rem;
+    }
+    .hero .offer p {
+      font-size: 0.9rem;
+      margin-top: 1.15rem;
+    }
+    .hero .seeHow {
+      margin-top: 0.8rem;
+    }
+    .hero .action {
+      text-wrap: balance;
+      gap: 0.6em;
+    }
+  }
+  @media (max-width: 47.99rem) and (max-height: 45rem) {
+    .hero {
+      padding-block: 0.875rem 1.25rem;
+    }
+    .hero .eyebrow {
+      margin-bottom: 0.75rem;
+    }
+    .heroArt {
+      width: min(90%, max(14rem, 41svh));
+      margin-top: 1.25rem;
+    }
+    .hero .offer {
+      margin-top: 0.875rem;
+    }
+  }
+}
+/* Keep the entire header usable with larger text settings. */
+@container (max-width: 23rem) {
+  .header .logo {
+    max-width: 35%;
+  }
+  .header .login {
+    padding-inline: 0.8em;
+  }
+  .hero .seeHow {
+    gap: 0.5em;
+  }
+  .hero .seeHow > svg {
+    display: none;
+  }
+}
+@container (max-width: 18rem) {
+  .header .login {
+    padding-inline: 0.4em;
+    border: none;
+  }
+  .login svg {
+    display: none;
+  }
+  .hero .eyebrow {
+    text-wrap: balance;
   }
 }
 @media (pointer: coarse) {
