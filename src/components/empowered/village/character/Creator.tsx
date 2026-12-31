@@ -342,7 +342,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   );
   if (intro || ready) {
     return (
-      <main className={`sp-creator cc-welcome${ready ? " cc-ready" : ""}`}>
+      <main className={`sp-creator cc-welcome${ready ? " cc-ready" : " cc-greeting"}`}>
         <Sky starY={ready ? 36 : 19} stars={!intro} airplane={!intro} />
         <header>
           {intro ? <span aria-hidden="true" /> : backButton}
