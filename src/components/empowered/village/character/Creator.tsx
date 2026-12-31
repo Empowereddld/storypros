@@ -145,7 +145,7 @@ function Star({
     </svg>
   );
 }
-function Sky({ starY = 36, stars = true }: { starY?: number; stars?: boolean }) {
+function Sky({ starY = 36, stars = true, airplane = true }: { starY?: number; stars?: boolean; airplane?: boolean }) {
   return (
     <div className="sky" aria-hidden="true">
       <svg className="backdrop" viewBox="0 0 1200 710" preserveAspectRatio="none">
@@ -163,7 +163,7 @@ function Sky({ starY = 36, stars = true }: { starY?: number; stars?: boolean }) 
         <path d="M0 608 Q350 523 742 616 T1200 583V710H0" fill="#ede7ff" />
         <path d="M0 675Q312 588 634 656 T1200 613V710H0" fill="#fff9ff" opacity=".85" />
       </svg>
-      <svg viewBox="0 0 208 104" className="trail">
+      {airplane && <svg viewBox="0 0 208 104" className="trail">
         <path
           d="M10 82 C65 74 69 1 97 30 C126 63 28 73 27 50 C26 32 83 73 161 26"
           stroke="#966bcc"
@@ -175,7 +175,7 @@ function Sky({ starY = 36, stars = true }: { starY?: number; stars?: boolean }) 
         <path fill="#fdc728" d="M139 15L201 1 167 43 162 29 151 38 154 25Z" />
         <path d="M151 38 154 25 201 1 162 29Z" fill="#e48e05" />
         <path fill="#fff494" d="M139 15L201 1 154 25Z" />
-      </svg>
+      </svg>}
       {stars && <>
         <Star x={92} y={starY} />
         <Star x={7} y={46} c="#a27bea" size={19} />
@@ -343,7 +343,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   if (intro || ready) {
     return (
       <main className={`sp-creator cc-welcome${ready ? " cc-ready" : ""}`}>
-        <Sky starY={ready ? 36 : 19} stars={!intro} />
+        <Sky starY={ready ? 36 : 19} stars={!intro} airplane={!intro} />
         <header>
           {intro ? <span aria-hidden="true" /> : backButton}
           <img alt="Story Pros" src={logo} />
