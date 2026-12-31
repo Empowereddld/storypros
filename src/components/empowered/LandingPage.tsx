@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type MouseEventHandler, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowDown,
@@ -128,7 +128,7 @@ function Wave({ fill = "band" }: { fill?: "band" | "canvas" | "crest" }) {
   );
 }
 
-function Introduction() {
+function Introduction({ onPreview }: { onPreview: MouseEventHandler<HTMLAnchorElement> }) {
   return (
     <div className={styles.intro}>
       <div className={styles.wrap}>
@@ -178,7 +178,7 @@ function Introduction() {
                 />
               </svg>
             </div>
-            <a className={styles.seeHow} href="#how-it-works">
+            <a className={styles.seeHow} href="#how-it-works" onClick={onPreview}>
               <span>
                 <Play aria-hidden="true" fill="currentColor" />
               </span>
@@ -428,8 +428,10 @@ function GoodFit() {
         </h2>
         <p className={styles.fitNote}>
           We created Story Pros with children who have{" "}
-          <strong>Developmental Language Disorder (DLD)</strong> in mind. The same supports may also
-          help children with related language needs.
+          <strong>
+            Developmental Language <span>Disorder (DLD)</span>
+          </strong>{" "}
+          in mind. The same supports may also help children with related language needs.
         </p>
         <div className={styles.signs}>
           <h3>Story Pros may be helpful for children who…</h3>
@@ -474,8 +476,8 @@ function Expertise() {
           </span>
         </h2>
         <p>
-          <strong>Empowered DLD</strong> developed Story Pros with input from speech-language
-          pathologists, educators, researchers, and families.
+          <strong>Empowered DLD</strong> developed Story Pros with input from{" "}
+          <span>speech-language</span> pathologists, educators, researchers, and families.
         </p>
         <ul>
           {EXPERTISE.map(({ icon, title, detail }) => (
@@ -689,13 +691,20 @@ function Footer() {
 }
 
 export function LandingPage() {
+  const playPreview = useRef<() => boolean>(null);
+
+  const watchPreview: MouseEventHandler<HTMLAnchorElement> = (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (playPreview.current?.()) event.preventDefault();
+  };
+
   return (
     <div className={styles.page} id="top">
       <main>
-        <Introduction />
+        <Introduction onPreview={watchPreview} />
         <AfterSchool />
         <WhyStories />
-        <LandingStoryPreview />
+        <LandingStoryPreview ref={playPreview} />
         <Skills />
         <CommunityCircle />
         <GoodFit />

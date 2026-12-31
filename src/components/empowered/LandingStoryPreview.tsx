@@ -1,24 +1,30 @@
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState, type Ref } from "react";
 import { BookOpen, Play } from "lucide-react";
 import { STORY_TITLE } from "@/data/landingContent";
 import poster from "@/assets/landing/paper-cut-cover.webp";
 import film from "@/assets/landing/dan-and-the-paper-cut.mp4";
 import styles from "./LandingPage.module.css";
 
-function StoryFilm() {
+type PreviewProps = { ref: Ref<() => boolean> };
+
+function StoryFilm({ ref }: PreviewProps) {
   const player = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  useImperativeHandle(ref, () => play);
+
   function play() {
     const video = player.current;
-    if (!video) return;
+    if (!video) return false;
     setStarted(true);
     // Start inside the tap handler for iOS. Keep native controls if playback is blocked.
     void video.play().catch(() => {
       if (video.error) setFailed(true);
     });
+    video.scrollIntoView({ block: "center" });
     video.focus({ preventScroll: true });
+    return true;
   }
 
   if (failed) {
@@ -62,7 +68,7 @@ function StoryFilm() {
   );
 }
 
-export function LandingStoryPreview() {
+export function LandingStoryPreview({ ref }: PreviewProps) {
   return (
     <section id="how-it-works" aria-labelledby="peek-heading" className={styles.peek}>
       <div className={styles.wrap}>
@@ -83,7 +89,7 @@ export function LandingStoryPreview() {
         </div>
         <div id="in-action" className={styles.cinema}>
           <div className={styles.frame}>
-            <StoryFilm />
+            <StoryFilm ref={ref} />
           </div>
         </div>
       </div>

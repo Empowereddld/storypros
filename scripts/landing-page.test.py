@@ -196,27 +196,44 @@ def check_page(browser, path, width):
     expect(circle.locator("p")).to_be_hidden()
 
     link("Back to the top").click()
-    link("Watch the 50-second preview").click()
+    film = page.locator("#in-action video")
+    expect(film).to_have_attribute("preload", "none")
+    assert film.evaluate("v => v.paused && v.playsInline && v.readyState === 0")
+    if width < 768:
+        trigger.tap()
+    menu.get_by_text("How it works", exact=True).click()
     expect(page.locator("#peek-heading")).to_be_in_viewport()
     preview = page.locator("#how-it-works")
     for label in ("Explore three scenes", "Read & Understand", "Retell with Support", "Connect to Real Life"):
         expect(preview.get_by_text(label)).to_have_count(0)
     expect(preview.locator("button[aria-expanded]")).to_have_count(0)
-    film = page.locator("#in-action video")
-    expect(film).to_have_attribute("preload", "none")
-    assert film.evaluate("v => v.paused && v.playsInline && v.readyState === 0")
+    assert film.evaluate("v => v.paused && v.readyState === 0")
     play = button("Play Dan and the Paper Cut (50 seconds)")
-    if width < 768:
-        play.tap()
-    else:
-        play.press("Enter")
-    page.wait_for_function("""() => {
-        const v = document.querySelector('#in-action video');
-        return v && v.controls && !v.paused && v.currentTime > 0 && v.videoWidth > 0;
-    }""")
-    assert film.evaluate("v => Math.round(v.duration) === 50")
-    film.evaluate("v => v.pause()")
-    assert film.evaluate("v => v.paused")
+
+    def check_playback(control, after=0):
+        if width < 768:
+            control.tap()
+        else:
+            control.press("Enter")
+        expect(film).to_be_in_viewport(ratio=1)
+        expect(film).to_be_focused()
+        expect(play).to_be_hidden()
+        page.wait_for_function("""after => {
+            const v = document.querySelector('#in-action video');
+            return v && v.controls && !v.paused && v.currentTime > after && v.videoWidth > 0;
+        }""", arg=after)
+        assert film.evaluate("v => Math.round(v.duration) === 50")
+        film.evaluate("v => v.pause()")
+        assert film.evaluate("v => v.paused")
+
+    check_playback(play)
+    visit()
+    watch = link("Watch the 50-second preview")
+    expect(watch).to_have_attribute("href", "#how-it-works")
+    expect(play).to_be_visible()
+    check_playback(watch)
+    film.evaluate("v => v.currentTime = 20")
+    check_playback(watch, after=20)
 
     equation = page.locator("#why-stories figure")
     expect(equation.locator("figcaption")).to_have_text("Think of it like a math formula")
