@@ -14,7 +14,6 @@ import {
   Star as ShirtStar,
   WandSparkles,
 } from "lucide-react";
-import { GrownUpsButton } from "../../GrownUpsButton";
 import { SpeakButton } from "../../SpeakButton";
 import { playSound } from "../sound";
 import { CharacterModel } from "./CharacterModel";
@@ -346,7 +345,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
       <main className={`sp-creator cc-welcome${ready ? " cc-ready" : ""}`}>
         <Sky starY={ready ? 36 : 19} stars={!intro} />
         <header>
-          {intro ? <GrownUpsButton village className="cc-grown" onEnter={onExit} /> : backButton}
+          {intro ? <span aria-hidden="true" /> : backButton}
           <img alt="Story Pros" src={logo} />
           {initial && (
             <button className="cc-cancel" type="button" onClick={onExit}>
