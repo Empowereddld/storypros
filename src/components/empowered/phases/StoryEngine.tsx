@@ -57,6 +57,7 @@ import { hasPaperCutWords } from "./storyWords/lesson";
 import { VocabularyQuizPhase } from "./VocabularyQuizPhase";
 import { SentenceBuilderPhase } from "./SentenceBuilderPhase";
 import { SentenceWelcome } from "./SentenceWelcome";
+import { QuestionWelcome } from "./QuestionWelcome";
 import { BrainBreakPhase } from "./BrainBreakPhase";
 import { DelayedRetellPhase } from "./DelayedRetellPhase";
 import { RetellCheckPhase } from "./RetellCheckPhase";
@@ -300,6 +301,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
     storyData.slides[4].story_element === "action";
 
   function renderPhase() {
+    if (guided && currentPhase === "intro-questions") return <QuestionWelcome {...phaseProps} />;
     if (currentPhase === "intro-vocabulary" && hasPaperCutWords(storyData)) {
       return <WordsWelcome {...phaseProps} />;
     }

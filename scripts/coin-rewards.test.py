@@ -242,6 +242,8 @@ def main():
         button("Done").tap()
         receipt(5, 5)
         expect(page.locator(".story-receipt-label")).to_have_text("Read & Listen")
+        expect(page.locator(".question-welcome h1")).to_have_text("Question Time")
+        expect(page.locator(".question-welcome aside")).to_contain_text("can show you pictures")
         fit("Start")
         page.wait_for_function("bells === 1")
         button("Start").tap()
