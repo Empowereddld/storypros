@@ -15,29 +15,24 @@ export function useRoomEntrance<T extends HTMLElement>(needsAvatar = true, backg
     if (!host) return;
     const images = Array.from(host.querySelectorAll<HTMLImageElement>("img[data-room-art]"));
     if (background) images.push(warmImage(background));
-    const pending = new Set(images.filter((img) => !img.complete));
-    if (!pending.size) {
+    if (!images.length) {
       setArt(true);
       return;
     }
-    const settled = (e: Event) => {
-      pending.delete(e.currentTarget as HTMLImageElement);
-      if (!pending.size) setArt(true);
-    };
-    for (const image of pending) {
-      image.addEventListener("load", settled);
-      image.addEventListener("error", settled);
-    }
-    // Keep the map covered until its paths are visible. Inside the portal and
-    // shop the room has its own backdrop and usable controls even without art.
-    const map = host.querySelector(".village-map");
-    const limit = window.setTimeout(() => setArt(true), map ? 8000 : 750);
-    return () => {
+    // A cached download can still need a frame to decode. Await only the
+    // primary art, and let each failed image use its own fallback.
+    let active = true;
+    function reveal() {
+      if (!active) return;
+      active = false;
       window.clearTimeout(limit);
-      for (const image of images) {
-        image.removeEventListener("load", settled);
-        image.removeEventListener("error", settled);
-      }
+      setArt(true);
+    }
+    const limit = window.setTimeout(reveal, host.querySelector(".village-map") ? 8000 : 2000);
+    void Promise.allSettled(images.map((image) => image.decode?.())).then(reveal);
+    return () => {
+      active = false;
+      window.clearTimeout(limit);
     };
   }, [background]);
   useLayoutEffect(() => {

@@ -1,5 +1,6 @@
 import { shirts } from "./shirts";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import {
   ArrowRight,
   BookOpen,
@@ -15,7 +16,14 @@ import {
 import { SpeakButton } from "../../SpeakButton";
 import { playSound } from "../sound";
 import { CharacterModel } from "./CharacterModel";
-import { defaultLook, hairColours, skinTones, type CharacterLook } from "./profile";
+import {
+  defaultLook,
+  hairColours,
+  readCharacterDraft,
+  saveCharacterDraft,
+  skinTones,
+  type CharacterLook,
+} from "./profile";
 import logo from "@/assets/story-pros-logo.png";
 import hosts from "@/assets/dan-daria-thumbsup.webp";
 import cheers from "@/assets/dan-daria-highfive.webp";
@@ -88,7 +96,6 @@ const hairstylePages = [
     ["highfade", "High-top fade", highfade],
   ],
 ] as const satisfies readonly (readonly [CharacterLook["style"], string, string][])[];
-const hairstyles = hairstylePages.flat();
 function pageFor(style: CharacterLook["style"] | undefined) {
   return Math.max(
     0,
@@ -110,6 +117,7 @@ const steps = [
 ] as const;
 type Step = (typeof steps)[number][0];
 type Props = {
+  childId: string;
   name: string;
   initial?: CharacterLook;
   onSave: (look: CharacterLook) => void;
@@ -179,11 +187,15 @@ function Choice({
   );
 }
 
-export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce }: Props) {
+export function CharacterCreator({ childId, name, initial, onSave, onExit, sound, reduce }: Props) {
   // Preview defaults are never treated as the child's choices.
-  const [draft, setDraft] = useState<Partial<CharacterLook>>(initial ?? {});
-  const [screen, setScreen] = useState<Step | "greet" | "ready">(initial ? "skin" : "greet");
-  const [hairPage, setHairPage] = useState(() => pageFor(initial?.style));
+  const [draft, setDraft] = useState<Partial<CharacterLook>>(
+    () => initial ?? readCharacterDraft(childId) ?? {},
+  );
+  const [screen, setScreen] = useState<Step | "greet" | "ready">(
+    initial ? "skin" : draft.outfit ? "ready" : "greet",
+  );
+  const [hairPage, setHairPage] = useState(() => pageFor(draft.style));
   const heading = useRef<HTMLHeadingElement>(null);
   function browse(page: number) {
     setHairPage(page);
@@ -219,11 +231,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
           : `${question}. Tap the one you like, then tap ${nextLabel}.`;
   const closeUp = screen !== "outfit" && screen !== "skin";
   const choiceName =
-    screen === "style"
-      ? hairstyles.find(([id]) => id === draft.style)?.[1]
-      : screen === "hair" && draft.hair
-        ? hairNames[hairColours.findIndex((c) => c === draft.hair)]
-        : undefined;
+    screen === "hair" && draft.hair ? hairNames[hairColours.indexOf(draft.hair)] : undefined;
   function change(choice: Partial<CharacterLook>) {
     setDraft((prev) => ({ ...prev, ...choice }));
     setYaw(0);
@@ -240,6 +248,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
     else go("greet");
   }
   function next() {
+    if (screen === "outfit" && !initial) saveCharacterDraft(childId, look);
     go(visible[index + 1]?.[0] ?? "ready");
   }
   // Fetch the 3D character while the child reads the greeting, so the first
@@ -247,6 +256,15 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
   useEffect(() => {
     void import("./stage.js").catch(() => {});
   }, []);
+  useEffect(() => {
+    // Warm the artwork for the next action without delaying the current screen.
+    const warm = (src: string) => preload(src, { as: "image", fetchPriority: "low" });
+    if (screen === "greet") warm(daria);
+    if (screen === "skin") faces.forEach(([, , src]) => warm(src));
+    if (screen === "face") hairstylePages[hairPage].forEach(([, , src]) => warm(src));
+    if (screen === "style") hairstylePages[hairPage + 1]?.forEach(([, , src]) => warm(src));
+    if (screen === "outfit") warm(cheers);
+  }, [screen, hairPage]);
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -276,7 +294,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
         <Sky />
         <header>
           {intro ? <span aria-hidden="true" /> : backButton}
-          <img alt="Story Pros" src={logo} />
+          <img data-room-art="" alt="Story Pros" src={logo} />
           {initial && (
             <button className="cc-cancel" type="button" onClick={onExit}>
               Cancel
@@ -285,7 +303,7 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
         </header>
         <div className="cc-body">
           <div className="cc-hosts">
-            <img alt="Dan and Daria" src={ready ? cheers : hosts} />
+            <img data-room-art="" alt="Dan and Daria" src={ready ? cheers : hosts} />
           </div>
           <section className="cc-card">
             {headingRow}
@@ -439,10 +457,11 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
                 <button
                   type="button"
                   key="previous"
-                  className="cc-more"
+                  className="cc-previous"
+                  aria-label="Back to previous hairstyles"
                   onClick={() => browse(hairPage - 1)}
                 >
-                  <ChevronLeft aria-hidden /> Previous 6
+                  <ChevronLeft aria-hidden /> Back
                 </button>
               )}
               {hairPage < hairstylePages.length - 1 && (
@@ -452,6 +471,11 @@ export function CharacterCreator({ name, initial, onSave, onExit, sound, reduce 
                   className="cc-more"
                   onClick={() => browse(hairPage + 1)}
                 >
+                  <span className="cc-samples" aria-hidden="true">
+                    {hairstylePages[hairPage + 1].slice(0, 3).map(([id, , art]) => (
+                      <img key={id} src={art} alt="" />
+                    ))}
+                  </span>
                   More styles <ChevronRight aria-hidden />
                 </button>
               )}

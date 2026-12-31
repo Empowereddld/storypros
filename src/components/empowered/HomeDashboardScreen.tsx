@@ -26,8 +26,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { GrownUpsButton } from "./GrownUpsButton";
-import { useLongPressSpeak } from "./SpeakButton";
+import { SpeakButton, useLongPressSpeak } from "./SpeakButton";
 import { RoomLoading } from "./village/RoomLoading";
+import { setPortalHint, showPortalHint } from "./village/firstVisit";
 import { useWarmRooms } from "./village/roomArt";
 import { useRoomEntrance } from "./village/useRoomEntrance";
 import { StoryVillage, type Place } from "./village/StoryVillage";
@@ -151,24 +152,27 @@ export function HomeDashboardScreen({
     return (
       <VillageFrame title={title} dashboard reduce={reduce}>
         {() => (
-      <CharacterCreator
-        key={childId}
-        name={firstName}
-        initial={character}
-        sound={sound}
-        reduce={reduce}
-        onSave={(look) => {
-          saveCharacter(childId, look);
-          setEditorFor(null);
-        }}
-        onExit={() => {
-          setEditorFor(null);
-          if (!character) onNavigate("settings");
-        }}
-      />
+          <CharacterCreator
+            key={childId}
+            childId={childId}
+            name={firstName}
+            initial={character}
+            sound={sound}
+            reduce={reduce}
+            onSave={(look) => {
+              if (!character) setPortalHint(childId, true);
+              saveCharacter(childId, look);
+              setEditorFor(null);
+            }}
+            onExit={() => {
+              setEditorFor(null);
+              if (!character) onNavigate("settings");
+            }}
+          />
         )}
       </VillageFrame>
     );
+  const guide = !dashboard && showPortalHint(childId);
   const current = dashboard ? "My Progress" : "Village";
   const grown = <GrownUpsButton village onEnter={() => onNavigate("settings")} />;
   const item = (name: LinkName) => (
@@ -183,7 +187,10 @@ export function HomeDashboardScreen({
       }
     >
       <div className="frame">
-        <div className={dashboard ? "app tracker" : "app home"}>
+        <div
+          className={dashboard ? "app tracker" : "app home"}
+          data-find-portal={guide || undefined}
+        >
           <aside>
             <button className="logo" onClick={() => open("Village")} aria-label="Story Pros home">
               <img src={logo} alt="Story Pros" />
@@ -199,29 +206,37 @@ export function HomeDashboardScreen({
               <button className="openmenu icon" aria-label="Menu" onClick={() => show("Menu")}>
                 <Menu />
               </button>
-              <h1
-                ref={title}
-                tabIndex={-1}
-                aria-label={dashboard ? "My Progress" : "Hi, " + firstName + "!"}
-              >
-                {dashboard ? (
-                  <>
-                    <button
-                      className="back icon"
-                      aria-label="Back to Village"
-                      onClick={() => open("Village")}
-                    >
-                      <ArrowLeft />
-                    </button>
-                    My Progress
-                  </>
-                ) : (
-                  <>
-                    <span>Hi, {firstName}!</span>
-                    <Sparkles aria-hidden />
-                  </>
+              <div className="village-heading">
+                <h1
+                  ref={title}
+                  tabIndex={-1}
+                  aria-label={dashboard ? "My Progress" : "Hi, " + firstName + "!"}
+                >
+                  {dashboard ? (
+                    <>
+                      <button
+                        className="back icon"
+                        aria-label="Back to Village"
+                        onClick={() => open("Village")}
+                      >
+                        <ArrowLeft />
+                      </button>
+                      My Progress
+                    </>
+                  ) : (
+                    <>
+                      <span>Hi, {firstName}!</span>
+                      <Sparkles aria-hidden />
+                    </>
+                  )}
+                </h1>
+                {guide && (
+                  <div className="portal-hint">
+                    <SpeakButton text="Tap Story Portal." label="Hear where to go" size="sm" />
+                    <span>Tap Story Portal</span>
+                  </div>
                 )}
-              </h1>
+              </div>
               <div className="tools">
                 <button
                   className="money"
@@ -231,15 +246,17 @@ export function HomeDashboardScreen({
                   <Coins />
                   {coins}
                 </button>
-                <button
-                  className="icon"
-                  aria-label="Sound effects"
-                  title="Sound effects"
-                  aria-pressed={sound}
-                  onClick={() => toggleSound(!sound)}
-                >
-                  {sound ? <Volume2 /> : <VolumeX />}
-                </button>
+                {!guide && (
+                  <button
+                    className="icon"
+                    aria-label="Sound effects"
+                    title="Sound effects"
+                    aria-pressed={sound}
+                    onClick={() => toggleSound(!sound)}
+                  >
+                    {sound ? <Volume2 /> : <VolumeX />}
+                  </button>
+                )}
                 <button
                   className="icon"
                   aria-label="Settings"

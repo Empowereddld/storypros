@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { RoomLoading } from "./village/RoomLoading";
 import { useNavigate } from "@tanstack/react-router";
 
 /**
@@ -14,5 +15,5 @@ export function RedirectOnce({ to, search }: { to: string; search?: Record<strin
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     navigate({ to, search, replace: true } as any);
   }, [navigate, to, search]);
-  return null;
+  return <RoomLoading reduce />;
 }

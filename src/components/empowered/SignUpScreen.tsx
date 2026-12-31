@@ -6,20 +6,15 @@
  * ───────────────────────────────────────────── */
 
 import { BookOpen } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { AuthLayout } from "./AuthLayout";
+import { CheckEmail } from "./CheckEmail";
+import auth from "./AuthLayout.module.css";
 import { AuthStatusCard } from "./AuthStatusCard";
 import { TactileButton } from "./TactileButton";
 import { useAuth } from "@/contexts/AuthContext";
 
-import {
-  AuthBackdrop,
-  StoryProsLogo,
-  IconInput,
-  UserIcon,
-  MailIcon,
-  LockIcon,
-  GoogleMark,
-} from "./StoryProsBrand";
+import { IconInput, UserIcon, MailIcon, LockIcon, GoogleMark } from "./StoryProsBrand";
 import { cn } from "@/lib/utils";
 import { FEATURES } from "@/config/features";
 import { resolveStoryImage } from "@/services/storyImages";
@@ -32,6 +27,7 @@ const firstStoryCover = resolveStoryImage(firstStory.id, firstStory.slides[0]?.i
 interface SignUpScreenProps {
   onContinue: (role?: "parent" | "slp" | "teacher") => void;
   onSignIn: () => void;
+  onGoogleSuccess: () => void;
 }
 
 type AccountRole = "parent" | "slp" | "teacher";
@@ -42,18 +38,30 @@ const ROLES: { role: AccountRole; label: string }[] = [
   { role: "teacher", label: "Teacher" },
 ];
 
-export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
+export function SignUpScreen({ onContinue, onSignIn, onGoogleSuccess }: SignUpScreenProps) {
   const { signUp, signInWithGoogle } = useAuth();
   const [accountRole, setAccountRole] = useState<AccountRole>("parent");
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [googleError, setGoogleError] = useState("");
   const busy = loading || googleLoading;
+
+  const editingEmail = useRef(false);
+  function changeEmail() {
+    editingEmail.current = true;
+    setSentTo(null);
+  }
+  useEffect(() => {
+    if (sentTo || !editingEmail.current) return;
+    editingEmail.current = false;
+    document.getElementById("signup-email")?.focus();
+  }, [sentTo]);
 
   async function handleGoogle() {
     if (busy) return;
@@ -64,6 +72,8 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
     if (result.error) {
       setGoogleError(result.error);
       setGoogleLoading(false);
+    } else if (!result.redirected) {
+      onGoogleSuccess();
     }
   }
 
@@ -72,90 +82,64 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
     if (busy || !email.trim() || !password || !displayName.trim()) return;
     setGoogleError("");
     if (password.length < MIN_PASSWORD_LENGTH) {
-      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+      setError("");
+      setPasswordError(true);
+      document.getElementById("signup-password")?.focus();
       return;
     }
     setLoading(true);
     setError("");
-    const result = await signUp(email.trim(), password, displayName.trim(), accountRole);
-    setLoading(false);
-    if (result.error) {
-      setError(result.error);
-    } else if (result.needsConfirmation) {
-      setSentTo(email.trim());
-    } else {
-      onContinue(accountRole);
+    try {
+      const result = await signUp(email.trim(), password, displayName.trim(), accountRole);
+      if (result.error) {
+        setError(result.error);
+      } else if (result.needsConfirmation) {
+        setPassword("");
+        setSentTo(email.trim());
+      } else {
+        onContinue(accountRole);
+      }
+    } catch {
+      setError("We couldn’t create your account. Check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
   if (sentTo) {
-    return (
-      <div className="relative flex min-h-full flex-col bg-cream">
-        <AuthBackdrop />
-        <div className="relative z-10 flex min-h-full flex-col items-center px-5 py-8 sm:px-6">
-          <StoryProsLogo layout="row" size="lg" />
-          <div className="mt-8 w-full max-w-[520px] rounded-3xl border border-primary/10 bg-card px-5 py-8 text-center shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)] sm:p-10">
-            <h1 className="font-display text-[clamp(1.5rem,8vw,1.875rem)] font-extrabold leading-tight text-primary">
-              Check your email
-            </h1>
-            <p className="mt-4 text-base font-medium text-ink-soft">
-              We sent a link to
-              <bdi className="block font-bold text-ink [overflow-wrap:anywhere]">{sentTo}</bdi>
-            </p>
-            <p className="mt-5 text-balance text-base font-medium text-ink-soft">
-              Tap the link to finish signing up.
-              <span className="block">Then come back and log in.</span>
-            </p>
-            <p className="mt-5 text-balance text-sm text-ink-soft">
-              Can’t find it?
-              <span className="block">Check your spam or junk folder.</span>
-            </p>
-            <button
-              type="button"
-              onClick={onSignIn}
-              className="mt-7 rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground"
-            >
-              Go to log in
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <CheckEmail email={sentTo} onChangeEmail={changeEmail} onSignIn={onSignIn} />;
   }
 
   const isParent = accountRole === "parent";
 
   return (
-    <div className="relative flex min-h-full flex-col bg-gradient-to-br from-cream-deep via-cream to-sky/40">
-      <AuthBackdrop />
-      <div className={styles.page}>
-        <StoryProsLogo layout="row" size="lg" className={styles.logo} />
-        <div
-          className={cn(
-            styles.card,
-            "border border-primary/10 bg-card shadow-[0_18px_44px_-24px_rgba(82,29,153,0.28)]",
+    <AuthLayout firstStep={isParent} busy={busy}>
+      <div className={styles.signup}>
+        <section className={cn(auth.card, styles.panel)}>
+          <h1>
+            Create your free <br />
+            <span className={styles.accent}>
+              {isParent ? "parent account" : "account"}
+              <svg viewBox="0 0 170 11" preserveAspectRatio="none" aria-hidden="true">
+                <path fill="#ffbe0b" d="M1 9Q60 -3 155 2 Q175 4 168 6Q90 3 6 11Z" />
+              </svg>
+            </span>
+          </h1>
+          {isParent && (
+            <p className={styles.guide}>
+              Use your own name and email.
+              <br />
+              You’ll add your child’s details later.
+            </p>
           )}
-        >
-          <div className="text-center">
-            <h1 className="text-balance font-display font-extrabold text-primary">
-              {isParent ? "Create your free parent account" : "Create your free account"}
-            </h1>
-            {isParent && (
-              <p className={styles.guide}>
-                Use your own name and email.
-                <br />
-                You’ll add your child’s details later.
-              </p>
-            )}
-          </div>
 
           <figure className={styles.story}>
             {firstStoryCover && (
               <img src={firstStoryCover} alt="Dan and his mom walking together" />
             )}
-            <figcaption className="font-medium text-ink-soft">
+            <figcaption>
               <span className={styles.caption}>
-                <BookOpen aria-hidden="true" /> Your first story
+                <BookOpen size={21} aria-hidden="true" /> Your first story
               </span>
               <strong>{firstStory.title}</strong>
               <span>Try all the activities for free.</span>
@@ -166,11 +150,12 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
             {/* Role selector — hidden while SLP/teacher accounts are off;
                 every signup is a parent account */}
             {FEATURES.slp && (
-              <div className="mt-6 flex gap-2 rounded-2xl bg-accent/40 p-1">
+              <div className="my-5 flex gap-2 rounded-2xl bg-accent/40 p-1">
                 {ROLES.map((r) => (
                   <button
                     key={r.role}
                     type="button"
+                    disabled={busy}
                     onClick={() => setAccountRole(r.role)}
                     className={cn(
                       "flex-1 rounded-xl py-2 text-sm font-bold transition-all",
@@ -185,15 +170,7 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
               </div>
             )}
 
-            <button
-              type="button"
-              onClick={handleGoogle}
-              disabled={busy}
-              className={cn(
-                styles.google,
-                "flex w-full items-center justify-center gap-2 rounded-2xl bg-card font-bold transition-colors hover:bg-accent/40 disabled:opacity-50",
-              )}
-            >
+            <button type="button" onClick={handleGoogle} disabled={busy} className={auth.outline}>
               <GoogleMark />
               {googleLoading ? "Opening Google…" : "Continue with Google"}
             </button>
@@ -206,9 +183,9 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
               />
             )}
 
-            <div className={styles.divider}>or use your email</div>
+            <div className={cn(auth.divider, styles.divider)}>or use your email</div>
 
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <form onSubmit={handleSubmit} className={cn(auth.form, styles.form)}>
               <div>
                 <label htmlFor="signup-name">Your name</label>
                 <IconInput
@@ -216,6 +193,7 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
                   icon={<UserIcon />}
                   value={displayName}
                   onChange={setDisplayName}
+                  disabled={busy}
                   autoComplete="name"
                 />
               </div>
@@ -227,13 +205,14 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
                   type="email"
                   value={email}
                   onChange={setEmail}
+                  disabled={busy}
                   autoComplete="email"
                 />
               </div>
               <div>
                 <div className="flex flex-wrap items-baseline justify-between gap-x-1">
                   <label htmlFor="signup-password">Create a password</label>
-                  <span id="signup-password-hint" className={styles.hint}>
+                  <span id="signup-password-hint" className={auth.hint}>
                     At least {MIN_PASSWORD_LENGTH} characters
                   </span>
                 </div>
@@ -241,11 +220,21 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
                   id="signup-password"
                   icon={<LockIcon />}
                   revealable
-                  describedBy="signup-password-hint"
+                  describedBy={passwordError ? "signup-password-error" : "signup-password-hint"}
+                  invalid={passwordError}
                   value={password}
-                  onChange={setPassword}
+                  onChange={(value) => {
+                    setPassword(value);
+                    setPasswordError(false);
+                  }}
+                  disabled={busy}
                   autoComplete="new-password"
                 />
+                {passwordError && (
+                  <p role="alert" className={auth.validation} id="signup-password-error">
+                    Use at least {MIN_PASSWORD_LENGTH} characters for your password.
+                  </p>
+                )}
               </div>
 
               {error && <AuthStatusCard tone="error" title="Almost there" message={error} />}
@@ -260,14 +249,14 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
 
               <TactileButton
                 type="submit"
-                className={styles.submit}
+                className={cn(auth.submit, styles.submit)}
                 disabled={busy || !email.trim() || !password || !displayName.trim()}
               >
                 {loading ? "Creating account…" : "Create free account"}
               </TactileButton>
             </form>
 
-            <p className={cn(styles.terms, "text-balance text-center text-xs text-ink-soft")}>
+            <p className={styles.terms}>
               By creating an account you agree to our{" "}
               <a
                 href="/terms"
@@ -289,16 +278,12 @@ export function SignUpScreen({ onContinue, onSignIn }: SignUpScreenProps) {
               .
             </p>
 
-            <button
-              type="button"
-              onClick={onSignIn}
-              className={cn(styles.login, "w-full text-center text-sm text-ink-soft")}
-            >
-              Already have an account? <span className="font-bold text-primary">Log in</span>
+            <button type="button" onClick={onSignIn} disabled={busy} className={auth.switch}>
+              Already have an account? <strong>Log in</strong>
             </button>
           </div>
-        </div>
+        </section>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

@@ -161,6 +161,7 @@ export function IconInput({
   onChange,
   placeholder,
   describedBy,
+  invalid,
   autoComplete,
   revealable = false,
   disabled = false,
@@ -173,6 +174,7 @@ export function IconInput({
   onChange: (v: string) => void;
   placeholder?: string;
   describedBy?: string;
+  invalid?: boolean;
   autoComplete?: string;
   /** show a password reveal eye toggle */
   revealable?: boolean;
@@ -194,6 +196,7 @@ export function IconInput({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-describedby={describedBy}
+        aria-invalid={invalid}
         autoComplete={autoComplete}
         disabled={disabled}
         className={cn(

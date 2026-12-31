@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
-import { PhoneFrame } from "@/components/empowered/PhoneFrame";
+import { AccountPending } from "@/components/empowered/AccountPending";
 import { LandingPage } from "@/components/empowered/LandingPage";
 import { useAuth } from "@/contexts/AuthContext";
 import { hasSeenIntro } from "@/lib/introSeen";
@@ -25,7 +25,7 @@ function Index() {
 
   // Auto-forward signed-in users
   useEffect(() => {
-    if (loading || !user || redirected.current) return;
+    if (loading || !user || profile?.id !== user.id || redirected.current) return;
     if (profile?.role === "slp" || profile?.role === "teacher") {
       redirected.current = true;
       navigate({ to: "/slp" });
@@ -38,19 +38,7 @@ function Index() {
     }
   }, [loading, user, profile, children, navigate]);
 
-  if (loading || user) {
-    // Signed in (or still checking) — the effect routes to the right place
-    return (
-      <PhoneFrame>
-        <div className="flex h-full items-center justify-center">
-          <div
-            className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
-            aria-label="Loading"
-          />
-        </div>
-      </PhoneFrame>
-    );
-  }
+  if (loading || user) return <AccountPending />;
 
   // Signed out — the public front door
   return <LandingPage />;

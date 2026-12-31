@@ -5,6 +5,7 @@ dummy local URL. Pass the dev server's port as the first argument if not 8080.
 The editor workspace uses sample data. Block all network writes and off-site reads.
 """
 
+import shutil
 import sys
 from urllib.parse import urlsplit
 
@@ -28,7 +29,7 @@ def main():
         route.abort()
 
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(headless=True)
+        browser = playwright.chromium.launch(headless=True, executable_path=shutil.which("chromium"))
         page = browser.new_page(
             viewport={"width": 390, "height": 844}, reduced_motion="reduce", service_workers="block"
         )
@@ -49,14 +50,21 @@ def main():
         choose = page.locator("#choose")
         submit = page.get_by_role("button", name="Share & continue", exact=True)
         toggle_clues = page.get_by_role("switch", name="Story Clues")
-        expect(page.get_by_text("Names are not saved with this information.", exact=False)).to_be_visible()
+        expect(page.get_by_text("We save them with your child’s age, without names.", exact=False)).to_be_visible()
+        expect(page.locator("#choose-hint")).to_be_visible()
+        expect(page.locator("#handoff")).to_contain_text("Next, it’s your child’s turn.")
         expect(page.get_by_role("button", name="Continue without sharing")).to_have_count(0)
         expect(name).to_be_visible()
+        name.fill("Jamie")
+        country.select_option("CA")
         page.get_by_role("button", name="Back to the welcome screen").click()
         expect(page).to_have_url(BASE + "/intro")
         start.click()
         expect(page).to_have_url(PROFILE)
-        print("PASS  Welcome, child setup and back navigation")
+        expect(name).to_have_value("Jamie")
+        expect(country).to_have_value("CA")
+        country.select_option("")
+        print("PASS  Welcome, child setup and back navigation with the draft intact")
 
         for width, height in [(320, 568), (820, 1180), (1440, 900), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
@@ -84,6 +92,7 @@ def main():
 
         choose.click()
         boxes = page.get_by_role("checkbox")
+        expect(boxes.first).to_have_value("decline")
 
         def toggle(value, expected):
             page.locator(f'input[type=checkbox][value="{value}"]').click()
@@ -117,7 +126,7 @@ def main():
         def source(label):
             return options.get_by_role("checkbox", name=label, exact=True)
 
-        expect(source("Dan and Daria books")).to_be_focused()
+        expect(source("I don’t remember")).to_be_focused()
         page.keyboard.press("End")
         expect(source("Other")).to_be_focused()
         page.keyboard.press("Enter")
@@ -153,6 +162,13 @@ def main():
         expect(detail).to_be_focused()
         expect(page.get_by_role("alert")).to_contain_text("contact details")
         detail.fill("")
+        page.get_by_role("button", name="Back to the welcome screen").click()
+        start.click()
+        expect(choose).to_have_text("Prefer not to answer")
+        expect(sources).to_contain_text("Private Facebook group")
+        expect(page.get_by_role("radio", name="8 years old")).to_be_checked()
+        expect(page.locator("#handoff")).to_contain_text("Next, it’s Test’s turn.")
+        expect(page.locator("#handoff")).to_contain_text("Hi, Test!")
         assert page.evaluate("JSON.parse(localStorage.storypros_workspace_session).onboarding")
         print("PASS  Multiple sources, optional write-in and exclusive unsure")
         submit.click()
@@ -168,7 +184,7 @@ def main():
         }""")
         def create_character():
             for action in ("Create my character", "Fair rose", "Next", "Bright", "Next",
-                           "No hair", "Next", "Next", "Gold star", "Done", "Enter Story Village"):
+                           "No hair", "Next", "Next", "Yellow", "Done", "Enter Story Village"):
                 page.get_by_role("button", name=action, exact=True).click()
             expect(page.get_by_role("region", name="Story Village")).to_be_visible()
         create_character()
@@ -187,6 +203,8 @@ def main():
             JSON.stringify({role: "parent", onboarding: true}))""")
         page.set_viewport_size({"width": 1024, "height": 768})
         page.goto(PROFILE, wait_until="domcontentloaded")
+        expect(name).to_have_value("")
+        expect(country).to_have_value("")
         name.fill("Alex")
         page.get_by_role("radio", name="7 years old").check()
         page.get_by_role("button", name="Share & continue", exact=True).click()

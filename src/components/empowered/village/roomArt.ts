@@ -37,9 +37,12 @@ export function warmImage(src: string) {
 export function useWarmRooms(childId: string, enabled: boolean) {
   const router = useRouter();
   useEffect(() => {
-    if (!enabled || !childId) return;
+    if (!childId) return;
+    // Prepare the map during character creation. Defer the other rooms
+    // until the child enters the village, especially on slower connections.
+    warmImage(window.matchMedia("(max-aspect-ratio:9/10)").matches ? villagePortrait : village);
+    if (!enabled) return;
     const warm = () => {
-      warmImage(window.matchMedia("(max-aspect-ratio:9/10)").matches ? villagePortrait : village);
       warmImage(hallImage());
       const story = getContinueStory(childId)?.story;
       const cover = story && resolveStoryImage(story.id, story.slides[0]?.image);

@@ -19,6 +19,7 @@ import { VillageOptions } from "./village/VillageOptions";
 import { playSound, stopSound } from "./village/sound";
 import { useDressedCharacter } from "./village/character/profile";
 import { RoomLoading } from "./village/RoomLoading";
+import { setPortalHint, showPortalHint } from "./village/firstVisit";
 import { useRoomEntrance } from "./village/useRoomEntrance";
 import { PortalAvatar, WALK_MS } from "./portal/PortalAvatar";
 import { Gold, Rim } from "./portal/PortalArt";
@@ -75,11 +76,12 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   const selectedId = selected?.story.id;
   useEffect(() => {
     if (!entrance.ready || !selectedId) return;
+    if (showPortalHint(childId)) setPortalHint(childId, false);
     // Prepare the reader code only. Never start a reading session or touch a checkpoint here.
     void router
       .preloadRoute({ to: "/story/$storyId", params: { storyId: selectedId } })
       .catch(() => {});
-  }, [entrance.ready, router, selectedId]);
+  }, [entrance.ready, childId, router, selectedId]);
   const index = selected ? choices.indexOf(selected) : 0;
   const at = (delta: number) => choices[(((index + delta) % total) + total) % total];
   function turn(direction: number) {

@@ -765,24 +765,55 @@
 .sp-creator .cc-browse {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(6px, 1.6vw, 18px);
-  width: 100%;
+  justify-content: flex-start;
+  font-size: clamp(14px, min(4vw, 2.6dvh), 22px);
+  width: min(100%, 19em);
+  gap: 0.5em;
+  container-type: inline-size;
 }
-.sp-creator button.cc-more {
+.sp-creator .cc-browse button {
   color: #6126a1;
   background: #f4efff;
   border-radius: 99px;
-  min-height: 44px;
-  font-size: clamp(14px, min(4vw, 2.6dvh), 22px);
-  padding: 0.55em 0.85em;
+  border: 1px solid #d8bef8;
+  min-height: clamp(44px, 2.5em, 52px);
+  font-size: inherit;
+  padding: 0.24em 0.67em;
   gap: 0.25em;
+  white-space: nowrap;
   line-height: 1.15;
 }
-.sp-creator button.cc-more svg {
+.sp-creator .cc-browse button:only-of-type.cc-more {
+  margin-inline: auto;
+}
+.sp-creator .cc-browse svg {
   width: 1.1em;
   height: 1.1em;
   stroke-width: 3;
+}
+.sp-creator .cc-samples {
+  display: flex;
+  padding-right: 0.25em;
+}
+.sp-creator .cc-samples img {
+  width: min(2em, 33px);
+  aspect-ratio: 1;
+  background: white;
+  border: 1.5px solid white;
+  box-shadow: 0 0 0 1px #dfccf7;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.sp-creator .cc-samples img + img {
+  margin-left: -0.48em;
+}
+@container (max-width: 18em) {
+  .sp-creator .cc-browse button {
+    padding-inline: 0.45em;
+  }
+  .sp-creator .cc-previous + .cc-more .cc-samples img:last-child {
+    display: none;
+  }
 }
 @media (max-aspect-ratio: 9/10) {
   .sp-creator.cc-style .cc-options {
@@ -798,18 +829,8 @@
     padding-block: 1.6dvh 2.4dvh;
   }
 }
-@media (max-width: 350px) {
-  .sp-creator button.cc-more {
-    padding-inline: 0.65em;
-  }
-}
-
 @media (max-width: 640px) and (orientation: landscape) {
   .sp-creator.cc-style .cc-card {
     padding-inline: 10px;
-  }
-  .sp-creator button.cc-more {
-    padding-inline: 0.55em;
-    white-space: nowrap;
   }
 }

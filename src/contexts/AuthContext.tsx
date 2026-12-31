@@ -45,6 +45,13 @@ export interface Child {
   ttsAutoplay: boolean;
 }
 
+interface SignInResult {
+  error?: string;
+  redirected?: boolean;
+  role?: Profile["role"];
+  onboarded?: boolean;
+}
+
 interface AuthContextType {
   user: { id: string; email: string } | null;
   profile: Profile | null;
@@ -58,9 +65,10 @@ interface AuthContextType {
     displayName: string,
     role?: Profile["role"],
   ) => Promise<{ error?: string; needsConfirmation?: boolean }>;
-  signIn: (email: string, password: string) => Promise<{ error?: string; role?: Profile["role"] }>;
-  signInWithGoogle: () => Promise<{ error?: string }>;
-  signInWithApple: () => Promise<{ error?: string }>;
+  resendConfirmation: (email: string) => Promise<{ error?: string }>;
+  signIn: (email: string, password: string) => Promise<SignInResult>;
+  signInWithGoogle: () => Promise<SignInResult>;
+  signInWithApple: () => Promise<SignInResult>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error?: string }>;
   updateProfile: (updates: Partial<Profile>) => Promise<void>;
@@ -177,6 +185,36 @@ function buildWorkspaceAuthState(session: WorkspaceSession) {
   return { user, profile, child: child as Child | null };
 }
 
+// Go straight to the correct screen instead of showing the village while
+// the auth listener is still fetching the parent profile and children.
+async function signInDestination(userId: string): Promise<SignInResult> {
+  const { data } = await supabase
+    .from("profiles")
+    .select("role,onboarded")
+    .eq("id", userId)
+    .maybeSingle();
+  return { role: (data?.role as Profile["role"]) ?? "parent", onboarded: data?.onboarded };
+}
+
+async function signInWithProvider(provider: "apple" | "google"): Promise<SignInResult> {
+  try {
+    const { lovable } = await import("@/integrations/lovable");
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin,
+    });
+    if (result.error) {
+      return { error: result.error instanceof Error ? result.error.message : String(result.error) };
+    }
+    if (result.redirected) return { redirected: true };
+    // In an embedded preview, the broker can finish in a popup instead.
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return { error: "Sign-in didn’t finish. Please try again." };
+    return signInDestination(data.session.user.id);
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 // ── Provider ──
 
 export function AuthProvider({ children: childrenNodes }: { children: ReactNode }) {
@@ -185,22 +223,30 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
   const [childProfiles, setChildProfiles] = useState<Child[]>([]);
   const [activeChild, setActiveChildState] = useState<Child | null>(null);
   const [loading, setLoading] = useState(true);
-  const pendingSignUpMetaRef = useRef<{ displayName: string; role: Profile["role"] } | null>(null);
+  const pendingSignUpMetaRef = useRef<{
+    userId: string;
+    displayName: string;
+    role: Profile["role"];
+  } | null>(null);
 
   const loadProfileAndChildren = useCallback(async (userId: string, email: string) => {
-    const [{ data: profileRow }, { data: childRows }] = await Promise.all([
-      supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
-      supabase
-        .from("children")
-        .select("*")
-        .eq("profile_id", userId)
-        .order("created_at", { ascending: true }),
-    ]);
+    const [{ data: profileRow, error: profileError }, { data: childRows, error: childError }] =
+      await Promise.all([
+        supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
+        supabase
+          .from("children")
+          .select("*")
+          .eq("profile_id", userId)
+          .order("created_at", { ascending: true }),
+      ]);
 
+    // A network error is not evidence that a family or its children are missing.
+    // Keep any known profile during refresh. Initial loads can retry on screen.
+    if (profileError || childError) return;
     let p: Profile | null = profileRow ? mapProfile(profileRow as ProfileRow) : null;
 
     // If signup just happened with extra metadata, patch the profile row
-    if (p && pendingSignUpMetaRef.current) {
+    if (p && pendingSignUpMetaRef.current?.userId === userId) {
       const meta = pendingSignUpMetaRef.current;
       pendingSignUpMetaRef.current = null;
       if (meta.displayName && (!p.displayName || p.displayName !== meta.displayName)) {
@@ -308,7 +354,7 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
 
   const signUp = useCallback<AuthContextType["signUp"]>(
     async (email, password, displayName, role = "parent") => {
-      pendingSignUpMetaRef.current = { displayName, role };
+      pendingSignUpMetaRef.current = null;
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -317,62 +363,36 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
           data: { display_name: displayName, role },
         },
       });
-      if (error) {
-        pendingSignUpMetaRef.current = null;
-        return { error: error.message };
+      if (error) return { error: error.message };
+      // Pending email confirmation must never leave metadata for another sign-in.
+      if (data.session) {
+        pendingSignUpMetaRef.current = { userId: data.session.user.id, displayName, role };
       }
-      // No session means the account must be confirmed by email first
       return { needsConfirmation: !data.session };
     },
     [],
   );
 
-  const signIn = useCallback<AuthContextType["signIn"]>(async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-    // Profile load will be triggered by onAuthStateChange. Try to read role quickly:
-    if (data.user) {
-      const { data: row } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", data.user.id)
-        .maybeSingle();
-      return { role: (row?.role as Profile["role"]) ?? "parent" };
-    }
+  const resendConfirmation = useCallback(async (email: string) => {
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/` },
+    });
+    // Keep responses independent of whether this address already has an account.
+    if (error?.status === 429) return { error: "Please wait a minute and try again." };
+    if (error) return { error: "We couldn’t resend the link. Please try again." };
     return {};
   }, []);
 
-  const signInWithGoogle = useCallback(async () => {
-    try {
-      const { lovable } = await import("@/integrations/lovable");
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error)
-        return {
-          error: result.error instanceof Error ? result.error.message : String(result.error),
-        };
-      return {};
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) };
-    }
+  const signIn = useCallback<AuthContextType["signIn"]>(async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { error: error.message };
+    return signInDestination(data.user.id);
   }, []);
 
-  const signInWithApple = useCallback(async () => {
-    try {
-      const { lovable } = await import("@/integrations/lovable");
-      const result = await lovable.auth.signInWithOAuth("apple", {
-        redirect_uri: window.location.origin,
-      });
-      if (result.error)
-        return {
-          error: result.error instanceof Error ? result.error.message : String(result.error),
-        };
-      return {};
-    } catch (e) {
-      return { error: e instanceof Error ? e.message : String(e) };
-    }
-  }, []);
+  const signInWithGoogle = useCallback(() => signInWithProvider("google"), []);
+  const signInWithApple = useCallback(() => signInWithProvider("apple"), []);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
@@ -562,6 +582,7 @@ export function AuthProvider({ children: childrenNodes }: { children: ReactNode 
         setActiveChild,
         loading,
         signUp,
+        resendConfirmation,
         signIn,
         signInWithGoogle,
         signInWithApple,

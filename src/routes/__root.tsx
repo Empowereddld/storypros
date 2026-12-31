@@ -1,4 +1,5 @@
 import { Outlet, createRootRoute, HeadContent, Scripts, useNavigate } from "@tanstack/react-router";
+import { ProfileDraft, useProfileDraftState } from "@/components/empowered/onboarding/ProfileDraft";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PhoneFrame } from "@/components/empowered/PhoneFrame";
 import { NotFoundState } from "@/components/empowered/StateScreens";
@@ -80,8 +81,17 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  );
+}
+
+function AppRoutes() {
+  const setup = useProfileDraftState();
+  return (
+    <ProfileDraft.Provider value={setup}>
       <Outlet />
       <AdminQuickNav />
-    </AuthProvider>
+    </ProfileDraft.Provider>
   );
 }

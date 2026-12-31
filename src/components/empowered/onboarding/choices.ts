@@ -15,6 +15,7 @@ VN VU WF WS XK YE YT ZA ZM ZW`
     .sort((a, b) => a.label.localeCompare(b.label, "en"));
 
 export const DIAGNOSES = {
+  decline: "Prefer not to answer",
   dld: "Developmental Language Disorder (DLD)",
   adhd: "ADHD",
   dyslexia: "Dyslexia",
@@ -25,7 +26,6 @@ export const DIAGNOSES = {
   none: "No diagnosis at this time",
   waiting: "Currently awaiting an assessment",
   unsure: "I’m unsure",
-  decline: "Prefer not to answer",
 } as const;
 
 export type DiagnosisChoice = keyof typeof DIAGNOSES;

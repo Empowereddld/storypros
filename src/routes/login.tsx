@@ -1,15 +1,20 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { PhoneFrame } from "@/components/empowered/PhoneFrame";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { hasSeenIntro } from "@/lib/introSeen";
 import { LoginScreen } from "@/components/empowered/LoginScreen";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Sign in | Story Pros" },
-      { name: "description", content: "Sign in to Story Pros or enjoy standalone games in the public Playground." },
+      {
+        name: "description",
+        content: "Sign in to Story Pros or enjoy standalone games in the public Playground.",
+      },
       { property: "og:title", content: "Sign in | Story Pros" },
-      { property: "og:description", content: "Continue your Story Pros adventures or visit the Playground." },
+      {
+        property: "og:description",
+        content: "Continue your Story Pros adventures or visit the Playground.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -20,23 +25,18 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   return (
-    <PhoneFrame>
-      <div className="h-full animate-slide-up">
-        <LoginScreen
-          onSignUp={() => navigate({ to: "/signup" })}
-          onForgotPassword={() => navigate({ to: "/forgot-password" })}
-          onSuccess={(role) => {
-            if (role === "slp" || role === "teacher") {
-              navigate({ to: "/slp" });
-            } else {
-              navigate({ to: "/home" });
-            }
-          }}
-        />
-        <div className="bg-background pb-6 text-center">
-          <Button asChild variant="link" className="min-h-12"><Link to="/playground">Playground · Play without signing in</Link></Button>
-        </div>
-      </div>
-    </PhoneFrame>
+    <LoginScreen
+      onSignUp={() => navigate({ to: "/signup" })}
+      onForgotPassword={() => navigate({ to: "/forgot-password" })}
+      onSuccess={(role, onboarded) => {
+        if (role === "slp" || role === "teacher") {
+          navigate({ to: "/slp" });
+        } else if (role === "parent" && onboarded === false) {
+          navigate({ to: hasSeenIntro() ? "/onboarding/profile" : "/intro" });
+        } else {
+          navigate({ to: "/home" });
+        }
+      }}
+    />
   );
 }

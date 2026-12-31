@@ -1,4 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AccountPending } from "@/components/empowered/AccountPending";
+import { useEffect } from "react";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { PhoneFrame } from "@/components/empowered/PhoneFrame";
 import { WelcomeScreen } from "@/components/empowered/welcome/WelcomeScreen";
 import { useAuth } from "@/contexts/AuthContext";
@@ -29,6 +31,13 @@ function IntroPage() {
   const { user, profile, loading } = useAuth();
   const needsProfile = Boolean(user && profile && !profile.onboarded);
 
+  const router = useRouter();
+  useEffect(() => {
+    if (needsProfile) void router.preloadRoute({ to: "/onboarding/profile" }).catch(() => {});
+  }, [needsProfile, router]);
+
+  if (loading || (user && profile?.id !== user.id)) return <AccountPending />;
+
   // Keep the existing destinations for families opening the welcome directly.
   const next = () => {
     markIntroSeen();
@@ -43,7 +52,7 @@ function IntroPage() {
 
   return (
     <PhoneFrame variant="app">
-      <WelcomeScreen onComplete={next} loading={loading} needsProfile={needsProfile} />
+      <WelcomeScreen onComplete={next} needsProfile={needsProfile} />
     </PhoneFrame>
   );
 }

@@ -17,6 +17,7 @@ export function MultiSelectQuestion({
   summary,
   count,
   hint,
+  showHint = false,
   error,
   children,
 }: {
@@ -25,6 +26,7 @@ export function MultiSelectQuestion({
   summary: string;
   count?: number;
   hint: string;
+  showHint?: boolean;
   error?: string;
   children: ReactNode;
 }) {
@@ -81,6 +83,9 @@ export function MultiSelectQuestion({
         {question}&nbsp;
         <RequiredMark />
       </legend>
+      <p className={styles.hint} id={id + "-hint"} hidden={!showHint}>
+        {hint}
+      </p>
       <button
         type="button"
         ref={button}
@@ -109,9 +114,6 @@ export function MultiSelectQuestion({
         </span>
         <ChevronDown className={styles.line} aria-hidden="true" />
       </button>
-      <span id={id + "-hint"} hidden>
-        {hint}
-      </span>
       {error && (
         <p className={styles.error} role="alert" id={id + "-error"}>
           {error}
@@ -119,7 +121,7 @@ export function MultiSelectQuestion({
       )}
       <div id={id + "-options"} hidden={!open}>
         <div className={styles.checklist}>
-          {children}
+          <div className={styles.choices}>{children}</div>
           <button className={styles.done} type="button" onClick={close}>
             Done <Check className={styles.line} aria-hidden="true" />
           </button>

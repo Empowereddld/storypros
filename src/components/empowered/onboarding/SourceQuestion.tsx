@@ -79,6 +79,7 @@ export function SourceQuestion({
         error={invalid ? "Select at least one option or choose “I don’t remember”." : undefined}
       >
         <div className={styles.sources}>
+          <div className={styles.extras}>{option(unsure)}</div>
           {groups.map(({ title, Icon, labels }) => (
             <div key={title} role="group" aria-label={title}>
               <h3>
@@ -88,10 +89,7 @@ export function SourceQuestion({
               {labels.map(option)}
             </div>
           ))}
-          <div className={styles.extras}>
-            {option(unsure)}
-            {option(other)}
-          </div>
+          <div className={styles.extras}>{option(other)}</div>
         </div>
       </MultiSelectQuestion>
       {sources.includes(other) && (

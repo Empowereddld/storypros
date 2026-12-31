@@ -29,6 +29,36 @@
   visibility: hidden;
 }
 
+.preparing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.preparing svg {
+  width: clamp(78px, 12vmin, 112px);
+}
+.skip span {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: max(12px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 12px 0 16px;
+  min-height: 44px;
+  border-radius: 99px;
+  background: #ffffffed;
+  border: 1px solid #d6c2f3;
+  color: #592693;
+  font-size: 0.94rem;
+  font-weight: 650;
+}
+.skip svg {
+  width: 18px;
+  height: 18px;
+}
 .skip {
   cursor: pointer;
   z-index: 1;
@@ -176,7 +206,7 @@
   .scene[data-phase="playing"] .start {
     animation: arrive 0.52s 3.42s ease-out backwards;
   }
-  .scene[data-phase="playing"] path {
+  .scene[data-phase="playing"] .copy path {
     stroke-dasharray: 1;
     animation: underline 0.59s 3.47s ease-in-out backwards;
   }

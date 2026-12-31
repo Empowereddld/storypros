@@ -1,12 +1,13 @@
-import { useState } from "react";
-import { ArrowRight, ChevronDown, Globe, UserRound } from "lucide-react";
+import { useContext, useState } from "react";
+import { ArrowRight, ChevronDown, Globe, UserRound, UsersRound } from "lucide-react";
 import type { FamilyAnswers } from "@/services/familyReport";
 import { cn } from "@/lib/utils";
 import { CHILD_AGE_OPTIONS } from "@/data/childAges";
 import { CommunityTitle, ProfileLayout } from "./onboarding/ProfileLayout";
 import { COUNTRIES, DIAGNOSES, toggleDiagnosis, type DiagnosisChoice } from "./onboarding/choices";
 import { CheckOption, MultiSelectQuestion, RequiredMark } from "./onboarding/MultiSelectQuestion";
-import { SourceQuestion, type Discovery } from "./onboarding/SourceQuestion";
+import { ProfileDraft } from "./onboarding/ProfileDraft";
+import { SourceQuestion } from "./onboarding/SourceQuestion";
 import styles from "./onboarding/Profile.module.css";
 
 export interface OnboardingFormValues {
@@ -33,14 +34,12 @@ export function DataFormScreen({
   submitting,
   error,
 }: DataFormScreenProps) {
-  const [name, setName] = useState("");
-  const [age, setAge] = useState<number | null>(null);
-  const [country, setCountry] = useState("");
-  const [discovery, setDiscovery] = useState<Discovery>({ sources: [], detail: "" });
-  const [diagnoses, setDiagnoses] = useState<DiagnosisChoice[]>([]);
+  const { draft, update } = useContext(ProfileDraft)!;
+  const { name, age, country, discovery, diagnoses } = draft;
+  const firstName = name.trim().split(/\s+/)[0];
   const [attempted, setAttempted] = useState(false);
   const other = discovery.detail.trim();
-  const namePart = name.trim().toLowerCase().split(/\s+/)[0];
+  const namePart = firstName.toLowerCase();
   const invalidOther =
     /[@\p{Cc}\uFFFF\uFFFE]|https?:\/\/|www\.|^[=+~-]|(?:[0-9][^0-9]*){7}/iu.test(other) ||
     (namePart.length > 1 &&
@@ -54,7 +53,10 @@ export function DataFormScreen({
     if (
       !name.trim() ||
       age === null ||
-      !country || !discovery.sources.length || !diagnoses.length || invalidOther
+      !country ||
+      !discovery.sources.length ||
+      !diagnoses.length ||
+      invalidOther
     ) {
       setAttempted(true);
       requestAnimationFrame(() => {
@@ -88,7 +90,7 @@ export function DataFormScreen({
       >
         <fieldset disabled={submitting || profileSaved}>
           <p className={styles.requiredNote}>
-            <RequiredMark /> Enter a name and age to set up your child’s profile.
+            <RequiredMark /> Enter a name and age, then answer three family questions.
           </p>
           <label className={styles.label} htmlFor="nickname">
             Child’s name or nickname&nbsp;
@@ -105,7 +107,7 @@ export function DataFormScreen({
               maxLength={32}
               required
               value={name}
-              onChange={(event) => setName(event.target.value)}
+              onChange={(event) => update({ name: event.target.value })}
               {...errorAttributes(attempted && !name.trim(), "name-error")}
             />
           </div>
@@ -130,7 +132,7 @@ export function DataFormScreen({
                     autoComplete="off"
                     required
                     checked={age === value}
-                    onChange={() => setAge(value)}
+                    onChange={() => update({ age: value })}
                     {...errorAttributes(attempted && age === null, "age-error")}
                   />
                   <span>{value}</span>
@@ -147,8 +149,8 @@ export function DataFormScreen({
           <section className={styles.community} aria-labelledby="community-title">
             <CommunityTitle />
             <p className={styles.notice}>
-              Names are not saved with this information. Your answers help us serve our community
-              better.
+              Your answers help us serve families better. We save them with your child’s age,
+              without names.
             </p>
             <div className={styles.question}>
               <label className={styles.label} htmlFor="country">
@@ -163,7 +165,7 @@ export function DataFormScreen({
                   required
                   className={country ? styles.filled : undefined}
                   value={country}
-                  onChange={(event) => setCountry(event.target.value)}
+                  onChange={(event) => update({ country: event.target.value })}
                   {...errorAttributes(attempted && !country, "country-error")}
                 >
                   <option value="">Choose a country</option>
@@ -191,7 +193,8 @@ export function DataFormScreen({
                     ? DIAGNOSES[diagnoses[0]]
                     : ""
               }
-              hint="Required. Choose at least one response. You can select “Prefer not to answer”."
+              hint="No diagnosis is needed. You can choose “Prefer not to answer”."
+              showHint
               error={
                 attempted && !diagnoses.length
                   ? "Choose an answer or select “Prefer not to answer”."
@@ -204,18 +207,35 @@ export function DataFormScreen({
                   value={id}
                   label={DIAGNOSES[id]}
                   checked={diagnoses.includes(id)}
-                  onChange={() => setDiagnoses(toggleDiagnosis(diagnoses, id))}
+                  onChange={() => update({ diagnoses: toggleDiagnosis(diagnoses, id) })}
                 />
               ))}
             </MultiSelectQuestion>
             <SourceQuestion
               value={discovery}
-              onChange={setDiscovery}
+              onChange={(next) => update({ discovery: next })}
               invalid={attempted && discovery.sources.length === 0}
               invalidOther={attempted && invalidOther}
             />
           </section>
         </fieldset>
+        {!error && (
+          <div className={styles.handoff} id="handoff">
+            <span>
+              <UsersRound aria-hidden="true" />
+            </span>
+            <div>
+              <strong>Next, it’s {firstName || "your child"}’s turn.</strong>
+              <p>
+                {firstName ? (
+                  <>Wait for “Hi,&nbsp;{firstName}!” before you pass the device.</>
+                ) : (
+                  "Wait for Dan and Daria to say hello before passing the device."
+                )}
+              </p>
+            </div>
+          </div>
+        )}
         {error && (
           <p className={styles.failure} role="alert">
             {error}
@@ -223,6 +243,7 @@ export function DataFormScreen({
         )}
         <button
           className={styles.go}
+          aria-describedby={error ? undefined : "handoff"}
           type="button"
           onClick={(event) => advance(event.currentTarget.form!)}
           disabled={submitting}
@@ -230,9 +251,6 @@ export function DataFormScreen({
           {submitting ? "Saving…" : profileSaved ? "Try again" : "Share & continue"}
           <ArrowRight className={styles.line} aria-hidden="true" />
         </button>
-        <p className={styles.assurance}>
-          No diagnosis is needed. You can choose “Prefer not to answer”.
-        </p>
       </form>
     </ProfileLayout>
   );

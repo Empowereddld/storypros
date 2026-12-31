@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
+import greeting from "@/assets/dan-daria-thumbsup.webp";
 import { DataFormScreen } from "@/components/empowered/DataFormScreen";
 import { submitFamilyAnswers } from "@/services/familyReport";
 import { useAuth } from "@/contexts/AuthContext";
@@ -27,6 +28,15 @@ export const Route = createFileRoute("/_authenticated/onboarding/profile")({
 function OnboardingProfilePage() {
   const navigate = useNavigate();
   const { addChild, markOnboarded, profile, children, setActiveChild } = useAuth();
+  const router = useRouter();
+  useEffect(() => {
+    // Warm the next view without mounting the creator or saving any answers.
+    void router.preloadRoute({ to: "/home" }).catch(() => {});
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = greeting;
+  }, [router]);
+
   const saving = useRef(false);
   const receipt = useRef<string | null>(null);
   const reported = useRef(false);

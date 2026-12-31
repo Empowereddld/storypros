@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
-import { RoomLoading } from "@/components/empowered/village/RoomLoading";
+import { AccountPending } from "@/components/empowered/AccountPending";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { useEffect } from "react";
 import { DesktopNav } from "@/components/empowered/AppChrome";
@@ -21,16 +21,8 @@ function AuthenticatedLayout() {
     processExpiredSubscriptions();
   }, []);
 
-  if (loading) {
-    if (/^\/(home|library|shop)\/?$/.test(path)) return <RoomLoading />;
-    return (
-      <div className="flex h-dvh w-full items-center justify-center bg-gradient-to-b from-white via-accent/20 to-accent/45">
-        <div
-          className="h-10 w-10 animate-spin rounded-full border-4 border-accent border-t-primary"
-          aria-label="Loading"
-        />
-      </div>
-    );
+  if (loading || (user && profile?.id !== user.id)) {
+    return <AccountPending room={/^\/(home|library|shop)\/?$/.test(path)} />;
   }
 
   if (!user) {

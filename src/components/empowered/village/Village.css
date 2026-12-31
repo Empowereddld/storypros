@@ -968,6 +968,7 @@
     0 0.2em 0 #5b311360,
     0 0.28em 0.75em #48210940;
   transition:
+    top 0.34s ease-out,
     transform 0.17s ease,
     box-shadow 0.17s ease;
   position: relative;
@@ -1792,4 +1793,118 @@
 .story-village .tracker .playChoice:focus-visible {
   outline: 4px solid #502c92;
   outline-offset: 5px;
+}
+
+/* First trip to the portal. Keep the name and one replayable instruction
+   together, without putting another panel over the map. */
+.story-village .village-heading {
+  display: contents;
+}
+.story-village .app.home .header h1,
+.story-village .app.home .header h1 span {
+  min-width: 0;
+}
+.story-village .app.home .header h1 span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.story-village [data-find-portal] .village-heading {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: clamp(16px, 2vw, 32px);
+}
+.story-village .portal-hint {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(1rem, 1.75vw, 1.4rem);
+  font-weight: 700;
+  color: #592693;
+  white-space: nowrap;
+}
+.story-village .portal-hint button {
+  min-height: 44px;
+}
+.story-village .portal-hint button svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2;
+}
+@media (max-aspect-ratio: 9/10), (max-width: 740px), (max-height: 530px) {
+  .story-village [data-find-portal] .village-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 1px 6px;
+  }
+  .story-village [data-find-portal].app.home .header h1 {
+    font-size: clamp(1.25rem, 5.9vw, 1.75rem);
+    margin-right: 0;
+  }
+  .story-village .portal-hint {
+    display: contents;
+  }
+  .story-village .portal-hint button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .story-village .portal-hint > span {
+    font-size: clamp(0.88rem, 3.95vw, 1.05rem);
+    line-height: 1.2;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .story-village [data-find-portal].app.home .header h1 {
+    font-size: 1.2rem;
+  }
+  .story-village .portal-hint > span {
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 365px) {
+  .story-village .app.home[data-find-portal] .tools button.money {
+    display: none;
+  }
+}
+/* Anchor the first-visit cue to the sign inside the existing tap target.
+   Wait for the room to be visible. Reduced motion gets a still pointer. */
+[data-village-frame]:not([inert]) [data-find-portal] .d1 .sign::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% + 0.22em);
+  left: 50%;
+  width: clamp(32px, 2.25em, 54px);
+  aspect-ratio: 48 / 52;
+  translate: -50% 0;
+  background: url("./portal-arrow.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #32184a66);
+  pointer-events: none;
+}
+/* Clear the path like the other signs, but lift the pointer above the
+   doorway and keep it behind the avatar until the room changes. */
+.story-village .app.home[data-find-portal] .scene.mapscene.travelling .destination.d1 {
+  opacity: 1;
+  z-index: 0;
+}
+.story-village [data-find-portal] .mapscene.travelling .d1 .sign {
+  top: 74%;
+  visibility: hidden;
+  pointer-events: none;
+}
+.story-village [data-find-portal] .mapscene.travelling .d1 .sign::after {
+  visibility: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-village-frame]:not([inert]) .story-village:not(.reduced) [data-find-portal] .d1 .sign::after {
+    animation: portal-point 840ms ease-in-out infinite;
+  }
+}
+@keyframes portal-point {
+  0%, 100% {
+    transform: translateY(-22%);
+  }
+  50% {
+    transform: translateY(0);
+  }
 }

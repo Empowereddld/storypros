@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { BookPlaneMark } from "../StoryProsBrand";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import logo from "@/assets/story-pros-logo.png";
 import friends from "@/assets/dan-daria-airplane.webp";
 import wavingDaria from "@/assets/daria-waving.webp";
@@ -11,11 +12,10 @@ type Phase = "loading" | "playing" | "ready" | "fallback";
 
 interface WelcomeScreenProps {
   onComplete: () => void;
-  loading: boolean;
   needsProfile: boolean;
 }
 
-export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScreenProps) {
+export function WelcomeScreen({ onComplete, needsProfile }: WelcomeScreenProps) {
   const [phase, setPhase] = useState<Phase>("loading");
   const scene = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -31,7 +31,9 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const [brand, dan, daria] = host.querySelectorAll("img");
     let draw: ReturnType<typeof welcomeArtwork> | undefined;
-    let elapsed = 0;
+    // Begin on the open book so there is artwork on the very first frame.
+    const lead = 0.38;
+    let elapsed = lead;
     let raf = 0;
     let disposed = false;
 
@@ -74,7 +76,7 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
     const prepare = async () => {
       if (!context) return finish();
       await Promise.all([brand.decode(), dan.decode(), daria.decode()]);
-      if (disposed) return;
+      if (disposed || elapsed === FINISH) return;
       window.clearTimeout(timeout);
       // A skip or timeout during loading must not restart the animation.
       if (motion.matches || hasSeenIntro()) elapsed = FINISH;
@@ -88,7 +90,7 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
       setPhase("playing");
       const begin = performance.now();
       function tick(now: number) {
-        elapsed = Math.min((now - begin) / 1000, FINISH);
+        elapsed = Math.min(lead + (FINISH - lead) * ((now - begin) / (FINISH * 1000)), FINISH);
         if (elapsed >= FINISH) return finish();
         draw?.(elapsed);
         raf = requestAnimationFrame(tick);
@@ -121,6 +123,12 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
         aria-hidden={phase !== "ready"}
         aria-label="Dan holds up a yellow paper airplane and Daria smiles and waves hello."
       />
+      {phase === "loading" && (
+        <div role="status" className={styles.preparing}>
+          <BookPlaneMark />
+          <span className="sr-only">Loading Story Pros…</span>
+        </div>
+      )}
       <img src={logo} alt="" hidden />
       <img src={friends} alt="" hidden />
       <img src={wavingDaria} alt="" hidden />
@@ -130,7 +138,11 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
         type="button"
         aria-label="Skip to the welcome screen"
         className={styles.skip}
-      />
+      >
+        <span>
+          Skip <ChevronRight aria-hidden="true" />
+        </span>
+      </button>
       <div className={styles.copy}>
         <h1>
           Welcome to{" "}
@@ -150,7 +162,7 @@ export function WelcomeScreen({ onComplete, loading, needsProfile }: WelcomeScre
           className={styles.start}
           data-profile={needsProfile}
           onClick={onComplete}
-          disabled={playing || loading}
+          disabled={playing}
         >
           {needsProfile ? "Set up my child’s profile" : "Let’s Get Started!"}
           <ArrowRight aria-hidden="true" strokeWidth={2.8} />
