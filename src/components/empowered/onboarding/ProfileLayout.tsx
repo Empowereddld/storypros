@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import logo from "@/assets/story-pros-logo.png";
-import reading from "@/assets/dan-daria-reading.webp";
+import comprehension from "@/assets/landing/dan-daria-comprehension.webp";
 import styles from "./Profile.module.css";
 
 type Props = {
@@ -126,7 +126,7 @@ function ProfileHero() {
           </svg>
         </span>
       </h1>
-      <div className={styles.reading}>
+      <div className={styles.art}>
         <div className={styles.halo}></div>
         <svg aria-hidden="true" className={styles.spark + " " + styles.s1}>
           <use href="#setup-star" />
@@ -143,21 +143,13 @@ function ProfileHero() {
         <svg aria-hidden="true" className={styles.spark + " " + styles.s5}>
           <use href="#setup-twinkle" />
         </svg>
-        <svg aria-hidden="true" className={styles.plane} viewBox="0 0 188 113" fill="none">
-          <path
-            d="M3 94C37 116 122 58 86 45C51 32 52 111 144 34"
-            stroke="#a680e1"
-            strokeWidth="2.7"
-            strokeLinecap="round"
-            strokeDasharray="4 8"
-          />
-          <path d="M123 18 183 3 160 50 149 33 142 44 140 28Z" fill="#ffbd00" />
-          <path d="M140 28 183 3 147 32 142 44Z" fill="#ec9300" />
-          <path d="M123 18 183 3 140 28Z" fill="#ffda45" />
-          <path d="M147 32 183 3 151 35 142 44Z" fill="#fff4a5" />
-        </svg>
         <div className={styles.shadow}></div>
-        <img src={reading} width={1007} height={953} alt="Dan and Daria reading a book together." />
+        <img
+          src={comprehension}
+          width={1536}
+          height={1024}
+          alt="Dan and Daria looking at a Story Pros question on a tablet."
+        />
       </div>
     </section>
   );
