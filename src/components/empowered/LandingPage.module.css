@@ -22,6 +22,7 @@ body:has(.page),
   --lavender: #d2b9ff;
   --emphasis: #dcc3ff;
   --band: #2e2449;
+  --expertise-bg: #f4eeff;
   --surface: #251c3d;
   --gold: #ffd246;
   --rule: #d6bdff40;
@@ -714,7 +715,6 @@ body:has(.page),
 /* Keep the illustrations on the same edges as the hero. Limit the measure of
    the copy inside that frame, especially when the columns stack. */
 .parent,
-.expertise,
 .faq {
   background: var(--band);
 }
@@ -1219,7 +1219,22 @@ body:has(.page),
   inset: auto 0 -1px;
 }
 
-/* Expertise */
+/* Carry the lavender through the wave above and the curve below. */
+.fit > .wave {
+  color: var(--expertise-bg);
+}
+.expertise {
+  --ink: #301c4d;
+  --copy: #4a3b61;
+  --lavender: #6631a6;
+  --rule: #5638833d;
+  --gold: #f5b514;
+  position: relative;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 50%, #fff 25%, transparent 100%), var(--expertise-bg);
+  box-shadow: 0 -2px var(--expertise-bg);
+}
 .expertise .wrap,
 .pricing .wrap {
   text-align: center;
@@ -1270,7 +1285,17 @@ body:has(.page),
 
 /* Align the prices, three feature rows and actions across the two plans. */
 .pricing {
+  position: relative;
   background: radial-gradient(ellipse 58% 62% at 50% 45%, #47306866, transparent);
+}
+.pricing::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: clamp(1.25rem, 3.1vw, 3rem);
+  background: var(--expertise-bg);
+  clip-path: ellipse(59% 88% at 50% 0);
+  pointer-events: none;
 }
 .pricing .eyebrow {
   justify-content: center;
