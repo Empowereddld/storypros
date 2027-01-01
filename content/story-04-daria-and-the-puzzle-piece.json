@@ -32,7 +32,7 @@
     },
     {
       "position": 5,
-      "text": "Daria took a breath and let her friend use the piece.",
+      "text": "Daria took a breath and let Dan use the piece.",
       "story_element": "action",
       "image": "slide-05.webp"
     },
@@ -763,7 +763,7 @@
     },
     {
       "correct_position": 5,
-      "caption": "Daria took a breath and let her friend use the piece.",
+      "caption": "Daria took a breath and let Dan use the piece.",
       "image": "slide-05.webp"
     },
     {
