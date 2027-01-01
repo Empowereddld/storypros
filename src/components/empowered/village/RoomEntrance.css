@@ -4,40 +4,32 @@
   z-index: 120;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1.5rem;
   background: radial-gradient(ellipse at center, #fff, #ede6ff);
+  font-size: clamp(1rem, 2.2vw, 1.25rem);
+  font-weight: 650;
+  color: #563580;
 }
-.room-loading svg,
 .room-loading img {
-  grid-area: 1 / 1;
+  width: min(56vw, 40dvh, 310px);
   height: auto;
 }
-.room-loading svg {
-  width: clamp(78px, 12vmin, 112px);
+.room-progress,
+.room-loading button {
+  border-radius: 999px;
+  padding: 0.85rem 1.5rem;
+  color: white;
+  font-weight: 650;
+  background: #522885;
+  box-shadow: 0 3px 12px #22103f26;
 }
-.room-loading:has(img:not([hidden]), canvas:not([hidden])) svg {
-  display: none;
-}
-.room-loading img {
-  width: min(79vw, 69.84dvh);
-}
-.room-loading canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Settle into the new room without covering it or fading through white. */
-  :is(.story-portal, .village-shop):not(.calm, [inert]),
-  [data-village-frame]:not([inert]) > .story-village:not(.reduced) {
-    animation: room-arrive 180ms ease-out;
-  }
-}
-@keyframes room-arrive {
-  from {
-    filter: brightness(0.87);
-  }
-  to {
-    filter: brightness(1);
-  }
+.room-progress {
+  position: fixed;
+  z-index: 110;
+  top: max(1rem, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
 }

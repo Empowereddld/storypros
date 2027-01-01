@@ -1,11 +1,11 @@
-import { RoomLoading } from "@/components/empowered/village/RoomLoading";
+import { RoomRetry } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { HomeDashboardScreen } from "@/components/empowered/HomeDashboardScreen";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/home")({
-  pendingComponent: RoomLoading,
-  pendingMs: 220,
+  pendingComponent: RoomRetry,
+  pendingMs: 9000,
   pendingMinMs: 0,
   validateSearch: (search: Record<string, unknown>): { view?: "dashboard" } =>
     search.view === "dashboard" ? { view: "dashboard" } : {},

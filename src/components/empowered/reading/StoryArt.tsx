@@ -1,8 +1,58 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { resolveStoryImage } from "@/services/storyImages";
 import { cn } from "@/lib/utils";
+import { PaperPlaneIcon } from "../StoryProsUi";
 import { PAPER_CUT, type PageGuide } from "./paperCut";
 import styles from "./StoryArt.module.css";
+
+// A fresh image element per page prevents the browser from holding the previous
+// picture under new labels. Keep the frame in place if the image is unavailable.
+export function SlidePicture({
+  image,
+  alt,
+  className,
+  children,
+}: {
+  image: string | null;
+  alt: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const picture = useRef<HTMLImageElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  useLayoutEffect(() => {
+    const img = picture.current;
+    if (img?.complete && img.naturalWidth) setLoaded(true);
+  }, []);
+  return (
+    <>
+      {image && (
+        <img
+          ref={picture}
+          src={image}
+          alt={alt}
+          draggable={false}
+          className={className}
+          style={loaded ? undefined : { visibility: "hidden" }}
+          onLoad={() => setLoaded(true)}
+        />
+      )}
+      {loaded ? (
+        children
+      ) : (
+        <div
+          className={cn(
+            "absolute inset-0 grid place-items-center",
+            alt ? "text-secondary" : "text-primary",
+          )}
+        >
+          <PaperPlaneIcon className="h-16 w-16" />
+          {alt && <span className="sr-only">{alt}</span>}
+        </div>
+      )}
+    </>
+  );
+}
 
 export function StoryArt({
   image,
@@ -19,17 +69,18 @@ export function StoryArt({
       style={{ "--phone-ratio": guide.phoneRatio ?? 1.2 } as CSSProperties}
     >
       <div className={styles.art}>
-        <img src={image} alt={guide.alt} draggable={false} />
-        {enabled &&
-          guide.labels.map(([text, x, y, side]) => (
-            <span
-              key={text}
-              className={cn(styles.tag, styles[side])}
-              style={{ left: x + "%", top: y + "%" }}
-            >
-              {text}
-            </span>
-          ))}
+        <SlidePicture key={image} image={image} alt={guide.alt}>
+          {enabled &&
+            guide.labels.map(([text, x, y, side]) => (
+              <span
+                key={text}
+                className={cn(styles.tag, styles[side])}
+                style={{ left: x + "%", top: y + "%" }}
+              >
+                {text}
+              </span>
+            ))}
+        </SlidePicture>
       </div>
     </div>
   );

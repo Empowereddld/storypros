@@ -13,6 +13,13 @@ type RoomAvatar = {
 // room to claim it. A mounted room always has exclusive use of its canvas.
 let idle: RoomAvatar | undefined;
 let expiry: number;
+// Remember the already imported module, never a saved child's appearance.
+// Returning from the reader can then paint on the first frame even after
+// the previous room's renderer was released.
+let createStage: typeof import("./stage.js").stage | undefined;
+export async function warmStage() {
+  createStage ??= (await import("./stage.js")).stage;
+}
 function claim() {
   const avatar = idle;
   if (avatar) {
@@ -84,18 +91,28 @@ export function mapCharacter(look: CharacterLook, tall: boolean, redraw: () => v
       release();
     }
   }
+  if (!avatar && createStage) {
+    try {
+      const canvas = document.createElement("canvas");
+      avatar = { canvas, stage: createStage(canvas), key: "" };
+    } catch {
+      // Use the 2D fallback immediately when WebGL is unavailable.
+      loading = false;
+    }
+  }
   if (avatar) {
+    loading = false;
     // Room canvases paint synchronously on mount. No second redraw needed.
     avatar.canvas.addEventListener("webglcontextlost", lost);
     update();
-  } else {
+  } else if (loading) {
     // A late import must not replace a visible fallback midway through the walk.
     wait = window.setTimeout(lost, 4000);
-    void import("./stage.js")
-      .then((module) => {
-        if (disposed || !loading) return;
+    void warmStage()
+      .then(() => {
+        if (disposed || !loading || !createStage) return;
         const canvas = document.createElement("canvas");
-        avatar = { canvas, stage: module.stage(canvas), key: "" };
+        avatar = { canvas, stage: createStage(canvas), key: "" };
         canvas.addEventListener("webglcontextlost", lost);
         window.clearTimeout(wait);
         loading = false;

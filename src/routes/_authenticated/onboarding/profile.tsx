@@ -35,6 +35,7 @@ function OnboardingProfilePage() {
     const image = new Image();
     image.fetchPriority = "low";
     image.src = greeting;
+    void image.decode?.().catch(() => {});
   }, [router]);
 
   const saving = useRef(false);

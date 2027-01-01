@@ -1,5 +1,7 @@
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { AccountPending } from "@/components/empowered/AccountPending";
+import { RoomProgress } from "@/components/empowered/village/RoomLoading";
+import { waitForHandoff } from "@/components/empowered/village/roomHandoff";
 import { ProfilePending } from "@/components/empowered/onboarding/ProfilePending";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { useEffect } from "react";
@@ -9,6 +11,7 @@ import { processExpiredSubscriptions } from "@/services/subscription";
 import { hasSeenIntro } from "@/lib/introSeen";
 
 export const Route = createFileRoute("/_authenticated")({
+  beforeLoad: waitForHandoff,
   component: AuthenticatedLayout,
 });
 
@@ -25,7 +28,7 @@ function AuthenticatedLayout() {
 
   if (loading || (user && profile?.id !== user.id)) {
     if (isProfileSetup) return <ProfilePending />;
-    return <AccountPending room={/^\/(home|library|shop)\/?$/.test(path)} />;
+    return <AccountPending />;
   }
 
   if (!user) {
@@ -60,8 +63,14 @@ function AuthenticatedLayout() {
 
   // Profile setup, Story Village, Shop and the portal own their full-width layouts and navigation.
   const isShop = path === "/shop" || path === "/shop/";
+  const screen = (
+    <>
+      <RoomProgress />
+      <Outlet />
+    </>
+  );
   if (isProfileSetup || isHome || isShop || path === "/library" || path === "/library/")
-    return <Outlet />;
+    return screen;
 
   // Onboarding and story reading are focused flows — hide the full app navigation there.
   const isOnboarding = path.startsWith("/onboarding");
@@ -76,8 +85,8 @@ function AuthenticatedLayout() {
 
       <div className="relative flex-1 overflow-y-auto no-scrollbar">
         <div className="relative mx-auto h-full w-full lg:max-w-5xl has-[[data-read-along]]:max-w-none">
-          <div key={path} className={isStory ? "h-full" : "h-full animate-slide-up"}>
-            <Outlet />
+          <div key={path} className="h-full">
+            {screen}
           </div>
         </div>
       </div>

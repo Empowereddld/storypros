@@ -58,13 +58,11 @@ def check(browser, width, height, door, path, back, x, y):
         return data.some((v,i)=>i%4===3 && v>245);
       };
     }""")
-    # The loader should paint the welcome animation while the room is pending.
+    # A cold open needs a cover. It must not trigger a second welcome flight.
     loading = page.locator("[data-room-loading]")
-    expect(loading.locator(".sr-only")).to_have_text("Loading Story Pros…")
-    page.wait_for_function("""() => {
-      const canvas = document.querySelector('[data-room-loading] canvas');
-      return canvas && opaque(canvas, .5, .5);
-    }""")
+    expect(loading).to_have_text("Loading Story Pros…")
+    expect(loading.locator("canvas")).to_have_count(0)
+    expect(loading.locator("img")).to_be_visible()
     page.wait_for_function("() => opaque(departure, .5, .94)")
     assert held and page.evaluate("""() => {
       const img=document.querySelector('.village-map .painting');
@@ -76,6 +74,14 @@ def check(browser, width, height, door, path, back, x, y):
     hall = "hall-portrait.webp" if width < height else "hall.webp"
     assert {hall, "shop.webp", "slide-01.webp"} <= set(pictures), pictures
     assert len({img for img in pictures if img.startswith("hall")}) == 1
+    page.evaluate("""() => {
+      window.flashes = 0;
+      function checkFrame() {
+        if (document.querySelector('[data-room-loading]')) flashes++;
+        requestAnimationFrame(checkFrame);
+      }
+      requestAnimationFrame(checkFrame);
+    }""")
     count = page.evaluate("roomContexts.size")
     village = page.get_by_role("region", name="Story Village")
     village.get_by_role("button", name=door, exact=True).click()
@@ -92,10 +98,53 @@ def check(browser, width, height, door, path, back, x, y):
     assert page.evaluate("""()=> document.querySelector('.village-map .painting').naturalWidth > 0
       && opaque(document.querySelector('.village-map canvas'), .5, .94)
       && !document.querySelector('[data-room-loading]')"""), "Incomplete village on return"
+    assert page.evaluate("flashes") == 0, f"{door} flashed a loader on a warm visit or return"
     assert page.evaluate("roomContexts.size") == count, "A room recreated the avatar renderer"
     assert not errors, errors
     page.close()
     print("PASS  Delayed painting, door handoff and return", door, width, height)
+
+
+def slow_picture(browser):
+    held, errors = [], []
+    page = browser.new_page(viewport=dict(width=390, height=844), reduced_motion="reduce",
+                            service_workers="block")
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def local_only(route):
+        req = route.request
+        url = urlsplit(req.url).path
+        if req.method != "GET" or not req.url.startswith(BASE + "/") or url.startswith(("/api/", "/_server")):
+            return route.abort()
+        if req.resource_type == "image" and url.endswith("/hall-portrait.webp") and not held:
+            held.append(route)
+            return
+        route.continue_()
+
+    page.route("**/*", local_only)
+    page.goto(BASE + "/login", wait_until="domcontentloaded")
+    page.evaluate("""() => {
+      localStorage.storypros_workspace_session = JSON.stringify({role:'parent'});
+      localStorage['storypros_workspace_seeded_preview-workspace'] = 'true';
+      localStorage['storypros_character_preview-workspace-child'] = JSON.stringify({
+        skin:'#bd7146',hair:'#21181c',style:'waves',face:'sunny',
+        outfit:'yellow',glasses:false,aids:false
+      });
+      localStorage.storypros_village_sound = 'false';
+    }""")
+    page.goto(BASE + "/home", wait_until="domcontentloaded")
+    village = page.get_by_role("region", name="Story Village")
+    expect(village).to_be_visible()
+    assert held
+    village.get_by_role("button", name="Story Portal", exact=True).click()
+    expect(page.locator(".room-progress")).to_be_visible(timeout=5000)
+    assert village.is_visible() and not page.locator("[data-room-loading]").count()
+    held[0].continue_()
+    expect(page.locator(".story-portal:not([inert]) .mainDoor")).to_be_enabled()
+    expect(page.locator(".room-progress")).to_have_count(0)
+    assert not errors, errors
+    page.close()
+    print("PASS  Delayed Portal painting keeps the village visible until ready")
 
 
 def slow_portal(browser):
@@ -135,9 +184,9 @@ def slow_portal(browser):
     portal.filter(visible=True).first.click()
     expect(page).to_have_url(BASE + "/library")
     loading = page.locator("[data-room-loading]")
-    expect(loading.locator(".sr-only")).to_have_text("Loading Story Pros…")
-    expect(loading.locator('img[src*="story-pros-logo"]')).to_be_visible()
-    expect(loading.locator("canvas")).to_be_hidden()
+    expect(page.locator(".room-progress")).to_be_visible(timeout=5000)
+    expect(loading).to_have_count(0)
+    expect(page.locator("[data-village-frame] .story-village")).to_be_visible()
     assert module
     module[0].continue_()
     main = page.locator(".story-portal:not([inert]) .mainDoor")
@@ -160,5 +209,6 @@ if __name__ == "__main__":
                                      args=["--enable-unsafe-swiftshader"])
         check(browser, 390, 844, "Story Portal", "/library", "Back to Village", .5, .272)
         check(browser, 1024, 768, "Shop", "/shop", "Village", .228, .378)
+        slow_picture(browser)
         slow_portal(browser)
         browser.close()

@@ -5,6 +5,7 @@ import { getContinueStory } from "@/services/continueStory";
 import { getProgress } from "@/services/progress";
 import { getStory } from "@/services/stories";
 import { PracticeWeek } from "./PracticeWeek";
+import { useWarmReader } from "./roomArt";
 import { StoryAction } from "../StoryAction";
 import { resolveStoryImage } from "@/services/storyImages";
 import type { StoryData } from "@/types/story";
@@ -55,6 +56,7 @@ interface Props {
 }
 export function ReadingDashboard({ childId, coins, onNavigate }: Props) {
   const cont = getContinueStory(childId);
+  useWarmReader(cont);
   const story = cont?.story;
   const cover = story && resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp");
   const last = getProgress().completions.at(-1);

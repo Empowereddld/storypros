@@ -1,14 +1,23 @@
-import { useState, type ComponentType } from "react";
-import { CheckCircle2, Hand, Heart, MapPin, TriangleAlert, User } from "lucide-react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type MouseEvent,
+} from "react";
+import { CheckCircle2, Hand, Heart, LoaderCircle, MapPin, TriangleAlert, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { highlightConnective } from "@/lib/highlightConnective";
 import type { StoryElement, StoryPhaseProps } from "@/types/story";
 import { resolveStoryImage } from "@/services/storyImages";
 import { TactileButton } from "../TactileButton";
 import { Star } from "../StoryProsBrand";
-import { ChevronRightIcon, PaperPlaneIcon } from "../StoryProsUi";
+import { ChevronRightIcon } from "../StoryProsUi";
 import { ReadAlong } from "../reading/ReadAlong";
+import { SlidePicture } from "../reading/StoryArt";
 import { guides, PAPER_CUT } from "../reading/paperCut";
+import { warmImage } from "../village/roomArt";
 import { ProgressHeader } from "./ProgressHeader";
 import { useListen } from "./ListenButton";
 import { AudioButton } from "../AudioButton";
@@ -89,7 +98,19 @@ export function StorySlidesPhase({
     Math.min(phaseData?.slideIndex ?? 0, storyData.slides.length - 1),
   );
   const slides = storyData.slides;
-  useDevSubSteps(slides.length, page, setPage, "page");
+  const pending = useRef<(() => void) | null>(null);
+  const lastTurn = useRef(-Infinity);
+  const [waiting, setWaiting] = useState<"back" | "next" | null>(null);
+  useDevSubSteps(
+    slides.length,
+    page,
+    (index) => {
+      pending.current?.();
+      setWaiting(null);
+      setPage(index);
+    },
+    "page",
+  );
   const current = slides[page];
   const slideImg = resolveStoryImage(storyData.id, current.image);
   const ElementIcon = ELEMENT_ICONS[current.story_element] ?? User;
@@ -100,20 +121,73 @@ export function StorySlidesPhase({
   const narration = useListen(ttsSpeed);
   const { supported, isPlaying, toggle, cancel } = narration;
 
-  function goto(next: number) {
+  // Only prepare the following illustration. Never advance progress or start audio here.
+  const nextImage = resolveStoryImage(storyData.id, slides[page + 1]?.image);
+  useEffect(() => {
+    if (nextImage) warmImage(nextImage);
+  }, [nextImage]);
+  useLayoutEffect(() => () => pending.current?.(), [childId, storyData.id, page]);
+
+  function turnPage(next: number) {
+    function reveal() {
+      cancel();
+      setPage(next);
+      if (childId) {
+        if (next > 0) saveCheckpoint(childId, storyData.id, 0, [], next);
+        else clearCheckpoint(childId, storyData.id);
+      }
+    }
+
+    const src = resolveStoryImage(storyData.id, slides[next].image);
+    if (!src) return reveal();
+    const image = warmImage(src);
+    if (image.complete) return reveal();
+
+    // Keep the current picture, clues and words together on a slow connection.
+    // After a short wait the new page remains readable even without artwork.
     cancel();
-    setPage(next);
-    if (childId) {
-      if (next > 0) saveCheckpoint(childId, storyData.id, 0, [], next);
-      else clearCheckpoint(childId, storyData.id);
+    const hint = window.setTimeout(() => setWaiting(next > page ? "next" : "back"), 450);
+    const limit = window.setTimeout(finish, 1800);
+    function discard() {
+      pending.current = null;
+      window.clearTimeout(hint);
+      window.clearTimeout(limit);
+      image.removeEventListener("load", finish);
+      image.removeEventListener("error", finish);
+    }
+    function finish() {
+      if (pending.current !== discard) return;
+      discard();
+      setWaiting(null);
+      reveal();
+    }
+    pending.current = discard;
+    if (image.decode) void image.decode().then(finish, finish);
+    else {
+      image.addEventListener("load", finish);
+      image.addEventListener("error", finish);
     }
   }
 
-  function handleBack() {
-    if (page > 0) goto(page - 1);
+  function quit() {
+    pending.current?.();
+    cancel();
+    onClose();
   }
 
-  function handleNext() {
+  function canTurn(event: MouseEvent<HTMLButtonElement>) {
+    const now = performance.now();
+    if (pending.current || (event.detail > 1 && now - lastTurn.current < 380)) return false;
+    lastTurn.current = now;
+    return true;
+  }
+
+  function handleBack(event: MouseEvent<HTMLButtonElement>) {
+    if (page > 0 && canTurn(event)) turnPage(page - 1);
+  }
+
+  function handleNext(event: MouseEvent<HTMLButtonElement>) {
+    if (!canTurn(event)) return;
     if (isLast) {
       cancel();
       const earned = earnCoins({
@@ -132,7 +206,7 @@ export function StorySlidesPhase({
         earned,
       );
     } else {
-      goto(page + 1);
+      turnPage(page + 1);
     }
   }
 
@@ -146,7 +220,8 @@ export function StorySlidesPhase({
         narration={narration}
         onBack={handleBack}
         onNext={handleNext}
-        onClose={onClose}
+        onClose={quit}
+        waiting={waiting}
       />
     );
   }
@@ -160,15 +235,11 @@ export function StorySlidesPhase({
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[600px]">
-        <ProgressHeader
-          progress={progress}
-          label={`${page + 1}/${slides.length}`}
-          onClose={onClose}
-        />
+        <ProgressHeader progress={progress} label={`${page + 1}/${slides.length}`} onClose={quit} />
       </div>
 
       <div className="relative z-10 mx-auto w-full max-w-[600px] flex-1 overflow-y-auto no-scrollbar px-5 pb-6 pt-6">
-        <div key={page} className="flex w-full flex-col animate-pop-in">
+        <div className="flex w-full flex-col">
           {/* Story element badge — color-coded pill so the grammar label stands out */}
           <div className="mb-4 flex items-center gap-2.5">
             {supported && (
@@ -201,17 +272,12 @@ export function StorySlidesPhase({
           </div>
 
           <div className="relative aspect-video w-full overflow-hidden rounded-[28px] bg-accent shadow-soft">
-            {slideImg ? (
-              <img
-                src={slideImg}
-                alt=""
-                className="h-full w-full object-cover object-[center_35%]"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-primary">
-                <PaperPlaneIcon className="h-16 w-16" />
-              </div>
-            )}
+            <SlidePicture
+              key={slideImg}
+              image={slideImg}
+              alt=""
+              className="h-full w-full object-cover object-[center_35%]"
+            />
           </div>
 
           <div className="mt-5 flex min-h-[104px] items-start gap-4 rounded-[26px] bg-card p-4 shadow-soft sm:p-5">
@@ -234,27 +300,36 @@ export function StorySlidesPhase({
               type="button"
               onClick={handleBack}
               disabled={page === 0}
+              aria-busy={waiting === "back"}
               aria-label="Previous page"
               className={cn(
                 "press-pop flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-primary/25 bg-card text-primary shadow-card transition-all",
                 page === 0 && "pointer-events-none opacity-40",
               )}
             >
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.6"
-                aria-hidden
-              >
-                <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              {waiting === "back" ? (
+                <LoaderCircle className="motion-safe:animate-spin" />
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  className="h-6 w-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  aria-hidden
+                >
+                  <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
             </button>
 
-            <TactileButton onClick={handleNext} className="flex-1">
+            <TactileButton onClick={handleNext} aria-busy={waiting === "next"} className="flex-1">
               {isLast ? "Done" : "Next"}
-              <ChevronRightIcon className="h-5 w-5 text-secondary" />
+              {waiting === "next" ? (
+                <LoaderCircle className="h-5 w-5 motion-safe:animate-spin" />
+              ) : (
+                <ChevronRightIcon className="h-5 w-5 text-secondary" />
+              )}
             </TactileButton>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { RoomLoading } from "@/components/empowered/village/RoomLoading";
+import { RoomRetry } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { StoryEngine } from "@/components/empowered/phases";
@@ -8,8 +8,8 @@ import { canAccessStory } from "@/services/subscription";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const Route = createFileRoute("/_authenticated/story/$storyId")({
-  pendingComponent: RoomLoading,
-  pendingMs: 220,
+  pendingComponent: RoomRetry,
+  pendingMs: 9000,
   pendingMinMs: 0,
   head: ({ params }) => {
     const story = getStory(params.storyId);

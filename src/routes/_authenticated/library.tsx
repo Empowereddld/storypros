@@ -1,10 +1,10 @@
-import { RoomLoading } from "@/components/empowered/village/RoomLoading";
+import { RoomRetry } from "@/components/empowered/village/RoomLoading";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LibraryScreen } from "@/components/empowered/LibraryScreen";
 
 export const Route = createFileRoute("/_authenticated/library")({
-  pendingComponent: RoomLoading,
-  pendingMs: 220,
+  pendingComponent: RoomRetry,
+  pendingMs: 9000,
   pendingMinMs: 0,
   head: () => {
     const title = "Story Portal | Story Pros";

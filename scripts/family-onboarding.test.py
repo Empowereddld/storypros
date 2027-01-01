@@ -104,7 +104,9 @@ def main():
 
         for width, height in [(320, 568), (820, 1180), (1440, 900), (390, 844)]:
             page.set_viewport_size({"width": width, "height": height})
-            assert page.evaluate("document.body.scrollWidth <= innerWidth")
+            page.wait_for_function("w => innerWidth === w", arg=width)
+            page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            assert page.evaluate("document.body.scrollWidth <= innerWidth"), (width, height)
         ages = page.locator('input[name="age"]')
         assert ages.evaluate_all("items => items.map(i => +i.value)") == list(range(5, 13))
         name.fill("   ")
@@ -210,6 +212,7 @@ def main():
         submit.click()
         expect(page).to_have_url(BASE + "/home")
         expect(page.get_by_role("heading", name="Hi, Test!")).to_be_visible()
+        expect(page.locator(".cc-greeting h1")).to_be_focused()
         assert page.evaluate("""() => {
             const session = JSON.parse(localStorage.getItem("storypros_workspace_session"));
             return session.onboarding === false && !!localStorage.getItem("storypros_active_child");

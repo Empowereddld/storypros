@@ -1,4 +1,3 @@
-import { useRouter } from "@tanstack/react-router";
 import { getOutfit } from "@/services/shop";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -25,7 +24,7 @@ import { PortalAvatar, WALK_MS } from "./portal/PortalAvatar";
 import { Gold, Rim } from "./portal/PortalArt";
 import { StoryDoor } from "./portal/StoryDoor";
 import { useStorySwipe } from "./portal/useStorySwipe";
-import { hallImage } from "./village/roomArt";
+import { hallImage, useWarmReader } from "./village/roomArt";
 import "./portal/Portal.css";
 
 interface LibraryScreenProps {
@@ -42,7 +41,6 @@ export function LibraryScreen(props: LibraryScreenProps) {
 function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childId: string }) {
   useChildProgressUpdates();
   const entrance = useRoomEntrance<HTMLElement>();
-  const router = useRouter();
   const settings = useVillageSettings();
   const look = useDressedCharacter(childId);
   const { sound, toggleSound, reduce } = settings;
@@ -74,14 +72,10 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   const ready = entrance.ready && !entering && !open;
   const selected = choices.find((item) => item.story.id === selection?.id) ?? current;
   const selectedId = selected?.story.id;
+  useWarmReader(entrance.ready ? selected : undefined);
   useEffect(() => {
-    if (!entrance.ready || !selectedId) return;
-    if (showPortalHint(childId)) setPortalHint(childId, false);
-    // Prepare the reader code only. Never start a reading session or touch a checkpoint here.
-    void router
-      .preloadRoute({ to: "/story/$storyId", params: { storyId: selectedId } })
-      .catch(() => {});
-  }, [entrance.ready, childId, router, selectedId]);
+    if (entrance.ready && selectedId && showPortalHint(childId)) setPortalHint(childId, false);
+  }, [entrance.ready, childId, selectedId]);
   const index = selected ? choices.indexOf(selected) : 0;
   const at = (delta: number) => choices[(((index + delta) % total) + total) % total];
   function turn(direction: number) {
@@ -285,7 +279,7 @@ function StoryPortal({ childId, onBack, onStart }: LibraryScreenProps & { childI
   );
   return (
     <>
-      <RoomLoading reduce={reduce} ready={entrance.ready} onComplete={entrance.onFlightComplete} />
+      {!entrance.ready && <RoomLoading />}
       {content}
     </>
   );

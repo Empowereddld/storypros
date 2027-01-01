@@ -1,26 +1,23 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { warmImage } from "./roomArt";
 
-// Reveal the prepared room only after its loading-logo flight finishes.
+// The first usable frame is the finish line. Never wait for an animation.
 // Menu pictures and neighbouring books remain optional.
 export function useRoomEntrance<T extends HTMLElement>(needsAvatar = true, background?: string) {
   const root = useRef<T>(null);
   const [art, setArt] = useState(false);
   const [avatar, setAvatar] = useState(!needsAvatar);
-  const [flight, setFlight] = useState(false);
-  const onFlightComplete = useCallback(() => setFlight(true), []);
   const onPaint = useCallback(() => setAvatar(true), []);
   useLayoutEffect(() => {
     const host = root.current;
     if (!host) return;
     const images = Array.from(host.querySelectorAll<HTMLImageElement>("img[data-room-art]"));
     if (background) images.push(warmImage(background));
-    if (!images.length) {
+    if (images.every((image) => image.complete && image.naturalWidth > 0)) {
       setArt(true);
       return;
     }
-    // A cached download can still need a frame to decode. Await only the
-    // primary art, and let each failed image use its own fallback.
+    // Uncached art needs to decode before the scene becomes interactive.
     let active = true;
     function reveal() {
       if (!active) return;
@@ -42,5 +39,5 @@ export function useRoomEntrance<T extends HTMLElement>(needsAvatar = true, backg
     const limit = window.setTimeout(onPaint, 4500);
     return () => window.clearTimeout(limit);
   }, [avatar, onPaint]);
-  return { root, onPaint, onFlightComplete, ready: art && avatar && flight };
+  return { root, onPaint, ready: art && avatar };
 }

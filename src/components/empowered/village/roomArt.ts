@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
-import { getContinueStory } from "@/services/continueStory";
+import { getContinueStory, type ContinueInfo } from "@/services/continueStory";
 import { resolveStoryImage } from "@/services/storyImages";
 import hall from "../portal/hall.webp";
 import hallPortrait from "../portal/hall-portrait.webp";
 import shop from "../boutique/shop.webp";
 import village from "./village.webp";
 import villagePortrait from "./village-portrait.webp";
+import { prepareHandoff } from "./roomHandoff";
 
 // Match the CSS container below the portal header, including short landscape phones.
 export function hallImage() {
@@ -19,11 +20,15 @@ export function hallImage() {
 // Keep only a handful of decoded images, never profile or progress data.
 // The actual room always reads the current child's choices again on mount.
 const art = new Map<string, HTMLImageElement>();
-export function warmImage(src: string) {
+export function warmImage(src: string, priority: "auto" | "low" = "auto") {
   const existing = art.get(src);
-  if (existing) return existing;
+  if (existing) {
+    if (priority === "auto") existing.fetchPriority = "auto";
+    return existing;
+  }
 
   const image = new Image();
+  image.fetchPriority = priority;
   if (art.size >= 5) art.delete(art.keys().next().value!);
   art.set(src, image);
   image.onerror = () => {
@@ -34,26 +39,48 @@ export function warmImage(src: string) {
   return image;
 }
 
+// Both the portal and the progress page can open a saved reading page.
+// Only prepare public artwork and code. Leave the checkpoint and audio alone.
+export function useWarmReader(choice?: ContinueInfo) {
+  const router = useRouter();
+  const id = choice?.story.id;
+  const index = choice?.phaseIndex === 0 ? (choice.slideIndex ?? 0) : 0;
+  const image = choice?.story.slides[index]?.image;
+  useEffect(() => {
+    if (!id) return;
+    void router.preloadRoute({ to: "/story/$storyId", params: { storyId: id } }).catch(() => {});
+    const src = resolveStoryImage(id, image);
+    if (src) return prepareHandoff("/story/" + id, warmImage(src, "low"));
+  }, [id, image, router]);
+}
+
 export function useWarmRooms(childId: string, enabled: boolean) {
   const router = useRouter();
   useEffect(() => {
     if (!childId) return;
     // Prepare the map during character creation. Defer the other rooms
     // until the child enters the village, especially on slower connections.
-    warmImage(window.matchMedia("(max-aspect-ratio:9/10)").matches ? villagePortrait : village);
-    if (!enabled) return;
-    const warm = () => {
-      warmImage(hallImage());
-      const story = getContinueStory(childId)?.story;
-      const cover = story && resolveStoryImage(story.id, story.slides[0]?.image);
-      if (cover) warmImage(cover);
-      warmImage(shop);
+    let clearPortal: (() => void) | undefined;
+    let clearShop: (() => void) | undefined;
+    const story = enabled ? getContinueStory(childId)?.story : undefined;
+    const cover = story && resolveStoryImage(story.id, story.slides[0]?.image);
+    const warmLayout = () => {
+      warmImage(window.matchMedia("(max-aspect-ratio:9/10)").matches ? villagePortrait : village);
+      if (!enabled) return;
+      const hall = warmImage(hallImage(), "low");
+      clearPortal = prepareHandoff("/library", hall, ...(cover ? [warmImage(cover, "low")] : []));
     };
-    warm();
-    void router.preloadRoute({ to: "/library" }).catch(() => {});
-    void router.preloadRoute({ to: "/shop" }).catch(() => {});
-    const rotated = () => warmImage(hallImage());
-    window.addEventListener("resize", rotated);
-    return () => window.removeEventListener("resize", rotated);
+    warmLayout();
+    if (enabled) {
+      clearShop = prepareHandoff("/shop", warmImage(shop, "low"));
+      void router.preloadRoute({ to: "/library" }).catch(() => {});
+      void router.preloadRoute({ to: "/shop" }).catch(() => {});
+    }
+    window.addEventListener("resize", warmLayout);
+    return () => {
+      clearPortal?.();
+      clearShop?.();
+      window.removeEventListener("resize", warmLayout);
+    };
   }, [childId, enabled, router]);
 }

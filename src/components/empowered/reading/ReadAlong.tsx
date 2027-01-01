@@ -1,5 +1,14 @@
-import { useState } from "react";
-import { BookOpen, ChevronLeft, ChevronRight, Lightbulb, Square, Volume2, X } from "lucide-react";
+import { useState, type MouseEventHandler } from "react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Lightbulb,
+  LoaderCircle,
+  Square,
+  Volume2,
+  X,
+} from "lucide-react";
 import { saveStoryClues, useStoryClues } from "@/services/storyClues";
 import type { NarrationPosition } from "@/services/tts";
 import type { StoryData } from "@/types/story";
@@ -14,9 +23,10 @@ type Props = {
   childId: string;
   image: string;
   narration: ReturnType<typeof useListen>;
-  onBack: () => void;
-  onNext: () => void;
+  onBack: MouseEventHandler<HTMLButtonElement>;
+  onNext: MouseEventHandler<HTMLButtonElement>;
   onClose: () => void;
+  waiting: "back" | "next" | null;
 };
 
 export function ReadAlong({
@@ -28,6 +38,7 @@ export function ReadAlong({
   onBack,
   onNext,
   onClose,
+  waiting,
 }: Props) {
   const enabled = useStoryClues(childId);
   const guide = guides[page];
@@ -102,9 +113,14 @@ export function ReadAlong({
             className={styles.back}
             aria-label="Previous page"
             disabled={page === 0}
+            aria-busy={waiting === "back"}
             onClick={onBack}
           >
-            <ChevronLeft aria-hidden="true" />
+            {waiting === "back" ? (
+              <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+            ) : (
+              <ChevronLeft aria-hidden="true" />
+            )}
             <span>Back</span>
           </button>
           <button
@@ -121,9 +137,13 @@ export function ReadAlong({
             )}
             {playing ? "Stop" : "Listen"}
           </button>
-          <button className={styles.next} onClick={onNext}>
+          <button className={styles.next} onClick={onNext} aria-busy={waiting === "next"}>
             {last ? "Done" : "Next"}
-            <ChevronRight aria-hidden="true" />
+            {waiting === "next" ? (
+              <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+            ) : (
+              <ChevronRight aria-hidden="true" />
+            )}
           </button>
         </footer>
       </div>

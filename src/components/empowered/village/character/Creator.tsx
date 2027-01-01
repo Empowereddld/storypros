@@ -16,6 +16,7 @@ import {
 import { SpeakButton } from "../../SpeakButton";
 import { playSound } from "../sound";
 import { CharacterModel } from "./CharacterModel";
+import { warmStage } from "./mapCharacter";
 import {
   defaultLook,
   hairColours,
@@ -254,7 +255,7 @@ export function CharacterCreator({ childId, name, initial, onSave, onExit, sound
   // Fetch the 3D character while the child reads the greeting, so the first
   // tap on a skin tone shows the character instead of an empty circle.
   useEffect(() => {
-    void import("./stage.js").catch(() => {});
+    void warmStage().catch(() => {});
   }, []);
   useEffect(() => {
     // Warm the artwork for the next action without delaying the current screen.

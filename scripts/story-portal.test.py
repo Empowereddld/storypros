@@ -95,6 +95,11 @@ def main():
         page.evaluate("""()=>{
           localStorage.setItem('storypros_workspace_session',JSON.stringify({role:'parent'}));
           localStorage.setItem('storypros_workspace_seeded_preview-workspace','true');
+          // This reader has completed character creation and can return to the village.
+          localStorage.setItem('storypros_character_preview-workspace-child', JSON.stringify({
+            skin:'#bd7146',hair:'#21181c',style:'waves',face:'sunny',
+            outfit:'star',glasses:false,aids:false
+          }));
         }""")
         goto(PORTAL)
         expect(title).to_have_text(TITLE)

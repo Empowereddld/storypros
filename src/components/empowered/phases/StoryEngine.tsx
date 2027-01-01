@@ -19,6 +19,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import { PAPER_CUT } from "../reading/paperCut";
 import { PaperCutResume } from "./PaperCutResume";
 import { savedItem } from "./paperCutProgress";
+import { useNextActivityArt } from "./useNextActivityArt";
 import { MAX_STORY_COINS } from "@/services/coinEconomy";
 import { PHASE_ORDER } from "@/services/storyPhases";
 import type { StoryData, StoryPhase, PhaseResult, ItemProgress } from "@/types/story";
@@ -171,6 +172,7 @@ export function StoryEngine({ storyData, onFinish }: StoryEngineProps) {
   }, [storyData.id]);
 
   const currentPhase = PHASE_ORDER[phaseIndex];
+  useNextActivityArt(storyData, showResumePrompt ? undefined : PHASE_ORDER[phaseIndex + 1]);
 
   const saveProgress = useCallback(
     (item?: ItemProgress, words?: WordProgress) => {

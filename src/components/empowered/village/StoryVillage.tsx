@@ -110,7 +110,11 @@ export function StoryVillage({
           data-room-art=""
           draggable={false}
           alt=""
+          key={tall ? portrait : wide}
           src={tall ? portrait : wide}
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
           fetchPriority="high"
         />
         <button

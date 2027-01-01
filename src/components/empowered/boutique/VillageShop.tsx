@@ -1,6 +1,6 @@
 import { starterShirt } from "../village/character/shirts";
 import type { CharacterLook } from "../village/character/profile";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -103,6 +103,10 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   useChildProgressUpdates();
   const { reduce } = useVillageSettings();
   const entrance = useRoomEntrance<HTMLElement>(true, room);
+  const title = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (entrance.ready) title.current?.focus({ preventScroll: true });
+  }, [entrance.ready]);
   const [page, setPage] = useState<Page>("Shop");
   const [section, setSection] = useState(sections[0]);
   const [sheet, setSheet] = useState(0);
@@ -200,7 +204,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
             <ArrowLeft />
             Village
           </button>
-          <h1>
+          <h1 ref={title} tabIndex={-1} className="outline-none">
             <Store aria-hidden />
             Shop
           </h1>
@@ -488,7 +492,7 @@ export function VillageShop({ childId, onClose }: { childId: string; onClose: ()
   );
   return (
     <>
-      <RoomLoading reduce={reduce} ready={entrance.ready} onComplete={entrance.onFlightComplete} />
+      {!entrance.ready && <RoomLoading />}
       {content}
     </>
   );

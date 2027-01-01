@@ -136,9 +136,11 @@ export function HomeDashboardScreen({
         onNavigate("dashboard");
         break;
       case "Story Portal":
+        setPanel(null);
         onNavigate("library");
         break;
       case "Shop":
+        setPanel(null);
         onNavigate("shop");
         break;
       case "Rewards":
@@ -150,7 +152,7 @@ export function HomeDashboardScreen({
   }
   if (create)
     return (
-      <VillageFrame title={title} dashboard reduce={reduce}>
+      <VillageFrame key={"create-" + childId} title={title} dashboard>
         {() => (
           <CharacterCreator
             key={childId}
@@ -390,12 +392,7 @@ export function HomeDashboardScreen({
     </div>
   );
   return (
-    <VillageFrame
-      key={dashboard ? "progress" : childId}
-      dashboard={dashboard}
-      reduce={reduce}
-      title={title}
-    >
+    <VillageFrame key={dashboard ? "progress" : childId} dashboard={dashboard} title={title}>
       {renderVillage}
     </VillageFrame>
   );
@@ -403,22 +400,22 @@ export function HomeDashboardScreen({
 
 function VillageFrame({
   dashboard,
-  reduce,
   title,
   children,
 }: {
   title: React.RefObject<HTMLHeadingElement | null>;
   dashboard: boolean;
-  reduce: boolean;
   children: (onPaint: () => void) => React.ReactNode;
 }) {
-  const { root, onPaint, onFlightComplete, ready } = useRoomEntrance<HTMLDivElement>(!dashboard);
+  const { root, onPaint, ready } = useRoomEntrance<HTMLDivElement>(!dashboard);
   useEffect(() => {
-    if (ready) title.current?.focus({ preventScroll: true });
-  }, [ready, title]);
+    if (!ready) return;
+    const heading = title.current ?? root.current?.querySelector<HTMLElement>(".sp-creator h1");
+    heading?.focus({ preventScroll: true });
+  }, [ready, root, title]);
   return (
     <>
-      <RoomLoading reduce={reduce} ready={ready} onComplete={onFlightComplete} />
+      {!ready && <RoomLoading />}
       <div ref={root} data-village-frame="" inert={!ready} className="contents">
         {children(onPaint)}
       </div>

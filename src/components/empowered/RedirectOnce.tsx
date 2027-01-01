@@ -23,5 +23,5 @@ export function RedirectOnce({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     navigate({ to, search, replace: true } as any);
   }, [navigate, to, search]);
-  return children || <RoomLoading reduce />;
+  return children || <RoomLoading />;
 }
