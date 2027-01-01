@@ -7,7 +7,7 @@ import { getStory } from "@/services/stories";
 import { PracticeWeek } from "./PracticeWeek";
 import { useWarmReader } from "./roomArt";
 import { StoryAction } from "../StoryAction";
-import { resolveStoryImage } from "@/services/storyImages";
+import { resolveStoryCover, resolveStoryImage, storyCoverPosition } from "@/services/storyImages";
 import type { StoryData } from "@/types/story";
 import { SpeakButton } from "../SpeakButton";
 
@@ -58,13 +58,20 @@ export function ReadingDashboard({ childId, coins, onNavigate }: Props) {
   const cont = getContinueStory(childId);
   useWarmReader(cont);
   const story = cont?.story;
-  const cover = story && resolveStoryImage(story.id, story.slides[0]?.image || "slide-01.webp");
+  const cover = story && resolveStoryCover(story);
   const last = getProgress().completions.at(-1);
   const finished = last && getStory(last.storyId);
   return (
     <div className={finished ? "dash" : "dash waiting"}>
       <article className="whitebox book">
-        {cover && <img className="cover" src={cover} alt="" />}
+        {story && cover && (
+          <img
+            className="cover"
+            src={cover}
+            alt=""
+            style={{ objectPosition: storyCoverPosition(story.id) }}
+          />
+        )}
         <div className="bookline">
           <BookOpen />
           <h2>{story?.title ?? "Story Portal"}</h2>

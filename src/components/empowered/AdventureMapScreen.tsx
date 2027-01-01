@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { getStoriesByLevel } from "@/services/stories";
 import { getCompletedStoryIds, getCurrentLevel, getPaperPlanes } from "@/services/progress";
 import { canAccessStory } from "@/services/subscription";
-import { resolveStoryImage } from "@/services/storyImages";
+import { resolveStoryCover, storyCoverPosition } from "@/services/storyImages";
 import { getCheckpoint } from "@/services/checkpoint";
 import { TOTAL_PLAYABLE_PHASES } from "@/services/continueStory";
 import { useAuth } from "@/contexts/AuthContext";
@@ -12,13 +12,7 @@ import { TactileButton } from "./TactileButton";
 import { AppBottomNav, ChevronRightIcon, CurrencyBadge, PaperPlaneIcon } from "./StoryProsUi";
 
 export type MapDestination =
-  | "story"
-  | "achievements"
-  | "settings"
-  | "shop"
-  | "dashboard"
-  | "library"
-  | "paywall";
+  "story" | "achievements" | "settings" | "shop" | "dashboard" | "library" | "paywall";
 
 interface AdventureMapScreenProps {
   childName: string;
@@ -63,7 +57,7 @@ function buildCheckpoints(
     picked.push({
       storyId: lastDone.story.id,
       title: lastDone.story.title,
-      cover: resolveStoryImage(lastDone.story.id, lastDone.story.slides[0]?.image ?? ""),
+      cover: resolveStoryCover(lastDone.story),
       state: "completed",
       storyNum: lastDone.index + 1,
     });
@@ -74,7 +68,7 @@ function buildCheckpoints(
     picked.push({
       storyId: story.id,
       title: story.title,
-      cover: resolveStoryImage(story.id, story.slides[0]?.image ?? ""),
+      cover: resolveStoryCover(story),
       state: i === 0 ? "current" : "available",
       storyNum: index + 1,
       inProgress: i === 0 ? Boolean(cp) : undefined,
@@ -178,25 +172,18 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
               {checkpoints.map((checkpoint, index) => (
                 <li
                   key={checkpoint.storyId}
-                  className={cn(
-                    "relative",
-                    index % 2 === 0 ? "mr-6 sm:mr-12" : "ml-6 sm:ml-12",
-                  )}
+                  className={cn("relative", index % 2 === 0 ? "mr-6 sm:mr-12" : "ml-6 sm:ml-12")}
                 >
                   <CheckpointCard
                     checkpoint={checkpoint}
                     onStart={() => onNavigate("story", checkpoint.storyId)}
                   />
-
                 </li>
               ))}
 
               {remaining > 0 && (
                 <li className="relative mx-3 sm:mx-6">
-                  <FutureMarker
-                    isFree={isFree}
-                    onUpgrade={() => onNavigate("paywall")}
-                  />
+                  <FutureMarker isFree={isFree} onUpgrade={() => onNavigate("paywall")} />
                 </li>
               )}
             </ol>
@@ -209,13 +196,7 @@ export function AdventureMapScreen({ onNavigate }: AdventureMapScreenProps) {
   );
 }
 
-function CheckpointCard({
-  checkpoint,
-  onStart,
-}: {
-  checkpoint: Checkpoint;
-  onStart: () => void;
-}) {
+function CheckpointCard({ checkpoint, onStart }: { checkpoint: Checkpoint; onStart: () => void }) {
   const isCurrent = checkpoint.state === "current";
   const isCompleted = checkpoint.state === "completed";
 
@@ -246,6 +227,7 @@ function CheckpointCard({
             <img
               src={checkpoint.cover}
               alt=""
+              style={{ objectPosition: storyCoverPosition(checkpoint.storyId) }}
               className={cn("h-full w-full object-cover", isCompleted && "opacity-80")}
             />
           ) : (

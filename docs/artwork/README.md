@@ -1,8 +1,28 @@
-# Approved StoryPros artwork
+# Story Pros illustration guide
+
+## Dan and Daria at 11
+
+Use the approved illustrations from **The Sandcastle and the Wave** as the source for future stories and activities. Open the actual reference images alongside each new scene.
+
+- [Walking on the beach](../../src/assets/stories/the-sandcastle-and-the-wave/slide-01.webp) shows both children from head to toe. Match their relative heights, longer legs, head size and build. Keep Dan’s swept brown hair and dark square glasses, and Daria’s rounded, shoulder-length curls.
+- [The broken sandcastle](../../src/assets/stories/the-sandcastle-and-the-wave/slide-04.webp) shows both faces up close. Change the expression with the story while keeping their features, skin tones and age consistent.
+- [Choosing a new spot](../../src/assets/stories/the-sandcastle-and-the-wave/slide-05.webp) shows their standing proportions and how a gesture can explain an idea. Dan wears a white T-shirt and brown trousers. Daria wears a yellow T-shirt and dark jeans. Both wear white trainers.
+
+Read all six lines in the current story JSON before illustrating. Keep the important object, action and emotion easy to see at thumbnail size. Check that hands, props and any visible clues stay consistent between pages. Keep words and answer cues out of the art.
+
+## Review in the app
+
+Verify the reader, sequencing strip and retell pictures together. Inspect Story Clues and the answer crops for **Dan and the Paper Cut** on a narrow phone and a tablet. Keep each activity sheet’s original grid and cell order, including Rhyme Time, Your Turn and Tic-tac-toe. Check the separate pose images for Dance & Freeze with video playback unavailable.
+
+Story artwork resolves through `src/services/storyImages.ts`. A matching `.asset.json` takes precedence over a bundled file. The six old carnival pointers were retired so the reader, sequencing and retell all receive the updated WebPs. Brain-break illustrations use `breakArt.ts`.
+
+Check narrow covers in the Story Portal and the progress view. The `covers` map in the same service controls framing in both places. The puzzle and treasure hunt use scene two for the cover to keep both faces visible. This does not change the reading order.
+
+## Historical installation record
 
 The user approved all completed artwork batches for installation on November 29, 2026. The adjacent `approved-batches-2026-11-29.json` records the 138 installed files, SHA-256 checksums, dimensions, and exact source mappings.
 
-## Installed artwork
+### Installed artwork on November 29
 
 | Area | Images | Location |
 | --- | ---: | --- |
@@ -14,7 +34,7 @@ The brain-break package contains 27 activity/character images and eight colourin
 
 The four joke replacements are the two field meanings in **Dan Joins the Game**, the empty-seat meaning in **Dan’s Lunchroom Moment**, and the instruction-step meaning in **Daria Asks Again**. The other existing joke illustrations remain in place.
 
-## Vocabulary Quiz integration
+### Vocabulary Quiz integration
 
 `VocabularyQuizPhase.tsx` resolves artwork only for the existing “Which sentence…” questions. The filename convention is:
 
@@ -24,9 +44,7 @@ quiz-<word-slug>-q<vocabulary-index>-<option-id>.webp
 
 The vocabulary index is one-based (q1, q2, q3). It is not the question’s position within the word’s quiz. The manifest records both values and the exact answer text/correctness. All three choices receive artwork. Missing files or failed image requests keep the existing emoji or letter cue. The image is decorative to assistive technology because the adjacent answer text already names the choice.
 
-Story artwork continues through `src/services/storyImages.ts`. Existing CDN asset pointers retain precedence over bundled images, including all six carnival slide overrides. Brain-break images live directly in the flat `src/assets/brain-breaks/` folder used by `breakArt.ts`.
-
-## Scope and verification
+### Scope and verification of the November installation
 
 Story wording, answer order, correct-answer flags, audio controls, scoring, Sentence Builder, brain-break timing, and phase order were not changed. No song audio was added; that remains a separate approved-audio task.
 

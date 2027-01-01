@@ -18,8 +18,8 @@ export const guides: PageGuide[] = [
       [6, 1.78],
     ],
     labels: [
-      ["Dan", 36.9, 40, "left"],
-      ["Mom", 66.4, 38, "right"],
+      ["Dan", 36, 40, "left"],
+      ["Mom", 65, 34, "right"],
     ],
   },
   {
@@ -28,8 +28,8 @@ export const guides: PageGuide[] = [
       [0, 0],
       [5, 0.946],
     ],
-    labels: [["Daria’s house", 52, 73, "below"]],
-    phoneRatio: 1.52,
+    labels: [["Daria’s house", 51, 73, "below"]],
+    phoneRatio: 1.62,
   },
   {
     alt: "Dan looks at his cut finger. Daria sits with him at a table with paper airplanes.",
@@ -38,7 +38,8 @@ export const guides: PageGuide[] = [
       [7, 2.19],
       [12, 3.32],
     ],
-    labels: [["Paper cut", 46, 51.6, "right"]],
+    labels: [["Paper cut", 20, 30, "above"]],
+    phoneRatio: 1.69,
   },
   {
     alt: "Dan looks scared as he looks at his cut finger and starts a deep breath.",
@@ -47,7 +48,8 @@ export const guides: PageGuide[] = [
       [8, 2.3],
       [14, 3.62],
     ],
-    labels: [["Deep breath", 60, 71, "above"]],
+    labels: [["Deep breath", 60, 78, "right"]],
+    phoneRatio: 1.65,
   },
   {
     alt: "Daria’s dad helps Dan with a bandage from a first aid kit.",
@@ -56,8 +58,8 @@ export const guides: PageGuide[] = [
       [4, 1.3],
     ],
     labels: [
-      ["Daria’s dad", 55.8, 37.8, "below"],
-      ["Bandage", 44.8, 65.4, "below"],
+      ["Daria’s dad", 58, 38, "below"],
+      ["Bandage", 44.8, 65, "below"],
     ],
     phoneRatio: 1.71,
   },
@@ -69,8 +71,8 @@ export const guides: PageGuide[] = [
       [8, 2.06],
     ],
     labels: [
-      ["Dan", 32, 42, "left"],
-      ["Daria", 73, 44, "right"],
+      ["Dan", 34, 43, "left"],
+      ["Daria", 73, 42, "right"],
     ],
     phoneRatio: 1.725,
   },

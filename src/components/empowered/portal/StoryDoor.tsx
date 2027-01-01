@@ -1,23 +1,10 @@
 import { useState, type CSSProperties } from "react";
 import { BookOpen } from "lucide-react";
-import { resolveStoryImage } from "@/services/storyImages";
+import { resolveStoryCover, storyCoverPosition } from "@/services/storyImages";
 import { storyAction, type ContinueInfo } from "@/services/continueStory";
 import { Frame, Book, Plaque } from "./PortalArt";
 import { StoryAction } from "../StoryAction";
 
-// Keep the main characters visible inside the narrow arched window.
-const focalPoint: Record<string, number> = {
-  "dan-and-the-paper-cut": 48,
-  "darias-carnival-ticket": 19,
-  "dan-joins-the-game": 20,
-  "daria-and-the-puzzle-piece": 51,
-  "the-kite-in-the-tree": 41,
-  "the-sandcastle-and-the-wave": 47,
-  "dan-talks-about-recess": 44,
-  "daria-asks-for-the-next-step": 41,
-  "dans-lunchroom-moment": 55,
-  "daria-asks-again": 38,
-};
 interface DoorProps {
   choice: ContinueInfo;
   offset: number;
@@ -27,7 +14,7 @@ interface DoorProps {
 }
 export function StoryDoor({ choice, offset, only, fresh, onChoose }: DoorProps) {
   const { story, status } = choice;
-  const cover = resolveStoryImage(story.id, story.slides[0]?.image);
+  const cover = resolveStoryCover(story);
   const [unavailable, setUnavailable] = useState<string>();
   const main = offset === 0;
   const side = Math.abs(offset) === 1;
@@ -62,7 +49,7 @@ export function StoryDoor({ choice, offset, only, fresh, onChoose }: DoorProps) 
               src={cover}
               onError={() => setUnavailable(cover)}
               alt=""
-              style={{ objectPosition: (focalPoint[story.id] ?? 50) + "% center" }}
+              style={{ objectPosition: storyCoverPosition(story.id) }}
             />
           ) : (
             <BookOpen />

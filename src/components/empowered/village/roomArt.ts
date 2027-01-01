@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { getContinueStory, type ContinueInfo } from "@/services/continueStory";
-import { resolveStoryImage } from "@/services/storyImages";
+import { resolveStoryCover, resolveStoryImage } from "@/services/storyImages";
 import hall from "../portal/hall.webp";
 import hallPortrait from "../portal/hall-portrait.webp";
 import shop from "../boutique/shop.webp";
@@ -63,7 +63,7 @@ export function useWarmRooms(childId: string, enabled: boolean) {
     let clearPortal: (() => void) | undefined;
     let clearShop: (() => void) | undefined;
     const story = enabled ? getContinueStory(childId)?.story : undefined;
-    const cover = story && resolveStoryImage(story.id, story.slides[0]?.image);
+    const cover = story && resolveStoryCover(story);
     const warmLayout = () => {
       warmImage(window.matchMedia("(max-aspect-ratio:9/10)").matches ? villagePortrait : village);
       if (!enabled) return;

@@ -738,6 +738,9 @@
 .paper-cut-order .ps-scene img {
   object-position: 50% 4%;
 }
+.paper-cut-order .ps-boardcell[data-index="problem"] img {
+  object-position: left center;
+}
 .paper-cut-order .ps-boardcell[data-index="action"] img,
 .paper-cut-order .ps-option[data-key="action"] img {
   object-position: 22% 50%;

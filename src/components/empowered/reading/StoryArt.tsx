@@ -87,9 +87,10 @@ export function StoryArt({
 }
 
 // Give every option a picture, regardless of which answer is correct.
-const mom = ["slide-01.webp", "535% auto", "61.6% 7%"] as const;
+const mom = ["slide-01.webp", "536% auto", "59.2% 2%"] as const;
+const askingForHelp = ["slide-05.webp", "cover", "28% center"] as const;
 const pictures: Record<string, readonly [string, string?, string?]> = {
-  Dan: ["slide-01.webp", "535% auto", "40.9% 12%"],
+  Dan: ["slide-01.webp", "555% auto", "39% 10%"],
   Mom: mom,
   "His mom": mom,
   "Dan's mom": mom,
@@ -98,18 +99,18 @@ const pictures: Record<string, readonly [string, string?, string?]> = {
   "A paper airplane": ["vocab-paper-airplane.webp"],
   "He felt calm": ["vocab-calm.webp"],
   Calm: ["vocab-calm.webp", "cover", "center 20%"],
-  Scared: ["slide-04.webp", "300% auto", "58% 11%"],
-  Excited: ["slide-06.webp", "354% auto", "31% 10%"],
+  Scared: ["slide-04.webp", "264% auto", "54% 0%"],
+  Excited: ["slide-06.webp", "428% auto", "37% 0%"],
   "He folded paper": ["vocab-paper-airplane.webp"],
   "He walked with his mom": ["slide-01.webp", "cover"],
   "Keep making paper airplanes": ["vocab-paper-airplane.webp"],
   "Walk to Daria's house": ["slide-02.webp", "cover"],
-  "Take a deep breath": ["after-breath.webp", "155% auto", "59% 25%"],
-  "He asked for help": ["slide-05.webp", "cover"],
-  "He got a paper cut": ["slide-03.webp", "230% auto", "39% 54%"],
-  "Daria's dad": ["slide-05.webp", "345% auto", "56% 6%"],
-  "He asked for a bandage": ["slide-05.webp", "cover"],
-  "Daria's dad put on a bandage": ["slide-05.webp", "200% auto", "48% 64%"],
+  "Take a deep breath": ["after-breath.webp", "178% auto", "55% center"],
+  "He asked for help": askingForHelp,
+  "He got a paper cut": ["slide-03.webp", "235% auto", "10% 15%"],
+  "Daria's dad": ["slide-05.webp", "310% auto", "55% 0%"],
+  "He asked for a bandage": askingForHelp,
+  "Daria's dad put on a bandage": ["slide-05.webp", "514% auto", "43.7% 66.4%"],
 };
 
 export function AnswerPicture({ label }: { label: string }) {
