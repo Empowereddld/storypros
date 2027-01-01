@@ -1,5 +1,5 @@
-import { AccountPending } from "@/components/empowered/AccountPending";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import tablet from "@/assets/dan-daria-tablet.webp";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
 import { PhoneFrame } from "@/components/empowered/PhoneFrame";
 import { WelcomeScreen } from "@/components/empowered/welcome/WelcomeScreen";
@@ -29,20 +29,35 @@ export const Route = createFileRoute("/intro")({
 function IntroPage() {
   const navigate = useNavigate();
   const { user, profile, loading } = useAuth();
-  const needsProfile = Boolean(user && profile && !profile.onboarded);
+  const checkingAccount = loading || Boolean(user && profile?.id !== user.id);
+  const needsProfile = Boolean(user && profile?.id === user.id && !profile.onboarded);
+  const [opening, setOpening] = useState(0);
+  const navigating = useRef(0);
 
   const router = useRouter();
   useEffect(() => {
-    if (needsProfile) void router.preloadRoute({ to: "/onboarding/profile" }).catch(() => {});
+    if (!needsProfile) return;
+    void router.preloadRoute({ to: "/onboarding/profile" }).catch(() => {});
+    // The welcome art has priority. Never make the form wait for an illustration.
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.src = tablet;
+    void image.decode?.().catch(() => {});
   }, [needsProfile, router]);
 
-  if (loading || (user && profile?.id !== user.id)) return <AccountPending />;
-
   // Keep the existing destinations for families opening the welcome directly.
-  const next = () => {
+  const next = (retry = false) => {
+    if (checkingAccount || (navigating.current && !retry)) return;
     markIntroSeen();
     if (needsProfile) {
-      navigate({ to: "/onboarding/profile" });
+      // Keep the final frame mounted until the router can commit the form.
+      const attempt = ++navigating.current;
+      setOpening(attempt);
+      void navigate({ to: "/onboarding/profile", replace: retry }).finally(() => {
+        if (navigating.current !== attempt) return;
+        navigating.current = 0;
+        setOpening(0);
+      });
     } else if (user) {
       navigate({ to: "/home" });
     } else {
@@ -52,7 +67,12 @@ function IntroPage() {
 
   return (
     <PhoneFrame variant="app">
-      <WelcomeScreen onComplete={next} needsProfile={needsProfile} />
+      <WelcomeScreen
+        onComplete={next}
+        needsProfile={needsProfile}
+        opening={opening}
+        checkingAccount={checkingAccount}
+      />
     </PhoneFrame>
   );
 }

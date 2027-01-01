@@ -35,16 +35,52 @@ def main():
         )
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.route("**/*", local_only)
-        page.goto(PROFILE, wait_until="domcontentloaded")
+        initial = page.goto(PROFILE, wait_until="domcontentloaded").text()
+        assert "Getting the form ready" in initial
+        assert 'id="nickname"' not in initial and "data-room-loading" not in initial
         expect(page).to_have_url(BASE + "/login")
         print("PASS  Signed-out visitors cannot open child setup")
 
         page.evaluate("""localStorage.setItem("storypros_workspace_session",
             JSON.stringify({role: "parent", onboarding: true}))""")
+        page.emulate_media(reduced_motion="no-preference")
+        page.goto(BASE + "/intro", wait_until="domcontentloaded")
+        welcome = page.locator("main[data-phase]")
+        expect(welcome).to_have_attribute("data-phase", "playing")
+        assert welcome.locator("button").count() == 1
+        page.mouse.click(350, 35)
+        page.mouse.click(195, 422)
+        page.keyboard.press("Escape")
+        assert welcome.get_attribute("data-phase") == "playing"
+        expect(welcome).to_have_attribute("data-phase", "ready")
+        expect(welcome.get_by_role("button", name="Set up my child’s profile")).to_be_enabled()
+        print("PASS  The first welcome plays through without a Skip button, tap or Escape shortcut")
+
+        page.emulate_media(reduced_motion="reduce")
         page.goto(BASE + "/intro", wait_until="domcontentloaded")
         start = page.get_by_role("button", name="Set up my child’s profile", exact=True)
-        start.click()
+        expect(start).to_be_enabled()
+        expect(page.locator("main[data-phase=ready]")).to_be_visible()
+        page.wait_for_function("""performance.getEntriesByType('resource').some(
+            entry => entry.initiatorType === 'img' && entry.name.includes('dan-daria-tablet'))""")
+        page.evaluate("""() => {
+            window.setupFrames = [];
+            function frame() {
+                const view = document.querySelector('#nickname') ? 'form' :
+                    document.querySelector('main[data-phase=ready]') ? 'welcome' : 'other';
+                setupFrames.push(view);
+                if (view !== 'form') requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }""")
+        history_length = page.evaluate("history.length")
+        start.evaluate("button => { button.click(); button.click(); }")
         expect(page).to_have_url(PROFILE)
+        expect(page.locator("#heading")).to_be_focused()
+        page.wait_for_function("setupFrames.includes('form')")
+        assert "other" not in page.evaluate("setupFrames")
+        assert page.evaluate("history.length") == history_length + 1
+        print("PASS  Profile art preloaded, double tap opens once without a loader or keyboard focus")
         name = page.locator("#nickname")
         country = page.locator("#country")
         choose = page.locator("#choose")

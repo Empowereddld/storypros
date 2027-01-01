@@ -59,6 +59,10 @@
   max-width: 50%;
   text-wrap: balance;
 }
+/* This heading receives programmatic focus only. Keep the control focus rings. */
+.hero h1[tabindex="-1"]:focus {
+  outline: none;
+}
 .accent {
   display: table;
   position: relative;
@@ -76,6 +80,7 @@
 .hero img {
   width: 46%;
   height: auto;
+  aspect-ratio: 3 / 2;
   filter: drop-shadow(0 7px 6px #35185518);
 }
 .introduction {

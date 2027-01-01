@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Heart } from "lucide-react";
 import tablet from "@/assets/dan-daria-tablet.webp";
 import { SetupHeader } from "./SetupHeader";
@@ -9,15 +9,24 @@ type Props = {
   children: ReactNode;
   onBack: () => void;
   busy: boolean;
+  pending?: boolean;
 };
 
-export function ProfileLayout({ children, onBack, busy }: Props) {
+export function ProfileLayout({ children, onBack, busy, pending = false }: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // Announce the destination without opening the on-screen keyboard.
+    if (!pending && document.activeElement === document.body) {
+      heading.current?.focus({ preventScroll: true });
+    }
+  }, [pending]);
+
   return (
     <div className={setup.page}>
       <SetupHeader step={2} onBack={onBack} backLabel="Back to the welcome screen" busy={busy} />
       <main className={styles.content}>
         <section className={styles.hero} aria-labelledby="heading">
-          <h1 id="heading">
+          <h1 id="heading" ref={heading} tabIndex={-1}>
             Let’s get to know{" "}
             <span className={styles.accent}>
               your child!
@@ -37,6 +46,9 @@ export function ProfileLayout({ children, onBack, busy }: Props) {
           </p>
           <img
             src={tablet}
+            onError={(event) => {
+              event.currentTarget.style.visibility = "hidden";
+            }}
             width={1536}
             height={1024}
             alt="Dan and Daria looking at a Story Pros question on a tablet."

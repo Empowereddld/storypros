@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useMatches } from "@tanstack/react-router";
 import { AccountPending } from "@/components/empowered/AccountPending";
+import { ProfilePending } from "@/components/empowered/onboarding/ProfilePending";
 import { RedirectOnce } from "@/components/empowered/RedirectOnce";
 import { useEffect } from "react";
 import { DesktopNav } from "@/components/empowered/AppChrome";
@@ -16,21 +17,22 @@ function AuthenticatedLayout() {
   // The requested URL can change while the old scene is still on screen.
   // Match the layout to the mounted outlet so pending routes cannot reset it.
   const path = useMatches({ select: (matches) => matches.at(-1)?.pathname ?? "" });
+  const isProfileSetup = path === "/onboarding/profile" || path === "/onboarding/profile/";
 
   useEffect(() => {
     processExpiredSubscriptions();
   }, []);
 
   if (loading || (user && profile?.id !== user.id)) {
+    if (isProfileSetup) return <ProfilePending />;
     return <AccountPending room={/^\/(home|library|shop)\/?$/.test(path)} />;
   }
 
   if (!user) {
-    return <RedirectOnce to="/login" />;
+    return <RedirectOnce to="/login">{isProfileSetup && <ProfilePending />}</RedirectOnce>;
   }
 
   const isHome = path === "/home" || path === "/home/";
-  const isProfileSetup = path === "/onboarding/profile" || path === "/onboarding/profile/";
   const role = profile?.role;
   const isSlpRole = role === "slp" || role === "teacher";
   // The editor-only local workspace can inspect every screen, regardless of
@@ -46,7 +48,7 @@ function AuthenticatedLayout() {
       !path.startsWith("/settings") &&
       !path.startsWith("/dashboard")
     ) {
-      return <RedirectOnce to="/slp" />;
+      return <RedirectOnce to="/slp">{isProfileSetup && <ProfilePending />}</RedirectOnce>;
     }
 
     // Parents who haven't onboarded must finish onboarding first —

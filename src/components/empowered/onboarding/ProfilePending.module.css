@@ -1,0 +1,111 @@
+.panel {
+  /* Reserve the same space as the empty form, including the second age row. */
+  min-height: 59.3rem;
+}
+.message {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 6px 0;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  font-weight: 650;
+  letter-spacing: -0.022em;
+  color: #4e247c;
+}
+/* Start the delay at first paint, even if the JS bundle is still in flight. */
+.waiting {
+  animation: reveal 1ms step-end 450ms backwards;
+}
+@keyframes reveal {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+.dots {
+  display: flex;
+  gap: 4px;
+}
+.dots i {
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: #7630be;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots i {
+    animation: breathe 1.5s ease-in-out 450ms infinite;
+  }
+  .dots i:nth-child(2) {
+    animation-delay: 650ms;
+  }
+  .dots i:nth-child(3) {
+    animation-delay: 850ms;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.outline {
+  margin-top: 34px;
+  mask-image: linear-gradient(black 10%, transparent);
+}
+@media (max-width: 759px) {
+  /* Collapse the placeholder on error without moving the heading down. */
+  main:has(.outline[hidden]) {
+    margin-top: 0;
+  }
+}
+.line {
+  width: 45%;
+  height: 12px;
+  border-radius: 10px;
+  margin: 26px 0 14px;
+  background: #eee9f7;
+}
+.line:first-child {
+  margin-top: 0;
+}
+.field {
+  border-radius: 12px;
+  height: var(--field-size);
+  background: #f4f0fa;
+}
+@media (min-width: 480px) {
+  .panel {
+    min-height: 52rem;
+  }
+}
+@media (min-width: 760px) {
+  .panel {
+    min-height: calc(42.2rem + var(--extra-rows, 0rem));
+  }
+}
+@media (min-width: 760px) and (max-width: 939px) {
+  .panel {
+    --extra-rows: 2.5rem;
+  }
+}
+@media (min-width: 760px) and (max-width: 879px) {
+  .panel {
+    --extra-rows: 3.75rem;
+  }
+}
+@media (min-width: 760px) and (max-width: 820px) {
+  .panel {
+    --extra-rows: 7rem;
+  }
+}
+@media (min-width: 760px) and (min-height: 860px) {
+  .panel {
+    min-height: calc(48rem + var(--extra-rows, 0rem));
+  }
+}

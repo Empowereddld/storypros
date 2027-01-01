@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { RoomLoading } from "./village/RoomLoading";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -6,7 +6,15 @@ import { useNavigate } from "@tanstack/react-router";
  * Navigates exactly once after mount. Replaces <Navigate>, whose layout-effect
  * re-fires on every render (new props object) and can loop forever.
  */
-export function RedirectOnce({ to, search }: { to: string; search?: Record<string, unknown> }) {
+export function RedirectOnce({
+  to,
+  search,
+  children,
+}: {
+  to: string;
+  search?: Record<string, unknown>;
+  children?: ReactNode;
+}) {
   const navigate = useNavigate();
   const done = useRef(false);
   useEffect(() => {
@@ -15,5 +23,5 @@ export function RedirectOnce({ to, search }: { to: string; search?: Record<strin
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     navigate({ to, search, replace: true } as any);
   }, [navigate, to, search]);
-  return <RoomLoading reduce />;
+  return children || <RoomLoading reduce />;
 }
