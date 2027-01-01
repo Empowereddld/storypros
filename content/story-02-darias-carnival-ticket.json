@@ -14,7 +14,7 @@
     },
     {
       "position": 2,
-      "text": "They walked to the entrance with Daria’s dad.",
+      "text": "They walked to the entrance together.",
       "story_element": "place",
       "image": "slide-02.webp"
     },
@@ -748,7 +748,7 @@
     },
     {
       "correct_position": 2,
-      "caption": "They walked to the entrance with Daria’s dad.",
+      "caption": "They walked to the entrance together.",
       "image": "slide-02.webp"
     },
     {
