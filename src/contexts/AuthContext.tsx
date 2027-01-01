@@ -20,7 +20,7 @@ import {
   seedWorkspacePersonaData,
   type WorkspaceRole,
 } from "@/services/workspaceAccounts";
-import { isWorkspacePreview } from "@/lib/workspacePreview";
+import { isWorkspacePreview, WORKSPACE_SESSION_KEY } from "@/lib/workspacePreview";
 
 // ── Types ──
 
@@ -134,7 +134,6 @@ function mapChild(row: ChildRow): Child {
 }
 
 const ACTIVE_CHILD_KEY = "storypros_active_child";
-const WORKSPACE_SESSION_KEY = "storypros_workspace_session";
 const LEGACY_DEMO_SESSION_KEY = "storypros_demo_session";
 
 interface WorkspaceSession {

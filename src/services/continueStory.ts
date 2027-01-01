@@ -4,6 +4,7 @@ import { getAllStories } from "./stories";
 import { getProgress } from "./progress";
 import { canAccessStory } from "./subscription";
 import { TOTAL_PLAYABLE_PHASES } from "./storyPhases";
+import { isWorkspaceAllStories } from "@/lib/workspacePreview";
 export { TOTAL_PLAYABLE_PHASES };
 
 export interface ContinueInfo {
@@ -34,7 +35,9 @@ export function getStoryChoices(childId: string) {
     finished.set(entry.storyId, entry.completedAt);
   }
 
-  const order = eligible.slice(0, 3);
+  // The preview workspace can open every title at once; families keep the short carousel.
+  const everyStory = isWorkspaceAllStories();
+  const order = everyStory ? eligible.slice() : eligible.slice(0, 3);
   let newest: string | undefined;
   for (const id of finished.keys()) {
     const index = order.findIndex((story) => story.id === id);
@@ -49,6 +52,13 @@ export function getStoryChoices(childId: string) {
     if (!added) break;
     order.splice(index + 1, 0, added);
     newest = added.id;
+  }
+
+  if (everyStory && !newest) {
+    // Nothing was just unlocked, so mark the next unread title as new.
+    newest = eligible.find(
+      (story) => !finished.has(story.id) && !getCheckpoint(childId, story.id),
+    )?.id;
   }
 
   const choices: ContinueInfo[] = [];

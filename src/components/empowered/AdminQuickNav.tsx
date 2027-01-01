@@ -3,13 +3,15 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useAuth } from "@/contexts/AuthContext";
-import { isWorkspacePreview } from "@/lib/workspacePreview";
-
-const SHOW_ON_PATHS = ["/", "/login", "/landingpage"];
+import {
+  isWorkspacePreview,
+  setWorkspaceAllStories,
+} from "@/lib/workspacePreview";
 
 /**
- * Small floating shortcut so the admin can jump straight to the
- * parent dashboard or the story library from the landing/login pages.
+ * Small floating shortcut so the team can jump straight to the parent
+ * dashboard, the story portal or the village from anywhere in the preview.
+ * It never appears on the published site.
  */
 export function AdminQuickNav() {
   const [preview, setPreview] = useState(false);
@@ -25,18 +27,18 @@ export function AdminQuickNav() {
     void navigate({ to });
   }
 
-  if (!preview || !SHOW_ON_PATHS.includes(pathname)) return null;
+  if (!preview) return null;
 
-  const landing = pathname !== "/login";
+  const signIn = pathname === "/login" || pathname === "/signup";
   return (
     <div
       className={
-        landing
-          ? "fixed bottom-3 right-0 z-50"
-          : "fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+        signIn
+          ? "fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2"
+          : "fixed bottom-3 right-0 z-50"
       }
     >
-      {!landing && (
+      {signIn && (
         <Button onClick={() => openWorkspace("/dashboard")} className="min-h-11 shadow-lg">
           Open main dashboard
         </Button>
@@ -47,14 +49,14 @@ export function AdminQuickNav() {
             type="button"
             aria-label="Admin shortcuts"
             className={
-              landing
-                ? "h-16 w-6 rounded-l-xl rounded-r-none border border-r-0 border-white/30 bg-white/95 p-0 text-xs font-bold text-primary shadow-md hover:bg-white lg:h-11 lg:w-auto lg:px-3"
-                : "rounded-full border border-border bg-card px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground shadow-lg transition hover:text-foreground"
+              signIn
+                ? "rounded-full border border-border bg-card px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground shadow-lg transition hover:text-foreground"
+                : "h-16 w-6 rounded-l-xl rounded-r-none border border-r-0 border-white/30 bg-white/95 p-0 text-xs font-bold text-primary shadow-md hover:bg-white lg:h-11 lg:w-auto lg:px-3"
             }
           >
             <span
               className={
-                landing ? "max-lg:rotate-180 max-lg:[writing-mode:vertical-rl]" : undefined
+                signIn ? undefined : "max-lg:rotate-180 max-lg:[writing-mode:vertical-rl]"
               }
             >
               Admin
@@ -73,14 +75,27 @@ export function AdminQuickNav() {
             onClick={() => openWorkspace("/dashboard")}
             className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground transition hover:opacity-90"
           >
-            {landing ? "Open main dashboard" : "Parent Dashboard"}
+            {signIn ? "Parent Dashboard" : "Open main dashboard"}
           </Button>
           <Button
             type="button"
-            onClick={() => openWorkspace("/library")}
+            onClick={() => {
+              setWorkspaceAllStories(true);
+              openWorkspace("/library");
+            }}
             className="rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
           >
-            Stories
+            All stories
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              setWorkspaceAllStories(false);
+              openWorkspace("/library");
+            }}
+            className="rounded-xl bg-secondary px-4 py-2 text-sm font-bold text-secondary-foreground transition hover:opacity-90"
+          >
+            Three stories
           </Button>
           <Button
             type="button"
