@@ -101,7 +101,7 @@
       "options": [
         {
           "id": "a",
-          "label": "Her dad gave Daria a new ticket",
+          "label": "Her dad dried off the ticket",
           "emoji": "🎟️"
         },
         {
@@ -186,8 +186,8 @@
         },
         {
           "id": "c",
-          "label": "Her dad gave Daria a new ticket so they could go into the carnival",
-          "emoji": "😴",
+          "label": "Her dad dried off the ticket so they could go into the carnival",
+          "emoji": "🎟️",
           "correct": true
         }
       ],
@@ -709,7 +709,7 @@
         },
         {
           "id": "b",
-          "text": "her ticket was damaged",
+          "text": "her ticket was wet",
           "correct": true
         },
         {
@@ -725,7 +725,7 @@
       "choices": [
         {
           "id": "a",
-          "text": "her dad gave Daria a new ticket",
+          "text": "her dad dried off the ticket",
           "correct": true
         },
         {

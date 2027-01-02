@@ -12,7 +12,6 @@ import { useDevSubSteps } from "./DevPhaseNav";
 import { earnCoins } from "@/services/coins";
 import { COIN_ECONOMY } from "@/services/coinEconomy";
 
-
 /** Spoken before the explanation lines; each is its own narrator clip. */
 const JOKE_EXPLAIN_HEADING = "Get the joke?";
 
@@ -42,12 +41,7 @@ interface ActivityCardProps {
 function ActivityCard({ children, header, headerClassName }: ActivityCardProps) {
   return (
     <div className="w-full max-w-[520px] overflow-hidden rounded-[34px] bg-card shadow-soft animate-pop-in">
-      <div
-        className={cn(
-          "relative bg-primary px-6 pb-12 pt-6 text-center",
-          headerClassName,
-        )}
-      >
+      <div className={cn("relative bg-primary px-6 pb-12 pt-6 text-center", headerClassName)}>
         {header}
         <div
           className="absolute -bottom-1 left-0 right-0 h-10 bg-card"
@@ -55,9 +49,7 @@ function ActivityCard({ children, header, headerClassName }: ActivityCardProps) 
           aria-hidden
         />
       </div>
-      <div className="relative z-10 flex flex-col gap-6 px-6 pb-8 pt-4">
-        {children}
-      </div>
+      <div className="relative z-10 flex flex-col gap-6 px-6 pb-8 pt-4">{children}</div>
     </div>
   );
 }
@@ -90,6 +82,11 @@ export function JokePhase({
   const spokenJoke = revealed ? joke.joke_text : setup || joke.joke_text;
   const meaningOneImage = resolveStoryImage(storyData.id, joke.meaning_1.image);
   const meaningTwoImage = resolveStoryImage(storyData.id, joke.meaning_2.image);
+
+  function quit() {
+    cancel();
+    onClose();
+  }
 
   function handleNext() {
     if (step === "intro") setStep("meaning1");
@@ -124,7 +121,7 @@ export function JokePhase({
       </div>
 
       <div className="relative z-10">
-        <ProgressHeader progress={PROGRESS[step]} label="Joke" onClose={onClose} />
+        <ProgressHeader progress={PROGRESS[step]} label="Joke" onClose={quit} />
       </div>
 
       <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-5 pb-5 pt-4">
@@ -235,28 +232,28 @@ export function JokePhase({
             </div>
 
             {revealed && (
-            <div className="rounded-2xl border border-accent bg-accent/50 p-4 text-center">
-              <div className="mb-2 flex items-center justify-center gap-2">
-                <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">
-                  Get the joke? 💡
-                </span>
-                {supported && (
-                  <AudioButton
-                    size="sm"
-                    tone="primary"
-                    playing={isPlaying("explain")}
-                    onClick={() => toggle([JOKE_EXPLAIN_HEADING, ...explanationLines], "explain")}
-                    ariaLabel="Hear why the joke is funny"
-                    text={`Get the joke? ${explanationLines.join(" ")}`}
-                  />
-                )}
+              <div className="rounded-2xl border border-accent bg-accent/50 p-4 text-center">
+                <div className="mb-2 flex items-center justify-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-[0.2em] text-primary">
+                    Get the joke? 💡
+                  </span>
+                  {supported && (
+                    <AudioButton
+                      size="sm"
+                      tone="primary"
+                      playing={isPlaying("explain")}
+                      onClick={() => toggle([JOKE_EXPLAIN_HEADING, ...explanationLines], "explain")}
+                      ariaLabel="Hear why the joke is funny"
+                      text={`Get the joke? ${explanationLines.join(" ")}`}
+                    />
+                  )}
+                </div>
+                <div className="space-y-1 text-sm font-semibold leading-snug text-ink">
+                  {explanationLines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
               </div>
-              <div className="space-y-1 text-sm font-semibold leading-snug text-ink">
-                {explanationLines.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-            </div>
             )}
 
             <TactileButton

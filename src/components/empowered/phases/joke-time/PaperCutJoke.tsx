@@ -177,6 +177,11 @@ export function PaperCutJoke({
     });
   }
 
+  function quit() {
+    cancel();
+    onClose();
+  }
+
   function finish() {
     if (finished.current) return;
     finished.current = true;
@@ -220,7 +225,7 @@ export function PaperCutJoke({
     <section className="joke-time" aria-label="Joke Time">
       <header className="jt-header">
         <div>
-          <button type="button" aria-label="Quit story" onClick={onClose}>
+          <button type="button" aria-label="Quit story" onClick={quit}>
             <X aria-hidden />
           </button>
           <button
