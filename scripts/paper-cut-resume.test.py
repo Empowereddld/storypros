@@ -61,7 +61,7 @@ def main():
             options = STORY["comprehension_questions"][index]["options"]
             opt = next(o for o in options if bool(o.get("correct")) == correct)
             page.locator(f'[data-answer-option="{opt["id"]}"] button').first.tap()
-            button("Brain Check").tap()
+            button("Check my answer").tap()
             page.wait_for_timeout(400)  # Respect the accidental double-tap guard.
             button("That’s my answer").tap()
             expect(button("Hear praise" if correct else "Try again")).to_be_visible()
@@ -76,6 +76,7 @@ def main():
         page.goto(URL, wait_until="domcontentloaded")
         for _ in range(5):
             button("Next").tap()
+            page.wait_for_timeout(400)  # Separate intentional taps beyond the reader’s double-tap guard.
         button("Done").tap()
         button("Start").tap()
         for i in range(4):
@@ -111,16 +112,16 @@ def main():
         # Existing saves without an item and stale indices default to the first item.
         resume(10, itemProgress={"phase": "sentence-builder", "index": 99, "attempts": []})
         button("he saw blood on his finger").tap()
-        button("Brain Check").tap()
+        button("Check my answer").tap()
         page.wait_for_timeout(400)
         button("That’s my answer").tap()
         button("Next").tap()
         button("he took a slow walk").tap()
-        button("Check Answer").tap()
+        button("Check my answer").tap()
         resume()
         expect(page.get_by_text("A walk can help.", exact=False)).to_be_visible()
         button("he took a deep breath").tap()
-        button("Check Answer").tap()
+        button("Check my answer").tap()
         assert saved()["itemProgress"]["attempts"][-1]["attempt_number"] == 2
         resume()
         button("Next").tap()

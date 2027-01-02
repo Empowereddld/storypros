@@ -242,6 +242,11 @@
   color: white;
   stroke-width: 3;
 }
+.qt-choose .lucide-circle-dot {
+  padding: 0;
+  background: transparent;
+  color: #61259e;
+}
 .qt-row[data-retry] .qt-choose svg {
   background: #ad5b12;
 }

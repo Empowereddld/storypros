@@ -214,6 +214,14 @@
 .gs-action .lucide-chevron-right {
   color: #ffd23a;
 }
+.gs-check:enabled {
+  background: #ffcc39;
+  color: #382906;
+  box-shadow: 0 4px #d0930c;
+}
+.gs-check:enabled svg {
+  color: inherit;
+}
 .gs .gs-change {
   background: white;
   border: 2px solid #d5bcec;

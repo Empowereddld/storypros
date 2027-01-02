@@ -86,11 +86,17 @@ def main():
         check_order(["-", "-"])
         tap("Start")
         assert checkpoint()["phaseIndex"] == 4
-        expect(button("Brain Check")).to_be_disabled()
+        expect(button("Check my answer")).to_be_disabled()
+        expect(button("Check my answer").locator(".lucide-chevron-right")).to_be_visible()
+        review = page.get_by_role("heading", name="Brain Check", exact=True)
+        expect(review).to_have_count(0)
         tap("Dan asked for a bandage.")
         check_order(["action", "emotion"])
-        tap("Brain Check")
+        tap("Check my answer")
+        expect(review).to_be_visible()
+        expect(button("Check my answer")).to_have_count(0)
         expect(page.get_by_text("Does my order match the story?")).to_be_visible()
+        assert page.evaluate("earned") == 0
         tap("That’s my order")
         check_order(["-", "-"])
         expect(button("Show me")).to_be_visible()
@@ -100,7 +106,7 @@ def main():
         expect(button("Show me")).to_be_visible()
         check_order(["-", "-"])
         tap("Dan asked for a bandage.")
-        tap("Brain Check")
+        tap("Check my answer")
         tap("Swap pictures")
         check_order(["emotion", "action"])
         tap("That’s my order")
@@ -134,7 +140,7 @@ def main():
         tap("Help me")
         tap("Show me")
         check_order(["emotion", "action"])
-        tap("Brain Check")
+        tap("Check my answer")
         tap("Help me")
         for width, height in [(320, 568), (390, 844), (768, 1024), (1024, 768)]:
             page.set_viewport_size({"width": width, "height": height})
@@ -158,7 +164,7 @@ def main():
             else:
                 tap("Dan felt scared and took a deep breath.")
             assert page.evaluate("earned") == 0
-            tap("Brain Check")
+            tap("Check my answer")
             tap("That’s my order")
             expect(button("Finish")).to_be_visible()
             assert page.evaluate("earned") == 15

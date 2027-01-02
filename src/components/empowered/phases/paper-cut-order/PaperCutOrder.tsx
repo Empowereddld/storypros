@@ -183,7 +183,7 @@ export function PaperCutOrder({
           data-tip={cue ?? undefined}
           data-reduce-motion={reduce || undefined}
           onClickCapture={(event) => {
-            // A double tap on Brain Check must not also press the newly revealed confirmation.
+            // A double tap on Check my answer must not also confirm the order.
             if (event.detail > 1 && performance.now() - entered.current < 380) {
               event.stopPropagation();
             }
@@ -351,8 +351,7 @@ export function PaperCutOrder({
                         disabled={!first}
                         onClick={brainCheck}
                       >
-                        <Brain aria-hidden />
-                        Brain Check
+                        Check my answer <ChevronRight aria-hidden />
                       </button>
                     )}
                   </div>

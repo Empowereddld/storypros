@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   CircleCheck,
+  CircleDot,
   Lightbulb,
   Square,
   Undo2,
@@ -236,8 +237,10 @@ export function PaperCutQuestion({
                       </span>
                       {rejected ? (
                         <X aria-label="Try another answer" />
-                      ) : active ? (
+                      ) : correct ? (
                         <Check aria-hidden />
+                      ) : active ? (
+                        <CircleDot aria-hidden />
                       ) : null}
                     </button>
                     {hear(opt.label)}
@@ -323,8 +326,7 @@ export function PaperCutQuestion({
                     onReview(true);
                   }}
                 >
-                  <Brain />
-                  Brain Check
+                  Check my answer <ChevronRight aria-hidden />
                 </button>
               )}
             </div>

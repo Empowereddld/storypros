@@ -82,23 +82,34 @@ def main():
             opts = STORY["comprehension_questions"][index]["options"]
             choice = next(option for option in opts if bool(option.get("correct")) != wrong)
             option = page.locator(f'[data-answer-option="{choice["id"]}"] button').first
-            expect(button("Brain Check")).to_be_disabled()
+            check = button("Check my answer")
+            expect(check).to_be_disabled()
+            expect(check.locator(".lucide-chevron-right")).to_be_visible()
+            expect(page.get_by_text("Brain Check", exact=True)).to_have_count(0)
             option.tap()
-            button("Brain Check").tap()
+            expect(option.locator(".lucide-circle-dot")).to_be_visible()
+            expect(option.locator(".lucide-check")).to_have_count(0)
+            check.tap()
+            expect(page.get_by_role("heading", name="Brain Check", exact=True)).to_be_visible()
+            expect(option.locator(".lucide-circle-dot")).to_be_visible()
+            expect(check).to_have_count(0)
             expect(page.locator("[data-answer-option]")).to_have_count(1)
             receipt(0)
             if index == 0:
-                # On small phones the second button can occupy the same spot as Brain Check.
+                # On small phones the second button can occupy the same spot as Check my answer.
                 # Leave time for the accidental double-tap guard.
                 page.wait_for_timeout(375)
                 button("Change my answer").tap()
                 expect(page.locator("[data-answer-option]")).to_have_count(len(opts))
                 receipt(0)
                 option.tap()
-                button("Brain Check").tap()
+                button("Check my answer").tap()
             page.wait_for_timeout(375)
             button("That’s my answer").tap()
-            if not wrong:
+            if wrong:
+                expect(option.locator(".lucide-check")).to_have_count(0)
+            else:
+                expect(option.locator(".lucide-check")).to_be_visible()
                 expect(button("Hear praise")).to_be_visible()
                 expect(page.get_by_text(STORY["comprehension_questions"][index]["brain_check_correct"],
                                         exact=True)).to_be_visible()
@@ -180,8 +191,10 @@ def main():
             total = 0
             for i, frame in enumerate(STORY["sentence_frames"]):
                 expect(choices).to_have_count(3)
-                expect(button("Brain Check")).to_have_count(int(i == 0))
-                action = button("Check Answer" if i else "Brain Check")
+                reflection = page.get_by_role("heading", name="Brain Check", exact=True)
+                expect(reflection).to_have_count(0)
+                action = button("Check my answer")
+                expect(action.locator(".lucide-chevron-right")).to_be_visible()
                 expect(action).to_be_disabled()
                 if i == 0:
                     choices.first.tap()
@@ -211,6 +224,8 @@ def main():
                     expect(action).to_be_in_viewport(ratio=1)
                 action.tap()
                 if i == 0:
+                    expect(reflection).to_be_visible()
+                    expect(line).to_have_text(frame["frame_text"].replace("___", answer))
                     receipt(0)
                     page.wait_for_timeout(400)
                     button("That’s my answer").tap()
@@ -239,6 +254,7 @@ def main():
         page.goto(URL, wait_until="domcontentloaded")
         for _ in STORY["slides"][:-1]:
             button("Next").tap()
+            page.wait_for_timeout(400)  # Separate intentional taps beyond the reader’s double-tap guard.
         button("Done").tap()
         receipt(5, 5)
         expect(page.locator(".story-receipt-label")).to_have_text("Read & Listen")
@@ -261,8 +277,8 @@ def main():
         button("Start").tap()
         receipt(0)
         button("Dan felt scared and took a deep breath.").tap()
-        button("Brain Check").tap()
-        # The activity ignores accidental double taps for 380 ms after Brain Check.
+        button("Check my answer").tap()
+        # The activity ignores accidental double taps for 380 ms after opening Brain Check.
         expect(button("That’s my order")).to_be_visible()
         page.wait_for_timeout(400)
         button("That’s my order").tap()

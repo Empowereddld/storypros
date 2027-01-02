@@ -283,17 +283,13 @@ export function GuidedSentence({
                     </div>
                   ))}
                 </div>
-                <button type="button" className="gs-action" disabled={!choice} onClick={advance}>
-                  {first ? (
-                    <>
-                      <Brain />
-                      Brain Check
-                    </>
-                  ) : (
-                    <>
-                      Check Answer <ChevronRight />
-                    </>
-                  )}
+                <button
+                  type="button"
+                  className="gs-action gs-check"
+                  disabled={!choice}
+                  onClick={advance}
+                >
+                  Check my answer <ChevronRight aria-hidden />
                 </button>
               </>
             )}
