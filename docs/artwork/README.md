@@ -10,6 +10,15 @@ Use the approved illustrations from **The Sandcastle and the Wave** as the sourc
 
 Read all six lines in the current story JSON before illustrating. Keep the important object, action and emotion easy to see at thumbnail size. Check that hands, props and any visible clues stay consistent between pages. Keep words and answer cues out of the art.
 
+## Expressions and comprehension
+
+Read the pictures once with the words covered. Can you tell what changed, how the child might feel and what they do next? Check the face, posture and the object they’re looking at together. A child can show a feeling in more than one way.
+
+- Follow the timing of the sentence. Daria is still worried when she asks for help with her wet ticket. Dan explicitly smiles when he asks to join the soccer game.
+- Use context to distinguish feelings. Dan looks up at the stuck kite and grips the string in frustration. At lunch he lowers his gaze towards the tray when he feels embarrassed.
+- Check the supporting characters too. One child laughs at recess. In the lunchroom a child explains that a seat is saved. Keep these events distinct in the quiz pictures and example sentences.
+- Check the small answer pictures as well as the full pages. Leave the eyes, eyebrows and hands visible when Story Clues are on. Keep feeling words intact beside their pictures.
+
 ## Review in the app
 
 Verify the reader, sequencing strip and retell pictures together. Inspect Story Clues and the answer crops for **Dan and the Paper Cut** on a narrow phone and a tablet. Keep each activity sheet’s original grid and cell order, including Rhyme Time, Your Turn and Tic-tac-toe. Check the separate pose images for Dance & Freeze with video playback unavailable.

@@ -38,7 +38,7 @@ export const guides: PageGuide[] = [
       [7, 2.19],
       [12, 3.32],
     ],
-    labels: [["Paper cut", 20, 30, "above"]],
+    labels: [["Paper cut", 20, 23, "above"]],
     phoneRatio: 1.69,
   },
   {

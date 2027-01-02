@@ -330,7 +330,7 @@ export function VocabularyIntroPhase({
                 {word.type === "emotion" ? "Feeling Word" : "Story Word"}
               </span>
 
-              <h1 className="mt-2 text-[42px] font-extrabold capitalize leading-none tracking-tight text-primary sm:text-[54px]">
+              <h1 className="mt-2 w-full text-[clamp(1.875rem,10vw,2.625rem)] font-extrabold capitalize leading-none tracking-tight text-primary sm:text-[54px]">
                 {word.word}
               </h1>
 
